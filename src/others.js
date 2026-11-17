@@ -84,6 +84,7 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 2005.', details: ['The public buyer is identified by its EAN/GLN location number.'], formats: ['OIOUBL 2.1', 'Peppol BIS Billing 3.0'], channel: 'NemHandel or Peppol' },
     national: [{ label: 'Public buyer’s EAN/GLN number', value: '5798000012345', bt: 'BT-49', basis: 'NemHandel', note: 'Routes the invoice to the right public body.', structuredOnly: true, only: ['b2g'] }],
     timeline: [{ date: '2005', text: 'B2G e-invoicing mandatory.' }, { date: '2024–2026', text: 'Digital bookkeeping requirements phased in.' }, { date: 'Nov 2028 (planned)', text: 'NemHandel BIS 4 mandatory in place of OIOUBL 2.1.' }],
+    changes: [{ date: '2026-09-29', summary: 'Order 811/2026 took effect. From 1 March 2027 bookkeeping-system providers register their customers for e-invoicing on NemHandel unless the customer opts out.', type: 'P', source: null }],
     sources: [{ title: 'Fiscal Requirements: Denmark moves forward with digital bookkeeping as OIOUBL 3.0 is cancelled', url: 'https://www.fiscal-requirements.com/news/4996-denmark-moves-forward-with-digital-bookkeeping-as-oioubl-30-is-cancelled' }, { title: 'TrueCommerce: e-invoicing in Denmark', url: 'https://www.truecommerce.com/blog/e-invoicing-in-denmark-current-requirements-and-future-changes/' }],
   }),
 
@@ -131,6 +132,7 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory, phased in between 2023 and 2025.', details: [], formats: ['EN 16931 (Greek CIUS)'], channel: 'Certified providers' },
     national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'Law 5222/2025; myDATA', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
     timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '2 Nov 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Jan 2027', text: 'End of the transition period.' }],
+    changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 moved the start of the second phase from 1 October to 2 November 2026 and set a transition period to 31 January 2027.', type: 'O', source: null }],
     sources: [{ title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' }, { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' }, { title: 'Taxheaven: decision A.1197/2026', url: 'https://www.taxheaven.gr/circulars/55463/a-1197-2026' }],
   }),
 
@@ -183,6 +185,7 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 18 March 2023.', details: ['Phased in by company size from May 2022.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
     national: [peppolRef(['b2g'])],
     timeline: [{ date: '18 Mar 2023', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '30 Jul 2026', text: 'Bill 8815 on mandatory B2B e-invoicing filed.' }],
+    changes: [{ date: '2026-07-30', summary: 'Bill 8815 on mandatory B2B e-invoicing filed in parliament. Not yet law.', type: 'O', source: null }],
     sources: [{ title: 'KPMG Luxembourg: preparing for mandatory e-invoicing', url: 'https://kpmg.com/lu/en/insights/risk-and-regulation/hitting-send-time-preparing-mandatory-e-invoicing-requirements.html' }, { title: 'EY: Luxembourg bill on mandatory e-invoicing', url: 'https://taxnews.ey.com/news/2026-1657' }],
   }),
 
@@ -208,6 +211,7 @@ module.exports = {
       { label: 'Split payment annotation, where it applies', value: 'mechanizm podzielonej płatności', bt: 'FA(3) P_18A', basis: 'Polish VAT Act', note: 'Only for Annex 15 goods and services above PLN 15,000.', only: ['b2b', 'b2g'] },
     ],
     timeline: [{ date: '1 Feb 2026', text: 'KSeF mandatory for large taxpayers.' }, { date: '1 Apr 2026', text: 'KSeF mandatory for most other taxpayers.' }, { date: '1 Jan 2027', text: 'KSeF mandatory for all remaining taxpayers.' }],
+    changes: [{ date: '2026-09-16', summary: 'The Ministry of Finance announced a deferral of penalties for KSeF errors until 31 December 2027. Not yet law.', type: 'P', source: null }],
     sources: [{ title: 'KPMG Poland: extension of the deferral of KSeF penalties until the end of 2027', url: 'https://kpmg.com/pl/en/insights/taxes/tax-alert-extension-of-the-deferral-of-penalties-for-errors-in-using-ksef-until-the-end-of-2027.html' }, { title: 'Taxually: e-invoicing deadlines 2027', url: 'https://www.taxually.com/blog/e-invoicing-deadlines-2027' }],
   }),
 

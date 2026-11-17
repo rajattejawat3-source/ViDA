@@ -35,7 +35,7 @@ $('logout').onclick = async () => { await api('/api/logout', {}); showAuth(); };
 function showAuth() {
   setMode(null);
   $('app').hidden = true; $('userbox').hidden = true; $('auth').hidden = false;
-  $('result').innerHTML = ''; $('invites').hidden = true;
+  setResult(''); $('invites').hidden = true;
 }
 
 // ---------- invites (administrators) ----------
@@ -67,7 +67,7 @@ $('copyinvite').onclick = async () => {
   setTimeout(() => { $('copyinvite').textContent = 'Copy'; }, 1500);
 };
 
-let metaData;
+let metaData, share;
 async function showApp(user) {
   $('auth').hidden = true; $('app').hidden = false; $('userbox').hidden = false;
   $('useremail').textContent = user.email;
@@ -82,19 +82,30 @@ async function showApp(user) {
     $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
     $('state').onchange = () => { $('pos').value = $('state').value; };
     $('sector').onchange = () => { $('customer').value = metaData.sectors.find((s) => s.id === $('sector').value).defaultCustomer; };
+    share = initShare({
+      allowed: { states: metaData.countries.map((c) => c.code), sectors: metaData.sectors.map((s) => s.id), customers: metaData.customerTypes.map((t) => t.id) },
+      run: showResult,
+    });
+    initCompare({
+      countries: metaData.countries.filter((c) => c.live),
+      compare: (sel, codes) => api('/api/compare', { ...sel, codes }),
+      open: (code) => { $('state').value = code; $('pos').value = code; showResult(false); },
+    });
+    share.start();
   }
 }
 
 // ---------- result ----------
-$('selector').onsubmit = async (e) => {
-  e.preventDefault();
+async function showResult(noScroll) {
   try {
-    render(await api('/api/assess', { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }));
+    render(await api('/api/assess', { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }), noScroll);
+    share.after();
   } catch (err) {
     if (err.status === 401) return showAuth();
-    $('result').innerHTML = `<p class="err">${esc(err.message)}</p>`;
+    setResult(`<p class="err">${esc(err.message)}</p>`);
   }
-};
+}
+$('selector').onsubmit = (e) => { e.preventDefault(); showResult(false); };
 
 (async () => {
   if (inviteToken) {

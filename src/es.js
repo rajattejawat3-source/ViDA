@@ -99,6 +99,7 @@ module.exports = {
     services: { b2b: ['Professionals invoicing Spanish businesses usually also show the income tax withholding (retención de IRPF), which is not part of the VAT invoice requirements.'] },
   },
 
+  changes: [{ date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
   timeline: [
     { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
     { date: '20 Apr 2026', text: 'Royal Decree 238/2026 on mandatory B2B e-invoicing in force.' },

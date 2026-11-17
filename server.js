@@ -3,7 +3,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const { db, sha, createInvite, findInvite } = require('./src/db');
 const { listCountries } = require('./src/countries');
-const { assess, meta } = require('./src/engine');
+const { assess, meta, compare } = require('./src/engine');
 
 const PORT = process.env.PORT || 3000;
 const SESSION_MS = 7 * 24 * 3600 * 1000;
@@ -116,6 +116,20 @@ app.post('/api/assess', auth, (req, res) => {
   const b = req.body || {};
   const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer), description: String(b.description || '').slice(0, 200) });
   if (!result) return res.status(400).json({ error: 'Invalid selection.' });
+  res.json(result);
+});
+
+app.post('/api/compare', auth, (req, res) => {
+  const b = req.body || {};
+  const known = new Set(listCountries().map((c) => c.code));
+  const m = meta();
+  const codes = b.codes;
+  const valid = typeof b.state === 'string' && known.has(b.state)
+    && m.sectors.some((x) => x.id === b.sector) && m.customerTypes.some((x) => x.id === b.customer)
+    && Array.isArray(codes) && codes.length >= 2 && codes.length <= 4 && codes.every((c) => typeof c === 'string' && known.has(c));
+  if (!valid) return res.status(400).json({ error: 'Invalid selection.' });
+  const result = compare({ state: b.state, sector: b.sector, customer: b.customer, description: String(b.description || '').slice(0, 200) }, codes);
+  if (result.error) return res.status(400).json(result);
   res.json(result);
 });
 

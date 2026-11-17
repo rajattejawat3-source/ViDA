@@ -174,6 +174,86 @@ function assess({ state, sector, placeOfSupply, customer, description }) {
   };
 }
 
+// ---------- timeline dates and country comparison ----------
+const MONTHS = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+const pad = (n) => String(n).padStart(2, '0');
+
+// 'D Mon YYYY' -> 'YYYY-MM-DD', 'Mon YYYY' -> 'YYYY-MM', 'YYYY' -> 'YYYY'; anything else -> null.
+// A trailing (planned), (estimate) or (draft) is ignored.
+function timelineIso(text) {
+  if (typeof text !== 'string') return null;
+  const t = text.replace(/\s*\((?:planned|estimate|draft)\)\s*$/i, '').trim();
+  let m = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(t);
+  if (m && Object.hasOwn(MONTHS, m[2])) {
+    const d = Number(m[1]);
+    return d >= 1 && d <= 31 ? `${m[3]}-${pad(MONTHS[m[2]])}-${pad(d)}` : null;
+  }
+  m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(t);
+  if (m && Object.hasOwn(MONTHS, m[1])) return `${m[2]}-${pad(MONTHS[m[1]])}`;
+  m = /^(\d{4})$/.exec(t);
+  return m ? m[1] : null;
+}
+
+const isoDay = (v) => {
+  const d = v instanceof Date ? v : new Date(v === undefined ? Date.now() : v);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+};
+const fullIso = (iso) => (iso.length === 4 ? `${iso}-01-01` : iso.length === 7 ? `${iso}-01` : iso);
+const dayNumber = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
+
+function reviewFlag(lastReviewed, asOfDay) {
+  if (!lastReviewed) return 'unreviewed';
+  const age = dayNumber(asOfDay) - dayNumber(String(lastReviewed));
+  if (Number.isNaN(age)) return 'unreviewed';
+  return age > 90 ? 'old' : 'ok';
+}
+
+// Domestic supply in each chosen member state, using the current sector, customer and description.
+// Each country goes through assess() once; no rule logic is repeated here.
+function compare(sel, codes, asOf) {
+  const s = sel || {};
+  const asOfDay = isoDay(asOf);
+  const distinct = [];
+  for (const c of Array.isArray(codes) ? codes : []) {
+    const code = String(c == null ? '' : c).trim().toUpperCase().slice(0, 8);
+    if (code && !distinct.includes(code)) distinct.push(code);
+  }
+  const valid = distinct.filter((c) => getCountry(c));
+  if (valid.length < 2) return { error: 'Choose at least two member states.' };
+  if (distinct.length > 4) return { error: 'Choose at most four member states.' };
+  if (!asOfDay) return { error: 'The date to compare from is not valid.' };
+
+  const rows = distinct.map((code) => {
+    const c = getCountry(code);
+    const r = c ? assess({ state: code, sector: s.sector, placeOfSupply: code, customer: s.customer, description: s.description }) : null;
+    if (!r) return { code, name: c ? c.name : code, ok: false, status: null, headline: 'No data', formats: [], channel: null, depth: 'full', lastReviewed: null, nextDate: null, nextText: null, sourceCount: 0, flag: null };
+    let next = null;
+    for (const t of c.timeline || []) {
+      const iso = timelineIso(t.date);
+      if (!iso) continue;
+      const full = fullIso(iso);
+      if (full > asOfDay && (!next || full < next.full)) next = { full, text: t.date };
+    }
+    return {
+      code, name: c.name, ok: true, status: r.verdict.status, headline: r.verdict.headline,
+      formats: r.verdict.formats || [], channel: r.verdict.channel || null,
+      depth: c.depth === 'standard' ? 'standard' : 'full',
+      lastReviewed: r.lastReviewed || null,
+      nextDate: next ? next.full : null, nextText: next ? next.text : null,
+      sourceCount: r.sources.length,
+      flag: reviewFlag(r.lastReviewed, asOfDay),
+    };
+  });
+
+  const log = [];
+  for (const code of valid) {
+    const c = getCountry(code);
+    for (const ch of c.changes || []) log.push({ ...ch, code, country: c.name });
+  }
+  log.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return { rows, log: log.slice(0, 10) };
+}
+
 const x = (s) => String(s).replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
 
 const UNIT_CODES = { hours: 'HUR', day: 'DAY', days: 'DAY', nights: 'DAY' };
@@ -260,4 +340,4 @@ function meta() {
   };
 }
 
-module.exports = { assess, meta };
+module.exports = { assess, meta, compare, timelineIso };

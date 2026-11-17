@@ -91,6 +91,7 @@ module.exports = {
     services: { b2b: ['Describe the service and the period it covers specifically enough for the customer to support its VAT deduction.'] },
   },
 
+  changes: [{ date: '2026-09-11', summary: 'Cabinet decision: mandatory B2B e-invoicing from 1 July 2030 and domestic digital reporting from 1 July 2031. Not yet law.', type: 'P', source: null }],
   timeline: [
     { date: '1 Jan 2017', text: 'E-invoicing mandatory for suppliers under new central government contracts.' },
     { date: '18 Apr 2019', text: 'All contracting authorities must be able to receive EN 16931 e-invoices.' },

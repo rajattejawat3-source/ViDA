@@ -38,12 +38,14 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 `;
 
 const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'engine'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
+const base = JSON.stringify(process.env.PUBLIC_URL || '').replace(/</g, '\\u003c');
 const js = `
+window.VIDA_BASE_URL = ${base};
 (function () {
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
 ${mods}
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess };
+window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare };
 })();
 ${read('public/render.js')}
 (function () {
@@ -56,9 +58,25 @@ ${read('public/render.js')}
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
   $('state').onchange = function () { $('pos').value = $('state').value; };
   $('sector').onchange = function () { $('customer').value = g.meta.sectors.find(function (s) { return s.id === $('sector').value; }).defaultCustomer; };
-  function show(noScroll) { render(g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }), noScroll); }
+  var share;
+  function show(noScroll) {
+    var r = g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });
+    if (!r) return;
+    render(r, noScroll);
+    share.after();
+  }
   $('selector').onsubmit = function (e) { e.preventDefault(); show(false); };
-  show(true);
+  share = initShare({
+    allowed: { states: g.countries.map(function (c) { return c.code; }), sectors: g.meta.sectors.map(function (s) { return s.id; }), customers: g.meta.customerTypes.map(function (t) { return t.id; }) },
+    run: show,
+  });
+  initCompare({
+    countries: g.countries,
+    compare: function (sel, codes) { return g.compare(sel, codes); },
+    open: function (code) { $('state').value = code; $('pos').value = code; show(false); }
+  });
+  // No hash: show the default selection. A partial or invalid hash fills what is valid and shows nothing.
+  if (!location.hash || location.hash === '#') show(true); else share.start();
 })();
 `;
 
@@ -77,6 +95,29 @@ const html = `<title>ViDA E-Invoicing Guide</title>
     <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
     <button type="submit" class="primary">Show requirements</button>
   </form>
+  <div class="cmpbar"><button type="button" id="comparebtn" class="secondary" aria-controls="compare">Compare countries</button></div>
+  <section id="compare" class="card" hidden>
+    <h3>Compare member states</h3>
+    <div class="cmpsel">
+      <label>Country 1 <select id="cmp1"></select></label>
+      <label>Country 2 <select id="cmp2"></select></label>
+      <label>Country 3 <select id="cmp3"></select></label>
+      <label>Country 4 <select id="cmp4"></select></label>
+      <button type="button" id="cmprun" class="primary">Compare</button>
+    </div>
+    <p id="cmperr" class="err" role="alert"></p>
+    <p class="cmpnote">Each column shows a domestic supply in that country.</p>
+    <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
+    <h4 class="cmphead">Recent changes</h4>
+    <ul id="cmplog" class="timeline"></ul>
+  </section>
+  <div id="sharebar" class="sharebar" hidden>
+    <button type="button" id="copylink" class="primary">Copy link</button>
+    <button type="button" id="copysummary" class="secondary">Copy summary</button>
+    <input id="shareurl" readonly aria-label="Link to this scenario">
+    <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
+    <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
+  </div>
   <div id="result"></div>
   <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
 </main>

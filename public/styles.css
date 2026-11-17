@@ -135,3 +135,27 @@ input[readonly] { background: var(--bg); }
 @media print { #invites { display: none; } }
 
 .verdict.st-ondemand { border-left-color: var(--warn); } .st-ondemand .badge { color: var(--warn); }
+
+.sharebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 0; }
+.sharebar input { flex: 1 1 220px; min-width: 0; width: auto; font-size: 13px; }
+.sharebar .summarybox { flex: 1 1 100%; width: 100%; font: 13px/1.4 inherit; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); resize: vertical; }
+.sharebar .sharestatus { font-size: 13px; color: var(--muted); min-height: 1em; }
+.secondary { background: var(--card); color: var(--brand); border: 1px solid var(--brand); border-radius: 7px; padding: 10px 16px; font-weight: 600; }
+@media print { .sharebar { display: none; } }
+
+.cmpbar { margin: 8px 0 0; }
+.cmpsel { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
+@media (max-width: 860px) { .cmpsel { grid-template-columns: 1fr 1fr; } .cmpsel .primary { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .cmpsel { grid-template-columns: 1fr; } }
+.cmpnote { margin: 12px 0 0; font-weight: 500; }
+.cmpwrap { overflow-x: auto; margin-top: 8px; }
+#cmptable { border-collapse: collapse; width: 100%; font-size: 14px; }
+#cmptable caption { text-align: left; color: var(--muted); font-size: 13px; padding: 4px 0; }
+#cmptable th, #cmptable td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); min-width: 180px; overflow-wrap: anywhere; }
+#cmptable th[scope="row"] { min-width: 100px; width: 100px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+#cmptable .cn { font-weight: 600; font-size: 15px; }
+.flag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--warn); border: 1px solid currentColor; border-radius: 99px; padding: 0 8px; }
+.stype { display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+.cmphead { margin-top: 20px; }
+#cmptable .badge.st-mandatory { color: var(--ok); } #cmptable .badge.st-phased, #cmptable .badge.st-ondemand { color: var(--warn); } #cmptable .badge.st-planned { color: var(--info); }
+@media print { #compare, .cmpbar { display: none; } }

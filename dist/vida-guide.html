@@ -147,6 +147,30 @@ input[readonly] { background: var(--bg); }
 
 .verdict.st-ondemand { border-left-color: var(--warn); } .st-ondemand .badge { color: var(--warn); }
 
+.sharebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 0; }
+.sharebar input { flex: 1 1 220px; min-width: 0; width: auto; font-size: 13px; }
+.sharebar .summarybox { flex: 1 1 100%; width: 100%; font: 13px/1.4 inherit; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); resize: vertical; }
+.sharebar .sharestatus { font-size: 13px; color: var(--muted); min-height: 1em; }
+.secondary { background: var(--card); color: var(--brand); border: 1px solid var(--brand); border-radius: 7px; padding: 10px 16px; font-weight: 600; }
+@media print { .sharebar { display: none; } }
+
+.cmpbar { margin: 8px 0 0; }
+.cmpsel { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
+@media (max-width: 860px) { .cmpsel { grid-template-columns: 1fr 1fr; } .cmpsel .primary { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .cmpsel { grid-template-columns: 1fr; } }
+.cmpnote { margin: 12px 0 0; font-weight: 500; }
+.cmpwrap { overflow-x: auto; margin-top: 8px; }
+#cmptable { border-collapse: collapse; width: 100%; font-size: 14px; }
+#cmptable caption { text-align: left; color: var(--muted); font-size: 13px; padding: 4px 0; }
+#cmptable th, #cmptable td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); min-width: 180px; overflow-wrap: anywhere; }
+#cmptable th[scope="row"] { min-width: 100px; width: 100px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+#cmptable .cn { font-weight: 600; font-size: 15px; }
+.flag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--warn); border: 1px solid currentColor; border-radius: 99px; padding: 0 8px; }
+.stype { display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
+.cmphead { margin-top: 20px; }
+#cmptable .badge.st-mandatory { color: var(--ok); } #cmptable .badge.st-phased, #cmptable .badge.st-ondemand { color: var(--warn); } #cmptable .badge.st-planned { color: var(--info); }
+@media print { #compare, .cmpbar { display: none; } }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -165,10 +189,34 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
     <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
     <button type="submit" class="primary">Show requirements</button>
   </form>
+  <div class="cmpbar"><button type="button" id="comparebtn" class="secondary" aria-controls="compare">Compare countries</button></div>
+  <section id="compare" class="card" hidden>
+    <h3>Compare member states</h3>
+    <div class="cmpsel">
+      <label>Country 1 <select id="cmp1"></select></label>
+      <label>Country 2 <select id="cmp2"></select></label>
+      <label>Country 3 <select id="cmp3"></select></label>
+      <label>Country 4 <select id="cmp4"></select></label>
+      <button type="button" id="cmprun" class="primary">Compare</button>
+    </div>
+    <p id="cmperr" class="err" role="alert"></p>
+    <p class="cmpnote">Each column shows a domestic supply in that country.</p>
+    <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
+    <h4 class="cmphead">Recent changes</h4>
+    <ul id="cmplog" class="timeline"></ul>
+  </section>
+  <div id="sharebar" class="sharebar" hidden>
+    <button type="button" id="copylink" class="primary">Copy link</button>
+    <button type="button" id="copysummary" class="secondary">Copy summary</button>
+    <input id="shareurl" readonly aria-label="Link to this scenario">
+    <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
+    <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
+  </div>
   <div id="result"></div>
   <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
 </main>
 <script>
+window.VIDA_BASE_URL = "https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy";
 (function () {
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
@@ -266,6 +314,7 @@ module.exports = {
     services: { b2b: ['Describe the service and the period it covers specifically enough for the customer to support its VAT deduction.'] },
   },
 
+  changes: [{ date: '2026-09-11', summary: 'Cabinet decision: mandatory B2B e-invoicing from 1 July 2030 and domestic digital reporting from 1 July 2031. Not yet law.', type: 'P', source: null }],
   timeline: [
     { date: '1 Jan 2017', text: 'E-invoicing mandatory for suppliers under new central government contracts.' },
     { date: '18 Apr 2019', text: 'All contracting authorities must be able to receive EN 16931 e-invoices.' },
@@ -505,6 +554,7 @@ module.exports = {
     services: { b2b: ['Professionals invoicing Spanish businesses usually also show the income tax withholding (retención de IRPF), which is not part of the VAT invoice requirements.'] },
   },
 
+  changes: [{ date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
   timeline: [
     { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
     { date: '20 Apr 2026', text: 'Royal Decree 238/2026 on mandatory B2B e-invoicing in force.' },
@@ -740,6 +790,7 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 2005.', details: ['The public buyer is identified by its EAN/GLN location number.'], formats: ['OIOUBL 2.1', 'Peppol BIS Billing 3.0'], channel: 'NemHandel or Peppol' },
     national: [{ label: 'Public buyer’s EAN/GLN number', value: '5798000012345', bt: 'BT-49', basis: 'NemHandel', note: 'Routes the invoice to the right public body.', structuredOnly: true, only: ['b2g'] }],
     timeline: [{ date: '2005', text: 'B2G e-invoicing mandatory.' }, { date: '2024–2026', text: 'Digital bookkeeping requirements phased in.' }, { date: 'Nov 2028 (planned)', text: 'NemHandel BIS 4 mandatory in place of OIOUBL 2.1.' }],
+    changes: [{ date: '2026-09-29', summary: 'Order 811/2026 took effect. From 1 March 2027 bookkeeping-system providers register their customers for e-invoicing on NemHandel unless the customer opts out.', type: 'P', source: null }],
     sources: [{ title: 'Fiscal Requirements: Denmark moves forward with digital bookkeeping as OIOUBL 3.0 is cancelled', url: 'https://www.fiscal-requirements.com/news/4996-denmark-moves-forward-with-digital-bookkeeping-as-oioubl-30-is-cancelled' }, { title: 'TrueCommerce: e-invoicing in Denmark', url: 'https://www.truecommerce.com/blog/e-invoicing-in-denmark-current-requirements-and-future-changes/' }],
   }),
 
@@ -787,6 +838,7 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory, phased in between 2023 and 2025.', details: [], formats: ['EN 16931 (Greek CIUS)'], channel: 'Certified providers' },
     national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'Law 5222/2025; myDATA', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
     timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '2 Nov 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Jan 2027', text: 'End of the transition period.' }],
+    changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 moved the start of the second phase from 1 October to 2 November 2026 and set a transition period to 31 January 2027.', type: 'O', source: null }],
     sources: [{ title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' }, { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' }, { title: 'Taxheaven: decision A.1197/2026', url: 'https://www.taxheaven.gr/circulars/55463/a-1197-2026' }],
   }),
 
@@ -839,6 +891,7 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 18 March 2023.', details: ['Phased in by company size from May 2022.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
     national: [peppolRef(['b2g'])],
     timeline: [{ date: '18 Mar 2023', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '30 Jul 2026', text: 'Bill 8815 on mandatory B2B e-invoicing filed.' }],
+    changes: [{ date: '2026-07-30', summary: 'Bill 8815 on mandatory B2B e-invoicing filed in parliament. Not yet law.', type: 'O', source: null }],
     sources: [{ title: 'KPMG Luxembourg: preparing for mandatory e-invoicing', url: 'https://kpmg.com/lu/en/insights/risk-and-regulation/hitting-send-time-preparing-mandatory-e-invoicing-requirements.html' }, { title: 'EY: Luxembourg bill on mandatory e-invoicing', url: 'https://taxnews.ey.com/news/2026-1657' }],
   }),
 
@@ -864,6 +917,7 @@ module.exports = {
       { label: 'Split payment annotation, where it applies', value: 'mechanizm podzielonej płatności', bt: 'FA(3) P_18A', basis: 'Polish VAT Act', note: 'Only for Annex 15 goods and services above PLN 15,000.', only: ['b2b', 'b2g'] },
     ],
     timeline: [{ date: '1 Feb 2026', text: 'KSeF mandatory for large taxpayers.' }, { date: '1 Apr 2026', text: 'KSeF mandatory for most other taxpayers.' }, { date: '1 Jan 2027', text: 'KSeF mandatory for all remaining taxpayers.' }],
+    changes: [{ date: '2026-09-16', summary: 'The Ministry of Finance announced a deferral of penalties for KSeF errors until 31 December 2027. Not yet law.', type: 'P', source: null }],
     sources: [{ title: 'KPMG Poland: extension of the deferral of KSeF penalties until the end of 2027', url: 'https://kpmg.com/pl/en/insights/taxes/tax-alert-extension-of-the-deferral-of-penalties-for-errors-in-using-ksef-until-the-end-of-2027.html' }, { title: 'Taxually: e-invoicing deadlines 2027', url: 'https://www.taxually.com/blog/e-invoicing-deadlines-2027' }],
   }),
 
@@ -1251,6 +1305,86 @@ function assess({ state, sector, placeOfSupply, customer, description }) {
   };
 }
 
+// ---------- timeline dates and country comparison ----------
+const MONTHS = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+const pad = (n) => String(n).padStart(2, '0');
+
+// 'D Mon YYYY' -> 'YYYY-MM-DD', 'Mon YYYY' -> 'YYYY-MM', 'YYYY' -> 'YYYY'; anything else -> null.
+// A trailing (planned), (estimate) or (draft) is ignored.
+function timelineIso(text) {
+  if (typeof text !== 'string') return null;
+  const t = text.replace(/\s*\((?:planned|estimate|draft)\)\s*$/i, '').trim();
+  let m = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(t);
+  if (m && Object.hasOwn(MONTHS, m[2])) {
+    const d = Number(m[1]);
+    return d >= 1 && d <= 31 ? `${m[3]}-${pad(MONTHS[m[2]])}-${pad(d)}` : null;
+  }
+  m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(t);
+  if (m && Object.hasOwn(MONTHS, m[1])) return `${m[2]}-${pad(MONTHS[m[1]])}`;
+  m = /^(\d{4})$/.exec(t);
+  return m ? m[1] : null;
+}
+
+const isoDay = (v) => {
+  const d = v instanceof Date ? v : new Date(v === undefined ? Date.now() : v);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+};
+const fullIso = (iso) => (iso.length === 4 ? `${iso}-01-01` : iso.length === 7 ? `${iso}-01` : iso);
+const dayNumber = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
+
+function reviewFlag(lastReviewed, asOfDay) {
+  if (!lastReviewed) return 'unreviewed';
+  const age = dayNumber(asOfDay) - dayNumber(String(lastReviewed));
+  if (Number.isNaN(age)) return 'unreviewed';
+  return age > 90 ? 'old' : 'ok';
+}
+
+// Domestic supply in each chosen member state, using the current sector, customer and description.
+// Each country goes through assess() once; no rule logic is repeated here.
+function compare(sel, codes, asOf) {
+  const s = sel || {};
+  const asOfDay = isoDay(asOf);
+  const distinct = [];
+  for (const c of Array.isArray(codes) ? codes : []) {
+    const code = String(c == null ? '' : c).trim().toUpperCase().slice(0, 8);
+    if (code && !distinct.includes(code)) distinct.push(code);
+  }
+  const valid = distinct.filter((c) => getCountry(c));
+  if (valid.length < 2) return { error: 'Choose at least two member states.' };
+  if (distinct.length > 4) return { error: 'Choose at most four member states.' };
+  if (!asOfDay) return { error: 'The date to compare from is not valid.' };
+
+  const rows = distinct.map((code) => {
+    const c = getCountry(code);
+    const r = c ? assess({ state: code, sector: s.sector, placeOfSupply: code, customer: s.customer, description: s.description }) : null;
+    if (!r) return { code, name: c ? c.name : code, ok: false, status: null, headline: 'No data', formats: [], channel: null, depth: 'full', lastReviewed: null, nextDate: null, nextText: null, sourceCount: 0, flag: null };
+    let next = null;
+    for (const t of c.timeline || []) {
+      const iso = timelineIso(t.date);
+      if (!iso) continue;
+      const full = fullIso(iso);
+      if (full > asOfDay && (!next || full < next.full)) next = { full, text: t.date };
+    }
+    return {
+      code, name: c.name, ok: true, status: r.verdict.status, headline: r.verdict.headline,
+      formats: r.verdict.formats || [], channel: r.verdict.channel || null,
+      depth: c.depth === 'standard' ? 'standard' : 'full',
+      lastReviewed: r.lastReviewed || null,
+      nextDate: next ? next.full : null, nextText: next ? next.text : null,
+      sourceCount: r.sources.length,
+      flag: reviewFlag(r.lastReviewed, asOfDay),
+    };
+  });
+
+  const log = [];
+  for (const code of valid) {
+    const c = getCountry(code);
+    for (const ch of c.changes || []) log.push({ ...ch, code, country: c.name });
+  }
+  log.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return { rows, log: log.slice(0, 10) };
+}
+
 const x = (s) => String(s).replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
 
 const UNIT_CODES = { hours: 'HUR', day: 'DAY', days: 'DAY', nights: 'DAY' };
@@ -1337,10 +1471,10 @@ function meta() {
   };
 }
 
-module.exports = { assess, meta };
+module.exports = { assess, meta, compare, timelineIso };
 
 };
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess };
+window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare };
 })();
 // Shared by the server app and the static build.
 const $ = (id) => document.getElementById(id);
@@ -1350,6 +1484,16 @@ const STATUS = { mandatory: 'Mandatory', phased: 'Being phased in', planned: 'No
 const SCOPE = { vat: 'VAT Directive', en16931: 'E-invoice standard', national: 'National', vida2030: 'ViDA 2030' };
 const money = (n, cur) => `${cur} ${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+// The share bar lives in the page markup. It is parked before #result while #result is rewritten,
+// then moved back in as its first child so the rewrite never destroys it.
+let lastResult = null;
+function setResult(html, showBar) {
+  const bar = $('sharebar');
+  if (bar) { bar.hidden = true; $('result').before(bar); }
+  $('result').innerHTML = html;
+  if (bar && showBar) { $('result').prepend(bar); bar.hidden = false; }
+}
+
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
   const num = Object.fromEntries(r.requirements.map((q) => [q.key, q.n]));
@@ -1357,7 +1501,7 @@ function render(r, noScroll) {
   const national = r.requirements.filter((q) => q.scope === 'national');
   const s = r.selection;
 
-  $('result').innerHTML = `
+  setResult(`
   <section class="card verdict st-${esc(v.status)}">
     <div class="crumbs">${esc(s.state)} · ${esc(s.sector)} · supplied in ${esc(s.placeOfSupply)} · ${esc(s.customer)}</div>
     <span class="badge">${esc(STATUS[v.status])}</span>
@@ -1460,7 +1604,8 @@ function render(r, noScroll) {
     <h3>Timeline</h3>
     <ul class="timeline">${r.timeline.map((t) => `<li><span class="when">${esc(t.date)}</span><span class="who">${esc(t.scope)}</span><span>${esc(t.text)}</span></li>`).join('')}</ul>
     ${r.sources.length ? `<h3>Sources</h3><ul class="sources">${r.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
-  </section>`;
+  </section>`, true);
+  lastResult = r;
 
   // marker <-> requirement highlighting
   const focus = (n, scroll) => {
@@ -1481,6 +1626,160 @@ function render(r, noScroll) {
   if (!noScroll) $('result').scrollIntoView({ behavior: 'smooth' });
 }
 
+// ---------- shareable scenario link (pure functions, no DOM access) ----------
+function encodeSel(sel) {
+  const s = sel || {};
+  return [s.state, s.sector, s.placeOfSupply, s.customer].map((x) => String(x == null ? '' : x).toLowerCase()).join('-');
+}
+
+function decodeSel(hash, allowed) {
+  const out = {};
+  try {
+    if (typeof hash !== 'string' || hash.length > 64) return out;
+    const parts = hash.replace(/^#/, '').toLowerCase().split('-');
+    if (parts.length !== 4) return out;
+    const al = allowed || {};
+    const list = (a) => (Array.isArray(a) ? a.map((x) => String(x).toLowerCase()) : []);
+    const states = list(al.states), sectors = list(al.sectors), customers = list(al.customers);
+    if (states.includes(parts[0])) out.state = parts[0].toUpperCase();
+    if (sectors.includes(parts[1])) out.sector = parts[1];
+    if (states.includes(parts[2])) out.placeOfSupply = parts[2].toUpperCase();
+    if (customers.includes(parts[3])) out.customer = parts[3];
+  } catch (e) { return {}; }
+  return out;
+}
+
+const DISCLAIMER = 'Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.';
+
+function summaryText(r, url) {
+  const res = r || {}, s = res.selection || {}, v = res.verdict || {};
+  const lines = [];
+  lines.push([s.state, s.sector, s.placeOfSupply ? `supplied in ${s.placeOfSupply}` : '', s.customer].filter(Boolean).join(' · '));
+  if (STATUS[v.status]) lines.push(`Status: ${STATUS[v.status]}`);
+  if (v.headline) lines.push(`Headline: ${v.headline}`);
+  if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
+  if (v.channel) lines.push(`Channel: ${v.channel}`);
+  lines.push(`Last reviewed: ${res.lastReviewed || 'Initial draft, not yet source-checked'}`);
+  if (url) lines.push(`Link: ${url}`);
+  lines.push('', DISCLAIMER);
+  return lines.join('\n');
+}
+
+// ---------- share wiring, used by the static page and the login app ----------
+// opts: { allowed: {states, sectors, customers}, run(noScroll): renders the current selects }
+function initShare(opts) {
+  const fields = { state: 'state', sector: 'sector', placeOfSupply: 'pos', customer: 'customer' };
+  const keys = Object.keys(fields);
+  const current = () => ({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value });
+  const base = () => (typeof window !== 'undefined' && window.VIDA_BASE_URL) || (location.origin + location.pathname);
+  const link = () => `${base()}#${encodeSel(current())}`;
+  const status = (t) => { $('sharestatus').textContent = t; };
+  const apply = (d) => { for (const k of keys) if (d[k]) $(fields[k]).value = d[k]; };
+  const same = (d) => { const c = current(); return keys.every((k) => String(d[k]) === String(c[k])); };
+
+  const fromHash = (initial) => {
+    const d = decodeSel(location.hash, opts.allowed);
+    if (!keys.every((k) => d[k])) { apply(d); return; }
+    if (!initial && lastResult && same(d)) return;
+    apply(d);
+    opts.run(true);
+  };
+
+  // If the clipboard is refused, show the text in a box and select it so Ctrl+C copies exactly what was asked for.
+  const copy = async (text, box) => {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+      await navigator.clipboard.writeText(text);
+      status('Copied');
+    } catch (e) {
+      box.hidden = false;
+      box.select();
+      status('Press Ctrl+C to copy');
+    }
+  };
+  $('copylink').onclick = () => { $('summarybox').hidden = true; $('shareurl').value = link(); copy($('shareurl').value, $('shareurl')); };
+  $('copysummary').onclick = () => {
+    if (!lastResult) return;
+    $('summarybox').value = summaryText(lastResult, $('shareurl').value || link());
+    copy($('summarybox').value, $('summarybox'));
+  };
+  window.addEventListener('hashchange', () => fromHash(false));
+
+  return {
+    // Call once, after the selects are filled.
+    start() { fromHash(true); },
+    // Call after every successful render.
+    after() {
+      const h = encodeSel(current());
+      $('shareurl').value = link();
+      status(''); $('summarybox').hidden = true;
+      try { if (location.hash !== `#${h}`) location.hash = h; } catch (e) { /* hash not settable here */ }
+    },
+  };
+}
+
+// ---------- compare member states ----------
+const FLAG = { old: 'Review older than 90 days', unreviewed: 'Initial draft, not yet source-checked' };
+const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
+let openFullResult = () => {};
+
+function renderCompare(result) {
+  const res = result || {};
+  $('cmperr').textContent = res.error ? String(res.error) : '';
+  if (res.error || !Array.isArray(res.rows)) { $('cmptable').innerHTML = ''; $('cmplog').innerHTML = ''; return; }
+  const rows = res.rows;
+  const none = '<span class="pm">No data</span>';
+  const cell = (fn) => rows.map((r) => `<td>${r.ok ? fn(r) : none}</td>`).join('');
+  const line = (label, fn) => `<tr><th scope="row">${esc(label)}</th>${cell(fn)}</tr>`;
+  const sectorName = $('sector').selectedOptions[0] ? $('sector').selectedOptions[0].textContent : '';
+  const customerName = $('customer').selectedOptions[0] ? $('customer').selectedOptions[0].textContent : '';
+  $('cmptable').innerHTML = `
+    <caption>${esc([sectorName, customerName].filter(Boolean).join(' · '))}</caption>
+    <thead><tr><td></td>${rows.map((r) => `<th scope="col"><div class="cn">${esc(r.name)}</div><button type="button" class="link" data-open="${esc(r.code)}">Open full result</button></th>`).join('')}</tr></thead>
+    <tbody>
+      ${line('Status', (r) => `<span class="badge st-${esc(r.status)}">${esc(STATUS[r.status] || 'No data')}</span>`)}
+      ${line('Headline', (r) => esc(r.headline))}
+      ${line('Format', (r) => (r.formats.length ? r.formats.map(esc).join('<br>') : 'None'))}
+      ${line('Channel', (r) => esc(r.channel || 'None'))}
+      ${line('Next milestone', (r) => esc(r.nextText || 'No later dated step'))}
+      ${line('Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile'))}
+      ${line('Last reviewed', (r) => `${r.lastReviewed ? esc(r.lastReviewed) : ''}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`)}
+      ${line('Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`))}
+    </tbody>`;
+  document.querySelectorAll('#cmptable [data-open]').forEach((b) => { b.onclick = () => openFullResult(b.dataset.open); });
+  const log = res.log || [];
+  $('cmplog').innerHTML = log.length
+    ? log.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    : '<li>No dated changes recorded for these countries.</li>';
+}
+
+// opts: { countries: [{code, name}], compare(sel, codes) -> result or promise, open(code) }
+function initCompare(opts) {
+  const ids = ['cmp1', 'cmp2', 'cmp3', 'cmp4'];
+  const all = opts.countries.map((c) => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('');
+  ids.forEach((id, i) => { $(id).innerHTML = (i >= 2 ? '<option value="">None</option>' : '') + all; });
+  $('cmp3').value = ''; $('cmp4').value = '';
+  openFullResult = (code) => opts.open(code);
+  $('comparebtn').setAttribute('aria-expanded', 'false');
+  $('comparebtn').onclick = () => {
+    const open = $('compare').hidden;
+    $('compare').hidden = !open;
+    $('comparebtn').setAttribute('aria-expanded', String(open));
+    if (open) {
+      $('cmp1').value = $('state').value;
+      if ($('cmp2').value === $('cmp1').value) $('cmp2').value = [...$('cmp2').options].find((o) => o.value && o.value !== $('cmp1').value).value;
+    }
+  };
+  $('cmprun').onclick = async () => {
+    const codes = [...new Set(ids.map((id) => $(id).value).filter(Boolean))];
+    if (codes.length < 2) return renderCompare({ error: 'Choose at least two different member states.' });
+    try {
+      renderCompare(await opts.compare({ state: $('state').value, sector: $('sector').value, customer: $('customer').value, description: $('product').value }, codes));
+    } catch (e) { renderCompare({ error: e.message || 'Something went wrong.' }); }
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText };
 
 (function () {
   var g = window.guide;
@@ -1492,8 +1791,24 @@ function render(r, noScroll) {
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
   $('state').onchange = function () { $('pos').value = $('state').value; };
   $('sector').onchange = function () { $('customer').value = g.meta.sectors.find(function (s) { return s.id === $('sector').value; }).defaultCustomer; };
-  function show(noScroll) { render(g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }), noScroll); }
+  var share;
+  function show(noScroll) {
+    var r = g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });
+    if (!r) return;
+    render(r, noScroll);
+    share.after();
+  }
   $('selector').onsubmit = function (e) { e.preventDefault(); show(false); };
-  show(true);
+  share = initShare({
+    allowed: { states: g.countries.map(function (c) { return c.code; }), sectors: g.meta.sectors.map(function (s) { return s.id; }), customers: g.meta.customerTypes.map(function (t) { return t.id; }) },
+    run: show,
+  });
+  initCompare({
+    countries: g.countries,
+    compare: function (sel, codes) { return g.compare(sel, codes); },
+    open: function (code) { $('state').value = code; $('pos').value = code; show(false); }
+  });
+  // No hash: show the default selection. A partial or invalid hash fills what is valid and shows nothing.
+  if (!location.hash || location.hash === '#') show(true); else share.start();
 })();
 </script>

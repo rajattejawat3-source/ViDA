@@ -6,6 +6,16 @@ const STATUS = { mandatory: 'Mandatory', phased: 'Being phased in', planned: 'No
 const SCOPE = { vat: 'VAT Directive', en16931: 'E-invoice standard', national: 'National', vida2030: 'ViDA 2030' };
 const money = (n, cur) => `${cur} ${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+// The share bar lives in the page markup. It is parked before #result while #result is rewritten,
+// then moved back in as its first child so the rewrite never destroys it.
+let lastResult = null;
+function setResult(html, showBar) {
+  const bar = $('sharebar');
+  if (bar) { bar.hidden = true; $('result').before(bar); }
+  $('result').innerHTML = html;
+  if (bar && showBar) { $('result').prepend(bar); bar.hidden = false; }
+}
+
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
   const num = Object.fromEntries(r.requirements.map((q) => [q.key, q.n]));
@@ -13,7 +23,7 @@ function render(r, noScroll) {
   const national = r.requirements.filter((q) => q.scope === 'national');
   const s = r.selection;
 
-  $('result').innerHTML = `
+  setResult(`
   <section class="card verdict st-${esc(v.status)}">
     <div class="crumbs">${esc(s.state)} · ${esc(s.sector)} · supplied in ${esc(s.placeOfSupply)} · ${esc(s.customer)}</div>
     <span class="badge">${esc(STATUS[v.status])}</span>
@@ -116,7 +126,8 @@ function render(r, noScroll) {
     <h3>Timeline</h3>
     <ul class="timeline">${r.timeline.map((t) => `<li><span class="when">${esc(t.date)}</span><span class="who">${esc(t.scope)}</span><span>${esc(t.text)}</span></li>`).join('')}</ul>
     ${r.sources.length ? `<h3>Sources</h3><ul class="sources">${r.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
-  </section>`;
+  </section>`, true);
+  lastResult = r;
 
   // marker <-> requirement highlighting
   const focus = (n, scroll) => {
@@ -137,3 +148,157 @@ function render(r, noScroll) {
   if (!noScroll) $('result').scrollIntoView({ behavior: 'smooth' });
 }
 
+// ---------- shareable scenario link (pure functions, no DOM access) ----------
+function encodeSel(sel) {
+  const s = sel || {};
+  return [s.state, s.sector, s.placeOfSupply, s.customer].map((x) => String(x == null ? '' : x).toLowerCase()).join('-');
+}
+
+function decodeSel(hash, allowed) {
+  const out = {};
+  try {
+    if (typeof hash !== 'string' || hash.length > 64) return out;
+    const parts = hash.replace(/^#/, '').toLowerCase().split('-');
+    if (parts.length !== 4) return out;
+    const al = allowed || {};
+    const list = (a) => (Array.isArray(a) ? a.map((x) => String(x).toLowerCase()) : []);
+    const states = list(al.states), sectors = list(al.sectors), customers = list(al.customers);
+    if (states.includes(parts[0])) out.state = parts[0].toUpperCase();
+    if (sectors.includes(parts[1])) out.sector = parts[1];
+    if (states.includes(parts[2])) out.placeOfSupply = parts[2].toUpperCase();
+    if (customers.includes(parts[3])) out.customer = parts[3];
+  } catch (e) { return {}; }
+  return out;
+}
+
+const DISCLAIMER = 'Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.';
+
+function summaryText(r, url) {
+  const res = r || {}, s = res.selection || {}, v = res.verdict || {};
+  const lines = [];
+  lines.push([s.state, s.sector, s.placeOfSupply ? `supplied in ${s.placeOfSupply}` : '', s.customer].filter(Boolean).join(' · '));
+  if (STATUS[v.status]) lines.push(`Status: ${STATUS[v.status]}`);
+  if (v.headline) lines.push(`Headline: ${v.headline}`);
+  if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
+  if (v.channel) lines.push(`Channel: ${v.channel}`);
+  lines.push(`Last reviewed: ${res.lastReviewed || 'Initial draft, not yet source-checked'}`);
+  if (url) lines.push(`Link: ${url}`);
+  lines.push('', DISCLAIMER);
+  return lines.join('\n');
+}
+
+// ---------- share wiring, used by the static page and the login app ----------
+// opts: { allowed: {states, sectors, customers}, run(noScroll): renders the current selects }
+function initShare(opts) {
+  const fields = { state: 'state', sector: 'sector', placeOfSupply: 'pos', customer: 'customer' };
+  const keys = Object.keys(fields);
+  const current = () => ({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value });
+  const base = () => (typeof window !== 'undefined' && window.VIDA_BASE_URL) || (location.origin + location.pathname);
+  const link = () => `${base()}#${encodeSel(current())}`;
+  const status = (t) => { $('sharestatus').textContent = t; };
+  const apply = (d) => { for (const k of keys) if (d[k]) $(fields[k]).value = d[k]; };
+  const same = (d) => { const c = current(); return keys.every((k) => String(d[k]) === String(c[k])); };
+
+  const fromHash = (initial) => {
+    const d = decodeSel(location.hash, opts.allowed);
+    if (!keys.every((k) => d[k])) { apply(d); return; }
+    if (!initial && lastResult && same(d)) return;
+    apply(d);
+    opts.run(true);
+  };
+
+  // If the clipboard is refused, show the text in a box and select it so Ctrl+C copies exactly what was asked for.
+  const copy = async (text, box) => {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+      await navigator.clipboard.writeText(text);
+      status('Copied');
+    } catch (e) {
+      box.hidden = false;
+      box.select();
+      status('Press Ctrl+C to copy');
+    }
+  };
+  $('copylink').onclick = () => { $('summarybox').hidden = true; $('shareurl').value = link(); copy($('shareurl').value, $('shareurl')); };
+  $('copysummary').onclick = () => {
+    if (!lastResult) return;
+    $('summarybox').value = summaryText(lastResult, $('shareurl').value || link());
+    copy($('summarybox').value, $('summarybox'));
+  };
+  window.addEventListener('hashchange', () => fromHash(false));
+
+  return {
+    // Call once, after the selects are filled.
+    start() { fromHash(true); },
+    // Call after every successful render.
+    after() {
+      const h = encodeSel(current());
+      $('shareurl').value = link();
+      status(''); $('summarybox').hidden = true;
+      try { if (location.hash !== `#${h}`) location.hash = h; } catch (e) { /* hash not settable here */ }
+    },
+  };
+}
+
+// ---------- compare member states ----------
+const FLAG = { old: 'Review older than 90 days', unreviewed: 'Initial draft, not yet source-checked' };
+const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
+let openFullResult = () => {};
+
+function renderCompare(result) {
+  const res = result || {};
+  $('cmperr').textContent = res.error ? String(res.error) : '';
+  if (res.error || !Array.isArray(res.rows)) { $('cmptable').innerHTML = ''; $('cmplog').innerHTML = ''; return; }
+  const rows = res.rows;
+  const none = '<span class="pm">No data</span>';
+  const cell = (fn) => rows.map((r) => `<td>${r.ok ? fn(r) : none}</td>`).join('');
+  const line = (label, fn) => `<tr><th scope="row">${esc(label)}</th>${cell(fn)}</tr>`;
+  const sectorName = $('sector').selectedOptions[0] ? $('sector').selectedOptions[0].textContent : '';
+  const customerName = $('customer').selectedOptions[0] ? $('customer').selectedOptions[0].textContent : '';
+  $('cmptable').innerHTML = `
+    <caption>${esc([sectorName, customerName].filter(Boolean).join(' · '))}</caption>
+    <thead><tr><td></td>${rows.map((r) => `<th scope="col"><div class="cn">${esc(r.name)}</div><button type="button" class="link" data-open="${esc(r.code)}">Open full result</button></th>`).join('')}</tr></thead>
+    <tbody>
+      ${line('Status', (r) => `<span class="badge st-${esc(r.status)}">${esc(STATUS[r.status] || 'No data')}</span>`)}
+      ${line('Headline', (r) => esc(r.headline))}
+      ${line('Format', (r) => (r.formats.length ? r.formats.map(esc).join('<br>') : 'None'))}
+      ${line('Channel', (r) => esc(r.channel || 'None'))}
+      ${line('Next milestone', (r) => esc(r.nextText || 'No later dated step'))}
+      ${line('Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile'))}
+      ${line('Last reviewed', (r) => `${r.lastReviewed ? esc(r.lastReviewed) : ''}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`)}
+      ${line('Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`))}
+    </tbody>`;
+  document.querySelectorAll('#cmptable [data-open]').forEach((b) => { b.onclick = () => openFullResult(b.dataset.open); });
+  const log = res.log || [];
+  $('cmplog').innerHTML = log.length
+    ? log.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    : '<li>No dated changes recorded for these countries.</li>';
+}
+
+// opts: { countries: [{code, name}], compare(sel, codes) -> result or promise, open(code) }
+function initCompare(opts) {
+  const ids = ['cmp1', 'cmp2', 'cmp3', 'cmp4'];
+  const all = opts.countries.map((c) => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('');
+  ids.forEach((id, i) => { $(id).innerHTML = (i >= 2 ? '<option value="">None</option>' : '') + all; });
+  $('cmp3').value = ''; $('cmp4').value = '';
+  openFullResult = (code) => opts.open(code);
+  $('comparebtn').setAttribute('aria-expanded', 'false');
+  $('comparebtn').onclick = () => {
+    const open = $('compare').hidden;
+    $('compare').hidden = !open;
+    $('comparebtn').setAttribute('aria-expanded', String(open));
+    if (open) {
+      $('cmp1').value = $('state').value;
+      if ($('cmp2').value === $('cmp1').value) $('cmp2').value = [...$('cmp2').options].find((o) => o.value && o.value !== $('cmp1').value).value;
+    }
+  };
+  $('cmprun').onclick = async () => {
+    const codes = [...new Set(ids.map((id) => $(id).value).filter(Boolean))];
+    if (codes.length < 2) return renderCompare({ error: 'Choose at least two different member states.' });
+    try {
+      renderCompare(await opts.compare({ state: $('state').value, sector: $('sector').value, customer: $('customer').value, description: $('product').value }, codes));
+    } catch (e) { renderCompare({ error: e.message || 'Something went wrong.' }); }
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText };

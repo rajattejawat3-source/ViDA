@@ -53,6 +53,29 @@
       </div>
       <table class="invitelist"><thead><tr><th>Email</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody id="invitebody"></tbody></table>
     </section>
+    <div class="cmpbar"><button type="button" id="comparebtn" class="secondary" aria-controls="compare">Compare countries</button></div>
+    <section id="compare" class="card" hidden>
+      <h3>Compare member states</h3>
+      <div class="cmpsel">
+        <label>Country 1 <select id="cmp1"></select></label>
+        <label>Country 2 <select id="cmp2"></select></label>
+        <label>Country 3 <select id="cmp3"></select></label>
+        <label>Country 4 <select id="cmp4"></select></label>
+        <button type="button" id="cmprun" class="primary">Compare</button>
+      </div>
+      <p id="cmperr" class="err" role="alert"></p>
+      <p class="cmpnote">Each column shows a domestic supply in that country.</p>
+      <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
+      <h4 class="cmphead">Recent changes</h4>
+      <ul id="cmplog" class="timeline"></ul>
+    </section>
+    <div id="sharebar" class="sharebar" hidden>
+      <button type="button" id="copylink" class="primary">Copy link</button>
+      <button type="button" id="copysummary" class="secondary">Copy summary</button>
+      <input id="shareurl" readonly aria-label="Link to this scenario">
+      <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
+      <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
+    </div>
     <div id="result"></div>
     <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
   </main>

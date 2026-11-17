@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { assess, meta } = require('../src/engine');
+const { assess, meta, compare, timelineIso } = require('../src/engine');
 const { listCountries, getCountry } = require('../src/countries');
 const { classify, MAX_INPUT } = require('../src/products');
 const fs = require('node:fs');
@@ -316,4 +316,153 @@ test('content that is not cleared does not appear in src/ or public/', () => {
     const text = fs.readFileSync(file, 'utf8');
     for (const b of banned) assert.ok(!text.includes(b), `${b} in ${file}`);
   }
+});
+
+// ---------- shareable scenario link ----------
+const { encodeSel, decodeSel, summaryText } = require('../public/render.js');
+const ALLOWED = { states: STATES, sectors: SECTORS, customers: CUSTOMERS };
+
+test('encodeSel and decodeSel round trip', () => {
+  for (const state of ['NL', 'DE', 'ES', 'IT']) {
+    const sel = { state, sector: 'wholesale', placeOfSupply: state === 'DE' ? 'NL' : 'DE', customer: 'b2b' };
+    const hash = encodeSel(sel);
+    assert.match(hash, /^[a-z0-9-]+$/);
+    assert.strictEqual(hash, `${state.toLowerCase()}-wholesale-${sel.placeOfSupply.toLowerCase()}-b2b`);
+    assert.deepStrictEqual(decodeSel(hash, ALLOWED), sel);
+    assert.deepStrictEqual(decodeSel(`#${hash}`, ALLOWED), sel);
+  }
+});
+
+test('decodeSel drops invalid fields and handles odd input', () => {
+  assert.deepStrictEqual(decodeSel('xx-wholesale-nl-b2b', ALLOWED), { sector: 'wholesale', placeOfSupply: 'NL', customer: 'b2b' });
+  assert.deepStrictEqual(decodeSel('de-foo-nl-b2b', ALLOWED), { state: 'DE', placeOfSupply: 'NL', customer: 'b2b' });
+  assert.deepStrictEqual(decodeSel('de-wholesale-nl', ALLOWED), {});
+  assert.deepStrictEqual(decodeSel('de-wholesale-nl-b2b-x', ALLOWED), {});
+  assert.deepStrictEqual(decodeSel('xx-foo', ALLOWED), {});
+  assert.deepStrictEqual(decodeSel('DE-WHOLESALE-NL-B2B', ALLOWED), { state: 'DE', sector: 'wholesale', placeOfSupply: 'NL', customer: 'b2b' });
+  for (const bad of ['a'.repeat(10000), '-'.repeat(10000), null, undefined, 42, {}, [], '%00-é-☃-\n', '__proto__-constructor-toString-b2b']) {
+    assert.doesNotThrow(() => decodeSel(bad, ALLOWED));
+    assert.doesNotThrow(() => decodeSel(bad));
+  }
+  assert.deepStrictEqual(decodeSel(null, ALLOWED), {});
+});
+
+test('summaryText has the review date, disclaimer and no "undefined"', () => {
+  const r = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' });
+  const t = summaryText(r, 'https://example.org/#nl-retail-nl-b2c');
+  assert.ok(t.includes(r.lastReviewed));
+  assert.ok(t.includes('Working guidance for VAT professionals, not legal advice.'));
+  assert.ok(t.includes('https://example.org/#nl-retail-nl-b2c'));
+  assert.ok(!t.includes('undefined'));
+  const draft = { ...r, lastReviewed: null };
+  const t2 = summaryText(draft);
+  assert.ok(t2.includes('Initial draft'));
+  assert.ok(!t2.includes('undefined'));
+  assert.ok(!summaryText({}, null).includes('undefined'));
+  assert.doesNotThrow(() => summaryText(null));
+});
+
+test('the built page has the share bar and the compare table', () => {
+  require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-static.js')], { stdio: 'ignore' });
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  assert.ok(html.includes('id="sharebar"'));
+  assert.ok(html.includes('id="cmptable"'));
+});
+
+// ---------- compare member states ----------
+const SEL = { sector: 'wholesale', customer: 'b2b', description: '' };
+
+test('compare: NL and DE rows match assess() for a domestic supply', () => {
+  const r = compare(SEL, ['NL', 'DE'], '2026-11-17');
+  assert.strictEqual(r.rows.length, 2);
+  for (const row of r.rows) {
+    const a = assess({ state: row.code, sector: 'wholesale', placeOfSupply: row.code, customer: 'b2b' });
+    assert.strictEqual(row.ok, true);
+    assert.strictEqual(row.status, a.verdict.status);
+    assert.strictEqual(row.headline, a.verdict.headline);
+    assert.deepStrictEqual(row.formats, a.verdict.formats);
+    assert.strictEqual(row.sourceCount, a.sources.length);
+  }
+});
+
+test('compare: duplicates are removed and one code is an error', () => {
+  assert.strictEqual(compare(SEL, ['NL', 'DE', 'nl', 'DE'], '2026-11-17').rows.length, 2);
+  assert.deepStrictEqual(compare(SEL, ['NL'], '2026-11-17'), { error: 'Choose at least two member states.' });
+  assert.deepStrictEqual(compare(SEL, ['NL', 'NL'], '2026-11-17'), { error: 'Choose at least two member states.' });
+  assert.deepStrictEqual(compare(SEL, 'NL', '2026-11-17'), { error: 'Choose at least two member states.' });
+  const bad = compare(SEL, ['NL', 'DE', 'ZZ'], '2026-11-17');
+  assert.strictEqual(bad.rows[2].ok, false);
+  assert.strictEqual(bad.rows[2].headline, 'No data');
+  assert.strictEqual(compare({ ...SEL, sector: 'nope' }, ['NL', 'DE']).rows.every((x) => !x.ok), true);
+});
+
+test('compare: next date comes from the earliest later timeline entry', () => {
+  const r = compare(SEL, ['NL', 'ES', 'DE'], '2026-11-17');
+  const nl = r.rows[0], es = r.rows[1];
+  assert.strictEqual(nl.nextDate, '2030-07-01');
+  assert.strictEqual(nl.nextText, '1 Jul 2030 (planned)');
+  // Spain also lists VERI*FACTU dates on 1 Jan 2027 and 1 Jul 2027, which are earlier than 6 Oct 2027.
+  assert.strictEqual(es.nextDate, '2027-01-01');
+  assert.strictEqual(compare(SEL, ['NL', 'ES'], '2027-07-02').rows[1].nextDate, '2027-10-06');
+  assert.strictEqual(compare(SEL, ['NL', 'ES'], '2027-07-02').rows[1].nextText, '6 Oct 2027');
+  assert.strictEqual(compare(SEL, ['NL', 'ES'], '2040-01-01').rows[0].nextDate, null);
+});
+
+test('timelineIso', () => {
+  assert.strictEqual(timelineIso('1 Jan 2027'), '2027-01-01');
+  assert.strictEqual(timelineIso('Nov 2028 (planned)'), '2028-11');
+  assert.strictEqual(timelineIso('2030'), '2030');
+  assert.strictEqual(timelineIso('1 Jan 2028 (draft)'), '2028-01-01');
+  assert.strictEqual(timelineIso('Autumn 2026'), null);
+  assert.strictEqual(timelineIso('Mid 2027'), null);
+  assert.strictEqual(timelineIso('2023–2025'), null);
+  assert.strictEqual(timelineIso('About Oct 2027 (estimate)'), null);
+  assert.strictEqual(timelineIso(undefined), null);
+});
+
+test('compare: review flag', () => {
+  const p = require('../src/nl');
+  const keep = p.lastReviewed;
+  try {
+    p.lastReviewed = null;
+    assert.strictEqual(compare(SEL, ['NL', 'DE'], '2026-11-17').rows[0].flag, 'unreviewed');
+    p.lastReviewed = '2026-08-18'; // 91 days before
+    assert.strictEqual(compare(SEL, ['NL', 'DE'], '2026-11-17').rows[0].flag, 'old');
+    p.lastReviewed = '2026-11-07'; // 10 days before
+    assert.strictEqual(compare(SEL, ['NL', 'DE'], '2026-11-17').rows[0].flag, 'ok');
+    p.lastReviewed = '2026-08-19'; // exactly 90 days
+    assert.strictEqual(compare(SEL, ['NL', 'DE'], '2026-11-17').rows[0].flag, 'ok');
+  } finally { p.lastReviewed = keep; }
+});
+
+test('compare: change log is newest first and capped at 10', () => {
+  const r = compare(SEL, ['NL', 'ES', 'GR', 'DK', 'LU'], undefined);
+  assert.strictEqual(r.error, 'Choose at most four member states.');
+  const four = compare(SEL, ['NL', 'ES', 'GR', 'DK'], '2026-11-17');
+  assert.deepStrictEqual(four.log.map((c) => c.date), ['2026-10-05', '2026-09-30', '2026-09-29', '2026-09-11']);
+  assert.deepStrictEqual(four.log.map((c) => c.country), ['Spain', 'Greece', 'Denmark', 'Netherlands']);
+  const p = require('../src/nl');
+  const keep = p.changes;
+  try {
+    p.changes = Array.from({ length: 12 }, (_, i) => ({ date: `2026-01-${String(i + 1).padStart(2, '0')}`, summary: `x${i}`, type: 'P', source: null }));
+    const capped = compare(SEL, ['NL', 'DE'], '2026-11-17').log;
+    assert.strictEqual(capped.length, 10);
+    assert.strictEqual(capped[0].date, '2026-01-12');
+    assert.ok(capped.every((c, i) => i === 0 || capped[i - 1].date >= c.date));
+  } finally { p.changes = keep; }
+});
+
+test('compare: every pair of member states runs without error', () => {
+  for (let i = 0; i < STATES.length; i++) {
+    for (let j = i + 1; j < STATES.length; j++) {
+      const r = compare({ sector: 'airlines', customer: 'b2c', description: 'hotel stay' }, [STATES[i], STATES[j]], '2026-11-17');
+      assert.strictEqual(r.rows.length, 2);
+      assert.ok(r.rows.every((x) => x.ok));
+    }
+  }
+});
+
+test('changes entries are exactly the six specified', () => {
+  const have = STATES.flatMap((c) => (getCountry(c).changes || []).map((x) => `${c}:${x.date}:${x.type}:${x.source}`)).sort();
+  assert.deepStrictEqual(have, ['DK:2026-09-29:P:null', 'ES:2026-10-05:O:null', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:P:null', 'PL:2026-09-16:P:null']);
 });

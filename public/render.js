@@ -27,6 +27,17 @@ function render(r, noScroll) {
     ${r.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
   </section>
 
+  ${r.product && r.product.input ? `<section class="card products">
+    <h3>Product treatment</h3>
+    <p class="pm">Description entered: ${esc(r.product.input)}</p>
+    ${r.product.matches.length ? `<ul>${r.product.matches.map((m) => `<li>
+      <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}</span>
+      ${m.basis ? `<div class="pm">${esc(m.basis)}</div>` : ''}
+      ${m.note ? `<div class="pm">${esc(m.note)}</div>` : ''}
+      ${m.source ? `<div class="pm"><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc(m.source.title)}</a></div>` : ''}
+    </li>`).join('')}</ul>` : `<p>${esc(r.product.message)}</p>`}
+  </section>` : ''}
+
   <div class="tabs" role="tablist">
     <button role="tab" class="tab on" data-tab="visual">Sample invoice</button>
     ${r.xml ? `<button role="tab" class="tab" data-tab="xml">${r.nativeFormat ? 'EN 16931 view (UBL)' : 'Structured file (UBL)'}</button>` : ''}

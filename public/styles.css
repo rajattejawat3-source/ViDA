@@ -41,6 +41,14 @@ button { font: inherit; cursor: pointer; }
 .selector { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
 @media (max-width: 860px) { .selector { grid-template-columns: 1fr 1fr; } .selector .primary { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .selector { grid-template-columns: 1fr; } }
+.selector .wide { grid-column: 1 / -1; }
+.selector .wide ~ .primary { grid-column: 1 / -1; justify-self: start; }
+.products ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.products li { padding: 10px 0; border-top: 1px solid var(--line); }
+.products li:first-child { border-top: 0; }
+.products .pn { font-weight: 600; }
+.products .pr { color: var(--brand); font-weight: 600; margin-left: 6px; }
+.products .pm { color: var(--muted); font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
 
 .verdict { border-left: 5px solid var(--grey); }
 .verdict.st-mandatory { border-left-color: var(--ok); } .verdict.st-phased { border-left-color: var(--warn); } .verdict.st-planned { border-left-color: var(--info); }

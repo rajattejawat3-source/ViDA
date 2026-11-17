@@ -52,6 +52,14 @@ button { font: inherit; cursor: pointer; }
 .selector { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
 @media (max-width: 860px) { .selector { grid-template-columns: 1fr 1fr; } .selector .primary { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .selector { grid-template-columns: 1fr; } }
+.selector .wide { grid-column: 1 / -1; }
+.selector .wide ~ .primary { grid-column: 1 / -1; justify-self: start; }
+.products ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.products li { padding: 10px 0; border-top: 1px solid var(--line); }
+.products li:first-child { border-top: 0; }
+.products .pn { font-weight: 600; }
+.products .pr { color: var(--brand); font-weight: 600; margin-left: 6px; }
+.products .pm { color: var(--muted); font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
 
 .verdict { border-left: 5px solid var(--grey); }
 .verdict.st-mandatory { border-left-color: var(--ok); } .verdict.st-phased { border-left-color: var(--warn); } .verdict.st-planned { border-left-color: var(--info); }
@@ -154,6 +162,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
     <label>Business sector <select id="sector"></select></label>
     <label>Place of supply <select id="pos"></select></label>
     <label>Customer <select id="customer"></select></label>
+    <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
     <button type="submit" class="primary">Show requirements</button>
   </form>
   <div id="result"></div>
@@ -238,7 +247,11 @@ module.exports = {
     { title: 'E-invoice or PDF', text: 'Under current Dutch law any electronic format counts if the buyer accepts it. From 2030 only a structured EN 16931 file will count as an e-invoice.' },
   ],
 
+  // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
+  airline: { domesticRate: 21, domesticBasis: 'Domestic passenger air transport: 21%', international: 'VAT at 0% applies to passenger transport by air when the place of departure or the destination is outside the Netherlands.' },
+
   sectorNotes: {
+    airlines: { all: ['Domestic passenger air transport is taxed at 21%.', 'VAT at 0% applies to passenger transport by air when the place of departure or the destination is outside the Netherlands.'] },
     retail: {
       b2c: ['Shops selling to consumers normally issue a till receipt. If a consumer asks for an invoice you may give one, and up to €100 a simplified invoice is enough.'],
       b2b: ['A business customer buying in a shop is entitled to a full invoice. Up to €100 including VAT a simplified invoice or receipt is sufficient for them.'],
@@ -357,7 +370,11 @@ module.exports = {
     { title: 'E-invoice or PDF', text: 'Only a structured EN 16931 file is an e-invoice. A ZUGFeRD file counts because of its embedded XML, which prevails over the PDF image.' },
   ],
 
+  // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
+  airline: { domesticRate: null, domesticBasis: null, international: 'Special rules apply to international air passenger transport.' },
+
   sectorNotes: {
+    airlines: { all: ['Special rules apply to international air passenger transport.'] },
     retail: {
       b2c: ['Shops with an electronic till must hand every customer a receipt (Belegausgabepflicht). No invoice is needed.'],
       b2b: ['Purchases up to €250 including VAT can be documented with a small-value invoice or receipt, which is outside the e-invoicing mandate. Above €250 a business customer is entitled to a full invoice, and from 2027 or 2028 that must be an e-invoice.'],
@@ -469,7 +486,11 @@ module.exports = {
     { title: 'Retention', text: 'Keep invoices for 4 years for tax purposes; the Commercial Code requires 6 years for accounting records.' },
   ],
 
+  // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
+  airline: { domesticRate: 10, domesticBasis: 'Domestic passenger transport: 10%', international: 'Passenger transport by air from or to an airport outside the VAT territory is exempt, including connecting flights on a single ticket.' },
+
   sectorNotes: {
+    airlines: { all: ['Domestic passenger transport is taxed at 10%.', 'Passenger transport by air from or to an airport outside the VAT territory is exempt, including connecting flights on a single ticket.'] },
     retail: {
       b2c: ['Retail sales to consumers are documented with a simplified invoice (ticket), allowed up to €3,000 including VAT. Many small retailers are under the equivalence surcharge scheme and do not charge VAT in the usual way.'],
       b2b: ['A business customer who wants to deduct the VAT needs either a full invoice or a “qualified” simplified invoice showing its NIF and address and the VAT amount separately.'],
@@ -597,7 +618,11 @@ module.exports = {
     { title: 'Retention', text: 'Keep invoices for 10 years. E-invoices must be kept in compliant digital preservation; the tax agency offers a free service.' },
   ],
 
+  // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
+  airline: { domesticRate: 10, domesticBasis: 'Table A Part III no. 127-novies', international: 'The Italian part of an international flight is not taxable (art. 9 DPR 633/1972).' },
+
   sectorNotes: {
+    airlines: { all: ['Passenger transport is taxed at 10% (Table A Part III no. 127-novies).', 'The Italian part of an international flight is not taxable (art. 9 DPR 633/1972).'] },
     retail: {
       b2c: ['Shops normally issue a till document from a telematic cash register and send the daily takings to the tax agency. The sample shows the e-invoice a shop must issue when a consumer asks for an invoice.'],
       b2b: ['A business customer who asks for an invoice at the time of purchase must receive an e-invoice through SdI, whatever the amount.'],
@@ -830,7 +855,7 @@ module.exports = {
   PL: std({
     vatIdExample: 'PL1234567890', currency: 'PLN', suffix: 'Sp. z o.o.', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to PLN 450 (or €100) including VAT.',
-    b2b: { status: 'mandatory', headline: 'Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.', details: ['The invoice is issued when KSeF accepts it and assigns its number.', 'Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses without a fixed establishment in Poland are excluded.', 'An invoice shared outside KSeF must carry the KSeF QR code.', 'The Ministry of Finance has proposed deferring penalties for KSeF errors until the end of 2027; the obligation itself is unchanged.'], formats: ['FA(3) structured invoice'], channel: 'KSeF (National e-Invoicing System)' },
+    b2b: { status: 'mandatory', headline: 'Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.', details: ['The invoice is issued when KSeF accepts it and assigns its number.', 'Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses without a fixed establishment in Poland are excluded.', 'An invoice shared outside KSeF must carry the KSeF QR code.', 'The Ministry of Finance has proposed deferring penalties for KSeF errors until the end of 2027; the obligation itself is unchanged.', 'From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Large taxpayers (2024 sales above PLN 200 million including VAT) issue from 1 February 2026, other taxpayers from 1 April 2026, and taxpayers with monthly invoiced sales of PLN 10,000 gross or less from 1 January 2027.', 'Invoices from cash registers are allowed until the end of 2026 and not from 2027.'], formats: ['FA(3) structured invoice'], channel: 'KSeF (National e-Invoicing System)' },
     b2c: { status: 'voluntary', headline: 'Sales to consumers are outside the KSeF mandate; using KSeF for them is optional.', details: ['Retail sales are recorded on a fiscal cash register; an invoice is issued on request.'], formats: ['FA(3) (optional)'], channel: 'KSeF (optional)' },
     b2g: { status: 'mandatory', headline: 'Invoices to public bodies follow the KSeF mandate.', details: [], formats: ['FA(3) structured invoice'], channel: 'KSeF' },
     nativeFormat: 'Poland does not use this syntax. The legal invoice is an FA(3) XML file in KSeF, which carries the same information under different element names.',
@@ -946,10 +971,98 @@ const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code
 module.exports = { getCountry, listCountries, isLive, VIDA_TIMELINE };
 
 };
+M["products"] = function (module, exports, require) {
+// Product description lookup. Plain data plus one function: edit the tables, no code changes needed.
+// Only cells that have been source-checked appear in CELLS. Every other state shows "not yet source-checked".
+// IMPORTANT: content is a working draft for professional review, not legal advice.
+
+const MAX_INPUT = 200;
+const REDUCED = 'Reduced rate category (Annex III, Art. 98 VAT Directive)';
+const STANDARD = 'No reduced rate applies; standard rate';
+
+// Official source links. A link is added here only after the URL has been checked and returns HTTP 200.
+const SOURCES = {};
+
+// Single words match on word boundaries; phrases (with a space) match as substrings.
+const CATEGORIES = [
+  { id: 'food', name: 'Food and non-alcoholic drinks', keywords: ['food', 'bread', 'milk', 'vegetables', 'fruit', 'groceries', 'non-alcoholic drink', 'juice'] },
+  { id: 'restaurant', name: 'Restaurant meals', keywords: ['restaurant', 'meal', 'lunch', 'dinner', 'breakfast'] },
+  { id: 'books', name: 'Books and newspapers', keywords: ['book', 'books', 'ebook', 'e-book', 'newspaper'] },
+  { id: 'medicines', name: 'Medicines for human use', keywords: ['medicine', 'medicines', 'medication'] },
+  { id: 'air', name: 'Air passenger transport', keywords: ['flight', 'flights', 'airline', 'air ticket', 'plane ticket'] },
+  { id: 'transport', name: 'Other passenger transport (bus, train, taxi, ferry)', keywords: ['bus ticket', 'train ticket', 'rail ticket', 'taxi', 'ferry', 'bus', 'train'] },
+  { id: 'accommodation', name: 'Accommodation', keywords: ['hotel', 'accommodation', 'lodging', 'hostel', 'guest house', 'bed and breakfast'] },
+];
+
+// Cleared cells: CELLS[category][state] = { rate, basis, note, source }.
+const CELLS = {
+  food: {
+    NL: { rate: 9, basis: REDUCED },
+    ES: { rate: null, basis: '', note: 'Spain taxes basic natural foods at 4%. Other foods are taxed at other rates, so the item decides.' },
+  },
+  restaurant: {
+    NL: { rate: 9, basis: REDUCED, note: 'Drinks containing alcohol are taxed at 21%.' },
+    DE: { rate: 7, basis: REDUCED, note: 'Drinks are taxed at 19%.' },
+    ES: { rate: 10, basis: REDUCED },
+    IT: { rate: 10, basis: REDUCED, note: 'Item 121 of the Italian rate table.' },
+  },
+  books: {
+    ES: { rate: 4, basis: REDUCED, note: 'The rate also applies to digital versions.' },
+  },
+  medicines: {
+    ES: { rate: 4, basis: REDUCED },
+  },
+  air: {
+    NL: { rate: 21, basis: STANDARD },
+    ES: { rate: 10, basis: REDUCED },
+    IT: { rate: 10, basis: REDUCED },
+    DE: { rate: null, basis: '', note: 'Special rules apply to international air passenger transport.' },
+  },
+  transport: {
+    ES: { rate: 10, basis: REDUCED },
+    IT: { rate: 10, basis: REDUCED },
+    DE: { rate: null, basis: '', note: 'Rail and local transport up to 50 km are taxed at 7%. The rate for other passenger transport has not been source-checked.' },
+  },
+  accommodation: {
+    NL: { rate: 21, basis: STANDARD, note: 'Applies since 1 January 2026.' },
+    DE: { rate: 7, basis: REDUCED, note: 'Ancillary services such as parking or sauna are taxed at 19%.' },
+  },
+};
+
+const NO_MATCH = 'No category in the current table matched this description. Check the VAT treatment of the item manually.';
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const matches = (text, kw) => (kw.includes(' ') ? text.includes(kw) : new RegExp(`(^|[^a-z0-9])${escapeRe(kw)}($|[^a-z0-9])`).test(text));
+
+function classify(description, stateCode, countryName) {
+  const input = String(description == null ? '' : description).trim().slice(0, MAX_INPUT).trim();
+  const text = input.toLowerCase();
+  const country = countryName || stateCode;
+  const found = [];
+  for (const cat of CATEGORIES) {
+    if (!cat.keywords.some((kw) => matches(text, kw))) continue;
+    const cell = Object.hasOwn(CELLS[cat.id], stateCode) ? CELLS[cat.id][stateCode] : null;
+    if (!cell) {
+      found.push({ id: cat.id, name: cat.name, rate: null, basis: '', note: null, source: null, checked: false, rateLabel: `not yet source-checked for ${country}` });
+      continue;
+    }
+    const src = SOURCES[`${cat.id}:${stateCode}`] || SOURCES[stateCode] || null;
+    found.push({
+      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: true,
+      rateLabel: cell.rate == null ? 'see note' : `${cell.rate}%`,
+    });
+  }
+  return { input, matches: found, message: found.length ? null : NO_MATCH };
+}
+
+module.exports = { classify, MAX_INPUT };
+
+};
 M["engine"] = function (module, exports, require) {
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
 const { getCountry, isLive, VIDA_TIMELINE } = require('./countries');
+const { classify } = require('./products');
 
 const SECTORS = {
   retail: { name: 'Retail', defaultCustomer: 'b2c', lines: [['Office chair, model Ergo 200', 2, 'pcs', 149.0], ['Desk lamp, LED', 4, 'pcs', 24.5]] },
@@ -959,13 +1072,22 @@ const SECTORS = {
   construction: { name: 'Construction', defaultCustomer: 'b2b', lines: [['Installation works, phase 2', 1, 'item', 8400.0], ['Materials', 1, 'item', 2150.0]] },
   ecommerce: { name: 'E-commerce', defaultCustomer: 'b2c', lines: [['Wireless headphones', 1, 'pcs', 89.0], ['Shipping', 1, 'item', 6.95]] },
   hospitality: { name: 'Hospitality', defaultCustomer: 'b2c', lines: [['Event room hire, 1 day', 1, 'day', 650.0], ['Audiovisual equipment hire', 1, 'item', 180.0]] },
+  airlines: { name: 'Airlines', defaultCustomer: 'b2c', lines: [['Passenger air ticket, economy, outbound', 2, 'pcs', 180.0], ['Passenger air ticket, economy, return', 2, 'pcs', 160.0]] },
 };
+
+// Airline wording. Passenger transport follows Art. 48, so a cross-border case never uses the reverse charge,
+// the goods exemption or the destination country's rate. Country data lives in `airline` on a profile:
+// { domesticRate, domesticBasis, international }.
+const ART48 = 'Passenger transport is taxed where the transport takes place, in proportion to the distance (Art. 48 VAT Directive).';
+const ART148 = 'Fuel, aircraft and related services for airlines operating chiefly on international routes are exempt (Art. 148 VAT Directive).';
+const SAMPLE_DOMESTIC = 'The sample invoice shows the supplier’s domestic treatment.';
+const PRODUCT_NOTE = 'The sample invoice uses the rate for the product description you entered.';
 
 const CUSTOMER_TYPES = { b2b: 'Business (B2B)', b2c: 'Consumer (B2C)', b2g: 'Public body (B2G)' };
 const SERVICE_SECTORS = ['services', 'construction', 'hospitality'];
 const round2 = (n) => Math.round(n * 100) / 100;
 
-function assess({ state, sector, placeOfSupply, customer }) {
+function assess({ state, sector, placeOfSupply, customer, description }) {
   const c = getCountry(state);
   const pos = getCountry(placeOfSupply);
   const sec = Object.hasOwn(SECTORS, sector) ? SECTORS[sector] : null;
@@ -973,7 +1095,13 @@ function assess({ state, sector, placeOfSupply, customer }) {
 
   const crossBorder = state !== placeOfSupply;
   const isService = SERVICE_SECTORS.includes(sector);
-  const reverseCharge = crossBorder && customer !== 'b2c';
+  const isAirline = sector === 'airlines';
+  const airline = (isAirline && c.airline) || {};
+  const reverseCharge = crossBorder && customer !== 'b2c' && !isAirline;
+  const airlineIntl = [ART48, ...(airline.international ? [airline.international] : []), SAMPLE_DOMESTIC];
+  const product = classify(description, state, c.name);
+  const single = product.matches.length === 1 ? product.matches[0] : null;
+  const productRate = !crossBorder && single && typeof single.rate === 'number' ? single.rate : null;
 
   // ---- verdict ----
   let verdict;
@@ -982,10 +1110,11 @@ function assess({ state, sector, placeOfSupply, customer }) {
       status: 'planned',
       headline: `No EU-wide e-invoicing mandate yet for this cross-border supply; it becomes mandatory on 1 July 2030 under ViDA.`,
       details: [
+        ...(isAirline ? airlineIntl : []),
         `The invoice follows the rules of ${c.name}, the supplier’s member state. Domestic e-invoicing mandates generally cover only supplies between locally established businesses.`,
-        isService
+        ...(isAirline ? [] : [isService
           ? `${customer === 'b2g' ? `For a service taxable in ${pos.name} and supplied to a public body that is a taxable person` : `For a B2B service taxable in ${pos.name}`}, the customer accounts for the VAT and the invoice must say “Reverse charge”.`
-          : `For goods dispatched to a business in ${pos.name}, the intra-Community supply is exempt, provided the customer’s VAT ID is valid and the goods leave ${c.name}.`,
+          : `For goods dispatched to a business in ${pos.name}, the intra-Community supply is exempt, provided the customer’s VAT ID is valid and the goods leave ${c.name}.`]),
         'From 1 July 2030 the invoice must be a structured EN 16931 e-invoice, issued within 10 days of the chargeable event, and its data reported digitally.',
         ...(state === 'IT' ? ['Italy already requires the data of this invoice to be sent to SdI. In practice the supplier issues it in FatturaPA format with recipient code XXXXXXX and gives the foreign customer a copy by other means.'] : []),
         ...(state === 'PL' ? ['Poland: invoices issued under Polish rules, including intra-EU supplies, go through KSeF.'] : []),
@@ -998,9 +1127,9 @@ function assess({ state, sector, placeOfSupply, customer }) {
       status: 'voluntary',
       headline: 'No e-invoicing mandate for cross-border sales to consumers.',
       details: [
-        isService
+        ...(isAirline ? airlineIntl : [isService
           ? 'B2C services are normally taxed where the supplier is established, with exceptions such as services connected with immovable property, which are taxed where the property is. No e-invoicing mandate applies.'
-          : `VAT is normally due in ${pos.name} once EU distance sales exceed €10,000 a year. Under the One Stop Shop (OSS) no VAT invoice is required; if one is issued, the rules of the member state of identification apply.`,
+          : `VAT is normally due in ${pos.name} once EU distance sales exceed €10,000 a year. Under the One Stop Shop (OSS) no VAT invoice is required; if one is issued, the rules of the member state of identification apply.`]),
         'ViDA does not extend mandatory e-invoicing to B2C supplies.',
       ],
       formats: [], channel: null,
@@ -1014,8 +1143,12 @@ function assess({ state, sector, placeOfSupply, customer }) {
 
   // ---- sample invoice ----
   // Cross-border B2C services are normally taxed in the supplier's state; goods (distance sales) in the destination state.
-  const rate = reverseCharge ? 0 : (crossBorder && !(isService && customer === 'b2c') ? pos.standardRate : c.standardRate);
-  const lines = ((c.sectorLines && c.sectorLines[sector]) || sec.lines).map(([desc, qty, unit, price], i) => ({ id: i + 1, desc, qty, unit, price, net: round2(qty * price) }));
+  const airlineRate = typeof airline.domesticRate === 'number' ? airline.domesticRate : c.standardRate;
+  const rate = productRate !== null ? productRate
+    : isAirline ? airlineRate
+      : reverseCharge ? 0 : (crossBorder && !(isService && customer === 'b2c') ? pos.standardRate : c.standardRate);
+  const sectorLines = (c.sectorLines && c.sectorLines[sector]) || sec.lines;
+  const lines = (productRate !== null ? [[product.input, 1, 'item', 100.0]] : sectorLines).map(([desc, qty, unit, price], i) => ({ id: i + 1, desc, qty, unit, price, net: round2(qty * price) }));
   const net = round2(lines.reduce((s, l) => s + l.net, 0));
   const vat = round2(net * rate / 100);
   const buyerVat = pos.vatIdExample.replace(/1/, '9');
@@ -1072,7 +1205,13 @@ function assess({ state, sector, placeOfSupply, customer }) {
 
   const notes = [];
   const sn = !crossBorder && c.sectorNotes && c.sectorNotes[sector];
-  if (sn) notes.push(...(sn.all || []), ...(sn[customer] || []));
+  if (sn) notes.push(...[...(sn.all || []), ...(sn[customer] || [])].filter((n) => productRate === null || !n.startsWith('The sample uses items taxed')));
+  if (isAirline) {
+    if (!crossBorder) notes.push(ART48);
+    notes.push(ART148);
+    if (typeof airline.domesticRate !== 'number' && productRate === null) notes.push(`The domestic rate for passenger air transport in ${c.name} has not been source-checked yet; the sample invoice uses the standard rate.`);
+  }
+  if (productRate !== null) notes.push(PRODUCT_NOTE);
   if (customer === 'b2c' && c.simplified && !crossBorder) notes.push(c.simplified);
   const eTags = 'The requirements tagged “E-invoice standard”, and national fields that cite an e-invoice format, apply only if you send a structured e-invoice; they are not needed on a paper or PDF invoice.';
   if (structured && verdict.status === 'phased') notes.push(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);
@@ -1087,7 +1226,7 @@ function assess({ state, sector, placeOfSupply, customer }) {
 
   return {
     selection: { state: c.name, stateCode: state, sector: sec.name, placeOfSupply: pos.name, customer: CUSTOMER_TYPES[customer], crossBorder },
-    verdict, structured, invoice, requirements: R, notes,
+    product, verdict, structured, invoice, requirements: R, notes,
     timeline: [...(c.timeline || []).map((t) => ({ ...t, scope: c.name })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)' }))],
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
     sources: c.sources || [], lastReviewed: c.lastReviewed,
@@ -1216,6 +1355,17 @@ function render(r, noScroll) {
     ${r.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
   </section>
 
+  ${r.product && r.product.input ? `<section class="card products">
+    <h3>Product treatment</h3>
+    <p class="pm">Description entered: ${esc(r.product.input)}</p>
+    ${r.product.matches.length ? `<ul>${r.product.matches.map((m) => `<li>
+      <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}</span>
+      ${m.basis ? `<div class="pm">${esc(m.basis)}</div>` : ''}
+      ${m.note ? `<div class="pm">${esc(m.note)}</div>` : ''}
+      ${m.source ? `<div class="pm"><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc(m.source.title)}</a></div>` : ''}
+    </li>`).join('')}</ul>` : `<p>${esc(r.product.message)}</p>`}
+  </section>` : ''}
+
   <div class="tabs" role="tablist">
     <button role="tab" class="tab on" data-tab="visual">Sample invoice</button>
     ${r.xml ? `<button role="tab" class="tab" data-tab="xml">${r.nativeFormat ? 'EN 16931 view (UBL)' : 'Structured file (UBL)'}</button>` : ''}
@@ -1326,7 +1476,7 @@ function render(r, noScroll) {
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
   $('state').onchange = function () { $('pos').value = $('state').value; };
   $('sector').onchange = function () { $('customer').value = g.meta.sectors.find(function (s) { return s.id === $('sector').value; }).defaultCustomer; };
-  function show(noScroll) { render(g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value }), noScroll); }
+  function show(noScroll) { render(g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }), noScroll); }
   $('selector').onsubmit = function (e) { e.preventDefault(); show(false); };
   show(true);
 })();

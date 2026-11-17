@@ -72,7 +72,11 @@ module.exports = {
     { title: 'E-invoice or PDF', text: 'Under current Dutch law any electronic format counts if the buyer accepts it. From 2030 only a structured EN 16931 file will count as an e-invoice.' },
   ],
 
+  // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
+  airline: { domesticRate: 21, domesticBasis: 'Domestic passenger air transport: 21%', international: 'VAT at 0% applies to passenger transport by air when the place of departure or the destination is outside the Netherlands.' },
+
   sectorNotes: {
+    airlines: { all: ['Domestic passenger air transport is taxed at 21%.', 'VAT at 0% applies to passenger transport by air when the place of departure or the destination is outside the Netherlands.'] },
     retail: {
       b2c: ['Shops selling to consumers normally issue a till receipt. If a consumer asks for an invoice you may give one, and up to €100 a simplified invoice is enough.'],
       b2b: ['A business customer buying in a shop is entitled to a full invoice. Up to €100 including VAT a simplified invoice or receipt is sufficient for them.'],

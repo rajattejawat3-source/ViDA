@@ -114,7 +114,7 @@ app.delete('/api/invites/:id', admin, (req, res) => {
 app.get('/api/meta', auth, (req, res) => res.json({ countries: listCountries(), ...meta() }));
 app.post('/api/assess', auth, (req, res) => {
   const b = req.body || {};
-  const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer) });
+  const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer), description: String(b.description || '').slice(0, 200) });
   if (!result) return res.status(400).json({ error: 'Invalid selection.' });
   res.json(result);
 });

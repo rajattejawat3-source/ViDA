@@ -80,7 +80,11 @@ module.exports = {
     { title: 'Retention', text: 'Keep invoices for 4 years for tax purposes; the Commercial Code requires 6 years for accounting records.' },
   ],
 
+  // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
+  airline: { domesticRate: 10, domesticBasis: 'Domestic passenger transport: 10%', international: 'Passenger transport by air from or to an airport outside the VAT territory is exempt, including connecting flights on a single ticket.' },
+
   sectorNotes: {
+    airlines: { all: ['Domestic passenger transport is taxed at 10%.', 'Passenger transport by air from or to an airport outside the VAT territory is exempt, including connecting flights on a single ticket.'] },
     retail: {
       b2c: ['Retail sales to consumers are documented with a simplified invoice (ticket), allowed up to €3,000 including VAT. Many small retailers are under the equivalence surcharge scheme and do not charge VAT in the usual way.'],
       b2b: ['A business customer who wants to deduct the VAT needs either a full invoice or a “qualified” simplified invoice showing its NIF and address and the VAT amount separately.'],

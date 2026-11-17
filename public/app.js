@@ -89,7 +89,7 @@ async function showApp(user) {
 $('selector').onsubmit = async (e) => {
   e.preventDefault();
   try {
-    render(await api('/api/assess', { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value }));
+    render(await api('/api/assess', { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }));
   } catch (err) {
     if (err.status === 401) return showAuth();
     $('result').innerHTML = `<p class="err">${esc(err.message)}</p>`;

@@ -89,7 +89,11 @@ module.exports = {
     { title: 'Retention', text: 'Keep invoices for 10 years. E-invoices must be kept in compliant digital preservation; the tax agency offers a free service.' },
   ],
 
+  // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
+  airline: { domesticRate: 10, domesticBasis: 'Table A Part III no. 127-novies', international: 'The Italian part of an international flight is not taxable (art. 9 DPR 633/1972).' },
+
   sectorNotes: {
+    airlines: { all: ['Passenger transport is taxed at 10% (Table A Part III no. 127-novies).', 'The Italian part of an international flight is not taxable (art. 9 DPR 633/1972).'] },
     retail: {
       b2c: ['Shops normally issue a till document from a telematic cash register and send the daily takings to the tax agency. The sample shows the e-invoice a shop must issue when a consumer asks for an invoice.'],
       b2b: ['A business customer who asks for an invoice at the time of purchase must receive an e-invoice through SdI, whatever the amount.'],

@@ -2,6 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { assess, meta } = require('../src/engine');
 const { listCountries, getCountry } = require('../src/countries');
+const { classify, MAX_INPUT } = require('../src/products');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const STATES = listCountries().map((c) => c.code);
 const SECTORS = meta().sectors.map((s) => s.id);
@@ -23,7 +26,8 @@ const label = (s) => `${s.state}/${s.sector}/${s.customer}/${s.placeOfSupply}`;
 
 test('covers all 27 member states', () => {
   assert.strictEqual(STATES.length, 27);
-  assert.strictEqual(all.length, 27 * 7 * 3 * 2);
+  assert.strictEqual(SECTORS.length, 8);
+  assert.strictEqual(all.length, 27 * 8 * 3 * 2);
 });
 
 test('every selection returns a known status and a headline', () => {
@@ -139,4 +143,135 @@ test('review dates, language and UBL codes', () => {
   assert.ok(sel('AT', 'wholesale').xml.includes('unitCode="C62"'));
   const payment = assess({ state: 'NL', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b' }).requirements.find((q) => q.key === 'payment');
   assert.ok(payment.note.includes('(IBAN or equivalent identifier)'));
+});
+
+// ---- airlines ----
+const NOT_CHECKED = 'has not been source-checked yet; the sample invoice uses the standard rate.';
+const ART48_START = 'Passenger transport is taxed where the transport takes place, in proportion to the distance (Art. 48 VAT Directive).';
+
+test('airlines sector works for all states, customer types, domestic and cross-border', () => {
+  assert.ok(SECTORS.includes('airlines'));
+  assert.strictEqual(meta().sectors.find((s) => s.id === 'airlines').defaultCustomer, 'b2c');
+  for (const state of STATES) {
+    for (const customer of CUSTOMERS) {
+      for (const placeOfSupply of [state, state === 'DE' ? 'FR' : 'DE']) {
+        const sel = { state, sector: 'airlines', customer, placeOfSupply };
+        let r;
+        assert.doesNotThrow(() => { r = assess(sel); }, label(sel));
+        assert.ok(r && r.invoice.lines.length === 2, label(sel));
+        assert.ok(r.notes.some((n) => n.includes('Art. 148 VAT Directive')), label(sel));
+        assert.ok(!r.notes.concat(r.verdict.details).some((n) => /148\([a-z]\)/.test(n)), label(sel));
+      }
+    }
+  }
+});
+
+test('domestic airline rates: NL 21, ES 10, IT 10; others use the standard rate with a note', () => {
+  const dom = (state, customer = 'b2c') => assess({ state, sector: 'airlines', placeOfSupply: state, customer });
+  assert.strictEqual(dom('NL').invoice.rate, 21);
+  assert.strictEqual(dom('ES').invoice.rate, 10);
+  assert.strictEqual(dom('IT').invoice.rate, 10);
+  assert.ok(!dom('NL').notes.some((n) => n.includes(NOT_CHECKED)));
+  for (const state of STATES.filter((c) => !['NL', 'ES', 'IT'].includes(c))) {
+    const r = dom(state);
+    assert.strictEqual(r.invoice.rate, getCountry(state).standardRate, state);
+    assert.ok(r.notes.some((n) => n.includes(NOT_CHECKED) && n.includes(getCountry(state).name)), state);
+  }
+  assert.ok(dom('DE').notes.includes('Special rules apply to international air passenger transport.'));
+  assert.strictEqual(dom('DE').invoice.rate, 19);
+});
+
+test('cross-border airline: Art. 48 first, no reverse charge or exemption, supplier domestic treatment', () => {
+  for (const state of STATES) {
+    for (const customer of CUSTOMERS) {
+      const pos = state === 'DE' ? 'FR' : 'DE';
+      const r = assess({ state, sector: 'airlines', placeOfSupply: pos, customer });
+      assert.strictEqual(r.verdict.details[0], ART48_START, `${state}/${customer}`);
+      assert.ok(r.verdict.details.includes('The sample invoice shows the supplier’s domestic treatment.'), `${state}/${customer}`);
+      assert.strictEqual(r.invoice.exemptionText, null, `${state}/${customer}`);
+      assert.strictEqual(r.invoice.vatCategory, 'S', `${state}/${customer}`);
+      assert.ok(!r.requirements.some((q) => q.key === 'exemption'), `${state}/${customer}`);
+      assert.ok(!r.verdict.details.concat(r.notes).some((d) => /reverse charge|intra-community supply/i.test(d)), `${state}/${customer}`);
+      const expected = { NL: 21, ES: 10, IT: 10 }[state] ?? getCountry(state).standardRate;
+      assert.strictEqual(r.invoice.rate, expected, `${state}/${customer}`);
+    }
+  }
+  const nl = assess({ state: 'NL', sector: 'airlines', placeOfSupply: 'DE', customer: 'b2b' });
+  assert.strictEqual(nl.verdict.details[1], 'VAT at 0% applies to passenger transport by air when the place of departure or the destination is outside the Netherlands.');
+  const de = assess({ state: 'DE', sector: 'airlines', placeOfSupply: 'FR', customer: 'b2c' });
+  assert.strictEqual(de.verdict.details[1], 'Special rules apply to international air passenger transport.');
+  assert.ok(de.notes.some((n) => n.includes(NOT_CHECKED)));
+});
+
+// ---- product descriptions ----
+test('classify: cleared rates and non-matches', () => {
+  const rate = (d, st) => classify(d, st).matches.map((m) => m.rate);
+  assert.deepStrictEqual(rate('hotel stay', 'NL'), [21]);
+  assert.deepStrictEqual(rate('hotel stay', 'DE'), [7]);
+  assert.deepStrictEqual(rate('restaurant meal', 'ES'), [10]);
+  assert.deepStrictEqual(classify('bookkeeping services', 'NL').matches, []);
+  assert.ok(classify('novel', 'NL').message.startsWith('No category in the current table matched'));
+  const unchecked = classify('hotel stay', 'ES', 'Spain').matches[0];
+  assert.strictEqual(unchecked.checked, false);
+  assert.strictEqual(unchecked.rate, null);
+  assert.strictEqual(unchecked.rateLabel, 'not yet source-checked for Spain');
+  const es = classify('groceries', 'ES').matches[0];
+  assert.strictEqual(es.rate, null);
+  assert.ok(es.note.startsWith('Spain taxes basic natural foods at 4%'));
+  assert.deepStrictEqual(rate('train', 'ES'), [10]);
+  assert.deepStrictEqual(rate('ticket', 'ES'), []);
+  assert.deepStrictEqual(rate('a room', 'NL'), []);
+});
+
+test('classify: raw input is returned, escaping is the renderer’s job; long input is capped', () => {
+  const evil = '<img src=x onerror=alert(1)> hotel';
+  const r = classify(evil, 'NL');
+  assert.strictEqual(r.input, evil);
+  assert.deepStrictEqual(r.matches.map((m) => m.id), ['accommodation']);
+  assert.strictEqual(classify('x'.repeat(300), 'NL').input.length, MAX_INPUT);
+  assert.strictEqual(MAX_INPUT, 200);
+});
+
+test('a single domestic product match changes the sample; several matches do not', () => {
+  const base = { state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' };
+  const one = assess({ ...base, description: 'hotel stay' });
+  assert.strictEqual(one.invoice.lines.length, 1);
+  assert.deepStrictEqual([one.invoice.lines[0].desc, one.invoice.lines[0].qty, one.invoice.lines[0].unit, one.invoice.lines[0].price], ['hotel stay', 1, 'item', 100]);
+  assert.strictEqual(one.invoice.rate, 21);
+  assert.ok(one.notes.includes('The sample invoice uses the rate for the product description you entered.'));
+  const nine = assess({ ...base, description: 'restaurant meal' });
+  assert.strictEqual(nine.invoice.rate, 9);
+  assert.strictEqual(nine.invoice.vat, 9);
+  const two = assess({ ...base, description: 'hotel and restaurant meal' });
+  assert.strictEqual(two.product.matches.length, 2);
+  assert.strictEqual(two.invoice.lines.length, 2);
+  assert.ok(!two.notes.some((n) => n.includes('product description you entered')));
+  const none = assess({ ...base, description: 'novel' });
+  assert.strictEqual(none.invoice.lines.length, 2);
+  const cross = assess({ ...base, placeOfSupply: 'DE', description: 'hotel stay' });
+  assert.strictEqual(cross.invoice.lines.length, 2);
+  const nullRate = assess({ ...base, state: 'ES', placeOfSupply: 'ES', description: 'groceries' });
+  assert.strictEqual(nullRate.invoice.lines.length, 2);
+  assert.strictEqual(assess(base).product.matches.length, 0);
+});
+
+test('user text is escaped in UBL', () => {
+  const r = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2b', description: '<b>"x"</b> hotel' });
+  assert.ok(r.xml.includes('&lt;b&gt;&quot;x&quot;&lt;/b&gt; hotel'));
+  assert.ok(!r.xml.includes('<b>'));
+});
+
+test('Poland B2B carries the cleared KSeF details', () => {
+  const d = assess({ state: 'PL', sector: 'retail', placeOfSupply: 'PL', customer: 'b2b' }).verdict.details;
+  assert.ok(d.some((t) => t.startsWith('From 1 February 2026 every taxpayer must be able to receive invoices in KSeF.')));
+  assert.ok(d.includes('Invoices from cash registers are allowed until the end of 2026 and not from 2027.'));
+});
+
+test('content that is not cleared does not appear in src/ or public/', () => {
+  const banned = ['38%', '148(e)', '148(f)', '148(g)'];
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  for (const file of [...walk(path.join(__dirname, '..', 'src')), ...walk(path.join(__dirname, '..', 'public'))]) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const b of banned) assert.ok(!text.includes(b), `${b} in ${file}`);
+  }
 });

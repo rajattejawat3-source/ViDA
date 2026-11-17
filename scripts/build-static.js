@@ -37,7 +37,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;
 
-const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'engine'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
+const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'engine'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
 const js = `
 (function () {
 var M = {}, C = {};
@@ -56,7 +56,7 @@ ${read('public/render.js')}
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
   $('state').onchange = function () { $('pos').value = $('state').value; };
   $('sector').onchange = function () { $('customer').value = g.meta.sectors.find(function (s) { return s.id === $('sector').value; }).defaultCustomer; };
-  function show(noScroll) { render(g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value }), noScroll); }
+  function show(noScroll) { render(g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }), noScroll); }
   $('selector').onsubmit = function (e) { e.preventDefault(); show(false); };
   show(true);
 })();
@@ -74,6 +74,7 @@ const html = `<title>ViDA E-Invoicing Guide</title>
     <label>Business sector <select id="sector"></select></label>
     <label>Place of supply <select id="pos"></select></label>
     <label>Customer <select id="customer"></select></label>
+    <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
     <button type="submit" class="primary">Show requirements</button>
   </form>
   <div id="result"></div>

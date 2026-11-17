@@ -83,7 +83,11 @@ module.exports = {
     { title: 'E-invoice or PDF', text: 'Only a structured EN 16931 file is an e-invoice. A ZUGFeRD file counts because of its embedded XML, which prevails over the PDF image.' },
   ],
 
+  // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
+  airline: { domesticRate: null, domesticBasis: null, international: 'Special rules apply to international air passenger transport.' },
+
   sectorNotes: {
+    airlines: { all: ['Special rules apply to international air passenger transport.'] },
     retail: {
       b2c: ['Shops with an electronic till must hand every customer a receipt (Belegausgabepflicht). No invoice is needed.'],
       b2b: ['Purchases up to €250 including VAT can be documented with a small-value invoice or receipt, which is outside the e-invoicing mandate. Above €250 a business customer is entitled to a full invoice, and from 2027 or 2028 that must be an e-invoice.'],

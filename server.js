@@ -18,11 +18,11 @@ function checkPw(pw, stored) {
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '10kb' }));
 app.use((req, res, next) => {
   res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'self'", 'Referrer-Policy': 'no-referrer' });
   next();
 });
+app.use(express.json({ limit: '10kb' }));
 
 const sid = (req) => (/(?:^|;\s*)sid=([a-f0-9]{64})/.exec(req.headers.cookie || '') || [])[1];
 function currentUser(req) {
@@ -120,4 +120,23 @@ app.post('/api/assess', auth, (req, res) => {
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Final error handler: always answer with JSON, never a stack trace.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const badJson = err && (err.type === 'entity.parse.failed' || err instanceof SyntaxError);
+  if (!badJson) console.error(err);
+  res.status(badJson ? 400 : 500).json({ error: badJson ? 'The request body is not valid JSON.' : 'Something went wrong. Try again.' });
+});
+
+// Hourly cleanup of expired sessions and stale throttle entries.
+setInterval(() => {
+  const now = Date.now();
+  db.prepare('DELETE FROM sessions WHERE expires < ?').run(now);
+  for (const [ip, list] of attempts) {
+    const fresh = list.filter((t) => now - t < 600000);
+    if (fresh.length) attempts.set(ip, fresh); else attempts.delete(ip);
+  }
+}, 3600000).unref();
+
 app.listen(PORT, () => console.log(`ViDA e-invoicing guide running on http://localhost:${PORT}`));

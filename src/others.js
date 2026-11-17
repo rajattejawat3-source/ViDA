@@ -9,7 +9,8 @@ const receiveOnly = (extra = []) => ({
   formats: ['EN 16931 (UBL or CII)'], channel: 'Peppol or the authority’s portal',
 });
 const peppolRef = (only) => ({ label: 'Buyer reference or order number', value: 'PO-2026-0457', bt: 'BT-10 / BT-13', basis: 'Peppol BIS', note: 'One of the two must be present in a Peppol BIS invoice.', structuredOnly: true, only });
-const std = (p) => ({ depth: 'standard', currency: 'EUR', ...p });
+// lastReviewed: date the key facts were last checked against sources; null = initial draft, not yet source-checked.
+const std = (p) => ({ depth: 'standard', currency: 'EUR', lastReviewed: null, ...p });
 
 module.exports = {
   AT: std({
@@ -38,11 +39,11 @@ module.exports = {
   }),
 
   BG: std({
-    vatIdExample: 'BG123456789', suffix: 'OOD',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A clearance-style e-invoice has been put to public consultation, with no date set.', details: ['Paper and electronic invoices are valid; an e-invoice needs the customer’s acceptance.', 'SAF-T reporting is being phased in between 2026 and 2029, starting with large businesses.', 'Bulgaria adopted the euro on 1 January 2026.'], formats: [], channel: null },
+    vatIdExample: 'BG123456789', suffix: 'OOD', lastReviewed: '2026-11-17',
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate today. A draft law would make it mandatory from 1 January 2028.', details: ['A draft amendment to the VAT Act published on 23 September 2026 would make structured e-invoicing mandatory for domestic B2B and B2G from 1 January 2028. It is not yet law.', 'Paper and electronic invoices are valid; an e-invoice needs the customer’s acceptance.', 'SAF-T reporting is being phased in between 2026 and 2029, starting with large businesses.', 'Bulgaria adopted the euro on 1 January 2026.'], formats: [], channel: null },
     b2c: none(['Retail sales are recorded on fiscal cash registers connected to the revenue agency.']),
-    b2g: receiveOnly(['Sources disagree on whether suppliers are obliged; check the contract.']),
-    timeline: [{ date: '2026–2029', text: 'SAF-T reporting phased in.' }],
+    b2g: receiveOnly(['The draft law of September 2026 would make e-invoicing to public bodies mandatory from 1 January 2028.']),
+    timeline: [{ date: '2026–2029', text: 'SAF-T reporting phased in.' }, { date: '1 Jan 2028 (draft)', text: 'Mandatory B2B and B2G e-invoicing under the draft VAT Act amendment.' }],
     sources: [{ title: 'vatcalc: EU e-invoicing tracker', url: 'https://vatcalc.com/?p=40963' }],
   }),
 
@@ -57,10 +58,10 @@ module.exports = {
   }),
 
   CY: std({
-    vatIdExample: 'CY12345678L', suffix: 'Ltd',
+    vatIdExample: 'CY12345678L', suffix: 'Ltd', lastReviewed: '2026-11-17',
     b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and no date has been announced before the EU rules of 1 July 2030.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: [], channel: null },
     b2c: none(),
-    b2g: receiveOnly(['Sources disagree on whether suppliers to the Cypriot government are obliged; check the contract.']),
+    b2g: receiveOnly(),
     timeline: [],
     sources: [{ title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' }],
   }),
@@ -76,9 +77,9 @@ module.exports = {
   }),
 
   DK: std({
-    vatIdExample: 'DK12345678', currency: 'DKK', suffix: 'ApS',
+    vatIdExample: 'DK12345678', currency: 'DKK', suffix: 'ApS', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to DKK 3,000 for sales mainly to consumers.',
-    b2b: { status: 'voluntary', headline: 'No obligation to send B2B e-invoices, but the Bookkeeping Act requires a digital bookkeeping system that can send and receive them.', details: ['Businesses must use a registered digital bookkeeping system able to handle e-invoices in OIOUBL and Peppol BIS.', 'One source reports that from 29 September 2026 system providers enrol their customers for e-invoicing on NemHandel unless they opt out.', 'OIOUBL 3.0 was cancelled in early 2026. A Peppol-based NemHandel BIS 4 is planned to become mandatory around November 2028.'], formats: ['OIOUBL 2.1 or Peppol BIS Billing 3.0 (voluntary)'], channel: 'NemHandel or Peppol' },
+    b2b: { status: 'voluntary', headline: 'No obligation to send B2B e-invoices, but the Bookkeeping Act requires a digital bookkeeping system that can send and receive them.', details: ['Businesses must use a registered digital bookkeeping system able to handle e-invoices in OIOUBL and Peppol BIS.', 'Order 811/2026 took effect on 29 September 2026. From 1 March 2027 bookkeeping-system providers must register their customers for e-invoicing on NemHandel unless the customer opts out.', 'OIOUBL 3.0 was cancelled in early 2026. A Peppol-based NemHandel BIS 4 is planned to become mandatory around November 2028.'], formats: ['OIOUBL 2.1 or Peppol BIS Billing 3.0 (voluntary)'], channel: 'NemHandel or Peppol' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 2005.', details: ['The public buyer is identified by its EAN/GLN location number.'], formats: ['OIOUBL 2.1', 'Peppol BIS Billing 3.0'], channel: 'NemHandel or Peppol' },
     national: [{ label: 'Public buyer’s EAN/GLN number', value: '5798000012345', bt: 'BT-49', basis: 'NemHandel', note: 'Routes the invoice to the right public body.', structuredOnly: true, only: ['b2g'] }],
@@ -87,7 +88,7 @@ module.exports = {
   }),
 
   EE: std({
-    vatIdExample: 'EE123456789', suffix: 'OÜ',
+    vatIdExample: 'EE123456789', suffix: 'OÜ', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €160 excluding VAT.',
     b2b: { status: 'ondemand', headline: 'Since 1 July 2025 a business customer registered as an e-invoice recipient can require an e-invoice. A general mandate is planned for 2027.', details: ['If the customer is entered in the business register as an e-invoice recipient, the supplier must send an EN 16931 e-invoice unless the parties agree otherwise.', 'The government is preparing legislation to make sending and receiving e-invoices mandatory for all VAT payers from 2027; this was not confirmed as law at the last review.'], formats: ['EN 16931 (UBL or CII)'], channel: 'E-invoice operators or Peppol' },
     b2c: none(),
@@ -109,7 +110,7 @@ module.exports = {
   }),
 
   FR: std({
-    vatIdExample: 'FR12345678901', suffix: 'SAS',
+    vatIdExample: 'FR12345678901', suffix: 'SAS', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €150 excluding VAT.',
     b2b: { status: 'phased', headline: 'Domestic B2B e-invoicing started on 1 September 2026 and completes on 1 September 2027.', details: ['Since 1 September 2026 every business established in France must be able to receive e-invoices; large and mid-sized enterprises must also issue them.', 'SMEs and micro-enterprises must issue from 1 September 2027.', 'Invoices are exchanged through an approved platform (Plateforme Agréée), not directly between the parties.', 'New mandatory mentions: customer SIREN, delivery address if different from the billing address, nature of the transaction (goods, services or both), and the option to pay VAT on debits where used.'], formats: ['Factur-X', 'UBL', 'UN/CEFACT CII'], channel: 'Plateforme Agréée (PA)' },
     b2c: { status: 'phased', headline: 'No e-invoice goes to the consumer, but B2C sales fall under e-reporting on the same timetable.', details: ['Transaction and payment data for B2C sales are reported to the tax authority through an approved platform.'], formats: [], channel: 'E-reporting through a Plateforme Agréée' },
@@ -123,14 +124,14 @@ module.exports = {
   }),
 
   GR: std({
-    vatIdExample: 'EL123456789', suffix: 'IKE',
+    vatIdExample: 'EL123456789', suffix: 'IKE', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'mandatory', headline: 'B2B e-invoicing is mandatory: large businesses since 2 March 2026, all other businesses since 1 October 2026.', details: ['Large businesses are those with revenue above €1 million in 2023. For all others an adjustment period runs until 31 December 2026.', 'Invoices are issued through a certified e-invoicing provider or the tax authority’s free applications (timologio or myDATAapp), and their data goes to the myDATA platform.', 'The mandate also covers B2B sales to customers outside the EU.', 'A later decision is reported to have split the second phase into sub-phases; check the AADE website for the dates that apply to a given business.'], formats: ['EN 16931-based format of the certified providers'], channel: 'Certified providers, or the timologio and myDATAapp applications' },
+    b2b: { status: 'mandatory', headline: 'B2B e-invoicing is mandatory: large businesses since 2 March 2026, all other businesses since 2 November 2026.', details: ['Large businesses are those with revenue above €1 million in 2023. For all others the start was moved from 1 October to 2 November 2026 (decision A.1197/2026), and a transition period runs until 31 January 2027; from 1 February 2027 only a certified provider or the tax authority’s applications may be used.', 'Invoices are issued through a certified e-invoicing provider or the tax authority’s free applications (timologio or myDATAapp), and their data goes to the myDATA platform.', 'The mandate also covers B2B sales to customers outside the EU.'], formats: ['EN 16931-based format of the certified providers'], channel: 'Certified providers, or the timologio and myDATAapp applications' },
     b2c: none(['Retail receipts are issued from fiscal devices connected to myDATA.']),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory, phased in between 2023 and 2025.', details: [], formats: ['EN 16931 (Greek CIUS)'], channel: 'Certified providers' },
     national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'Law 5222/2025; myDATA', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
-    timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '1 Oct 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Dec 2026', text: 'End of the adjustment period.' }],
-    sources: [{ title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' }, { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' }],
+    timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '2 Nov 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Jan 2027', text: 'End of the transition period.' }],
+    sources: [{ title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' }, { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' }, { title: 'Taxheaven: decision A.1197/2026', url: 'https://www.taxheaven.gr/circulars/55463/a-1197-2026' }],
   }),
 
   HU: std({
@@ -144,7 +145,7 @@ module.exports = {
   }),
 
   IE: std({
-    vatIdExample: 'IE1234567WA', suffix: 'Ltd',
+    vatIdExample: 'IE1234567WA', suffix: 'Ltd', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €100.',
     b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. Revenue plans a phased start from November 2028.', details: ['Phase 1, November 2028: large corporates must issue e-invoices and report them in real time for domestic B2B, and all businesses must be able to receive them.', 'Phase 2, November 2029: extended to further businesses.', 'July 2030: all intra-EU B2B under ViDA.'], formats: ['EN 16931 (planned)'], channel: 'Peppol (planned)' },
     b2c: none(),
@@ -175,20 +176,20 @@ module.exports = {
   }),
 
   LU: std({
-    vatIdExample: 'LU12345678', suffix: 'S.à r.l.',
+    vatIdExample: 'LU12345678', suffix: 'S.à r.l.', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. A bill on mandatory e-invoicing is before parliament.', details: ['Bill 8812 was filed on 30 July 2026. Sources give start dates between 2027 and 2028 for domestic B2B, so the timing is not settled.'], formats: ['Peppol BIS Billing 3.0 (expected)'], channel: 'Peppol (expected)' },
+    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. A bill would phase one in from 2028.', details: ['Bill 8815 was filed on 30 July 2026. As drafted, all businesses must be able to receive e-invoices from 1 January 2028; large and medium-sized businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not yet law.'], formats: ['Peppol BIS Billing 3.0 (expected)'], channel: 'Peppol (expected)' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 18 March 2023.', details: ['Phased in by company size from May 2022.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '18 Mar 2023', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '30 Jul 2026', text: 'Bill on mandatory B2B e-invoicing filed.' }],
-    sources: [{ title: 'KPMG Luxembourg: preparing for mandatory e-invoicing', url: 'https://kpmg.com/lu/en/insights/risk-and-regulation/hitting-send-time-preparing-mandatory-e-invoicing-requirements.html' }],
+    timeline: [{ date: '18 Mar 2023', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '30 Jul 2026', text: 'Bill 8815 on mandatory B2B e-invoicing filed.' }],
+    sources: [{ title: 'KPMG Luxembourg: preparing for mandatory e-invoicing', url: 'https://kpmg.com/lu/en/insights/risk-and-regulation/hitting-send-time-preparing-mandatory-e-invoicing-requirements.html' }, { title: 'EY: Luxembourg bill on mandatory e-invoicing', url: 'https://taxnews.ey.com/news/2026-1657' }],
   }),
 
   MT: std({
-    vatIdExample: 'MT12345678', suffix: 'Ltd',
+    vatIdExample: 'MT12345678', suffix: 'Ltd', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'voluntary', headline: 'No domestic B2B e-invoicing mandate.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.', 'Malta has enacted its ViDA measures in the Budget Measures Implementation Act 2026, with commencement on 1 January 2027; check what that commencement covers for a given supply.'], formats: [], channel: null },
+    b2b: { status: 'voluntary', headline: 'No domestic B2B e-invoicing mandate.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.', 'Malta has enacted its ViDA measures (Budget Measures Implementation Act 2026). Their commencement on 1 January 2027 covers the ViDA changes that apply EU-wide from that date, not e-invoicing.'], formats: [], channel: null },
     b2c: none(),
     b2g: receiveOnly(),
     timeline: [{ date: '10 Mar 2026', text: 'ViDA measures enacted, commencing 1 January 2027.' }],
@@ -196,7 +197,7 @@ module.exports = {
   }),
 
   PL: std({
-    vatIdExample: 'PL1234567890', currency: 'PLN', suffix: 'Sp. z o.o.',
+    vatIdExample: 'PL1234567890', currency: 'PLN', suffix: 'Sp. z o.o.', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to PLN 450 (or €100) including VAT.',
     b2b: { status: 'mandatory', headline: 'Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.', details: ['The invoice is issued when KSeF accepts it and assigns its number.', 'Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses without a fixed establishment in Poland are excluded.', 'An invoice shared outside KSeF must carry the KSeF QR code.', 'The Ministry of Finance has proposed deferring penalties for KSeF errors until the end of 2027; the obligation itself is unchanged.'], formats: ['FA(3) structured invoice'], channel: 'KSeF (National e-Invoicing System)' },
     b2c: { status: 'voluntary', headline: 'Sales to consumers are outside the KSeF mandate; using KSeF for them is optional.', details: ['Retail sales are recorded on a fiscal cash register; an invoice is issued on request.'], formats: ['FA(3) (optional)'], channel: 'KSeF (optional)' },
@@ -211,11 +212,11 @@ module.exports = {
   }),
 
   PT: std({
-    vatIdExample: 'PT123456789', suffix: 'Lda',
+    vatIdExample: 'PT123456789', suffix: 'Lda', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €100, or up to €1,000 for retailers selling to consumers.',
-    b2b: { status: 'voluntary', headline: 'No structured e-invoicing mandate for B2B, but every invoice must come from certified software and carry an ATCUD code and a QR code.', details: ['Invoices must be issued by billing software certified by the tax authority, and billing data is reported monthly (SAF-T).', 'A PDF counts as an e-invoice until 31 December 2026. From 2027 a PDF invoice needs a qualified electronic signature, unless the deadline is extended again; the 2027 budget proposal would extend it by a year.'], formats: ['CIUS-PT (voluntary)'], channel: null },
+    b2b: { status: 'voluntary', headline: 'No structured e-invoicing mandate for B2B, but every invoice must come from certified software and carry an ATCUD code and a QR code.', details: ['Invoices must be issued by billing software certified by the tax authority, and billing data is reported monthly (SAF-T).', 'A PDF counts as an e-invoice until 31 December 2026. From 1 January 2027 a PDF invoice needs a qualified electronic signature. The 2027 budget bill would move this to 1 January 2028; the final vote is due on 24 November 2026.'], formats: ['CIUS-PT (voluntary)'], channel: null },
     b2c: none(['Receipts and invoices to consumers also need the ATCUD and QR code.']),
-    b2g: { status: 'phased', headline: 'E-invoicing to public bodies is mandatory for large companies; the start for smaller companies has been postponed several times.', details: ['Large companies have been in scope since 2021. For SMEs and micro-enterprises sources give 1 January 2026 or 1 January 2027, and a further delay is proposed; check the current date.'], formats: ['CIUS-PT (EN 16931)'], channel: 'Public e-invoicing portal (FE-AP, run by eSPap)' },
+    b2g: { status: 'phased', headline: 'E-invoicing to public bodies is mandatory for large companies; the start for smaller companies has been postponed several times.', details: ['Large companies have been in scope since 2021. SMEs and micro-enterprises come into scope on 1 January 2027, unless the 2027 budget bill moves this to 1 January 2028.'], formats: ['CIUS-PT (EN 16931)'], channel: 'Public e-invoicing portal (FE-AP, run by eSPap)' },
     national: [{ label: 'ATCUD code and QR code', value: 'ATCUD: JFX2M8K9-1042', bt: '—', basis: 'Decree-Law 28/2019', note: 'Mandatory on every invoice, paper or electronic, since 2023.' }, { label: 'Software certification statement', value: 'Processado por programa certificado n.º 1234/AT', bt: '—', basis: 'Ordinance 363/2010', note: 'Shows the certified billing software and the document hash characters.' }],
     timeline: [{ date: '1 Jan 2021', text: 'B2G e-invoicing mandatory for large companies.' }, { date: '1 Jan 2023', text: 'ATCUD and QR code mandatory on all invoices.' }, { date: '1 Jan 2027', text: 'Qualified electronic signature required on PDF invoices (may be extended).' }],
     sources: [{ title: 'Fiscal Requirements: Portugal, no B2B clearance mandate but strict digital tax controls', url: 'https://www.fiscal-requirements.com/news/5503-portugal-e-invoicing-no-b2b-clearance-mandate-but-strict-digital-tax-controls' }, { title: 'Seres: e-invoicing in Portugal, developments for 2027', url: 'https://blog.groupseres.com/en/electronic-invoicing-portugal' }],
@@ -231,7 +232,7 @@ module.exports = {
   }),
 
   SK: std({
-    vatIdExample: 'SK1234567890', suffix: 's.r.o.',
+    vatIdExample: 'SK1234567890', suffix: 's.r.o.', lastReviewed: '2026-11-17',
     b2b: { status: 'planned', headline: 'Domestic B2B e-invoicing and real-time reporting become mandatory on 1 January 2027.', details: ['Act 385/2025 obliges all Slovak VAT payers, including fixed establishments and sole traders, to issue and receive e-invoices for domestic B2B.', 'Invoices travel over a Peppol-based network through certified delivery service providers.', 'A penalty-free period until 31 March 2027 has been proposed.', 'Until then paper and PDF invoices remain valid.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Certified delivery service providers (Peppol)' },
     b2c: none(['Retail sales are recorded in the online cash register system (eKasa).']),
     b2g: { status: 'planned', headline: 'Public bodies must be able to receive e-invoices; suppliers come under the general mandate from 1 January 2027.', details: [], formats: ['EN 16931'], channel: 'Certified delivery service providers (Peppol)' },

@@ -1,7 +1,7 @@
 // Netherlands profile. Plain data: edit freely.
 // Working draft for professional review; check against the Wet OB 1968 and the NLCIUS specification.
 module.exports = {
-  vatIdExample: 'NL123456789B01', currency: 'EUR',
+  vatIdExample: 'NL123456789B01', currency: 'EUR', lang: 'nl', lastReviewed: '2026-11-17',
   simplified: 'A simplified invoice is allowed up to €100 including VAT. It needs only the issue date, the supplier’s identity, the nature of the goods or services, and the VAT amount.',
 
   sample: {

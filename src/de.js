@@ -1,7 +1,7 @@
 // Germany profile. Plain data: edit freely.
 // Working draft for professional review; check against the UStG, UStDV and the XRechnung specification.
 module.exports = {
-  vatIdExample: 'DE123456789', currency: 'EUR', lang: 'de',
+  vatIdExample: 'DE123456789', currency: 'EUR', lang: 'de', lastReviewed: '2026-11-17',
   simplified: 'A small-value invoice (Kleinbetragsrechnung) is allowed up to €250 including VAT. It needs only the supplier’s name and address, the date, the quantity and type of goods or services, and the gross amount with the VAT rate.',
 
   sample: {

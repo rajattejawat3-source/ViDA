@@ -19,13 +19,12 @@ const round2 = (n) => Math.round(n * 100) / 100;
 function assess({ state, sector, placeOfSupply, customer }) {
   const c = getCountry(state);
   const pos = getCountry(placeOfSupply);
-  const sec = SECTORS[sector];
-  if (!c || !pos || !sec || !CUSTOMER_TYPES[customer] || !isLive(state)) return null;
+  const sec = Object.hasOwn(SECTORS, sector) ? SECTORS[sector] : null;
+  if (!c || !pos || !sec || !Object.hasOwn(CUSTOMER_TYPES, customer) || !isLive(state)) return null;
 
   const crossBorder = state !== placeOfSupply;
   const isService = SERVICE_SECTORS.includes(sector);
   const reverseCharge = crossBorder && customer !== 'b2c';
-  const rule = c.detailed ? c[customer] : null;
 
   // ---- verdict ----
   let verdict;
@@ -36,7 +35,7 @@ function assess({ state, sector, placeOfSupply, customer }) {
       details: [
         `The invoice follows the rules of ${c.name}, the supplier’s member state. Domestic e-invoicing mandates generally cover only supplies between locally established businesses.`,
         isService
-          ? `For a B2B service taxable in ${pos.name}, the customer accounts for the VAT and the invoice must say “Reverse charge”.`
+          ? `${customer === 'b2g' ? `For a service taxable in ${pos.name} and supplied to a public body that is a taxable person` : `For a B2B service taxable in ${pos.name}`}, the customer accounts for the VAT and the invoice must say “Reverse charge”.`
           : `For goods dispatched to a business in ${pos.name}, the intra-Community supply is exempt, provided the customer’s VAT ID is valid and the goods leave ${c.name}.`,
         'From 1 July 2030 the invoice must be a structured EN 16931 e-invoice, issued within 10 days of the chargeable event, and its data reported digitally.',
         ...(state === 'IT' ? ['Italy already requires the data of this invoice to be sent to SdI. In practice the supplier issues it in FatturaPA format with recipient code XXXXXXX and gives the foreign customer a copy by other means.'] : []),
@@ -50,30 +49,23 @@ function assess({ state, sector, placeOfSupply, customer }) {
       status: 'voluntary',
       headline: 'No e-invoicing mandate for cross-border sales to consumers.',
       details: [
-        `VAT is normally due in ${pos.name} once EU distance sales exceed €10,000 a year. Under the One Stop Shop (OSS) no VAT invoice is required; if one is issued, the rules of the member state of identification apply.`,
+        isService
+          ? 'B2C services are normally taxed where the supplier is established, with exceptions such as services connected with immovable property, which are taxed where the property is. No e-invoicing mandate applies.'
+          : `VAT is normally due in ${pos.name} once EU distance sales exceed €10,000 a year. Under the One Stop Shop (OSS) no VAT invoice is required; if one is issued, the rules of the member state of identification apply.`,
         'ViDA does not extend mandatory e-invoicing to B2C supplies.',
       ],
       formats: [], channel: null,
     };
-  } else if (rule) {
-    verdict = rule;
   } else {
-    verdict = {
-      status: 'unknown',
-      headline: `A reviewed country profile for ${c.name} has not been added yet.`,
-      details: [
-        'The sample below shows the EU-level VAT invoice content and the EN 16931 e-invoice fields, which apply in every member state.',
-        'Check national rules for any domestic mandate, format or platform.',
-      ],
-      formats: [], channel: null,
-    };
+    verdict = c[customer];
   }
 
   // structured = an EN 16931 e-invoice is mandatory or the normal route for this case
-  const structured = customer !== 'b2c' || (state === 'IT' && !crossBorder);
+  const structured = customer !== 'b2c' || (!crossBorder && verdict.status === 'mandatory');
 
   // ---- sample invoice ----
-  const rate = reverseCharge ? 0 : (crossBorder ? pos.standardRate : c.standardRate);
+  // Cross-border B2C services are normally taxed in the supplier's state; goods (distance sales) in the destination state.
+  const rate = reverseCharge ? 0 : (crossBorder && !(isService && customer === 'b2c') ? pos.standardRate : c.standardRate);
   const lines = ((c.sectorLines && c.sectorLines[sector]) || sec.lines).map(([desc, qty, unit, price], i) => ({ id: i + 1, desc, qty, unit, price, net: round2(qty * price) }));
   const net = round2(lines.reduce((s, l) => s + l.net, 0));
   const vat = round2(net * rate / 100);
@@ -115,7 +107,7 @@ function assess({ state, sector, placeOfSupply, customer }) {
   if (structured) {
     add('spec', 'Specification identifier, invoice type code and currency code', 'EN 16931', 'BT-24, BT-3, BT-5', 'en16931', 'These identify the standard and profile the file follows; they have no place on a paper invoice.');
     add('totals', 'Document totals: net, VAT, gross and amount due', 'EN 16931', 'BT-109, BT-110, BT-112, BT-115', 'en16931');
-    add('payment', 'Payment instructions: payment means code and account', 'EN 16931', 'BT-81, BT-84', crossBorder ? 'vida2030' : 'en16931', crossBorder ? 'From 1 July 2030 ViDA adds the supplier’s bank account (IBAN) to the mandatory content of invoices for intra-EU supplies.' : 'Required when payment details are given.');
+    add('payment', 'Payment instructions: payment means code and account', 'EN 16931', 'BT-81, BT-84', crossBorder ? 'vida2030' : 'en16931', crossBorder ? 'From 1 July 2030 ViDA adds the supplier’s bank account (IBAN or equivalent identifier) to the mandatory content of invoices for intra-EU supplies.' : 'Required when payment details are given.');
   }
   if (c.national) {
     for (const f of c.national) {
@@ -135,20 +127,20 @@ function assess({ state, sector, placeOfSupply, customer }) {
   if (customer === 'b2c' && c.simplified && !crossBorder) notes.push(c.simplified);
   const eTags = 'The requirements tagged “E-invoice standard”, and national fields that cite an e-invoice format, apply only if you send a structured e-invoice; they are not needed on a paper or PDF invoice.';
   if (structured && verdict.status === 'phased') notes.push(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);
-  else if (structured && verdict.status !== 'mandatory') notes.push(`E-invoicing is not mandatory for this supply today. ${eTags}`);
+  else if (structured && verdict.status !== 'mandatory' && !(crossBorder && (state === 'IT' || state === 'PL'))) notes.push(`E-invoicing is not mandatory for this supply today. ${eTags}`);
+  if (reverseCharge && (sector === 'construction' || sector === 'hospitality')) notes.push('Services connected with immovable property are taxed where the property is located, and the local rules of that member state decide who accounts for the VAT. The sample shows the general reverse-charge treatment.');
   if (sector === 'retail' && customer === 'b2c') notes.push('The sample shows a full VAT invoice so that every requirement is visible; in practice a retailer usually issues a receipt or simplified invoice to consumers.');
   if (sector === 'construction' && !crossBorder && customer === 'b2b' && !sn) notes.push('Many member states apply a domestic reverse charge to construction and subcontracting. If it applies, no VAT is charged and the invoice must say “Reverse charge”.');
   if (c.depth === 'standard') {
     notes.push(`${c.name} has a standard profile: it covers the e-invoicing status, formats and key dates. Local terms, sector notes and detailed invoicing rules have not been added yet.`);
     if (sector === 'hospitality' && !crossBorder) notes.push('The sample uses items taxed at the standard rate. Accommodation and restaurant services are often taxed at a reduced rate.');
   }
-  if (!c.detailed) notes.push(`${c.name} does not have a reviewed country profile yet, so national fields are not shown.`);
 
   return {
     selection: { state: c.name, stateCode: state, sector: sec.name, placeOfSupply: pos.name, customer: CUSTOMER_TYPES[customer], crossBorder },
     verdict, structured, invoice, requirements: R, notes,
     timeline: [...(c.timeline || []).map((t) => ({ ...t, scope: c.name })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)' }))],
-    lang: c.lang || 'nl', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
+    lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
     sources: c.sources || [], lastReviewed: c.lastReviewed,
     xml: structured ? toUbl(invoice, c, R) : null,
     nativeFormat: (!crossBorder && c.nativeFormat) || null,
@@ -156,6 +148,8 @@ function assess({ state, sector, placeOfSupply, customer }) {
 }
 
 const x = (s) => String(s).replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
+
+const UNIT_CODES = { hours: 'HUR', day: 'DAY', days: 'DAY', nights: 'DAY' };
 
 function toUbl(inv, c) {
   const m = (n) => n.toFixed(2);
@@ -192,7 +186,7 @@ ${party(inv.buyer)}
   </cac:AccountingCustomerParty>
   <cac:Delivery><cbc:ActualDeliveryDate>${inv.supplyDate}</cbc:ActualDeliveryDate></cac:Delivery>  <!-- BT-72 -->
   <cac:PaymentMeans>
-    <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>                           <!-- BT-81 -->
+    <cbc:PaymentMeansCode>${cur === 'EUR' ? 58 : 30}</cbc:PaymentMeansCode>                           <!-- BT-81 -->
     <cac:PayeeFinancialAccount><cbc:ID>${x(inv.iban.replace(/ /g, ''))}</cbc:ID></cac:PayeeFinancialAccount>  <!-- BT-84 -->
   </cac:PaymentMeans>
   <cac:TaxTotal>
@@ -216,7 +210,7 @@ ${party(inv.buyer)}
   </cac:LegalMonetaryTotal>
 ${inv.lines.map((l) => `  <cac:InvoiceLine>
     <cbc:ID>${l.id}</cbc:ID>                                                  <!-- BT-126 -->
-    <cbc:InvoicedQuantity unitCode="C62">${l.qty}</cbc:InvoicedQuantity>      <!-- BT-129 -->
+    <cbc:InvoicedQuantity unitCode="${UNIT_CODES[l.unit] || 'C62'}">${l.qty}</cbc:InvoicedQuantity>      <!-- BT-129 -->
     <cbc:LineExtensionAmount currencyID="${cur}">${m(l.net)}</cbc:LineExtensionAmount>  <!-- BT-131 -->
     <cac:Item>
       <cbc:Name>${x(l.desc)}</cbc:Name>                                       <!-- BT-153 -->

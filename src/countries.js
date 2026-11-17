@@ -2,7 +2,6 @@
 // status: 'mandatory' | 'phased' | 'planned' | 'voluntary'
 // IMPORTANT: content is a working draft for professional review, not legal advice.
 
-const LAST_REVIEWED = '2026-11-16';
 // Member states offered as the business's member state. Add a code here once its profile is reviewed.
 const LIVE = null; // null = every member state is offered
 
@@ -28,11 +27,11 @@ const profiles = {
 };
 
 function getCountry(code) {
-  if (!EU[code]) return null;
+  if (!Object.hasOwn(EU, code)) return null;
   const [name, rate] = EU[code];
   const p = profiles[code];
   return {
-    code, name, standardRate: rate, detailed: !!p, lastReviewed: p ? LAST_REVIEWED : null,
+    code, name, standardRate: rate, detailed: !!p, lastReviewed: null,
     vatIdExample: `${code === 'GR' ? 'EL' : code}123456789`, currency: 'EUR',
     ...(p || {}),
   };
@@ -44,6 +43,6 @@ function listCountries() {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-const isLive = (code) => !!EU[code] && (!LIVE || LIVE.includes(code));
+const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
 module.exports = { getCountry, listCountries, isLive, VIDA_TIMELINE };

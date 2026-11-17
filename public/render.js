@@ -22,7 +22,7 @@ function render(r, noScroll) {
     <dl class="facts">
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}</dd></div>` : ''}
       ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}</dd></div>` : ''}
-      ${r.lastReviewed ? `<div><dt>Last reviewed</dt><dd>${esc(r.lastReviewed)}</dd></div>` : ''}
+      <div><dt>Last reviewed</dt><dd>${esc(r.lastReviewed || 'Initial draft, not yet source-checked')}</dd></div>
     </dl>
     ${r.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
   </section>

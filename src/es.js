@@ -2,7 +2,7 @@
 // Working draft for professional review; check against the Reglamento de facturación (RD 1619/2012),
 // RD 238/2026 (B2B e-invoicing) and RD 1007/2023 (VERI*FACTU).
 module.exports = {
-  vatIdExample: 'ESB12345678', currency: 'EUR', lang: 'es',
+  vatIdExample: 'ESB12345678', currency: 'EUR', lang: 'es', lastReviewed: '2026-11-17',
   simplified: 'A simplified invoice (factura simplificada) is allowed up to €400 including VAT, and up to €3,000 for retail sales, hospitality, passenger transport and certain other activities.',
 
   sample: {
@@ -17,11 +17,10 @@ module.exports = {
 
   b2b: {
     status: 'planned',
-    headline: 'B2B e-invoicing is enacted (Royal Decree 238/2026) but does not apply yet. The start dates depend on a ministerial order.',
+    headline: 'B2B e-invoicing is enacted (Royal Decree 238/2026) and applies from 6 October 2027 or 6 October 2028.',
     details: [
       'Royal Decree 238/2026 has been in force since 20 April 2026. It covers invoices between businesses and professionals established in Spain.',
-      'The obligation starts 12 months after the ministerial order on the public e-invoicing solution takes effect for businesses with turnover above €8 million in the previous year, and 24 months after for everyone else.',
-      'The draft order foresaw taking effect on 1 October 2026, which would mean about October 2027 and October 2028. Publication of the final order in the BOE was not confirmed at the last review, so treat those dates as estimates.',
+      'Order HAC/1028/2026 was published in the BOE on 5 October 2026 and took effect on 6 October 2026. B2B e-invoicing is therefore mandatory from 6 October 2027 for businesses with turnover above €8 million in the previous year, and from 6 October 2028 for everyone else.',
       'Invoices can be exchanged through private e-invoicing platforms or the free public solution run by the tax agency. Platforms must interconnect, and a copy of each invoice goes to the public solution.',
       'The recipient must report the invoice status, including acceptance or rejection and full payment with its date.',
       'Until then, a paper or PDF invoice meeting the Invoicing Regulation (RD 1619/2012) is valid; an e-invoice needs the recipient’s consent.',
@@ -34,7 +33,7 @@ module.exports = {
     headline: 'No e-invoicing mandate for sales to consumers; RD 238/2026 covers only B2B.',
     details: [
       'Spain requires an invoice for sales to consumers too, but a simplified invoice (the till ticket) is normally enough. A consumer can ask for a full invoice.',
-      'From 2027 VERI*FACTU applies to the invoicing software itself, so tickets and invoices to consumers will carry a QR code.',
+      'From 2027 VERI*FACTU applies to the invoicing software itself, so tickets and invoices to consumers will carry a QR code (a delay to October 2028 has been announced but is not yet law).',
     ],
     formats: [], channel: null,
   },
@@ -65,7 +64,7 @@ module.exports = {
   },
 
   national: [
-    { label: 'VERI*FACTU QR code and legend', value: 'QR + “Factura verificable en la sede electrónica de la AEAT” / “VERI*FACTU”', bt: '—', basis: 'RD 1007/2023', note: 'Mandatory from 1 January 2027 for corporate income taxpayers and 1 July 2027 for other businesses, for invoices produced with invoicing software. The legend appears when invoice records are sent to the tax agency in real time. Not required for taxpayers on SII or in the Basque Country and Navarre.', local: 'Código QR y leyenda VERI*FACTU' },
+    { label: 'VERI*FACTU QR code and legend', value: 'QR + “Factura verificable en la sede electrónica de la AEAT” / “VERI*FACTU”', bt: '—', basis: 'RD 1007/2023', note: 'Mandatory from 1 January 2027 for corporate income taxpayers and 1 July 2027 for other businesses, for invoices produced with invoicing software. The legend appears when invoice records are sent to the tax agency in real time. Not required for taxpayers on SII or in the Basque Country and Navarre. In October 2026 the Ministry of Finance announced a further delay to October 2028, which still needs a legal instrument; until then the dates in law are 1 January and 1 July 2027.', local: 'Código QR y leyenda VERI*FACTU' },
     { label: 'DIR3 codes of the administration', value: 'Oficina contable L01280796 · Órgano gestor L01280796 · Unidad tramitadora L01280796', bt: 'Facturae AdministrativeCentres', basis: 'Law 25/2013; Facturae', note: 'Accounting office, managing body and processing unit. The administration provides them, usually in the contract.', structuredOnly: true, only: ['b2g'], local: 'Oficina contable, órgano gestor, unidad tramitadora' },
   ],
 
@@ -99,16 +98,19 @@ module.exports = {
   timeline: [
     { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
     { date: '20 Apr 2026', text: 'Royal Decree 238/2026 on mandatory B2B e-invoicing in force.' },
+    { date: '6 Oct 2026', text: 'Order HAC/1028/2026 on the public e-invoicing solution in force.' },
     { date: '1 Jan 2027', text: 'VERI*FACTU for corporate income taxpayers.' },
     { date: '1 Jul 2027', text: 'VERI*FACTU for other businesses and professionals.' },
-    { date: 'About Oct 2027 (estimate)', text: 'B2B e-invoicing for businesses with turnover above €8 million: 12 months after the ministerial order.' },
-    { date: 'About Oct 2028 (estimate)', text: 'B2B e-invoicing for all other businesses: 24 months after the ministerial order.' },
+    { date: '6 Oct 2027', text: 'B2B e-invoicing mandatory for businesses with turnover above €8 million.' },
+    { date: '6 Oct 2028', text: 'B2B e-invoicing mandatory for all other businesses.' },
   ],
   sources: [
     { title: 'BOE: Real Decreto 238/2026', url: 'https://www.boe.es/eli/es/rd/2026/03/25/238/con' },
     { title: 'Agencia Tributaria: nota informativa sobre el RD de facturación', url: 'https://www3.agenciatributaria.gob.es/static_files/Sede/Actualidad/Novedades/2026/Nota_informativa_RD_Facturacion.pdf' },
     { title: 'Cuatrecasas: aprobado el Reglamento de facturación electrónica obligatoria B2B', url: 'https://www.cuatrecasas.com/es/spain/fiscalidad/art/reglamento-facturacion-electronica-obligatorio-operaciones' },
     { title: 'B2Brouter: plazos de la factura electrónica B2B', url: 'https://www.b2brouter.net/es/plazos-obligatoriedad-factura-electronica-b2b/' },
+    { title: 'Agencia Tributaria: Orden HAC/1028/2026', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/novedades-iva/novedades-normativa-2026/orden-hac-1028-2026-2-electronica.html' },
+    { title: 'Fieldfisher: VERI*FACTU, aplazamiento a octubre de 2028', url: 'https://www.fieldfisher.com/es-es/locations/espana/actualidad/verifactu-aplazamiento-octubre-2028' },
     { title: 'Legal Today: nueva prórroga de VERI*FACTU hasta 2027', url: 'https://www.legaltoday.com/actualidad-juridica/noticias-de-derecho/nueva-prorroga-verifactu-no-sera-obligatorio-hasta-2027-para-sociedades-y-otros-contribuyentes-2025-12-04/' },
   ],
 };

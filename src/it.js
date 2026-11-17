@@ -1,7 +1,7 @@
 // Italy profile. Plain data: edit freely.
 // Working draft for professional review; check against DPR 633/1972 and the FatturaPA technical specifications.
 module.exports = {
-  vatIdExample: 'IT12345678901', currency: 'EUR', lang: 'it',
+  vatIdExample: 'IT12345678901', currency: 'EUR', lang: 'it', lastReviewed: '2026-11-17',
   nativeFormat: 'Italy does not use this syntax. The legal invoice is a FatturaPA XML file, which carries the same information under different element names, plus the national fields listed with the sample invoice.',
   simplified: 'A simplified invoice (fattura semplificata) is allowed up to €400 including VAT. It is also an e-invoice and goes through SdI.',
 

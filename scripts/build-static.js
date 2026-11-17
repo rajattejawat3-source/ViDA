@@ -37,7 +37,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;
 
-const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'checklists', 'engine'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
+const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'checklists', 'engine', 'oss'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
 const base = JSON.stringify(process.env.PUBLIC_URL || '').replace(/</g, '\\u003c');
 const js = `
 window.VIDA_BASE_URL = ${base};
@@ -45,7 +45,7 @@ window.VIDA_BASE_URL = ${base};
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
 ${mods}
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare };
+window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, assessOss: require('oss').assessOss };
 })();
 ${read('public/render.js')}
 (function () {
@@ -75,6 +75,10 @@ ${read('public/render.js')}
     compare: function (sel, codes) { return g.compare(sel, codes); },
     open: function (code) { $('state').value = code; $('pos').value = code; show(false); }
   });
+  initOss({
+    countries: g.countries,
+    assess: function (sel) { return g.assessOss(sel); }
+  });
   // No hash: show the default selection. A partial or invalid hash fills what is valid and shows nothing.
   if (!location.hash || location.hash === '#') show(true); else share.start();
 })();
@@ -95,7 +99,7 @@ const html = `<title>ViDA E-Invoicing Guide</title>
     <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
     <button type="submit" class="primary">Show requirements</button>
   </form>
-  <div class="cmpbar"><button type="button" id="comparebtn" class="secondary" aria-controls="compare">Compare countries</button></div>
+  <div class="cmpbar"><button type="button" id="comparebtn" class="secondary" aria-controls="compare">Compare countries</button><button type="button" id="ossbtn" class="secondary" aria-controls="oss">OSS / IOSS guide</button></div>
   <section id="compare" class="card" hidden>
     <h3>Compare member states</h3>
     <div class="cmpsel">
@@ -110,6 +114,21 @@ const html = `<title>ViDA E-Invoicing Guide</title>
     <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
     <h4 class="cmphead">Recent changes</h4>
     <ul id="cmplog" class="timeline"></ul>
+  </section>
+  <section id="oss" class="card" hidden>
+    <h3>OSS and IOSS guide</h3>
+    <p class="cmpnote">Find out which VAT scheme applies to sales to consumers in other EU countries. The guide covers the main cases only.</p>
+    <div class="osssel">
+      <label>Where is the supplier established? <select id="oss-supplier"><option value="eu">In an EU member state</option><option value="non-eu">Outside the EU</option></select></label>
+      <label>Member state where the supplier is established <select id="oss-home"></select></label>
+      <label>What is sold? <select id="oss-what"><option value="goods-eu-stock">Goods dispatched from EU stock to another member state</option><option value="import-le150">Goods imported in consignments of up to €150</option><option value="import-gt150">Goods imported above €150</option><option value="services-tbe">Telecommunications, broadcasting or electronic services</option><option value="services-other">Other services</option><option value="marketplace">Goods sold through a marketplace</option></select></label>
+      <label>Who is the customer? <select id="oss-customer"><option value="consumer">Consumer</option><option value="business">Business</option></select></label>
+      <label>Are the supplier's EU-wide cross-border sales to consumers above €10,000 a year? <select id="oss-over10k"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
+      <label>Member state of the customer <select id="oss-dest"></select></label>
+      <button type="button" id="oss-run" class="primary">Show result</button>
+    </div>
+    <p id="oss-err" class="err" role="alert"></p>
+    <div id="oss-result"></div>
   </section>
   <div id="sharebar" class="sharebar" hidden>
     <button type="button" id="copylink" class="primary">Copy link</button>

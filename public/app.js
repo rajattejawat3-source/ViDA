@@ -91,6 +91,10 @@ async function showApp(user) {
       compare: (sel, codes) => api('/api/compare', { ...sel, codes }),
       open: (code) => { $('state').value = code; $('pos').value = code; showResult(false); },
     });
+    initOss({
+      countries: metaData.countries,
+      assess: (sel) => api('/api/oss', sel),
+    });
     share.start();
   }
 }

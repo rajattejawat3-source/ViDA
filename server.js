@@ -4,6 +4,7 @@ const express = require('express');
 const { db, sha, createInvite, findInvite } = require('./src/db');
 const { listCountries } = require('./src/countries');
 const { assess, meta, compare } = require('./src/engine');
+const { assessOss } = require('./src/oss');
 
 const PORT = process.env.PORT || 3000;
 const SESSION_MS = 7 * 24 * 3600 * 1000;
@@ -129,6 +130,12 @@ app.post('/api/compare', auth, (req, res) => {
     && Array.isArray(codes) && codes.length >= 2 && codes.length <= 4 && codes.every((c) => typeof c === 'string' && known.has(c));
   if (!valid) return res.status(400).json({ error: 'Invalid selection.' });
   const result = compare({ state: b.state, sector: b.sector, customer: b.customer, description: String(b.description || '').slice(0, 200) }, codes);
+  if (result.error) return res.status(400).json(result);
+  res.json(result);
+});
+
+app.post('/api/oss', auth, (req, res) => {
+  const result = assessOss(req.body);
   if (result.error) return res.status(400).json(result);
   res.json(result);
 });

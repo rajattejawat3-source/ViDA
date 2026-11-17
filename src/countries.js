@@ -17,6 +17,8 @@ const EU = {
 
 const VIDA_TIMELINE = [
   { date: '14 Apr 2025', text: 'ViDA in force. Member states may mandate domestic e-invoicing for established taxpayers without an EU derogation, and the buyer’s acceptance is no longer needed where a mandate applies.' },
+  { date: '1 Jan 2027', text: 'ViDA clarifications to the OSS and IOSS rules take effect.' },
+  { date: '1 Jul 2028', text: 'Single VAT registration (wider OSS) and the platform deemed-supplier rule start; member states may delay the platform rule to 1 Jan 2030.' },
   { date: '1 Jul 2030', text: 'Structured e-invoice (EN 16931) becomes mandatory for intra-EU B2B supplies, issued within 10 days of the chargeable event, with digital reporting (DRR) of the invoice data.' },
   { date: '1 Jan 2035', text: 'Domestic real-time reporting systems that pre-date ViDA must be aligned with the EU standard.' },
 ];

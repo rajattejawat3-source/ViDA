@@ -550,3 +550,123 @@ test('maintainer label appears in the summary and the built page', () => {
   assert.ok(text.includes('Maintained by Rajat Tejawat.'));
   assert.ok(text.includes('Review dates show when the content was last checked against sources.'));
 });
+
+// ---------- OSS and IOSS guide ----------
+const { assessOss, PORTALS } = require('../src/oss');
+const OSS = { supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', dest: 'DE', home: 'NL' };
+const oss = (o) => assessOss({ ...OSS, ...o });
+const allStrings = (v, out = []) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.values(v).forEach((x) => allStrings(x, out)); return out; };
+
+test('OSS: EU supplier above the limit uses the Union OSS', () => {
+  const o = oss({}).outcomes;
+  assert.strictEqual(o.length, 1);
+  assert.strictEqual(o[0].regime, 'Union OSS');
+  assert.ok(o[0].ret.includes('30 April') && o[0].ret.includes('does not move'));
+  assert.ok(o[0].rate.startsWith('Destination standard rate: 19% (Germany).'));
+  assert.ok(o[0].invoice.startsWith('Under the Union OSS, EU rules do not require an invoice'));
+});
+
+test('OSS: below the limit and unsure', () => {
+  const no = oss({ over10k: 'no' }).outcomes;
+  assert.strictEqual(no.length, 1);
+  assert.ok(no[0].regime.startsWith('Your own member state\'s VAT'));
+  assert.ok(no[0].rate.includes('21% (Netherlands)'));
+  const un = oss({ over10k: 'unsure' });
+  assert.strictEqual(un.outcomes.length, 2);
+  assert.ok(un.outcomes[0].regime.startsWith('Your own member state\'s VAT'));
+  assert.strictEqual(un.outcomes[1].regime, 'Union OSS');
+  assert.ok(un.notes[0].startsWith('Check your EU-wide total'));
+  assert.deepStrictEqual(oss({ over10k: 'yes' }).notes, []);
+});
+
+test('OSS: non-Union OSS and IOSS', () => {
+  const n = assessOss({ supplier: 'non-eu', what: 'services-tbe', customer: 'consumer', dest: 'FR' }).outcomes[0];
+  assert.strictEqual(n.regime, 'Non-Union OSS');
+  assert.ok(n.rate.includes('20% (France)'));
+  assert.ok(n.notes.includes('The €10,000 limit does not apply to suppliers established outside the EU.'));
+  const eu = oss({ what: 'import-le150', over10k: undefined }).outcomes[0];
+  assert.strictEqual(eu.regime, 'IOSS (Import One Stop Shop)');
+  assert.ok(eu.ret.includes('Monthly'));
+  assert.ok(!eu.notes.some((x) => x.includes('intermediary')));
+  const non = assessOss({ supplier: 'non-eu', what: 'import-le150', customer: 'consumer', dest: 'DK' }).outcomes[0];
+  const note = non.notes.find((x) => x.includes('intermediary'));
+  assert.ok(note.includes('Norway is an example') && note.includes('ships goods from China'));
+  assert.ok(non.rate.includes('(not source-checked)'));
+  assert.ok(!non.portal);
+  assert.ok(!allStrings(assessOss({ supplier: 'non-eu', what: 'import-le150', customer: 'consumer', dest: 'DK' })).some((x) => /only Norway/i.test(x)));
+});
+
+test('OSS: other cases', () => {
+  assert.ok(oss({ what: 'import-gt150', dest: undefined }).outcomes[0].regime.startsWith('No IOSS'));
+  assert.strictEqual(oss({ customer: 'business', dest: undefined }).outcomes[0].regime, 'Not an OSS case');
+  assert.strictEqual(oss({ what: 'marketplace' }).outcomes[0].regime, 'Check whether the marketplace is the deemed supplier');
+  assert.ok(oss({ what: 'marketplace' }).outcomes[0].notes[0].includes('Article 14a'));
+  for (const r of [oss({ what: 'services-other', over10k: undefined }), assessOss({ supplier: 'non-eu', what: 'goods-eu-stock', customer: 'consumer', dest: 'DE' })]) {
+    assert.strictEqual(r.outcomes[0].regime, 'Not covered yet');
+    assert.strictEqual(r.outcomes[0].notes[0], 'This guide does not cover this case yet. Check the rules with a VAT adviser.');
+  }
+});
+
+test('OSS: invalid input returns an error and never throws', () => {
+  const bad = [undefined, null, 'x', [], {}, { ...OSS, supplier: 'constructor' }, { ...OSS, what: '__proto__' }, { ...OSS, customer: 'toString' },
+    { ...OSS, over10k: '__proto__' }, { ...OSS, over10k: undefined }, { ...OSS, dest: 'constructor' }, { ...OSS, dest: ['NL'] }, { ...OSS, home: '__proto__' }, { ...OSS, home: undefined }, { ...OSS, dest: undefined }];
+  for (const b of bad) assert.deepStrictEqual(assessOss(b), { error: 'Choose a value for every question.' });
+});
+
+test('OSS: rate marker, sources, portals and upcoming', () => {
+  for (const d of ['DK', 'SK', 'RO']) assert.ok(oss({ dest: d }).outcomes[0].rate.includes('(not source-checked)'), d);
+  for (const d of ['NL', 'DE', 'ES', 'IT', 'FR']) assert.ok(!oss({ dest: d }).outcomes[0].rate.includes('not source-checked'), d);
+  const r = oss({ over10k: 'unsure' });
+  for (const o of r.outcomes) {
+    assert.ok(Array.isArray(o.sources) && o.sources.every((s) => typeof s === 'string' && !s.startsWith('http')));
+    assert.ok(o.sources.length > 0);
+  }
+  for (const s of allStrings({ ...r, outcomes: r.outcomes.map(({ portal, ...o }) => o) })) assert.ok(!s.startsWith('http'));
+  assert.strictEqual(oss({ home: 'NL' }).outcomes[0].portal.url, PORTALS.NL);
+  assert.strictEqual(oss({ home: 'DE' }).outcomes[0].portal.url, PORTALS.DE);
+  for (const h of ['BG', 'RO', 'SI']) {
+    const p = oss({ home: h }).outcomes[0].portal;
+    assert.strictEqual(p.url, null);
+    assert.ok(p.name);
+  }
+  assert.deepStrictEqual(r.upcoming.map((u) => u.status), ['In force', 'Upcoming', 'Upcoming', 'Upcoming', 'Proposed']);
+  assert.strictEqual(r.upcoming.length, 5);
+  assert.strictEqual(r.upcoming[4].date, '1 July 2028 (proposed)');
+});
+
+test('OSS: banned wording is absent and the built page has the guide', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'oss.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  for (const bad of ['two calendar years', 'lock-in', 'ECB', 'nil return', 'Art 219a', 'Article 219a', 'mini one stop']) {
+    assert.ok(!src.toLowerCase().includes(bad.toLowerCase()), `src: ${bad}`);
+    assert.ok(!html.toLowerCase().includes(bad.toLowerCase()), `page: ${bad}`);
+  }
+  assert.ok(html.includes('oss-run'));
+  const start = html.indexOf('<section id="oss"');
+  const section = html.slice(start, html.indexOf('</section>', start));
+  assert.ok(start > 0 && !/<a\s/i.test(section) && !section.includes('href'));
+});
+
+test('VIDA timeline stays in date order and parses', () => {
+  const { VIDA_TIMELINE } = require('../src/countries');
+  const isos = VIDA_TIMELINE.map((t) => timelineIso(t.date));
+  assert.ok(isos.every(Boolean));
+  assert.deepStrictEqual([...isos].sort(), isos);
+  assert.ok(assess({ state: 'NL', sector: 'retail', placeOfSupply: 'DE', customer: 'b2c' }).verdict.details[0].includes('exceed €10,000 in the current or previous year'));
+});
+
+test('OSS: the form rule matches the validation rule, and a business answer needs no extra questions', () => {
+  const { needs, assessOss } = require('../src/oss');
+  const { ossNeeds } = require('../public/render.js');
+  for (const supplier of ['eu', 'non-eu']) for (const what of ['goods-eu-stock', 'import-le150', 'import-gt150', 'services-tbe', 'services-other', 'marketplace'])
+    for (const customer of ['consumer', 'business']) for (const over10k of ['yes', 'no', 'unsure', '']) {
+      assert.deepStrictEqual(ossNeeds(supplier, what, customer, over10k), needs(supplier, what, customer, over10k), [supplier, what, customer, over10k].join('/'));
+    }
+  const b = assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'business' });
+  assert.strictEqual(b.outcomes[0].regime, 'Not an OSS case');
+  const m = assessOss({ supplier: 'non-eu', what: 'marketplace', customer: 'consumer' });
+  assert.ok(m.outcomes[0].regime.startsWith('Check whether the marketplace'));
+  assert.ok(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'no', home: 'NL' }).outcomes[0].regime.startsWith("Your own member state's VAT"));
+  assert.ok(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: 'NL' }).error);
+});
+

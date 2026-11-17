@@ -171,3 +171,23 @@ input[readonly] { background: var(--bg); }
 .checklist .pm { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 
 .verdict .pm { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+
+.cmpbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.osssel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.osssel .primary { justify-self: start; }
+@media (max-width: 600px) { .osssel { grid-template-columns: 1fr; } }
+.oss-lead { margin: 12px 0 0; font-weight: 500; }
+.oss-outcome { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 12px 0; background: var(--bg); overflow-wrap: anywhere; }
+.oss-rows { margin: 0; display: grid; gap: 8px; }
+.oss-rows dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.oss-rows dd { margin: 0; }
+.oss-notes { margin: 12px 0 0; padding-left: 20px; }
+.oss-src, .oss-fn { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.oss-portal { margin: 10px 0 0; font-size: 14px; }
+.oss-portal code { display: block; margin-top: 2px; overflow-wrap: anywhere; word-break: break-all; }
+.oss-upcoming ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.oss-upcoming li p { margin: 4px 0 0; }
+.oss-date { font-weight: 600; margin-right: 6px; }
+.oss-st-ok { color: var(--ok); } .oss-st-info { color: var(--info); } .oss-st-warn { color: var(--warn); }
+.oss-foot { color: var(--muted); font-size: 13px; }
+@media print { #oss { display: none; } }

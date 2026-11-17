@@ -361,4 +361,74 @@ function initCompare(opts) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText };
+// ---------- OSS and IOSS guide ----------
+const OSS_ROWS = [['regime', 'Scheme'], ['who', 'Who accounts for the VAT'], ['register', 'Registration'], ['ret', 'Return and payment'], ['invoice', 'Invoice'], ['rate', 'Rate']];
+const OSS_BADGE = { 'In force': 'ok', Upcoming: 'info', Proposed: 'warn' };
+const OSS_PORTAL_NOTE = 'Addresses are copied from the tax authorities\' pages as found in search results. They have not been opened by the maintainer. Check them before relying on them.';
+
+function ossOutcomeHtml(o) {
+  const rows = OSS_ROWS.map(([k, label]) => `<div data-row="${k}"><dt>${esc(label)}</dt><dd>${esc(o[k])}</dd></div>`).join('');
+  const notes = (o.notes || []).length ? `<ul class="oss-notes">${o.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
+  const sources = (o.sources || []).map((s) => `<p class="oss-src">Source: ${esc(s)}</p>`).join('');
+  let portal = '';
+  if (o.portal) {
+    portal = o.portal.url
+      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code></p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
+      : `<p class="oss-portal">No official page address has been found yet for ${esc(o.portal.name)}.</p>`;
+  }
+  return `<article class="oss-outcome"><dl class="oss-rows">${rows}</dl>${notes}${sources}${portal}</article>`;
+}
+
+function renderOss(result) {
+  const res = result || {};
+  $('oss-err').textContent = res.error ? String(res.error) : '';
+  if (res.error || !Array.isArray(res.outcomes)) { $('oss-result').innerHTML = ''; return; }
+  const lead = (res.notes || []).map((n) => `<p class="oss-lead">${esc(n)}</p>`).join('');
+  const upcoming = (res.upcoming || []).map((u) => `<li><div class="oss-when"><span class="oss-date">${esc(u.date)}</span> <span class="badge oss-st-${OSS_BADGE[u.status] || 'info'}">${esc(u.status)}</span></div><p>${esc(u.text)}</p><p class="oss-src">Source: ${esc(u.source)}</p></li>`).join('');
+  $('oss-result').innerHTML = `${lead}${res.outcomes.map(ossOutcomeHtml).join('')}
+    <section class="card oss-upcoming"><h3>Upcoming changes</h3><ul>${upcoming}</ul></section>
+    <p class="oss-foot">Content last checked on 17 November 2026. Maintained by ${esc(MAINTAINER)}. National deadlines for other cases, penalties, opt-in periods and reduced rates are not covered yet.</p>`;
+}
+
+// opts: { countries: [{code, name}], assess(input) -> result or promise }
+// Mirrors needs() in src/oss.js: which questions can change the answer.
+function ossNeeds(supplier, what, customer, over10k) {
+  const consumer = customer === 'consumer';
+  const eu = supplier === 'eu';
+  const goodsOrTbe = what === 'goods-eu-stock' || what === 'services-tbe';
+  const limit = consumer && eu && goodsOrTbe;
+  const home = consumer && eu && (goodsOrTbe || what === 'import-le150');
+  const belowLimit = limit && over10k === 'no';
+  const dest = consumer && !belowLimit && (what === 'import-le150' || what === 'services-tbe' || (what === 'goods-eu-stock' && eu));
+  return { limit, home, dest };
+}
+
+function initOss(opts) {
+  const all = opts.countries.map((c) => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('');
+  $('oss-home').innerHTML = all;
+  $('oss-dest').innerHTML = `<option value="">Choose</option>${all}`;
+  const wrap = (id) => $(id).closest('label');
+  const sync = () => {
+    const n = ossNeeds($('oss-supplier').value, $('oss-what').value, $('oss-customer').value, $('oss-over10k').value);
+    wrap('oss-home').hidden = !n.home;
+    wrap('oss-over10k').hidden = !n.limit;
+    wrap('oss-dest').hidden = !n.dest;
+  };
+  ['oss-supplier', 'oss-what', 'oss-customer', 'oss-over10k'].forEach((id) => { $(id).onchange = sync; });
+  sync();
+  $('ossbtn').setAttribute('aria-expanded', 'false');
+  $('ossbtn').onclick = () => {
+    const open = $('oss').hidden;
+    $('oss').hidden = !open;
+    $('ossbtn').setAttribute('aria-expanded', String(open));
+    if (open) $('oss-home').value = $('state').value;
+  };
+  $('oss-run').onclick = async () => {
+    const v = (id) => $(id).value;
+    try {
+      renderOss(await opts.assess({ supplier: v('oss-supplier'), what: v('oss-what'), customer: v('oss-customer'), over10k: v('oss-over10k'), dest: v('oss-dest'), home: v('oss-home') }));
+    } catch (e) { renderOss({ error: e.message || 'Something went wrong.' }); }
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds };

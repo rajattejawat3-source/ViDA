@@ -1,0 +1,154 @@
+// OSS and IOSS guide: plain data plus one function. No network, no I/O. Also loaded in the browser build.
+// IMPORTANT: content is a working draft for professional review, not legal advice.
+const { getCountry } = require('./countries');
+
+const SUPPLIERS = { eu: 1, 'non-eu': 1 };
+const WHAT = { 'goods-eu-stock': 1, 'import-le150': 1, 'import-gt150': 1, 'services-tbe': 1, 'services-other': 1, marketplace: 1 };
+const CUSTOMERS = { consumer: 1, business: 1 };
+const OVER10K = { yes: 1, no: 1, unsure: 1 };
+const RATE_UNCHECKED = ['DK', 'SK', 'RO'];
+const ERR = { error: 'Choose a value for every question.' };
+
+const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. A return cannot be filed before the quarter ends. Payment is due with the return.';
+const RETURN_Q_SRC = 'Commission, Declare and pay in OSS; OSS Guide, July 2026';
+const THRESHOLD_NOTE = { text: 'The €10,000 limit is one EU-wide total of distance sales of goods and telecommunications, broadcasting and electronic services to consumers. It counts sales in the current and the previous calendar year, excludes VAT, and applies only to suppliers established in one member state. It does not apply to suppliers outside the EU or to imports. Below the limit you may choose to apply the destination state\'s rules.', source: 'Commission OSS Guide, July 2026; Commission place of taxation page' };
+const CORRECTIONS_NOTE = { text: 'Corrections to a return are made through your member state of identification for up to three years after the original return was due. After that they are handled with the consumption state under its national rules.', source: 'Commission OSS Guide, July 2026' };
+const RECORDS_NOTE = { text: 'Keep OSS records for 10 years from the end of the year of the transaction, even after leaving the scheme.', source: 'Commission, Record keeping and audits' };
+const EXCLUSION_NOTE = { text: 'If you do not answer reminders within 10 days in three consecutive return periods, you can be excluded from the schemes in all member states for two years.', source: 'Commission, Deregistration and exclusion' };
+const plain = (text) => ({ text, source: null });
+
+// Tax authority pages, as found in search results. Not opened by the maintainer. First listed address per state.
+const PORTALS = {
+  AT: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/umsaetze-mit-auslandsbezug/Umsatzsteuer-One-Stop-Shop.html',
+  BE: 'https://financien.belgium.be/sites/default/files/downloads/165-oss-registratie.pdf',
+  HR: 'https://porezna-uprava.gov.hr/hr/pdvoss/4693',
+  CY: 'https://www.gov.cy/mof-tax/en/documents/paneyropaikes-platformes/monoapeythyntiki-thyrida-oss-ioss/',
+  CZ: 'https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss',
+  DK: 'https://skat.dk/en-us/businesses/vat/vat-on-international-trade/vat-on-sales-to-private-individuals/sales-to-private-consumers-in-the-eu/vat-one-stop-shop/register-your-business-for-vat-one-stop-shop',
+  EE: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/special-schemes-e-commerce-and-services',
+  FI: 'https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/vat/international-commerce/arvonlis%C3%A4veron-erityisj%C3%A4rjestelm%C3%A4t-onestopshop/',
+  FR: 'https://www.impots.gouv.fr/professionnel/je-minscris-au-service-du-guichet-unique-de-tva',
+  DE: 'https://www.bzst.de/DE/Unternehmen/Umsatzsteuer/One-Stop-Shop_EU/one_stop_shop_eu_node.html',
+  GR: 'https://www.aade.gr/en/oss',
+  HU: 'https://oss.nav.gov.hu/',
+  IE: 'https://www.revenue.ie/en/vat/vat-ecommerce/union-scheme/index.aspx',
+  IT: 'https://www.agenziaentrate.gov.it/portale/regime-opzionale-oss/regime-oss-ue',
+  LV: 'https://eds.vid.gov.lv/SAKREGv2/M1SSInfo',
+  LT: 'https://www.vmi.lt/evmi/e-prekyba-ir-pvm-nuo-2021-m.-liepos-1-d.?lang=lt',
+  LU: 'https://pfi.public.lu/fr/professionnel/tva/oss.html',
+  MT: 'https://cfr.gov.mt/en/eServices/Pages/OSS-Information.aspx',
+  NL: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/btw-melden-eenloketsysteem',
+  PL: 'https://podatki.gov.pl/pozostale/tax-free-vat-refund-vap-oss-i-ioss/punkt-kompleksowej-obslugi-oss-i-ioss',
+  PT: 'https://www.portaldasfinancas.gov.pt/oss/',
+  SK: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/osob-uprava-uplatnenia-dph',
+  ES: 'https://sede.agenciatributaria.gob.es/Sede/iva/iva-comercio-electronico/cuestiones-generales.html',
+  SE: 'https://www.skatteverket.se/foretag/moms/deklareramoms/ansokomattredovisadistansforsaljningionestopshoposs.4.5b35a6251761e691420b58e.html',
+};
+
+const UPCOMING = [
+  { date: 'Since 1 July 2026', status: 'In force', text: 'A flat customs duty of €3 applies to each category of item (tariff subheading) in consignments of up to €150. It applies until 1 July 2028 or until the EU Customs Data Hub starts. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382' },
+  { date: '1 January 2027', status: 'Upcoming', text: 'ViDA clarifications to the OSS and IOSS rules take effect. The Commission has revised its OSS Guide for that date.', source: 'Commission OSS Guide, July 2026' },
+  { date: '30 June 2028 and 30 June 2029', status: 'Upcoming', text: 'Call-off stock: no new arrangements can start after 30 June 2028. Existing arrangements end on 30 June 2029.', source: 'Directive (EU) 2025/516' },
+  { date: '1 July 2028', status: 'Upcoming', text: 'Single VAT registration, including the wider OSS, starts. The deemed-supplier rule for short-term accommodation and passenger transport platforms also starts. Member states may delay the platform rule to 1 January 2030.', source: 'European Commission, VAT in the Digital Age; Finnish Tax Administration' },
+  { date: '1 July 2028 (proposed)', status: 'Proposed', text: 'On 9 November 2026 the Council agreed to remove the €150 limit for the IOSS. It would apply from 1 July 2028, when the EU Customs Data Hub is operational. The European Parliament must be consulted again and the Council must adopt the change. It is not yet law.', source: 'European Commission news, 9 November 2026' },
+];
+
+const isCode = (list, v) => typeof v === 'string' && Object.hasOwn(list, v);
+const countryOf = (v) => (typeof v === 'string' ? getCountry(v) : null);
+
+function rateText(label, code) {
+  const c = getCountry(code);
+  return `${label}: ${c.standardRate}% (${c.name})${RATE_UNCHECKED.includes(code) ? ' (not source-checked)' : ''}. Reduced rates are not shown.`;
+}
+const destRate = (code) => `${rateText('Destination standard rate', code)} Check the rate for your goods or services in the destination state.`;
+
+function make(fields, notes, extraSources) {
+  const sources = [];
+  for (const s of [...(extraSources || []), ...notes.map((n) => n.source)]) if (s && !sources.includes(s)) sources.push(s);
+  return { ...fields, notes: notes.map((n) => n.text), sources };
+}
+const na = 'Not applicable';
+
+// Which questions can change the answer. The form in public/render.js (ossNeeds) mirrors this rule; a test keeps them equal.
+function needs(supplier, what, customer, over10k) {
+  const consumer = customer === 'consumer';
+  const eu = supplier === 'eu';
+  const goodsOrTbe = what === 'goods-eu-stock' || what === 'services-tbe';
+  const limit = consumer && eu && goodsOrTbe;
+  const home = consumer && eu && (goodsOrTbe || what === 'import-le150');
+  const belowLimit = limit && over10k === 'no';
+  const dest = consumer && !belowLimit && (what === 'import-le150' || what === 'services-tbe' || (what === 'goods-eu-stock' && eu));
+  return { limit, home, dest };
+}
+
+function assessOss(input) {
+  const b = input && typeof input === 'object' ? input : {};
+  const { supplier, what, customer, over10k, dest, home } = b;
+  if (!isCode(SUPPLIERS, supplier) || !isCode(WHAT, what) || !isCode(CUSTOMERS, customer)) return { ...ERR };
+  const eu = supplier === 'eu';
+  const n = needs(supplier, what, customer, over10k);
+  if (n.limit && !isCode(OVER10K, over10k)) return { ...ERR };
+  if (n.home && !countryOf(home)) return { ...ERR };
+  if (n.dest && !countryOf(dest)) return { ...ERR };
+
+  const notes = [];
+  const withPortal = (o) => (eu ? { ...o, portal: { code: home, name: getCountry(home).name, url: Object.hasOwn(PORTALS, home) ? PORTALS[home] : null } } : o);
+  let outcomes;
+
+  if (customer === 'business') {
+    outcomes = [make({ regime: 'Not an OSS case', who: 'Not applicable', register: na, ret: na, invoice: na, rate: na },
+      [plain('The OSS and IOSS cover sales to consumers only. Sales to businesses follow the normal VAT rules for supplies between businesses, which this guide does not cover.')], ['Commission OSS Guide, July 2026'])];
+  } else if (what === 'import-gt150') {
+    outcomes = [make({ regime: 'No IOSS: import VAT at the border', who: 'Collected when the goods enter the EU', register: 'No OSS or IOSS registration applies.', ret: na, invoice: na, rate: na },
+      [plain('The IOSS is limited to consignments of up to €150. Import VAT and customs duty are collected at the border for higher values.')])];
+  } else if (what === 'marketplace') {
+    outcomes = [make({ regime: 'Check whether the marketplace is the deemed supplier', who: 'Depends on the platform', register: 'Not applicable until you know who accounts for the VAT.', ret: na, invoice: 'Not covered by this guide.', rate: na },
+      [plain('A marketplace that helps sell goods in the EU may be treated as the supplier for some sales (Article 14a of the VAT Directive). Check which sales the platform accounts for in its terms.')])];
+  } else if (what === 'services-other' || (!eu && what === 'goods-eu-stock')) {
+    const t = 'Not covered yet';
+    outcomes = [make({ regime: t, who: t, register: t, ret: t, invoice: t, rate: t }, [plain('This guide does not cover this case yet. Check the rules with a VAT adviser.')])];
+  } else if (what === 'import-le150') {
+    const n = [plain('The IOSS covers goods imported in consignments with an intrinsic value of up to €150.')];
+    if (!eu) n.push(plain('A supplier established outside the EU needs an intermediary to use the IOSS, unless it is established in a country that has a mutual assistance agreement with the EU. Norway is an example. The Commission\'s example: a seller established in Norway who ships goods from China also needs an intermediary.'));
+    n.push(RECORDS_NOTE, EXCLUSION_NOTE);
+    outcomes = [withPortal(make({
+      regime: 'IOSS (Import One Stop Shop)', who: 'You, as the supplier',
+      register: 'Register for the IOSS with the tax authority of your member state of identification.',
+      ret: 'Monthly return to your member state of identification, due by the end of the month after the month covered.',
+      invoice: 'Not covered by this guide.', rate: destRate(dest),
+    }, n))];
+  } else if (!eu) {
+    outcomes = [make({
+      regime: 'Non-Union OSS', who: 'You, as the supplier',
+      register: 'Register for the non-Union OSS with the tax authority of a member state of identification.',
+      ret: RETURN_Q, invoice: 'Not covered by this guide. Check the invoicing rules of your member state of identification.', rate: destRate(dest),
+    }, [CORRECTIONS_NOTE, RECORDS_NOTE, EXCLUSION_NOTE, plain('The €10,000 limit does not apply to suppliers established outside the EU.')], [RETURN_Q_SRC])];
+  } else {
+    const goods = what === 'goods-eu-stock';
+    const own = () => withPortal(make({
+      regime: 'Your own member state\'s VAT (below the €10,000 limit)', who: 'You, as the supplier',
+      register: 'Normal VAT registration in your own member state. You may choose to apply the destination state\'s rules and use the Union OSS instead.',
+      ret: 'As for your normal VAT return in your own member state.',
+      invoice: 'Not covered by this guide. Check your national invoicing rules.',
+      rate: rateText('Standard rate of your own member state', home),
+    }, [THRESHOLD_NOTE]));
+    const union = () => withPortal(make({
+      regime: 'Union OSS', who: 'You, as the supplier',
+      register: 'Register for the Union OSS with the tax authority of the member state where you are established. This is your member state of identification.',
+      ret: RETURN_Q,
+      invoice: goods
+        ? 'Under the Union OSS, EU rules do not require an invoice for distance sales of goods to consumers. If you issue one, the invoicing rules of your member state of identification apply.'
+        : 'Not covered by this guide for services. Check the invoicing rules of your member state of identification.',
+      rate: destRate(dest),
+    }, [THRESHOLD_NOTE, CORRECTIONS_NOTE, RECORDS_NOTE, EXCLUSION_NOTE], [RETURN_Q_SRC]));
+    if (over10k === 'yes') outcomes = [union()];
+    else if (over10k === 'no') outcomes = [own()];
+    else {
+      notes.push('Check your EU-wide total of cross-border sales to consumers. The result depends on whether it is above or below €10,000.');
+      outcomes = [own(), union()];
+    }
+  }
+  return { outcomes, upcoming: UPCOMING.map((u) => ({ ...u })), notes };
+}
+
+module.exports = { assessOss, needs, PORTALS, RATE_UNCHECKED };

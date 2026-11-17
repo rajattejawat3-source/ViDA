@@ -86,7 +86,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
       details: [
         ...(isAirline ? airlineIntl : [isService
           ? 'B2C services are normally taxed where the supplier is established, with exceptions such as services connected with immovable property, which are taxed where the property is. No e-invoicing mandate applies.'
-          : `VAT is normally due in ${pos.name} once EU distance sales exceed €10,000 a year. Under the One Stop Shop (OSS) no VAT invoice is required; if one is issued, the rules of the member state of identification apply.`]),
+          : `VAT is due in ${pos.name} once combined EU cross-border B2C sales of goods and of telecommunications, broadcasting and electronic services exceed €10,000 in the current or previous year. Below that, the supplier's own VAT may be charged. Under the Union OSS, EU rules do not require an invoice for distance sales of goods to consumers. If you issue one, the invoicing rules of your member state of identification apply.`]),
         'ViDA does not extend mandatory e-invoicing to B2C supplies.',
       ],
       formats: [], channel: null,

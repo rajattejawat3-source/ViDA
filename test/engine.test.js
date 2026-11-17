@@ -211,16 +211,42 @@ test('classify: cleared rates and non-matches', () => {
   assert.deepStrictEqual(rate('restaurant meal', 'ES'), [10]);
   assert.deepStrictEqual(classify('bookkeeping services', 'NL').matches, []);
   assert.ok(classify('novel', 'NL').message.startsWith('No category in the current table matched'));
-  const unchecked = classify('hotel stay', 'ES', 'Spain').matches[0];
+  const unchecked = classify('hotel stay', 'FR', 'France').matches[0];
   assert.strictEqual(unchecked.checked, false);
   assert.strictEqual(unchecked.rate, null);
-  assert.strictEqual(unchecked.rateLabel, 'not yet source-checked for Spain');
+  assert.strictEqual(unchecked.rateLabel, 'not yet source-checked for France');
   const es = classify('groceries', 'ES').matches[0];
   assert.strictEqual(es.rate, null);
   assert.ok(es.note.startsWith('Spain taxes basic natural foods at 4%'));
   assert.deepStrictEqual(rate('train', 'ES'), [10]);
   assert.deepStrictEqual(rate('ticket', 'ES'), []);
   assert.deepStrictEqual(rate('a room', 'NL'), []);
+});
+
+test('classify: round-four cells', () => {
+  const one = (d, st) => classify(d, st).matches[0];
+  assert.strictEqual(one('books', 'NL').rate, 9);
+  assert.strictEqual(one('medicines', 'NL').rate, 9);
+  const taxi = one('taxi', 'NL');
+  assert.strictEqual(taxi.rate, 9);
+  assert.strictEqual(taxi.note, 'Hiring a bus with a driver is taxed at 21%.');
+  assert.strictEqual(one('concert', 'NL').rate, 9);
+  assert.strictEqual(one('newspaper', 'DE').rate, 7);
+  assert.strictEqual(one('theatre', 'DE').rate, 7);
+  const bread = one('bread', 'DE');
+  assert.strictEqual(bread.rate, null);
+  assert.strictEqual(bread.note, 'The item decides: goods listed in Annex 2 of the VAT Act are taxed at 7%, others at 19%.');
+  const itBook = one('book', 'IT');
+  assert.strictEqual(itBook.rate, 4);
+  assert.strictEqual(itBook.basis, 'National super-reduced rate');
+  assert.strictEqual(one('medicine', 'IT').rate, 10);
+  assert.strictEqual(one('hotel', 'ES').rate, 10);
+  assert.strictEqual(one('museum', 'ES').rate, 10);
+  assert.strictEqual(one('book', 'ES').basis, 'National super-reduced rate');
+  assert.ok(one('train ticket', 'DE').note.includes('Rail passenger transport is taxed at 7%'));
+  assert.deepStrictEqual(classify('bookkeeping', 'NL').matches, []);
+  assert.deepStrictEqual(classify('zoo', 'NL').matches, []);
+  for (const st of ['NL', 'DE', 'ES']) assert.ok(!/zoo|cinema/.test(JSON.stringify(classify('concert', st))));
 });
 
 test('classify: raw input is returned, escaping is the renderer’s job; long input is capped', () => {
@@ -253,6 +279,15 @@ test('a single domestic product match changes the sample; several matches do not
   const nullRate = assess({ ...base, state: 'ES', placeOfSupply: 'ES', description: 'groceries' });
   assert.strictEqual(nullRate.invoice.lines.length, 2);
   assert.strictEqual(assess(base).product.matches.length, 0);
+  const cases = [['NL', 'books', 9], ['NL', 'medicines', 9], ['NL', 'taxi', 9], ['NL', 'concert', 9], ['DE', 'newspaper', 7], ['DE', 'theatre', 7], ['IT', 'book', 4], ['IT', 'medicine', 10], ['ES', 'hotel', 10], ['ES', 'museum', 10]];
+  for (const [state, description, rate] of cases) {
+    const r = assess({ ...base, state, placeOfSupply: state, description });
+    assert.strictEqual(r.invoice.lines.length, 1, `${state} ${description}`);
+    assert.strictEqual(r.invoice.rate, rate, `${state} ${description}`);
+  }
+  for (const [state, description] of [['DE', 'bread'], ['IT', 'food']]) {
+    assert.strictEqual(assess({ ...base, state, placeOfSupply: state, description }).invoice.lines.length, 2);
+  }
 });
 
 test('user text is escaped in UBL', () => {
@@ -265,6 +300,13 @@ test('Poland B2B carries the cleared KSeF details', () => {
   const d = assess({ state: 'PL', sector: 'retail', placeOfSupply: 'PL', customer: 'b2b' }).verdict.details;
   assert.ok(d.some((t) => t.startsWith('From 1 February 2026 every taxpayer must be able to receive invoices in KSeF.')));
   assert.ok(d.includes('Invoices from cash registers are allowed until the end of 2026 and not from 2027.'));
+});
+
+test('Ireland and Bulgaria B2B wording', () => {
+  const ie = assess({ state: 'IE', sector: 'retail', placeOfSupply: 'IE', customer: 'b2b' }).verdict.details;
+  assert.ok(ie.includes('Phase 2, November 2029: the domestic obligation extends to VAT-registered businesses that trade cross-border within the EU.'));
+  const bg = assess({ state: 'BG', sector: 'retail', placeOfSupply: 'BG', customer: 'b2b' }).verdict.details;
+  assert.ok(bg.some((t) => t.includes('legislation targeted by the end of 2026 and the national system by the end of 2029') && t.includes('has not been confirmed from an official source')));
 });
 
 test('content that is not cleared does not appear in src/ or public/', () => {

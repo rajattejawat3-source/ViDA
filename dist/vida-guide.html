@@ -696,7 +696,7 @@ module.exports = {
 
   BG: std({
     vatIdExample: 'BG123456789', suffix: 'OOD', lastReviewed: '2026-11-17',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate today. A draft law would make it mandatory from 1 January 2028.', details: ['A draft amendment to the VAT Act published on 23 September 2026 would make structured e-invoicing mandatory for domestic B2B and B2G from 1 January 2028. It is not yet law.', 'Paper and electronic invoices are valid; an e-invoice needs the customer’s acceptance.', 'SAF-T reporting is being phased in between 2026 and 2029, starting with large businesses.', 'Bulgaria adopted the euro on 1 January 2026.'], formats: [], channel: null },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate today. A draft law would make it mandatory from 1 January 2028.', details: ['A draft amendment to the VAT Act published on 23 September 2026 would make structured e-invoicing mandatory for domestic B2B and B2G from 1 January 2028. It is not yet law.', 'Paper and electronic invoices are valid; an e-invoice needs the customer’s acceptance.', 'SAF-T reporting is being phased in between 2026 and 2029, starting with large businesses.', 'Bulgaria adopted the euro on 1 January 2026.', 'The European Commission\'s country factsheet gives a later timeline: legislation targeted by the end of 2026 and the national system by the end of 2029. The 2028 date comes from a draft law reported by vendors and has not been confirmed from an official source.'], formats: [], channel: null },
     b2c: none(['Retail sales are recorded on fiscal cash registers connected to the revenue agency.']),
     b2g: receiveOnly(['The draft law of September 2026 would make e-invoicing to public bodies mandatory from 1 January 2028.']),
     timeline: [{ date: '2026–2029', text: 'SAF-T reporting phased in.' }, { date: '1 Jan 2028 (draft)', text: 'Mandatory B2B and B2G e-invoicing under the draft VAT Act amendment.' }],
@@ -803,7 +803,7 @@ module.exports = {
   IE: std({
     vatIdExample: 'IE1234567WA', suffix: 'Ltd', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. Revenue plans a phased start from November 2028.', details: ['Phase 1, November 2028: large corporates must issue e-invoices and report them in real time for domestic B2B, and all businesses must be able to receive them.', 'Phase 2, November 2029: extended to further businesses.', 'July 2030: all intra-EU B2B under ViDA.'], formats: ['EN 16931 (planned)'], channel: 'Peppol (planned)' },
+    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. Revenue plans a phased start from November 2028.', details: ['Phase 1, November 2028: large corporates must issue e-invoices and report them in real time for domestic B2B, and all businesses must be able to receive them.', 'Phase 2, November 2029: the domestic obligation extends to VAT-registered businesses that trade cross-border within the EU.', 'July 2030: all intra-EU B2B under ViDA.'], formats: ['EN 16931 (planned)'], channel: 'Peppol (planned)' },
     b2c: none(),
     b2g: receiveOnly(),
     timeline: [{ date: 'Nov 2028 (planned)', text: 'Phase 1: large corporates issue; all businesses receive.' }, { date: 'Nov 2029 (planned)', text: 'Phase 2.' }],
@@ -978,6 +978,7 @@ M["products"] = function (module, exports, require) {
 
 const MAX_INPUT = 200;
 const REDUCED = 'Reduced rate category (Annex III, Art. 98 VAT Directive)';
+const SUPER_REDUCED = 'National super-reduced rate';
 const STANDARD = 'No reduced rate applies; standard rate';
 
 // Official source links. A link is added here only after the URL has been checked and returns HTTP 200.
@@ -992,12 +993,15 @@ const CATEGORIES = [
   { id: 'air', name: 'Air passenger transport', keywords: ['flight', 'flights', 'airline', 'air ticket', 'plane ticket'] },
   { id: 'transport', name: 'Other passenger transport (bus, train, taxi, ferry)', keywords: ['bus ticket', 'train ticket', 'rail ticket', 'taxi', 'ferry', 'bus', 'train'] },
   { id: 'accommodation', name: 'Accommodation', keywords: ['hotel', 'accommodation', 'lodging', 'hostel', 'guest house', 'bed and breakfast'] },
+  { id: 'culture', name: 'Cultural admission', keywords: ['concert', 'theatre', 'theater', 'museum'] },
 ];
 
 // Cleared cells: CELLS[category][state] = { rate, basis, note, source }.
 const CELLS = {
   food: {
     NL: { rate: 9, basis: REDUCED },
+    DE: { rate: null, basis: '', note: 'The item decides: goods listed in Annex 2 of the VAT Act are taxed at 7%, others at 19%.' },
+    IT: { rate: null, basis: '', note: 'Basic items such as fresh milk, vegetables and fruit are taxed at 4%. Meat, eggs, fish and honey are taxed at 10%. The item decides.' },
     ES: { rate: null, basis: '', note: 'Spain taxes basic natural foods at 4%. Other foods are taxed at other rates, so the item decides.' },
   },
   restaurant: {
@@ -1007,10 +1011,15 @@ const CELLS = {
     IT: { rate: 10, basis: REDUCED, note: 'Item 121 of the Italian rate table.' },
   },
   books: {
-    ES: { rate: 4, basis: REDUCED, note: 'The rate also applies to digital versions.' },
+    NL: { rate: 9, basis: REDUCED },
+    DE: { rate: 7, basis: REDUCED },
+    IT: { rate: 4, basis: SUPER_REDUCED },
+    ES: { rate: 4, basis: SUPER_REDUCED, note: 'The rate also applies to digital versions.' },
   },
   medicines: {
-    ES: { rate: 4, basis: REDUCED },
+    NL: { rate: 9, basis: REDUCED },
+    IT: { rate: 10, basis: REDUCED },
+    ES: { rate: 4, basis: SUPER_REDUCED },
   },
   air: {
     NL: { rate: 21, basis: STANDARD },
@@ -1019,13 +1028,20 @@ const CELLS = {
     DE: { rate: null, basis: '', note: 'Special rules apply to international air passenger transport.' },
   },
   transport: {
+    NL: { rate: 9, basis: REDUCED, note: 'Hiring a bus with a driver is taxed at 21%.' },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
-    DE: { rate: null, basis: '', note: 'Rail and local transport up to 50 km are taxed at 7%. The rate for other passenger transport has not been source-checked.' },
+    DE: { rate: null, basis: '', note: 'Rail passenger transport is taxed at 7%. Other local transport is taxed at 7% within a municipality or up to 50 km. For other cases the rate has not been source-checked.' },
   },
   accommodation: {
+    ES: { rate: 10, basis: REDUCED },
     NL: { rate: 21, basis: STANDARD, note: 'Applies since 1 January 2026.' },
     DE: { rate: 7, basis: REDUCED, note: 'Ancillary services such as parking or sauna are taxed at 19%.' },
+  },
+  culture: {
+    NL: { rate: 9, basis: REDUCED },
+    DE: { rate: 7, basis: REDUCED },
+    ES: { rate: 10, basis: REDUCED },
   },
 };
 

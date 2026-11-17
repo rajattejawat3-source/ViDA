@@ -4,6 +4,7 @@
 
 const MAX_INPUT = 200;
 const REDUCED = 'Reduced rate category (Annex III, Art. 98 VAT Directive)';
+const SUPER_REDUCED = 'National super-reduced rate';
 const STANDARD = 'No reduced rate applies; standard rate';
 
 // Official source links. A link is added here only after the URL has been checked and returns HTTP 200.
@@ -18,12 +19,15 @@ const CATEGORIES = [
   { id: 'air', name: 'Air passenger transport', keywords: ['flight', 'flights', 'airline', 'air ticket', 'plane ticket'] },
   { id: 'transport', name: 'Other passenger transport (bus, train, taxi, ferry)', keywords: ['bus ticket', 'train ticket', 'rail ticket', 'taxi', 'ferry', 'bus', 'train'] },
   { id: 'accommodation', name: 'Accommodation', keywords: ['hotel', 'accommodation', 'lodging', 'hostel', 'guest house', 'bed and breakfast'] },
+  { id: 'culture', name: 'Cultural admission', keywords: ['concert', 'theatre', 'theater', 'museum'] },
 ];
 
 // Cleared cells: CELLS[category][state] = { rate, basis, note, source }.
 const CELLS = {
   food: {
     NL: { rate: 9, basis: REDUCED },
+    DE: { rate: null, basis: '', note: 'The item decides: goods listed in Annex 2 of the VAT Act are taxed at 7%, others at 19%.' },
+    IT: { rate: null, basis: '', note: 'Basic items such as fresh milk, vegetables and fruit are taxed at 4%. Meat, eggs, fish and honey are taxed at 10%. The item decides.' },
     ES: { rate: null, basis: '', note: 'Spain taxes basic natural foods at 4%. Other foods are taxed at other rates, so the item decides.' },
   },
   restaurant: {
@@ -33,10 +37,15 @@ const CELLS = {
     IT: { rate: 10, basis: REDUCED, note: 'Item 121 of the Italian rate table.' },
   },
   books: {
-    ES: { rate: 4, basis: REDUCED, note: 'The rate also applies to digital versions.' },
+    NL: { rate: 9, basis: REDUCED },
+    DE: { rate: 7, basis: REDUCED },
+    IT: { rate: 4, basis: SUPER_REDUCED },
+    ES: { rate: 4, basis: SUPER_REDUCED, note: 'The rate also applies to digital versions.' },
   },
   medicines: {
-    ES: { rate: 4, basis: REDUCED },
+    NL: { rate: 9, basis: REDUCED },
+    IT: { rate: 10, basis: REDUCED },
+    ES: { rate: 4, basis: SUPER_REDUCED },
   },
   air: {
     NL: { rate: 21, basis: STANDARD },
@@ -45,13 +54,20 @@ const CELLS = {
     DE: { rate: null, basis: '', note: 'Special rules apply to international air passenger transport.' },
   },
   transport: {
+    NL: { rate: 9, basis: REDUCED, note: 'Hiring a bus with a driver is taxed at 21%.' },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
-    DE: { rate: null, basis: '', note: 'Rail and local transport up to 50 km are taxed at 7%. The rate for other passenger transport has not been source-checked.' },
+    DE: { rate: null, basis: '', note: 'Rail passenger transport is taxed at 7%. Other local transport is taxed at 7% within a municipality or up to 50 km. For other cases the rate has not been source-checked.' },
   },
   accommodation: {
+    ES: { rate: 10, basis: REDUCED },
     NL: { rate: 21, basis: STANDARD, note: 'Applies since 1 January 2026.' },
     DE: { rate: 7, basis: REDUCED, note: 'Ancillary services such as parking or sauna are taxed at 19%.' },
+  },
+  culture: {
+    NL: { rate: 9, basis: REDUCED },
+    DE: { rate: 7, basis: REDUCED },
+    ES: { rate: 10, basis: REDUCED },
   },
 };
 

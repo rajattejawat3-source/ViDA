@@ -40,7 +40,7 @@ module.exports = {
 
   BG: std({
     vatIdExample: 'BG123456789', suffix: 'OOD', lastReviewed: '2026-11-17',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate today. A draft law would make it mandatory from 1 January 2028.', details: ['A draft amendment to the VAT Act published on 23 September 2026 would make structured e-invoicing mandatory for domestic B2B and B2G from 1 January 2028. It is not yet law.', 'Paper and electronic invoices are valid; an e-invoice needs the customer’s acceptance.', 'SAF-T reporting is being phased in between 2026 and 2029, starting with large businesses.', 'Bulgaria adopted the euro on 1 January 2026.'], formats: [], channel: null },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate today. A draft law would make it mandatory from 1 January 2028.', details: ['A draft amendment to the VAT Act published on 23 September 2026 would make structured e-invoicing mandatory for domestic B2B and B2G from 1 January 2028. It is not yet law.', 'Paper and electronic invoices are valid; an e-invoice needs the customer’s acceptance.', 'SAF-T reporting is being phased in between 2026 and 2029, starting with large businesses.', 'Bulgaria adopted the euro on 1 January 2026.', 'The European Commission\'s country factsheet gives a later timeline: legislation targeted by the end of 2026 and the national system by the end of 2029. The 2028 date comes from a draft law reported by vendors and has not been confirmed from an official source.'], formats: [], channel: null },
     b2c: none(['Retail sales are recorded on fiscal cash registers connected to the revenue agency.']),
     b2g: receiveOnly(['The draft law of September 2026 would make e-invoicing to public bodies mandatory from 1 January 2028.']),
     timeline: [{ date: '2026–2029', text: 'SAF-T reporting phased in.' }, { date: '1 Jan 2028 (draft)', text: 'Mandatory B2B and B2G e-invoicing under the draft VAT Act amendment.' }],
@@ -147,7 +147,7 @@ module.exports = {
   IE: std({
     vatIdExample: 'IE1234567WA', suffix: 'Ltd', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. Revenue plans a phased start from November 2028.', details: ['Phase 1, November 2028: large corporates must issue e-invoices and report them in real time for domestic B2B, and all businesses must be able to receive them.', 'Phase 2, November 2029: extended to further businesses.', 'July 2030: all intra-EU B2B under ViDA.'], formats: ['EN 16931 (planned)'], channel: 'Peppol (planned)' },
+    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. Revenue plans a phased start from November 2028.', details: ['Phase 1, November 2028: large corporates must issue e-invoices and report them in real time for domestic B2B, and all businesses must be able to receive them.', 'Phase 2, November 2029: the domestic obligation extends to VAT-registered businesses that trade cross-border within the EU.', 'July 2030: all intra-EU B2B under ViDA.'], formats: ['EN 16931 (planned)'], channel: 'Peppol (planned)' },
     b2c: none(),
     b2g: receiveOnly(),
     timeline: [{ date: 'Nov 2028 (planned)', text: 'Phase 1: large corporates issue; all businesses receive.' }, { date: 'Nov 2029 (planned)', text: 'Phase 2.' }],

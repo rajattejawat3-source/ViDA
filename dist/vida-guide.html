@@ -216,7 +216,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
   <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
 </main>
 <script>
-window.VIDA_BASE_URL = "https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy";
+window.VIDA_BASE_URL = "";
 (function () {
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
@@ -287,11 +287,11 @@ module.exports = {
   rulesTitle: 'Dutch invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'An invoice is mandatory for supplies to other businesses and to legal entities that are not businesses. Sales to private individuals generally need no invoice.' },
-    { title: 'Deadline', text: 'Issue the invoice no later than the 15th day of the month after the month of supply.' },
+    { title: 'Deadline', text: 'Issue the invoice no later than the 15th day of the month after the month of supply.', law: 'Art. 34g Wet OB 1968' },
     { title: 'Reverse charge wording', text: 'Where the VAT shifts to the customer, charge no VAT, state “btw verlegd” and include the customer’s VAT ID.' },
     { title: 'Rates', text: '21% standard; 9% for food, non-alcoholic drinks, medicines, books and some services; 0% for exports and intra-Community supplies.' },
-    { title: 'Small businesses scheme (KOR)', text: 'A business using the KOR charges no VAT and may issue invoices without VAT details, noting that the supply is exempt under the scheme.' },
-    { title: 'Retention', text: 'Keep invoices for 7 years, or 10 years where they relate to immovable property.' },
+    { title: 'Small businesses scheme (KOR)', text: 'A business using the KOR need not issue invoices. If it does, it shows no VAT and states that the small business scheme applies.' },
+    { title: 'Retention', text: 'Keep invoices for 7 years, or 10 years where they relate to immovable property.', law: 'Art. 52 General Tax Act (AWR)' },
     { title: 'E-invoice or PDF', text: 'Under current Dutch law any electronic format counts if the buyer accepts it. From 2030 only a structured EN 16931 file will count as an e-invoice.' },
   ],
 
@@ -377,7 +377,7 @@ module.exports = {
     status: 'mandatory',
     headline: 'E-invoicing is mandatory for suppliers to federal authorities since 27 November 2020. Rules for states and municipalities differ by state.',
     details: [
-      'Federal invoices of €1,000 net or less are exempt.',
+      'Direct orders with an order value up to €1,000 are exempt.',
       'The invoice must be an XRechnung (or another EN 16931 format meeting the same requirements) and must quote the authority’s Leitweg-ID.',
       'Several states also oblige suppliers to e-invoice; others only require their authorities to accept e-invoices. Check the rules of the state concerned.',
     ],
@@ -410,12 +410,12 @@ module.exports = {
   rulesTitle: 'German invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'An invoice is mandatory for supplies to other businesses and to legal entities. Consumers must be invoiced only for work on real property.' },
-    { title: 'Deadline', text: 'Issue the invoice within six months of the supply. For intra-Community supplies and reverse-charge services to other member states, by the 15th day of the following month.' },
+    { title: 'Deadline', text: 'Issue the invoice within six months of the supply. For intra-Community supplies and reverse-charge services to other member states, by the 15th day of the following month.', law: 'Section 14(2) UStG' },
     { title: 'Reverse charge wording', text: 'Where the customer owes the VAT (section 13b UStG), charge no VAT and state “Steuerschuldnerschaft des Leistungsempfängers”.' },
     { title: 'Rates', text: '19% standard; 7% for food, books, accommodation and, since 1 January 2026, restaurant meals (not drinks).' },
     { title: 'Small businesses (section 19 UStG)', text: 'A Kleinunternehmer charges no VAT and must note the exemption on the invoice. They may issue paper or PDF invoices but must accept e-invoices.' },
     { title: 'Self-billing', text: 'An invoice issued by the customer must be labelled “Gutschrift”.' },
-    { title: 'Retention', text: 'Keep invoices for 8 years. An e-invoice must be stored in its original structured form. Consumers must keep invoices for work on real property for 2 years, and the invoice must tell them so.' },
+    { title: 'Retention', text: 'Keep invoices for 8 years. An e-invoice must be stored in its original structured form. Consumers must keep invoices for work on real property for 2 years, and the invoice must tell them so.', law: 'Section 14b UStG' },
     { title: 'E-invoice or PDF', text: 'Only a structured EN 16931 file is an e-invoice. A ZUGFeRD file counts because of its embedded XML, which prevails over the PDF image.' },
   ],
 
@@ -476,6 +476,7 @@ module.exports = {
     details: [
       'Royal Decree 238/2026 has been in force since 20 April 2026. It covers invoices between businesses and professionals established in Spain.',
       'Order HAC/1028/2026 was published in the BOE on 5 October 2026 and took effect on 6 October 2026. B2B e-invoicing is therefore mandatory from 6 October 2027 for businesses with turnover above €8 million in the previous year, and from 6 October 2028 for everyone else.',
+      'Large businesses must attach a PDF to each e-invoice for 12 months (transitional provision 2 of Royal Decree 238/2026).',
       'Invoices can be exchanged through private e-invoicing platforms or the free public solution run by the tax agency. Platforms must interconnect, and a copy of each invoice goes to the public solution.',
       'The recipient must report the invoice status, including acceptance or rejection and full payment with its date.',
       'Until then, a paper or PDF invoice meeting the Invoicing Regulation (RD 1619/2012) is valid; an e-invoice needs the recipient’s consent.',
@@ -526,13 +527,13 @@ module.exports = {
   rulesTitle: 'Spanish invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'Every supply must be invoiced, including sales to consumers, with limited exceptions. For consumers a simplified invoice is normally enough.' },
-    { title: 'Deadline', text: 'Issue the invoice at the time of supply. Where the customer is a business, it may be issued up to the 16th day of the following month.' },
+    { title: 'Deadline', text: 'Issue the invoice at the time of supply. Where the customer is a business, it may be issued by the 15th day of the month after the month of supply.', law: 'Art. 11 RD 1619/2012' },
     { title: 'Mandatory wording', text: '“Inversión del sujeto pasivo” for reverse charge, “Facturación por el destinatario” for self-billing, and “Régimen especial del criterio de caja” for cash accounting.' },
     { title: 'Rates', text: '21% standard; 10% for hospitality, passenger transport and most food; 4% for basic foodstuffs, books and medicines.' },
     { title: 'Equivalence surcharge', text: 'Suppliers selling to sole-trader retailers under the recargo de equivalencia add a surcharge (5.2% on 21% goods) and show it separately on the invoice.' },
     { title: 'Territory', text: 'The Canary Islands, Ceuta and Melilla are outside the VAT territory. The Basque Country and Navarre have their own invoicing systems (such as TicketBAI) in place of VERI*FACTU.' },
     { title: 'SII', text: 'Businesses with turnover above €6 million, VAT groups and monthly-refund taxpayers report invoice records to the tax agency within four working days, and are outside VERI*FACTU.' },
-    { title: 'Retention', text: 'Keep invoices for 4 years for tax purposes; the Commercial Code requires 6 years for accounting records.' },
+    { title: 'Retention', text: 'Keep invoices for 4 years for tax purposes; the Commercial Code requires 6 years for accounting records. Capital goods and investment gold need longer.', law: 'Art. 66 General Tax Act; art. 164 VAT Act; art. 19 RD 1619/2012' },
   ],
 
   // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
@@ -650,7 +651,7 @@ module.exports = {
     { label: 'Recipient code or certified email address', value: 'ABC1234', bt: 'CodiceDestinatario / PECDestinatario', basis: 'FatturaPA', note: 'The seven-character code tells SdI where to deliver the invoice. If the customer has not given a code or a PEC address, enter 0000000.', only: ['b2b'], local: 'Codice destinatario o PEC' },
     { label: 'Recipient code and customer’s tax code', value: '0000000 · RSSMRA80A01H501U', bt: 'CodiceDestinatario / CodiceFiscale', basis: 'FatturaPA', note: 'For consumers the recipient code is always 0000000 and the customer is identified by the codice fiscale.', only: ['b2c'], local: 'Codice destinatario e codice fiscale' },
     { label: 'Office code of the public body', value: 'UFABCD', bt: 'CodiceDestinatario (6 characters)', basis: 'FatturaPA', note: 'The Codice Univoco Ufficio from the public administration index (IPA).', only: ['b2g'], local: 'Codice Univoco Ufficio' },
-    { label: 'Tender and project codes', value: 'CIG 1234567ABC · CUP J11B21000010001', bt: 'CodiceCIG / CodiceCUP', basis: 'Law 136/2010; FatturaPA', note: 'Required where the contract is subject to payment traceability; the public body cannot pay without them.', only: ['b2g'], local: 'CIG e CUP' },
+    { label: 'Tender and project codes', value: 'CIG 1234567ABC · CUP J11B21000010001', bt: 'CodiceCIG / CodiceCUP', basis: 'Law 136/2010; FatturaPA', note: 'The CIG is required unless Law 136/2010 exempts the contract. The CUP is required for public works.', only: ['b2g'], local: 'CIG e CUP' },
     { label: 'VAT due date code', value: 'S (split payment)', bt: 'EsigibilitaIVA', basis: 'Art. 17-ter DPR 633/1972', note: 'I for immediate, D for deferred, S for split payment.', only: ['b2g'], local: 'Esigibilità IVA' },
     { label: 'Supplier’s tax regime', value: 'RF01 (ordinary regime)', bt: 'RegimeFiscale', basis: 'FatturaPA', note: 'Mandatory code; for example RF19 for flat-rate taxpayers.', local: 'Regime fiscale' },
     { label: 'Supplier’s business register details', value: 'REA RM-1234567 · share capital €10,000 · not in liquidation', bt: 'IscrizioneREA', basis: 'Art. 2250 Civil Code; FatturaPA', note: 'Mandatory for companies entered in the business register.', local: 'Iscrizione REA' },
@@ -660,7 +661,7 @@ module.exports = {
   rulesTitle: 'Italian invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'Every supply must be invoiced. Retailers, restaurants, hotels and similar businesses are released from this for consumers unless the customer asks for an invoice.' },
-    { title: 'Deadline', text: 'Send an immediate invoice to SdI within 12 days of the supply. A deferred invoice covering a month’s deliveries, backed by delivery notes, can be sent by the 15th day of the following month.' },
+    { title: 'Deadline', text: 'Send an immediate invoice to SdI within 12 days of the supply. A deferred invoice covering a month’s deliveries, backed by delivery notes, can be sent by the 15th day of the following month. If the twelfth day is a holiday, the transmission to SdI moves to the next working day.', law: 'Art. 21(4) DPR 633/1972' },
     { title: 'Reverse charge wording', text: 'State “inversione contabile” and use the matching Natura code (N6.x). No VAT is charged.' },
     { title: 'Rates', text: '22% standard; 10% for hospitality, restaurants and some food and building work; 5% and 4% for basic foodstuffs, books and other essentials.' },
     { title: 'Cross-border transactions', text: 'Invoices to foreign customers are sent to SdI with recipient code XXXXXXX. Purchases from foreign suppliers are reported to SdI with self-invoice document types TD17, TD18 and TD19.' },
@@ -823,8 +824,8 @@ module.exports = {
     b2c: { status: 'phased', headline: 'No e-invoice goes to the consumer, but B2C sales fall under e-reporting on the same timetable.', details: ['Transaction and payment data for B2C sales are reported to the tax authority through an approved platform.'], formats: [], channel: 'E-reporting through a Plateforme Agréée' },
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 2020.', details: ['The public body’s SIRET and, where it asks for them, the service code and commitment number must be quoted.'], formats: ['Factur-X', 'UBL', 'CII'], channel: 'Chorus Pro' },
     national: [
-      { label: 'Supplier and customer SIREN', value: 'SIREN 123 456 789 / 987 654 321', bt: 'BT-30 / BT-47', basis: 'French mandate', note: 'Used to route the invoice through the national directory.', only: ['b2b', 'b2g'] },
-      { label: 'Nature of the transaction', value: 'Supply of goods', bt: 'BT-22 (note)', basis: 'French mandate', note: 'Goods, services, or both.', only: ['b2b'] },
+      { label: 'Supplier and customer SIREN', value: 'SIREN 123 456 789 / 987 654 321', bt: 'BT-30 / BT-47', basis: 'Art. 242 nonies A, annex II CGI', note: 'Used to route the invoice through the national directory.', only: ['b2b', 'b2g'] },
+      { label: 'Nature of the transaction', value: 'Supply of goods', bt: 'BT-22 (note)', basis: 'Art. 242 nonies A, annex II CGI', note: 'Goods, services, or both.', only: ['b2b'] },
     ],
     timeline: [{ date: '2020', text: 'B2G e-invoicing through Chorus Pro mandatory for all suppliers.' }, { date: '1 Sep 2026', text: 'All businesses receive; large and mid-sized enterprises issue and e-report.' }, { date: '1 Sep 2027', text: 'SMEs and micro-enterprises issue and e-report.' }],
     sources: [{ title: 'VATupdate: French e-invoicing mandate briefing', url: 'https://www.vatupdate.com/2026/06/30/french-e-invoicing-mandate-a-comprehensive-briefing/' }, { title: 'Avalara: French e-invoicing mandate readiness', url: 'https://www.avalara.com/blog/en/europe/2026/07/french-e-invoicing-mandate-readiness.html' }],
@@ -836,7 +837,7 @@ module.exports = {
     b2b: { status: 'mandatory', headline: 'B2B e-invoicing is mandatory: large businesses since 2 March 2026, all other businesses since 2 November 2026.', details: ['Large businesses are those with revenue above €1 million in 2023. For all others the start was moved from 1 October to 2 November 2026 (decision A.1197/2026), and a transition period runs until 31 January 2027; from 1 February 2027 only a certified provider or the tax authority’s applications may be used.', 'Invoices are issued through a certified e-invoicing provider or the tax authority’s free applications (timologio or myDATAapp), and their data goes to the myDATA platform.', 'The mandate also covers B2B sales to customers outside the EU.'], formats: ['EN 16931-based format of the certified providers'], channel: 'Certified providers, or the timologio and myDATAapp applications' },
     b2c: none(['Retail receipts are issued from fiscal devices connected to myDATA.']),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory, phased in between 2023 and 2025.', details: [], formats: ['EN 16931 (Greek CIUS)'], channel: 'Certified providers' },
-    national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'Law 5222/2025; myDATA', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
+    national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'myDATA (AADE)', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
     timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '2 Nov 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Jan 2027', text: 'End of the transition period.' }],
     changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 moved the start of the second phase from 1 October to 2 November 2026 and set a transition period to 31 January 2027.', type: 'O', source: null }],
     sources: [{ title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' }, { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' }, { title: 'Taxheaven: decision A.1197/2026', url: 'https://www.taxheaven.gr/circulars/55463/a-1197-2026' }],
@@ -908,7 +909,7 @@ module.exports = {
   PL: std({
     vatIdExample: 'PL1234567890', currency: 'PLN', suffix: 'Sp. z o.o.', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to PLN 450 (or €100) including VAT.',
-    b2b: { status: 'mandatory', headline: 'Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.', details: ['The invoice is issued when KSeF accepts it and assigns its number.', 'Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses without a fixed establishment in Poland are excluded.', 'An invoice shared outside KSeF must carry the KSeF QR code.', 'The Ministry of Finance has proposed deferring penalties for KSeF errors until the end of 2027; the obligation itself is unchanged.', 'From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Large taxpayers (2024 sales above PLN 200 million including VAT) issue from 1 February 2026, other taxpayers from 1 April 2026, and taxpayers with monthly invoiced sales of PLN 10,000 gross or less from 1 January 2027.', 'Invoices from cash registers are allowed until the end of 2026 and not from 2027.'], formats: ['FA(3) structured invoice'], channel: 'KSeF (National e-Invoicing System)' },
+    b2b: { status: 'mandatory', headline: 'Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.', details: ['The invoice is issued when KSeF accepts it and assigns its number.', 'Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses without a fixed establishment in Poland are excluded.', 'An invoice shared outside KSeF must carry the KSeF QR code.', 'Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.', 'The Ministry of Finance has proposed deferring penalties for KSeF errors until the end of 2027; the obligation itself is unchanged.', 'From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Large taxpayers (2024 sales above PLN 200 million including VAT) issue from 1 February 2026, other taxpayers from 1 April 2026, and taxpayers with monthly invoiced sales of PLN 10,000 gross or less from 1 January 2027.', 'Invoices from cash registers are allowed until the end of 2026 and not from 2027.'], formats: ['FA(3) structured invoice'], channel: 'KSeF (National e-Invoicing System)' },
     b2c: { status: 'voluntary', headline: 'Sales to consumers are outside the KSeF mandate; using KSeF for them is optional.', details: ['Retail sales are recorded on a fiscal cash register; an invoice is issued on request.'], formats: ['FA(3) (optional)'], channel: 'KSeF (optional)' },
     b2g: { status: 'mandatory', headline: 'Invoices to public bodies follow the KSeF mandate.', details: [], formats: ['FA(3) structured invoice'], channel: 'KSeF' },
     nativeFormat: 'Poland does not use this syntax. The legal invoice is an FA(3) XML file in KSeF, which carries the same information under different element names.',

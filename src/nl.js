@@ -64,11 +64,11 @@ module.exports = {
   rulesTitle: 'Dutch invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'An invoice is mandatory for supplies to other businesses and to legal entities that are not businesses. Sales to private individuals generally need no invoice.' },
-    { title: 'Deadline', text: 'Issue the invoice no later than the 15th day of the month after the month of supply.' },
+    { title: 'Deadline', text: 'Issue the invoice no later than the 15th day of the month after the month of supply.', law: 'Art. 34g Wet OB 1968' },
     { title: 'Reverse charge wording', text: 'Where the VAT shifts to the customer, charge no VAT, state “btw verlegd” and include the customer’s VAT ID.' },
     { title: 'Rates', text: '21% standard; 9% for food, non-alcoholic drinks, medicines, books and some services; 0% for exports and intra-Community supplies.' },
-    { title: 'Small businesses scheme (KOR)', text: 'A business using the KOR charges no VAT and may issue invoices without VAT details, noting that the supply is exempt under the scheme.' },
-    { title: 'Retention', text: 'Keep invoices for 7 years, or 10 years where they relate to immovable property.' },
+    { title: 'Small businesses scheme (KOR)', text: 'A business using the KOR need not issue invoices. If it does, it shows no VAT and states that the small business scheme applies.' },
+    { title: 'Retention', text: 'Keep invoices for 7 years, or 10 years where they relate to immovable property.', law: 'Art. 52 General Tax Act (AWR)' },
     { title: 'E-invoice or PDF', text: 'Under current Dutch law any electronic format counts if the buyer accepts it. From 2030 only a structured EN 16931 file will count as an e-invoice.' },
   ],
 

@@ -21,6 +21,7 @@ module.exports = {
     details: [
       'Royal Decree 238/2026 has been in force since 20 April 2026. It covers invoices between businesses and professionals established in Spain.',
       'Order HAC/1028/2026 was published in the BOE on 5 October 2026 and took effect on 6 October 2026. B2B e-invoicing is therefore mandatory from 6 October 2027 for businesses with turnover above €8 million in the previous year, and from 6 October 2028 for everyone else.',
+      'Large businesses must attach a PDF to each e-invoice for 12 months (transitional provision 2 of Royal Decree 238/2026).',
       'Invoices can be exchanged through private e-invoicing platforms or the free public solution run by the tax agency. Platforms must interconnect, and a copy of each invoice goes to the public solution.',
       'The recipient must report the invoice status, including acceptance or rejection and full payment with its date.',
       'Until then, a paper or PDF invoice meeting the Invoicing Regulation (RD 1619/2012) is valid; an e-invoice needs the recipient’s consent.',
@@ -71,13 +72,13 @@ module.exports = {
   rulesTitle: 'Spanish invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'Every supply must be invoiced, including sales to consumers, with limited exceptions. For consumers a simplified invoice is normally enough.' },
-    { title: 'Deadline', text: 'Issue the invoice at the time of supply. Where the customer is a business, it may be issued up to the 16th day of the following month.' },
+    { title: 'Deadline', text: 'Issue the invoice at the time of supply. Where the customer is a business, it may be issued by the 15th day of the month after the month of supply.', law: 'Art. 11 RD 1619/2012' },
     { title: 'Mandatory wording', text: '“Inversión del sujeto pasivo” for reverse charge, “Facturación por el destinatario” for self-billing, and “Régimen especial del criterio de caja” for cash accounting.' },
     { title: 'Rates', text: '21% standard; 10% for hospitality, passenger transport and most food; 4% for basic foodstuffs, books and medicines.' },
     { title: 'Equivalence surcharge', text: 'Suppliers selling to sole-trader retailers under the recargo de equivalencia add a surcharge (5.2% on 21% goods) and show it separately on the invoice.' },
     { title: 'Territory', text: 'The Canary Islands, Ceuta and Melilla are outside the VAT territory. The Basque Country and Navarre have their own invoicing systems (such as TicketBAI) in place of VERI*FACTU.' },
     { title: 'SII', text: 'Businesses with turnover above €6 million, VAT groups and monthly-refund taxpayers report invoice records to the tax agency within four working days, and are outside VERI*FACTU.' },
-    { title: 'Retention', text: 'Keep invoices for 4 years for tax purposes; the Commercial Code requires 6 years for accounting records.' },
+    { title: 'Retention', text: 'Keep invoices for 4 years for tax purposes; the Commercial Code requires 6 years for accounting records. Capital goods and investment gold need longer.', law: 'Art. 66 General Tax Act; art. 164 VAT Act; art. 19 RD 1619/2012' },
   ],
 
   // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.

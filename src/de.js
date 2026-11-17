@@ -41,7 +41,7 @@ module.exports = {
     status: 'mandatory',
     headline: 'E-invoicing is mandatory for suppliers to federal authorities since 27 November 2020. Rules for states and municipalities differ by state.',
     details: [
-      'Federal invoices of €1,000 net or less are exempt.',
+      'Direct orders with an order value up to €1,000 are exempt.',
       'The invoice must be an XRechnung (or another EN 16931 format meeting the same requirements) and must quote the authority’s Leitweg-ID.',
       'Several states also oblige suppliers to e-invoice; others only require their authorities to accept e-invoices. Check the rules of the state concerned.',
     ],
@@ -74,12 +74,12 @@ module.exports = {
   rulesTitle: 'German invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'An invoice is mandatory for supplies to other businesses and to legal entities. Consumers must be invoiced only for work on real property.' },
-    { title: 'Deadline', text: 'Issue the invoice within six months of the supply. For intra-Community supplies and reverse-charge services to other member states, by the 15th day of the following month.' },
+    { title: 'Deadline', text: 'Issue the invoice within six months of the supply. For intra-Community supplies and reverse-charge services to other member states, by the 15th day of the following month.', law: 'Section 14(2) UStG' },
     { title: 'Reverse charge wording', text: 'Where the customer owes the VAT (section 13b UStG), charge no VAT and state “Steuerschuldnerschaft des Leistungsempfängers”.' },
     { title: 'Rates', text: '19% standard; 7% for food, books, accommodation and, since 1 January 2026, restaurant meals (not drinks).' },
     { title: 'Small businesses (section 19 UStG)', text: 'A Kleinunternehmer charges no VAT and must note the exemption on the invoice. They may issue paper or PDF invoices but must accept e-invoices.' },
     { title: 'Self-billing', text: 'An invoice issued by the customer must be labelled “Gutschrift”.' },
-    { title: 'Retention', text: 'Keep invoices for 8 years. An e-invoice must be stored in its original structured form. Consumers must keep invoices for work on real property for 2 years, and the invoice must tell them so.' },
+    { title: 'Retention', text: 'Keep invoices for 8 years. An e-invoice must be stored in its original structured form. Consumers must keep invoices for work on real property for 2 years, and the invoice must tell them so.', law: 'Section 14b UStG' },
     { title: 'E-invoice or PDF', text: 'Only a structured EN 16931 file is an e-invoice. A ZUGFeRD file counts because of its embedded XML, which prevails over the PDF image.' },
   ],
 

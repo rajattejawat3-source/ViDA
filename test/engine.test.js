@@ -125,9 +125,9 @@ test('cross-border wording for services', () => {
 });
 
 test('review dates, language and UBL codes', () => {
-  const reviewed = ['NL', 'DE', 'ES', 'IT', 'GR', 'LU', 'DK', 'BG', 'MT', 'PT', 'PL', 'EE', 'CY', 'FR', 'IE', 'SK'];
+  // Every profile has now been source-checked once; a profile that has not must carry null, not a date.
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, reviewed.includes(code) ? '2026-11-17' : null, code);
+    assert.strictEqual(getCountry(code).lastReviewed, '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');

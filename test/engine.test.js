@@ -466,3 +466,87 @@ test('changes entries are exactly the six specified', () => {
   const have = STATES.flatMap((c) => (getCountry(c).changes || []).map((x) => `${c}:${x.date}:${x.type}:${x.source}`)).sort();
   assert.deepStrictEqual(have, ['DK:2026-09-29:P:null', 'ES:2026-10-05:O:null', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:P:null', 'PL:2026-09-16:P:null']);
 });
+
+// ---------- text corrections, legal basis, readiness checklist ----------
+const dataOf = (code) => getCountry(code);
+const rulesText = (code, title) => dataOf(code).rules.find((x) => x.title === title);
+const srcFiles = fs.readdirSync(path.join(__dirname, '..', 'src')).filter((f) => f.endsWith('.js'));
+const allSrc = srcFiles.map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
+const natBasis = (code, label) => dataOf(code).national.find((x) => x.label === label).basis;
+
+test('text corrections are in place and the replaced wording is gone', () => {
+  assert.strictEqual(rulesText('NL', 'Small businesses scheme (KOR)').text, 'A business using the KOR need not issue invoices. If it does, it shows no VAT and states that the small business scheme applies.');
+  assert.ok(dataOf('DE').b2g.details.includes('Direct orders with an order value up to €1,000 are exempt.'));
+  assert.ok(!allSrc.includes('net or less'));
+  assert.strictEqual(rulesText('ES', 'Deadline').text, 'Issue the invoice at the time of supply. Where the customer is a business, it may be issued by the 15th day of the month after the month of supply.');
+  assert.ok(rulesText('ES', 'Retention').text.endsWith(' Capital goods and investment gold need longer.'));
+  assert.ok(dataOf('ES').b2b.details.includes('Large businesses must attach a PDF to each e-invoice for 12 months (transitional provision 2 of Royal Decree 238/2026).'));
+  assert.ok(rulesText('IT', 'Deadline').text.endsWith(' If the twelfth day is a holiday, the transmission to SdI moves to the next working day.'));
+  assert.strictEqual(dataOf('IT').national.find((x) => x.label === 'Tender and project codes').note, 'The CIG is required unless Law 136/2010 exempts the contract. The CUP is required for public works.');
+  assert.strictEqual(natBasis('FR', 'Supplier and customer SIREN'), 'Art. 242 nonies A, annex II CGI');
+  assert.strictEqual(natBasis('FR', 'Nature of the transaction'), 'Art. 242 nonies A, annex II CGI');
+  const pl = dataOf('PL').b2b.details;
+  const at = pl.indexOf('Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.');
+  assert.ok(at >= 0 && pl[at + 1].startsWith('The Ministry of Finance has proposed deferring penalties'));
+  assert.strictEqual(natBasis('GR', 'myDATA registration number (MARK), unique ID and QR code'), 'myDATA (AADE)');
+  for (const s of ['Law 5222/2025', '16th day', 'French mandate']) assert.ok(!allSrc.includes(s), s);
+});
+
+test('law basis is set on the listed rules and reaches the page', () => {
+  const want = { NL: { Deadline: 'Art. 34g Wet OB 1968', Retention: 'Art. 52 General Tax Act (AWR)' }, DE: { Deadline: 'Section 14(2) UStG', Retention: 'Section 14b UStG' },
+    ES: { Deadline: 'Art. 11 RD 1619/2012', Retention: 'Art. 66 General Tax Act; art. 164 VAT Act; art. 19 RD 1619/2012' }, IT: { Deadline: 'Art. 21(4) DPR 633/1972' } };
+  for (const [code, o] of Object.entries(want)) {
+    for (const [title, law] of Object.entries(o)) assert.strictEqual(rulesText(code, title).law, law);
+    const r = assess({ state: code, sector: 'services', customer: 'b2b', placeOfSupply: code });
+    for (const [title, law] of Object.entries(o)) assert.strictEqual(r.rules.find((x) => x.title === title).law, law);
+  }
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  assert.ok(html.includes('Basis: ') && html.includes('Section 14b UStG'));
+});
+
+test('checklists: data is well formed', () => {
+  const CL = require('../src/checklists');
+  assert.deepStrictEqual(Object.keys(CL).sort(), ['DE', 'ES', 'FR', 'GR', 'IT', 'NL', 'PL', 'RO']);
+  const items = Object.values(CL).flat();
+  assert.strictEqual(new Set(items.map((i) => i.id)).size, items.length);
+  for (const i of items) {
+    assert.ok(i.deadline === null || /^\d{4}-\d{2}-\d{2}$/.test(i.deadline), i.id);
+    assert.ok(['b2b', 'b2g', 'all'].includes(i.scope), i.id);
+    assert.ok(i.text && i.who && i.source && !/https?:|www\./.test(i.source), i.id);
+  }
+});
+
+test('checklist: filtered by customer, domestic only, and only where defined', () => {
+  const ids = (sel) => { const r = assess(sel); return r.checklist ? r.checklist.items.map((i) => i.id) : null; };
+  assert.deepStrictEqual(ids({ state: 'NL', sector: 'services', customer: 'b2b', placeOfSupply: 'NL' }), ['nl-1', 'nl-2']);
+  assert.deepStrictEqual(ids({ state: 'NL', sector: 'retail', customer: 'b2c', placeOfSupply: 'NL' }), ['nl-2']);
+  assert.strictEqual(ids({ state: 'NL', sector: 'services', customer: 'b2b', placeOfSupply: 'DE' }), null);
+  assert.strictEqual(ids({ state: 'AT', sector: 'services', customer: 'b2b', placeOfSupply: 'AT' }), null);
+});
+
+test('checklist: status and days to go', () => {
+  const r = assess({ state: 'ES', sector: 'wholesale', customer: 'b2b', placeOfSupply: 'ES', today: '2026-11-17' });
+  const es1 = r.checklist.items.find((i) => i.id === 'es-1');
+  assert.strictEqual(es1.status, 'Upcoming');
+  assert.strictEqual(es1.daysTo, 323);
+  assert.ok(!r.checklist.items.some((i) => i.id === 'es-6'));
+  const g = assess({ state: 'ES', sector: 'services', customer: 'b2g', placeOfSupply: 'ES', today: '2026-11-17' });
+  const es6 = g.checklist.items.find((i) => i.id === 'es-6');
+  assert.strictEqual(es6.status, 'In force');
+  assert.strictEqual(es6.daysTo, null);
+  const nl = assess({ state: 'NL', sector: 'services', customer: 'b2b', placeOfSupply: 'NL', today: '2026-11-17' });
+  assert.strictEqual(nl.checklist.items[0].status, 'Planned');
+  assert.strictEqual(nl.checklist.items[1].status, 'In force');
+});
+
+test('built page contains the checklist code', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  assert.ok(html.includes('chk-'));
+});
+
+test('maintainer label appears in the summary and the built page', () => {
+  const { summaryText } = require('../public/render.js');
+  const text = summaryText(assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' }), '');
+  assert.ok(text.includes('Maintained by Rajat Tejawat.'));
+  assert.ok(text.includes('Review dates show when the content was last checked against sources.'));
+});

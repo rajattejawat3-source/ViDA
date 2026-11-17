@@ -16,6 +16,59 @@ function setResult(html, showBar) {
   if (bar && showBar) { $('result').prepend(bar); bar.hidden = false; }
 }
 
+// ---------- readiness checklist (ticks are kept in this browser only; storage may be unavailable) ----------
+const MAINTAINER = 'Rajat Tejawat';
+const REVIEW_NOTE = 'Review dates show when the content was last checked against sources.';
+const CHECK_KEY = 'vida-checks';
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const longDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]} ${MONTH_NAMES[+m[2] - 1]} ${m[1]}` : 'No set date'; };
+function readChecks() {
+  try { const o = JSON.parse(localStorage.getItem(CHECK_KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+function writeChecks(o) {
+  try { localStorage.setItem(CHECK_KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable: ticks last until the next render */ }
+}
+function checklistHtml(r) {
+  if (!r.checklist || !r.checklist.items || !r.checklist.items.length) return '';
+  const ticks = readChecks();
+  return `<section class="card checklist">
+    <h3>Readiness checklist for ${esc(r.selection.state)}</h3>
+    <p class="pm">Tick items off as you complete them. Ticks are saved in this browser only. Steps other than those listed may apply.</p>
+    <ul>${r.checklist.items.map((i) => `<li>
+      <input type="checkbox" id="chk-${esc(i.id)}" data-id="${esc(i.id)}"${ticks[i.id] === true ? ' checked' : ''}>
+      <label for="chk-${esc(i.id)}">
+        <span class="ctext">${esc(i.text)}</span>
+        <span class="cmeta">${esc(i.who)} · ${esc(longDate(i.deadline))} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}</span>
+        <span class="cmeta">Source: ${esc(i.source)}</span>
+      </label>
+    </li>`).join('')}</ul>
+    <button type="button" class="clearticks">Clear ticks</button>
+  </section>`;
+}
+function bindChecklist(r) {
+  if (!r.checklist) return;
+  const boxes = Array.from(document.querySelectorAll('.checklist input[type=checkbox]'));
+  // Ticks are kept in memory too, so they hold for this page view even when storage throws.
+  const mem = readChecks();
+  boxes.forEach((b) => {
+    b.onchange = () => {
+      const o = Object.assign(readChecks(), mem);
+      if (b.checked) o[b.dataset.id] = true; else delete o[b.dataset.id];
+      Object.keys(mem).forEach((k) => delete mem[k]);
+      Object.assign(mem, o);
+      writeChecks(o);
+    };
+  });
+  const clear = document.querySelector('.clearticks');
+  if (clear) clear.onclick = () => {
+    const ids = boxes.map((b) => b.dataset.id);
+    const o = readChecks();
+    ids.forEach((id) => { delete o[id]; delete mem[id]; });
+    writeChecks(o);
+    boxes.forEach((b) => { b.checked = false; });
+  };
+}
+
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
   const num = Object.fromEntries(r.requirements.map((q) => [q.key, q.n]));
@@ -33,9 +86,13 @@ function render(r, noScroll) {
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}</dd></div>` : ''}
       ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}</dd></div>` : ''}
       <div><dt>Last reviewed</dt><dd>${esc(r.lastReviewed || 'Initial draft, not yet source-checked')}</dd></div>
+      <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
+    <p class="pm">${esc(REVIEW_NOTE)}</p>
     ${r.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
   </section>
+
+  ${checklistHtml(r)}
 
   ${r.product && r.product.input ? `<section class="card products">
     <h3>Product treatment</h3>
@@ -119,7 +176,7 @@ function render(r, noScroll) {
 
   ${r.rules.length ? `<section class="card">
     <h3>${esc(r.rulesTitle)}</h3>
-    <dl class="rules">${r.rules.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.text)}</dd></div>`).join('')}</dl>
+    <dl class="rules">${r.rules.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.text)}${x.law ? `<span class="law">Basis: ${esc(x.law)}</span>` : ''}</dd></div>`).join('')}</dl>
   </section>` : ''}
 
   <section class="card">
@@ -128,6 +185,8 @@ function render(r, noScroll) {
     ${r.sources.length ? `<h3>Sources</h3><ul class="sources">${r.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
   </section>`, true);
   lastResult = r;
+
+  bindChecklist(r);
 
   // marker <-> requirement highlighting
   const focus = (n, scroll) => {
@@ -182,6 +241,7 @@ function summaryText(r, url) {
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
   lines.push(`Last reviewed: ${res.lastReviewed || 'Initial draft, not yet source-checked'}`);
+  lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
   return lines.join('\n');

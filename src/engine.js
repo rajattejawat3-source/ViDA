@@ -2,6 +2,7 @@
 // into a verdict, a requirement list and a sample invoice.
 const { getCountry, isLive, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
+const CHECKLISTS = require('./checklists');
 
 const SECTORS = {
   retail: { name: 'Retail', defaultCustomer: 'b2c', lines: [['Office chair, model Ergo 200', 2, 'pcs', 149.0], ['Desk lamp, LED', 4, 'pcs', 24.5]] },
@@ -26,7 +27,24 @@ const CUSTOMER_TYPES = { b2b: 'Business (B2B)', b2c: 'Consumer (B2C)', b2g: 'Pub
 const SERVICE_SECTORS = ['services', 'construction', 'hospitality'];
 const round2 = (n) => Math.round(n * 100) / 100;
 
-function assess({ state, sector, placeOfSupply, customer, description }) {
+const DAY_MS = 86400000;
+const utcDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN;
+
+// Readiness checklist for a domestic supply: items matching the customer type, with status and days to go.
+function buildChecklist(state, crossBorder, customer, todayIso) {
+  const list = Object.hasOwn(CHECKLISTS, state) ? CHECKLISTS[state] : null;
+  if (!list || crossBorder) return null;
+  let today = utcDay(todayIso);
+  if (Number.isNaN(today)) today = utcDay(new Date().toISOString().slice(0, 10));
+  const items = list.filter((i) => i.scope === 'all' || i.scope === customer).map((i) => {
+    const due = i.deadline ? utcDay(i.deadline) : NaN;
+    const future = !Number.isNaN(due) && due > today;
+    return { ...i, status: i.planned ? 'Planned' : future ? 'Upcoming' : 'In force', daysTo: future ? Math.round((due - today) / DAY_MS) : null };
+  });
+  return items.length ? { items } : null;
+}
+
+function assess({ state, sector, placeOfSupply, customer, description, today }) {
   const c = getCountry(state);
   const pos = getCountry(placeOfSupply);
   const sec = Object.hasOwn(SECTORS, sector) ? SECTORS[sector] : null;
@@ -167,6 +185,7 @@ function assess({ state, sector, placeOfSupply, customer, description }) {
     selection: { state: c.name, stateCode: state, sector: sec.name, placeOfSupply: pos.name, customer: CUSTOMER_TYPES[customer], crossBorder },
     product, verdict, structured, invoice, requirements: R, notes,
     timeline: [...(c.timeline || []).map((t) => ({ ...t, scope: c.name })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)' }))],
+    checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
     sources: c.sources || [], lastReviewed: c.lastReviewed,
     xml: structured ? toUbl(invoice, c, R) : null,

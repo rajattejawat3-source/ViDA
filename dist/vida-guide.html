@@ -171,6 +171,18 @@ input[readonly] { background: var(--bg); }
 #cmptable .badge.st-mandatory { color: var(--ok); } #cmptable .badge.st-phased, #cmptable .badge.st-ondemand { color: var(--warn); } #cmptable .badge.st-planned { color: var(--info); }
 @media print { #compare, .cmpbar { display: none; } }
 
+.rules .law { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.checklist ul { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; }
+.checklist input[type=checkbox] { width: 20px; height: 20px; flex: none; margin: 2px 0 0; accent-color: var(--brand); }
+.checklist label { display: block; min-width: 0; font-size: 15px; color: var(--ink); font-weight: 400; overflow-wrap: anywhere; }
+.checklist .ctext { display: block; }
+.checklist .cmeta { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.checklist .clearticks { font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); }
+.checklist .pm { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+
+.verdict .pm { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -216,7 +228,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
   <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
 </main>
 <script>
-window.VIDA_BASE_URL = "";
+window.VIDA_BASE_URL = "https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy";
 (function () {
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
@@ -1129,11 +1141,67 @@ function classify(description, stateCode, countryName) {
 module.exports = { classify, MAX_INPUT };
 
 };
+M["checklists"] = function (module, exports, require) {
+// Readiness checklist items per member state. Plain data, used by assess() and the browser build.
+// scope: 'b2b' | 'b2g' | 'all'. deadline: ISO date or null. planned: true only where the law is not yet enacted.
+// source: plain-text citation, never a URL.
+module.exports = {
+  NL: [
+    { id: 'nl-1', text: 'Plan for mandatory e-invoicing from 1 July 2030. It is a cabinet decision and not yet law.', who: 'All businesses', scope: 'b2b', deadline: '2030-07-01', planned: true, source: 'Cabinet letter of 11 September 2026' },
+    { id: 'nl-2', text: 'Keep invoices for 7 years.', who: 'All businesses', scope: 'all', deadline: null, source: 'Art. 52 General Tax Act (AWR)' },
+  ],
+  DE: [
+    { id: 'de-1', text: 'Be able to receive structured e-invoices (XRechnung or ZUGFeRD).', who: 'All businesses', scope: 'b2b', deadline: '2025-01-01', source: 'Federal Ministry of Finance e-invoicing FAQ' },
+    { id: 'de-2', text: 'Issue e-invoices for domestic B2B if your total turnover in 2026 was above €800,000.', who: 'Larger businesses', scope: 'b2b', deadline: '2027-01-01', source: 'Section 27(38) UStG' },
+    { id: 'de-3', text: 'Issue e-invoices for all domestic B2B supplies.', who: 'All other businesses', scope: 'b2b', deadline: '2028-01-01', source: 'Section 27(38) UStG' },
+    { id: 'de-4', text: 'Keep invoices for 8 years.', who: 'All businesses', scope: 'all', deadline: null, source: 'Section 14b UStG' },
+    { id: 'de-5', text: 'Get the Leitweg-ID from the public buyer and send XRechnung.', who: 'Suppliers to federal bodies', scope: 'b2g', deadline: '2020-11-27', source: 'ERechV sections 4 and 5; e-rechnung-bund.de' },
+  ],
+  ES: [
+    { id: 'es-1', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', source: 'Royal Decree 238/2026; AEAT implementation calendar' },
+    { id: 'es-2', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'All other businesses', scope: 'b2b', deadline: '2028-10-06', source: 'Royal Decree 238/2026; AEAT implementation calendar' },
+    { id: 'es-3', text: 'Attach a PDF to each e-invoice for 12 months.', who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', source: 'Royal Decree 238/2026, transitional provision 2' },
+    { id: 'es-4', text: 'Adapt your invoicing software for VERI*FACTU. A further delay has been announced but is not yet law.', who: 'Corporate income taxpayers', scope: 'all', deadline: '2027-01-01', source: 'RDL 15/2025; AEAT note' },
+    { id: 'es-5', text: 'Adapt your invoicing software for VERI*FACTU. A further delay has been announced but is not yet law.', who: 'Other businesses and professionals', scope: 'all', deadline: '2027-07-01', source: 'RDL 15/2025; AEAT note' },
+    { id: 'es-6', text: 'Send signed Facturae invoices through FACe.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-01-15', source: 'Law 25/2013, article 4' },
+  ],
+  IT: [
+    { id: 'it-1', text: 'Send every domestic B2B and B2C invoice as a FatturaPA XML file through SdI.', who: 'All businesses, including flat-rate', scope: 'all', deadline: '2024-01-01', source: 'Art. 21 DPR 633/1972; Revenue Agency' },
+    { id: 'it-2', text: 'Send an immediate invoice to SdI within 12 days of the supply.', who: 'All businesses', scope: 'all', deadline: null, source: 'Art. 21(4) DPR 633/1972' },
+    { id: 'it-3', text: 'Flag the €2 stamp duty in the file on invoices above €77.47 that are not subject to VAT.', who: 'All businesses', scope: 'all', deadline: null, source: 'DPR 642/1972' },
+    { id: 'it-4', text: 'Quote the office code, the CIG and CUP codes where they apply, and apply split payment.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-03-31', source: 'Law 136/2010; art. 17-ter DPR 633/1972' },
+  ],
+  FR: [
+    { id: 'fr-1', text: 'Be able to receive e-invoices.', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', source: 'Ministry of Economy and Finance' },
+    { id: 'fr-2', text: 'Choose an approved platform (Plateforme Agréée).', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', source: 'Art. 289 bis CGI' },
+    { id: 'fr-3', text: 'Issue e-invoices and report transaction data.', who: 'Large and mid-sized enterprises', scope: 'b2b', deadline: '2026-09-01', source: 'Ministry of Economy and Finance' },
+    { id: 'fr-4', text: 'Issue e-invoices and report transaction data.', who: 'SMEs and micro-enterprises', scope: 'b2b', deadline: '2027-09-01', source: 'Ministry of Economy and Finance' },
+    { id: 'fr-5', text: "Add the customer's SIREN, the operation category and the VAT-on-debits option to your invoice data.", who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', source: 'Art. 242 nonies A, annex II CGI' },
+  ],
+  PL: [
+    { id: 'pl-1', text: 'Be able to receive invoices in KSeF.', who: 'All taxpayers', scope: 'b2b', deadline: '2026-02-01', source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-2', text: 'Issue invoices in KSeF.', who: 'Taxpayers with 2024 sales above PLN 200 million', scope: 'b2b', deadline: '2026-02-01', source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-3', text: 'Issue invoices in KSeF.', who: 'Other taxpayers', scope: 'b2b', deadline: '2026-04-01', source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-4', text: 'Issue invoices in KSeF.', who: 'Taxpayers with monthly invoiced sales of PLN 10,000 gross or less', scope: 'b2b', deadline: '2027-01-01', source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-5', text: 'Check invoices before sending them. Penalties for KSeF errors apply from 1 January 2027.', who: 'All taxpayers', scope: 'b2b', deadline: '2027-01-01', source: 'KSeF official guidance (Ministry of Finance)' },
+  ],
+  RO: [
+    { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: '2026-01-01', source: 'Emergency Ordinance 89/2025' },
+  ],
+  GR: [
+    { id: 'gr-1', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'Businesses with revenue above €1 million in 2023', scope: 'b2b', deadline: '2026-03-02', source: 'AADE decision A.1128/2025' },
+    { id: 'gr-2', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'All other businesses', scope: 'b2b', deadline: '2026-11-02', source: 'AADE decision A.1197/2026' },
+    { id: 'gr-3', text: 'From 1 February 2027, use only a certified provider or the AADE applications.', who: 'All businesses', scope: 'b2b', deadline: '2027-02-01', source: 'AADE decision A.1197/2026' },
+  ],
+};
+
+};
 M["engine"] = function (module, exports, require) {
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
 const { getCountry, isLive, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
+const CHECKLISTS = require('./checklists');
 
 const SECTORS = {
   retail: { name: 'Retail', defaultCustomer: 'b2c', lines: [['Office chair, model Ergo 200', 2, 'pcs', 149.0], ['Desk lamp, LED', 4, 'pcs', 24.5]] },
@@ -1158,7 +1226,24 @@ const CUSTOMER_TYPES = { b2b: 'Business (B2B)', b2c: 'Consumer (B2C)', b2g: 'Pub
 const SERVICE_SECTORS = ['services', 'construction', 'hospitality'];
 const round2 = (n) => Math.round(n * 100) / 100;
 
-function assess({ state, sector, placeOfSupply, customer, description }) {
+const DAY_MS = 86400000;
+const utcDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN;
+
+// Readiness checklist for a domestic supply: items matching the customer type, with status and days to go.
+function buildChecklist(state, crossBorder, customer, todayIso) {
+  const list = Object.hasOwn(CHECKLISTS, state) ? CHECKLISTS[state] : null;
+  if (!list || crossBorder) return null;
+  let today = utcDay(todayIso);
+  if (Number.isNaN(today)) today = utcDay(new Date().toISOString().slice(0, 10));
+  const items = list.filter((i) => i.scope === 'all' || i.scope === customer).map((i) => {
+    const due = i.deadline ? utcDay(i.deadline) : NaN;
+    const future = !Number.isNaN(due) && due > today;
+    return { ...i, status: i.planned ? 'Planned' : future ? 'Upcoming' : 'In force', daysTo: future ? Math.round((due - today) / DAY_MS) : null };
+  });
+  return items.length ? { items } : null;
+}
+
+function assess({ state, sector, placeOfSupply, customer, description, today }) {
   const c = getCountry(state);
   const pos = getCountry(placeOfSupply);
   const sec = Object.hasOwn(SECTORS, sector) ? SECTORS[sector] : null;
@@ -1299,6 +1384,7 @@ function assess({ state, sector, placeOfSupply, customer, description }) {
     selection: { state: c.name, stateCode: state, sector: sec.name, placeOfSupply: pos.name, customer: CUSTOMER_TYPES[customer], crossBorder },
     product, verdict, structured, invoice, requirements: R, notes,
     timeline: [...(c.timeline || []).map((t) => ({ ...t, scope: c.name })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)' }))],
+    checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
     sources: c.sources || [], lastReviewed: c.lastReviewed,
     xml: structured ? toUbl(invoice, c, R) : null,
@@ -1495,6 +1581,59 @@ function setResult(html, showBar) {
   if (bar && showBar) { $('result').prepend(bar); bar.hidden = false; }
 }
 
+// ---------- readiness checklist (ticks are kept in this browser only; storage may be unavailable) ----------
+const MAINTAINER = 'Rajat Tejawat';
+const REVIEW_NOTE = 'Review dates show when the content was last checked against sources.';
+const CHECK_KEY = 'vida-checks';
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const longDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]} ${MONTH_NAMES[+m[2] - 1]} ${m[1]}` : 'No set date'; };
+function readChecks() {
+  try { const o = JSON.parse(localStorage.getItem(CHECK_KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+function writeChecks(o) {
+  try { localStorage.setItem(CHECK_KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable: ticks last until the next render */ }
+}
+function checklistHtml(r) {
+  if (!r.checklist || !r.checklist.items || !r.checklist.items.length) return '';
+  const ticks = readChecks();
+  return `<section class="card checklist">
+    <h3>Readiness checklist for ${esc(r.selection.state)}</h3>
+    <p class="pm">Tick items off as you complete them. Ticks are saved in this browser only. Steps other than those listed may apply.</p>
+    <ul>${r.checklist.items.map((i) => `<li>
+      <input type="checkbox" id="chk-${esc(i.id)}" data-id="${esc(i.id)}"${ticks[i.id] === true ? ' checked' : ''}>
+      <label for="chk-${esc(i.id)}">
+        <span class="ctext">${esc(i.text)}</span>
+        <span class="cmeta">${esc(i.who)} · ${esc(longDate(i.deadline))} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}</span>
+        <span class="cmeta">Source: ${esc(i.source)}</span>
+      </label>
+    </li>`).join('')}</ul>
+    <button type="button" class="clearticks">Clear ticks</button>
+  </section>`;
+}
+function bindChecklist(r) {
+  if (!r.checklist) return;
+  const boxes = Array.from(document.querySelectorAll('.checklist input[type=checkbox]'));
+  // Ticks are kept in memory too, so they hold for this page view even when storage throws.
+  const mem = readChecks();
+  boxes.forEach((b) => {
+    b.onchange = () => {
+      const o = Object.assign(readChecks(), mem);
+      if (b.checked) o[b.dataset.id] = true; else delete o[b.dataset.id];
+      Object.keys(mem).forEach((k) => delete mem[k]);
+      Object.assign(mem, o);
+      writeChecks(o);
+    };
+  });
+  const clear = document.querySelector('.clearticks');
+  if (clear) clear.onclick = () => {
+    const ids = boxes.map((b) => b.dataset.id);
+    const o = readChecks();
+    ids.forEach((id) => { delete o[id]; delete mem[id]; });
+    writeChecks(o);
+    boxes.forEach((b) => { b.checked = false; });
+  };
+}
+
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
   const num = Object.fromEntries(r.requirements.map((q) => [q.key, q.n]));
@@ -1512,9 +1651,13 @@ function render(r, noScroll) {
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}</dd></div>` : ''}
       ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}</dd></div>` : ''}
       <div><dt>Last reviewed</dt><dd>${esc(r.lastReviewed || 'Initial draft, not yet source-checked')}</dd></div>
+      <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
+    <p class="pm">${esc(REVIEW_NOTE)}</p>
     ${r.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
   </section>
+
+  ${checklistHtml(r)}
 
   ${r.product && r.product.input ? `<section class="card products">
     <h3>Product treatment</h3>
@@ -1598,7 +1741,7 @@ function render(r, noScroll) {
 
   ${r.rules.length ? `<section class="card">
     <h3>${esc(r.rulesTitle)}</h3>
-    <dl class="rules">${r.rules.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.text)}</dd></div>`).join('')}</dl>
+    <dl class="rules">${r.rules.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.text)}${x.law ? `<span class="law">Basis: ${esc(x.law)}</span>` : ''}</dd></div>`).join('')}</dl>
   </section>` : ''}
 
   <section class="card">
@@ -1607,6 +1750,8 @@ function render(r, noScroll) {
     ${r.sources.length ? `<h3>Sources</h3><ul class="sources">${r.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
   </section>`, true);
   lastResult = r;
+
+  bindChecklist(r);
 
   // marker <-> requirement highlighting
   const focus = (n, scroll) => {
@@ -1661,6 +1806,7 @@ function summaryText(r, url) {
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
   lines.push(`Last reviewed: ${res.lastReviewed || 'Initial draft, not yet source-checked'}`);
+  lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
   return lines.join('\n');

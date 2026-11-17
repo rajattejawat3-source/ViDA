@@ -11,6 +11,7 @@ const tokens = `
   --bg: #f3f5f9; --card: #ffffff; --ink: #172036; --muted: #566179; --line: #dce1ea;
   --brand: #1d3c9e; --brand-ink: #ffffff; --hl: #fff1bf; --err: #b93225;
   --ok: #0c744a; --warn: #9a5600; --info: #1d3c9e; --grey: #566179;
+  --shadow: 0 8px 24px rgba(23, 32, 54, .12);
   --paper: #ffffff; --paper-ink: #172036; --paper-muted: #566179; --paper-line: #dce1ea; --paper-warn: #9a5600;
   --mk: #1d3c9e; --mk-ink: #ffffff; --mk-hl: #d97706; --mk-ring: #fde68a;
   --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -20,7 +21,7 @@ const tokens = `
 :root[data-theme="dark"] { DARK }
 `.replace(/DARK/g, `--bg: #10141c; --card: #19202c; --ink: #e6e9f0; --muted: #9ba6ba; --line: #2d3647;
   --brand: #86a0f7; --brand-ink: #0f131b; --hl: #4a3f12; --err: #ff8a7a;
-  --ok: #52d3a2; --warn: #f1b45e; --info: #86a0f7; --grey: #9ba6ba; --mk-ring: #7a5a10; color-scheme: dark;`);
+  --ok: #52d3a2; --warn: #f1b45e; --info: #86a0f7; --grey: #9ba6ba; --mk-ring: #7a5a10; --shadow: none; color-scheme: dark;`);
 
 let css = read('public/styles.css');
 css = css.slice(css.indexOf('* { box-sizing'));
@@ -45,7 +46,7 @@ window.VIDA_BASE_URL = ${base};
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
 ${mods}
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, assessOss: require('oss').assessOss };
+window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss };
 })();
 ${read('public/render.js')}
 (function () {
@@ -58,7 +59,7 @@ ${read('public/render.js')}
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
   $('state').onchange = function () { $('pos').value = $('state').value; };
   $('sector').onchange = function () { $('customer').value = g.meta.sectors.find(function (s) { return s.id === $('sector').value; }).defaultCustomer; };
-  var share;
+  var share, router;
   function show(noScroll) {
     var r = g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });
     if (!r) return;
@@ -73,72 +74,35 @@ ${read('public/render.js')}
   initCompare({
     countries: g.countries,
     compare: function (sel, codes) { return g.compare(sel, codes); },
-    open: function (code) { $('state').value = code; $('pos').value = code; show(false); }
+    open: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); }
   });
   initOss({
     countries: g.countries,
     assess: function (sel) { return g.assessOss(sel); }
   });
-  // No hash: show the default selection. A partial or invalid hash fills what is valid and shows nothing.
-  if (!location.hash || location.hash === '#') show(true); else share.start();
+  initHome({ recentChanges: g.recentChanges });
+  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); } });
+  // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
+  // until the e-invoicing view opens.
+  share.start();
+  router.start();
 })();
 `;
+
+const index = read('public/index.html');
+const between = (a, b) => index.slice(index.indexOf(a) + a.length, index.indexOf(b));
+const navMarkup = between('<!-- nav:start -->', '<!-- nav:end -->').replace('aria-label="Main" hidden>', 'aria-label="Main">');
+const viewsMarkup = between('<!-- views:start -->', '<!-- views:end -->');
+const disclaimer = index.slice(index.indexOf('<p class="disclaimer">'), index.indexOf('</p>', index.indexOf('<p class="disclaimer">')) + 4);
 
 const html = `<title>ViDA E-Invoicing Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>${tokens}${css}</style>
-<header class="top"><div class="brand"><span class="logo">ViDA</span> E-Invoicing Guide</div></header>
+<header class="top">${navMarkup}</header>
 <main id="app">
-  <p class="intro">Choose the member state of the business, its sector, the place of supply and the type of customer. The guide shows whether e-invoicing is mandatory and a sample invoice with every requirement marked.</p>
-  <form id="selector" class="card selector">
-    <label>Member state of the business <select id="state"></select></label>
-    <label>Business sector <select id="sector"></select></label>
-    <label>Place of supply <select id="pos"></select></label>
-    <label>Customer <select id="customer"></select></label>
-    <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
-    <button type="submit" class="primary">Show requirements</button>
-  </form>
-  <div class="cmpbar"><button type="button" id="comparebtn" class="secondary" aria-controls="compare">Compare countries</button><button type="button" id="ossbtn" class="secondary" aria-controls="oss">OSS / IOSS guide</button></div>
-  <section id="compare" class="card" hidden>
-    <h3>Compare member states</h3>
-    <div class="cmpsel">
-      <label>Country 1 <select id="cmp1"></select></label>
-      <label>Country 2 <select id="cmp2"></select></label>
-      <label>Country 3 <select id="cmp3"></select></label>
-      <label>Country 4 <select id="cmp4"></select></label>
-      <button type="button" id="cmprun" class="primary">Compare</button>
-    </div>
-    <p id="cmperr" class="err" role="alert"></p>
-    <p class="cmpnote">Each column shows a domestic supply in that country.</p>
-    <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
-    <h4 class="cmphead">Recent changes</h4>
-    <ul id="cmplog" class="timeline"></ul>
-  </section>
-  <section id="oss" class="card" hidden>
-    <h3>OSS and IOSS guide</h3>
-    <p class="cmpnote">Find out which VAT scheme applies to sales to consumers in other EU countries. The guide covers the main cases only.</p>
-    <div class="osssel">
-      <label>Where is the supplier established? <select id="oss-supplier"><option value="eu">In an EU member state</option><option value="non-eu">Outside the EU</option></select></label>
-      <label>Member state where the supplier is established <select id="oss-home"></select></label>
-      <label>What is sold? <select id="oss-what"><option value="goods-eu-stock">Goods dispatched from EU stock to another member state</option><option value="import-le150">Goods imported in consignments of up to €150</option><option value="import-gt150">Goods imported above €150</option><option value="services-tbe">Telecommunications, broadcasting or electronic services</option><option value="services-other">Other services</option><option value="marketplace">Goods sold through a marketplace</option></select></label>
-      <label>Who is the customer? <select id="oss-customer"><option value="consumer">Consumer</option><option value="business">Business</option></select></label>
-      <label>Are the supplier's EU-wide cross-border sales to consumers above €10,000 a year? <select id="oss-over10k"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
-      <label>Member state of the customer <select id="oss-dest"></select></label>
-      <button type="button" id="oss-run" class="primary">Show result</button>
-    </div>
-    <p id="oss-err" class="err" role="alert"></p>
-    <div id="oss-result"></div>
-  </section>
-  <div id="sharebar" class="sharebar" hidden>
-    <button type="button" id="copylink" class="primary">Copy link</button>
-    <button type="button" id="copysummary" class="secondary">Copy summary</button>
-    <input id="shareurl" readonly aria-label="Link to this scenario">
-    <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
-    <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
-  </div>
-  <div id="result"></div>
-  <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
+${viewsMarkup}
+  ${disclaimer}
 </main>
 <script>${js.replace(/<\/script/g, '<\\/script')}</script>
 `;

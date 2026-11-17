@@ -34,7 +34,7 @@ $('logout').onclick = async () => { await api('/api/logout', {}); showAuth(); };
 
 function showAuth() {
   setMode(null);
-  $('app').hidden = true; $('userbox').hidden = true; $('auth').hidden = false;
+  $('app').hidden = true; $('userbox').hidden = true; $('mainnav').hidden = true; $('auth').hidden = false;
   setResult(''); $('invites').hidden = true;
 }
 
@@ -67,9 +67,9 @@ $('copyinvite').onclick = async () => {
   setTimeout(() => { $('copyinvite').textContent = 'Copy'; }, 1500);
 };
 
-let metaData, share;
+let metaData, share, router;
 async function showApp(user) {
-  $('auth').hidden = true; $('app').hidden = false; $('userbox').hidden = false;
+  $('auth').hidden = true; $('app').hidden = false; $('userbox').hidden = false; $('mainnav').hidden = false;
   $('useremail').textContent = user.email;
   $('openinvites').hidden = !user.isAdmin;
   if (!metaData) {
@@ -89,14 +89,17 @@ async function showApp(user) {
     initCompare({
       countries: metaData.countries.filter((c) => c.live),
       compare: (sel, codes) => api('/api/compare', { ...sel, codes }),
-      open: (code) => { $('state').value = code; $('pos').value = code; showResult(false); },
+      open: async (code) => { $('state').value = code; $('pos').value = code; await showResult(true); router.show('einvoicing'); },
     });
     initOss({
       countries: metaData.countries,
       assess: (sel) => api('/api/oss', sel),
     });
+    initHome({ recentChanges: () => api('/api/recent-changes') });
+    router = initRouter({ run: showResult, skipDefault: () => share.scenario() });
     share.start();
   }
+  router.start();
 }
 
 // ---------- result ----------

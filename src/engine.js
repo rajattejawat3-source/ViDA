@@ -1,6 +1,6 @@
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
-const { getCountry, isLive, VIDA_TIMELINE } = require('./countries');
+const { getCountry, isLive, listCountries, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
 const CHECKLISTS = require('./checklists');
 
@@ -273,6 +273,20 @@ function compare(sel, codes, asOf) {
   return { rows, log: log.slice(0, 10) };
 }
 
+// The newest dated changes across all countries, newest first: [{ date, code, country, summary, type }].
+function recentChanges(limit) {
+  const n = Math.min(Math.max(Math.floor(Number(limit)) || 0, 0), 100);
+  const log = [];
+  for (const { code } of listCountries()) {
+    const c = getCountry(code);
+    for (const ch of (c && c.changes) || []) {
+      if (ch && typeof ch.date === 'string' && ch.summary) log.push({ date: ch.date, code, country: c.name, summary: ch.summary, type: ch.type });
+    }
+  }
+  log.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.country.localeCompare(b.country)));
+  return log.slice(0, n);
+}
+
 const x = (s) => String(s).replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
 
 const UNIT_CODES = { hours: 'HUR', day: 'DAY', days: 'DAY', nights: 'DAY' };
@@ -359,4 +373,4 @@ function meta() {
   };
 }
 
-module.exports = { assess, meta, compare, timelineIso };
+module.exports = { assess, meta, compare, timelineIso, recentChanges };

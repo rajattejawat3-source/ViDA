@@ -670,3 +670,38 @@ test('OSS: the form rule matches the validation rule, and a business answer need
   assert.ok(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: 'NL' }).error);
 });
 
+
+test('routeFromHash maps known routes and scenario hashes, and never throws', () => {
+  const { routeFromHash } = require('../public/render.js');
+  for (const h of ['', '#']) assert.strictEqual(routeFromHash(h), 'home');
+  for (const r of ['oss', 'compare', 'platform-economy', 'einvoicing', 'home']) {
+    assert.strictEqual(routeFromHash(r), r);
+    assert.strictEqual(routeFromHash(`#${r}`), r);
+  }
+  assert.strictEqual(routeFromHash('de-wholesale-nl-b2b'), 'einvoicing');
+  assert.strictEqual(routeFromHash('#NL-RETAIL-NL-B2C'), 'einvoicing');
+  for (const h of ['xyz', 'oss-extra', '<img src=x onerror=1>', 'x'.repeat(10000), null, undefined, 5, {}, [], () => 1]) {
+    assert.strictEqual(routeFromHash(h), 'home');
+  }
+});
+
+test('recentChanges returns the newest dated changes first', () => {
+  const { recentChanges } = require('../src/engine');
+  const list = recentChanges(5);
+  assert.strictEqual(list.length, 5);
+  for (const c of list) {
+    assert.ok(c.code && c.country && c.date && c.summary);
+    assert.ok(['O', 'P'].includes(c.type), `type ${c.type}`);
+  }
+  for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].date >= list[i].date);
+  assert.deepStrictEqual(recentChanges(0), []);
+  assert.deepStrictEqual(recentChanges(-3), []);
+  assert.deepStrictEqual(recentChanges('x'), []);
+});
+
+test('the built page has the five views and the navigation, and no toggle buttons', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  for (const id of ['view-home', 'view-einvoicing', 'view-compare', 'view-oss', 'view-platform', 'aria-haspopup', 'cmp-sector', 'cmp-customer']) assert.ok(html.includes(id), id);
+  assert.ok(!html.includes('comparebtn') && !html.includes('ossbtn'));
+  assert.strictEqual((html.match(/class="disclaimer"/g) || []).length, 1);
+});

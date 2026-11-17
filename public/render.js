@@ -290,6 +290,8 @@ function initShare(opts) {
   return {
     // Call once, after the selects are filled.
     start() { fromHash(true); },
+    // True when the current hash is a complete scenario, which this module renders by itself.
+    scenario() { const d = decodeSel(location.hash, opts.allowed); return keys.every((k) => d[k]); },
     // Call after every successful render.
     after() {
       const h = encodeSel(current());
@@ -304,6 +306,7 @@ function initShare(opts) {
 const FLAG = { old: 'Review older than 90 days', unreviewed: 'Initial draft, not yet source-checked' };
 const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
 let openFullResult = () => {};
+const viewHooks = {};
 
 function renderCompare(result) {
   const res = result || {};
@@ -313,8 +316,8 @@ function renderCompare(result) {
   const none = '<span class="pm">No data</span>';
   const cell = (fn) => rows.map((r) => `<td>${r.ok ? fn(r) : none}</td>`).join('');
   const line = (label, fn) => `<tr><th scope="row">${esc(label)}</th>${cell(fn)}</tr>`;
-  const sectorName = $('sector').selectedOptions[0] ? $('sector').selectedOptions[0].textContent : '';
-  const customerName = $('customer').selectedOptions[0] ? $('customer').selectedOptions[0].textContent : '';
+  const sectorName = $('cmp-sector').selectedOptions[0] ? $('cmp-sector').selectedOptions[0].textContent : '';
+  const customerName = $('cmp-customer').selectedOptions[0] ? $('cmp-customer').selectedOptions[0].textContent : '';
   $('cmptable').innerHTML = `
     <caption>${esc([sectorName, customerName].filter(Boolean).join(' · '))}</caption>
     <thead><tr><td></td>${rows.map((r) => `<th scope="col"><div class="cn">${esc(r.name)}</div><button type="button" class="link" data-open="${esc(r.code)}">Open full result</button></th>`).join('')}</tr></thead>
@@ -342,21 +345,20 @@ function initCompare(opts) {
   ids.forEach((id, i) => { $(id).innerHTML = (i >= 2 ? '<option value="">None</option>' : '') + all; });
   $('cmp3').value = ''; $('cmp4').value = '';
   openFullResult = (code) => opts.open(code);
-  $('comparebtn').setAttribute('aria-expanded', 'false');
-  $('comparebtn').onclick = () => {
-    const open = $('compare').hidden;
-    $('compare').hidden = !open;
-    $('comparebtn').setAttribute('aria-expanded', String(open));
-    if (open) {
-      $('cmp1').value = $('state').value;
-      if ($('cmp2').value === $('cmp1').value) $('cmp2').value = [...$('cmp2').options].find((o) => o.value && o.value !== $('cmp1').value).value;
-    }
+  // The compare view has its own sector and customer selects, preset from the e-invoicing ones each time it opens.
+  $('cmp-sector').innerHTML = $('sector').innerHTML;
+  $('cmp-customer').innerHTML = $('customer').innerHTML;
+  viewHooks.compare = () => {
+    $('cmp-sector').value = $('sector').value;
+    $('cmp-customer').value = $('customer').value;
+    $('cmp1').value = $('state').value;
+    if ($('cmp2').value === $('cmp1').value) $('cmp2').value = [...$('cmp2').options].find((o) => o.value && o.value !== $('cmp1').value).value;
   };
   $('cmprun').onclick = async () => {
     const codes = [...new Set(ids.map((id) => $(id).value).filter(Boolean))];
     if (codes.length < 2) return renderCompare({ error: 'Choose at least two different member states.' });
     try {
-      renderCompare(await opts.compare({ state: $('state').value, sector: $('sector').value, customer: $('customer').value, description: $('product').value }, codes));
+      renderCompare(await opts.compare({ state: codes[0], sector: $('cmp-sector').value, customer: $('cmp-customer').value, description: '' }, codes));
     } catch (e) { renderCompare({ error: e.message || 'Something went wrong.' }); }
   };
 }
@@ -416,13 +418,7 @@ function initOss(opts) {
   };
   ['oss-supplier', 'oss-what', 'oss-customer', 'oss-over10k'].forEach((id) => { $(id).onchange = sync; });
   sync();
-  $('ossbtn').setAttribute('aria-expanded', 'false');
-  $('ossbtn').onclick = () => {
-    const open = $('oss').hidden;
-    $('oss').hidden = !open;
-    $('ossbtn').setAttribute('aria-expanded', String(open));
-    if (open) $('oss-home').value = $('state').value;
-  };
+  viewHooks.oss = () => { $('oss-home').value = $('state').value; };
   $('oss-run').onclick = async () => {
     const v = (id) => $(id).value;
     try {
@@ -431,4 +427,149 @@ function initOss(opts) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds };
+
+// ---------- views, routing and navigation ----------
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform' };
+const NAV_SECTION = { home: '', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform' };
+
+// Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
+function routeFromHash(hash) {
+  try {
+    if (typeof hash !== 'string' || hash.length > 64) return 'home';
+    const h = hash.replace(/^#/, '').toLowerCase();
+    if (ROUTES.includes(h)) return h;
+    if (/^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/.test(h)) return 'einvoicing';
+  } catch (e) { /* fall through */ }
+  return 'home';
+}
+
+function renderRecent(list) {
+  const el = $('homelog');
+  if (!el) return;
+  const items = Array.isArray(list) ? list : [];
+  el.innerHTML = items.length
+    ? items.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    : '<li>No dated changes recorded.</li>';
+}
+
+// opts: { recentChanges(limit) -> list or promise }
+function initHome(opts) {
+  Promise.resolve().then(() => opts.recentChanges(5)).then(renderRecent).catch(() => renderRecent([]));
+}
+
+// Top navigation: hover (mouse), click, tap and keyboard all open the section menus.
+function initNav(go) {
+  const nav = $('mainnav');
+  if (!nav) return;
+  const items = [...nav.querySelectorAll('.navitem')];
+  const toggle = $('navtoggle'), list = $('navlist');
+  const mq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
+  const btn = (li) => li.querySelector('.navbtn');
+  const entries = (li) => [...li.querySelectorAll('.menuitem')];
+  const timers = new Map();
+  const setOpen = (li, on, byHover) => {
+    clearTimeout(timers.get(li));
+    li.classList.toggle('open', on);
+    li.dataset.by = on && byHover ? 'hover' : '';
+    if (!mq.matches) btn(li).setAttribute('aria-expanded', String(on));
+  };
+  const closeAll = (except) => items.forEach((li) => { if (li !== except) setOpen(li, false); });
+  const closeList = () => { list.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); };
+  const applyMode = () => {
+    closeAll(); closeList();
+    items.forEach((li) => {
+      if (mq.matches) { btn(li).tabIndex = -1; btn(li).setAttribute('aria-expanded', 'true'); }
+      else { btn(li).removeAttribute('tabindex'); btn(li).setAttribute('aria-expanded', 'false'); }
+    });
+  };
+  applyMode();
+  if (mq.addEventListener) mq.addEventListener('change', applyMode);
+
+  items.forEach((li, i) => {
+    const b = btn(li);
+    li.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || mq.matches) return;
+      clearTimeout(timers.get(li));
+      closeAll(li);
+      if (!li.classList.contains('open')) setOpen(li, true, true);
+    });
+    li.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || mq.matches) return;
+      timers.set(li, setTimeout(() => { if (li.dataset.by === 'hover') setOpen(li, false); }, 180));
+    });
+    b.addEventListener('click', () => {
+      if (mq.matches) return;
+      if (li.classList.contains('open') && li.dataset.by === 'hover') { li.dataset.by = ''; return; }
+      const on = !li.classList.contains('open');
+      closeAll(li);
+      setOpen(li, on, false);
+    });
+    b.addEventListener('keydown', (e) => {
+      if (mq.matches) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); closeAll(li); setOpen(li, true, false); entries(li)[0].focus(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = items[(i + (e.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length];
+        btn(next).focus();
+      }
+    });
+    entries(li).forEach((a, j, all) => {
+      a.addEventListener('keydown', (e) => {
+        const to = { ArrowDown: all[j + 1] || all[0], ArrowUp: all[j - 1] || all[all.length - 1], Home: all[0], End: all[all.length - 1] }[e.key];
+        if (to) { e.preventDefault(); to.focus(); }
+      });
+      a.addEventListener('click', (e) => { e.preventDefault(); closeAll(); closeList(); go(a.dataset.route, a.dataset.focus); });
+    });
+    li.addEventListener('focusout', (e) => { if (!mq.matches && !li.contains(e.relatedTarget)) setOpen(li, false); });
+  });
+
+  toggle.addEventListener('click', () => {
+    const on = !list.classList.contains('open');
+    list.classList.toggle('open', on);
+    toggle.setAttribute('aria-expanded', String(on));
+  });
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) { closeAll(); closeList(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = items.find((li) => li.classList.contains('open'));
+    if (open) { const b = btn(open); closeAll(); b.focus(); }
+    else if (list.classList.contains('open')) { closeList(); toggle.focus(); }
+  });
+}
+
+// opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere }
+// Returns { go, show, start }. Call start() after the selects are filled (and again after each sign-in).
+function initRouter(opts) {
+  const o = opts || {};
+  let current = null, started = false;
+  document.querySelectorAll('.viewfoot').forEach((el) => { el.textContent = `Content last checked on 17 November 2026. Maintained by ${MAINTAINER}.`; });
+
+  const show = (route) => {
+    const changed = route !== current;
+    current = route;
+    ROUTES.forEach((r) => { const v = $(VIEW_IDS[r]); if (v) v.hidden = r !== route; });
+    document.querySelectorAll('.navbtn').forEach((b) => {
+      if (b.dataset.section === NAV_SECTION[route]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (!changed) return;
+    try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ }
+    if (viewHooks[route]) viewHooks[route]();
+    if (route === 'einvoicing' && o.run && !$('result').innerHTML.trim() && !(o.skipDefault && o.skipDefault())) o.run(true);
+  };
+  const go = (route, focusId) => {
+    if (!ROUTES.includes(route)) return;
+    try { if (location.hash !== `#${route}`) location.hash = route; } catch (e) { /* hash not settable here */ }
+    show(route);
+    const el = focusId && $(focusId);
+    if (el) el.focus();
+  };
+  document.querySelectorAll('[data-route]:not(.menuitem)').forEach((el) => {
+    el.addEventListener('click', (e) => { e.preventDefault(); go(el.dataset.route, el.dataset.focus); });
+  });
+  initNav(go);
+  window.addEventListener('hashchange', () => { if (started) show(routeFromHash(location.hash)); });
+  return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
+}
+
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash };

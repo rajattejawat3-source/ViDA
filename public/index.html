@@ -8,7 +8,34 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand"><span class="logo">ViDA</span> E-Invoicing Guide</div>
+    <!-- nav:start -->
+    <a class="brand" href="#home" data-route="home"><span class="logo">ViDA</span> Guide</a>
+    <nav id="mainnav" class="mainnav" aria-label="Main" hidden>
+      <button type="button" id="navtoggle" class="navtoggle" aria-expanded="false" aria-controls="navlist">Menu</button>
+      <ul id="navlist" class="navlist">
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="einvoicing" aria-haspopup="true" aria-expanded="false" aria-controls="menu-einvoicing">E-invoicing</button>
+          <div class="navmenu" id="menu-einvoicing">
+            <a class="menuitem" href="#einvoicing" data-route="einvoicing"><span class="mt">Country guide</span><span class="md">Requirements by member state, sector and customer</span></a>
+            <a class="menuitem" href="#compare" data-route="compare"><span class="mt">Compare countries</span><span class="md">Two to four countries side by side, with a change log</span></a>
+            <a class="menuitem" href="#einvoicing" data-route="einvoicing" data-focus="product"><span class="mt">Product VAT treatment</span><span class="md">Type a product description to see its VAT rate</span></a>
+          </div>
+        </li>
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="oss" aria-haspopup="true" aria-expanded="false" aria-controls="menu-oss">OSS / IOSS</button>
+          <div class="navmenu" id="menu-oss">
+            <a class="menuitem" href="#oss" data-route="oss"><span class="mt">OSS / IOSS guide</span><span class="md">Which VAT scheme applies to sales to consumers in other EU countries</span></a>
+          </div>
+        </li>
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="platform" aria-haspopup="true" aria-expanded="false" aria-controls="menu-platform">Platform economy <span class="soonbadge">Soon</span></button>
+          <div class="navmenu" id="menu-platform">
+            <a class="menuitem" href="#platform-economy" data-route="platform-economy"><span class="mt">Overview</span><span class="md">Coming soon: platforms as deemed suppliers</span></a>
+          </div>
+        </li>
+      </ul>
+    </nav>
+    <!-- nav:end -->
     <div id="userbox" class="userbox" hidden>
       <span id="useremail"></span>
       <button id="openinvites" class="link" hidden>Invites</button>
@@ -31,14 +58,6 @@
   </main>
 
   <main id="app" hidden>
-    <form id="selector" class="card selector">
-      <label>Member state of the business <select id="state"></select></label>
-      <label>Business sector <select id="sector"></select></label>
-      <label>Place of supply <select id="pos"></select></label>
-      <label>Customer <select id="customer"></select></label>
-      <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
-      <button type="submit" class="primary">Show requirements</button>
-    </form>
     <section id="invites" class="card" hidden>
       <h3>Invite people</h3>
       <form id="inviteform" class="inviteform">
@@ -53,45 +72,100 @@
       </div>
       <table class="invitelist"><thead><tr><th>Email</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody id="invitebody"></tbody></table>
     </section>
-    <div class="cmpbar"><button type="button" id="comparebtn" class="secondary" aria-controls="compare">Compare countries</button><button type="button" id="ossbtn" class="secondary" aria-controls="oss">OSS / IOSS guide</button></div>
-    <section id="compare" class="card" hidden>
-      <h3>Compare member states</h3>
-      <div class="cmpsel">
-        <label>Country 1 <select id="cmp1"></select></label>
-        <label>Country 2 <select id="cmp2"></select></label>
-        <label>Country 3 <select id="cmp3"></select></label>
-        <label>Country 4 <select id="cmp4"></select></label>
-        <button type="button" id="cmprun" class="primary">Compare</button>
+    <!-- views:start -->
+    <div id="view-home" class="view" hidden>
+      <h1 class="hometitle">VAT in the Digital Age guide for VAT professionals</h1>
+      <p class="lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and more to come.</p>
+      <div class="homegrid">
+        <button type="button" class="homecard" data-route="einvoicing"><span class="ct">E-invoicing</span><span class="cd">Requirements by member state, sector and customer, with a sample invoice and a readiness checklist.</span><span class="badge">27 member states</span></button>
+        <button type="button" class="homecard" data-route="oss"><span class="ct">OSS / IOSS</span><span class="cd">Which VAT scheme applies to sales to consumers in other EU countries.</span><span class="badge">Guide</span></button>
+        <button type="button" class="homecard soon" data-route="platform-economy"><span class="ct">Platform economy</span><span class="cd">ViDA Pillar 2: platforms as deemed suppliers.</span><span class="badge">Coming soon</span></button>
       </div>
-      <p id="cmperr" class="err" role="alert"></p>
-      <p class="cmpnote">Each column shows a domestic supply in that country.</p>
-      <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
-      <h4 class="cmphead">Recent changes</h4>
-      <ul id="cmplog" class="timeline"></ul>
-    </section>
-    <section id="oss" class="card" hidden>
-      <h3>OSS and IOSS guide</h3>
-      <p class="cmpnote">Find out which VAT scheme applies to sales to consumers in other EU countries. The guide covers the main cases only.</p>
-      <div class="osssel">
-        <label>Where is the supplier established? <select id="oss-supplier"><option value="eu">In an EU member state</option><option value="non-eu">Outside the EU</option></select></label>
-        <label>Member state where the supplier is established <select id="oss-home"></select></label>
-        <label>What is sold? <select id="oss-what"><option value="goods-eu-stock">Goods dispatched from EU stock to another member state</option><option value="import-le150">Goods imported in consignments of up to €150</option><option value="import-gt150">Goods imported above €150</option><option value="services-tbe">Telecommunications, broadcasting or electronic services</option><option value="services-other">Other services</option><option value="marketplace">Goods sold through a marketplace</option></select></label>
-        <label>Who is the customer? <select id="oss-customer"><option value="consumer">Consumer</option><option value="business">Business</option></select></label>
-        <label>Are the supplier's EU-wide cross-border sales to consumers above €10,000 a year? <select id="oss-over10k"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
-        <label>Member state of the customer <select id="oss-dest"></select></label>
-        <button type="button" id="oss-run" class="primary">Show result</button>
-      </div>
-      <p id="oss-err" class="err" role="alert"></p>
-      <div id="oss-result"></div>
-    </section>
-    <div id="sharebar" class="sharebar" hidden>
-      <button type="button" id="copylink" class="primary">Copy link</button>
-      <button type="button" id="copysummary" class="secondary">Copy summary</button>
-      <input id="shareurl" readonly aria-label="Link to this scenario">
-      <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
-      <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
+      <section class="card" id="homechanges">
+        <h3>Recent changes</h3>
+        <ul id="homelog" class="timeline"></ul>
+      </section>
+      <p class="viewfoot"></p>
     </div>
-    <div id="result"></div>
+    <div id="view-einvoicing" class="view" hidden>
+      <p class="intro">Choose the member state of the business, its sector, the place of supply and the type of customer. The guide shows whether e-invoicing is mandatory and a sample invoice with every requirement marked.</p>
+      <form id="selector" class="card selector">
+        <label>Member state of the business <select id="state"></select></label>
+        <label>Business sector <select id="sector"></select></label>
+        <label>Place of supply <select id="pos"></select></label>
+        <label>Customer <select id="customer"></select></label>
+        <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
+        <button type="submit" class="primary">Show requirements</button>
+      </form>
+      <div id="sharebar" class="sharebar" hidden>
+        <button type="button" id="copylink" class="primary">Copy link</button>
+        <button type="button" id="copysummary" class="secondary">Copy summary</button>
+        <input id="shareurl" readonly aria-label="Link to this scenario">
+        <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
+        <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
+      </div>
+      <div id="result"></div>
+    </div>
+    <div id="view-compare" class="view" hidden>
+      <section id="compare" class="card">
+        <h3>Compare member states</h3>
+        <div class="cmpsel2">
+          <label>Business sector <select id="cmp-sector"></select></label>
+          <label>Customer <select id="cmp-customer"></select></label>
+        </div>
+        <div class="cmpsel">
+          <label>Country 1 <select id="cmp1"></select></label>
+          <label>Country 2 <select id="cmp2"></select></label>
+          <label>Country 3 <select id="cmp3"></select></label>
+          <label>Country 4 <select id="cmp4"></select></label>
+          <button type="button" id="cmprun" class="primary">Compare</button>
+        </div>
+        <p id="cmperr" class="err" role="alert"></p>
+        <p class="cmpnote">Each column shows a domestic supply in that country.</p>
+        <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
+        <h4 class="cmphead">Recent changes</h4>
+        <ul id="cmplog" class="timeline"></ul>
+      </section>
+    </div>
+    <div id="view-oss" class="view" hidden>
+      <section id="oss" class="card">
+        <h3>OSS and IOSS guide</h3>
+        <p class="cmpnote">Find out which VAT scheme applies to sales to consumers in other EU countries. The guide covers the main cases only.</p>
+        <div class="osssel">
+          <label>Where is the supplier established? <select id="oss-supplier"><option value="eu">In an EU member state</option><option value="non-eu">Outside the EU</option></select></label>
+          <label>Member state where the supplier is established <select id="oss-home"></select></label>
+          <label>What is sold? <select id="oss-what"><option value="goods-eu-stock">Goods dispatched from EU stock to another member state</option><option value="import-le150">Goods imported in consignments of up to €150</option><option value="import-gt150">Goods imported above €150</option><option value="services-tbe">Telecommunications, broadcasting or electronic services</option><option value="services-other">Other services</option><option value="marketplace">Goods sold through a marketplace</option></select></label>
+          <label>Who is the customer? <select id="oss-customer"><option value="consumer">Consumer</option><option value="business">Business</option></select></label>
+          <label>Are the supplier's EU-wide cross-border sales to consumers above €10,000 a year? <select id="oss-over10k"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
+          <label>Member state of the customer <select id="oss-dest"></select></label>
+          <button type="button" id="oss-run" class="primary">Show result</button>
+        </div>
+        <p id="oss-err" class="err" role="alert"></p>
+        <div id="oss-result"></div>
+      </section>
+    </div>
+    <div id="view-platform" class="view" hidden>
+      <h1 class="hometitle">Platform economy (ViDA Pillar 2) <span class="badge">Coming soon</span></h1>
+      <section class="card">
+        <p>From 1 July 2028 the deemed-supplier measure applies to short-term accommodation rental and passenger transport platforms. Member states may delay it until 1 January 2030. The platform becomes responsible for collecting and remitting the VAT when the suppliers using it do not, for example because they are small businesses or individuals.</p>
+        <p class="oss-src">Source: European Commission, VAT in the Digital Age.</p>
+        <h3 class="subhead">Planned for this section:</h3>
+        <ul class="plain">
+          <li>Which platforms and services are in scope</li>
+          <li>Who accounts for the VAT: the platform or the underlying supplier</li>
+          <li>Member state choices and dates</li>
+          <li>Invoicing consequences</li>
+        </ul>
+        <h3 class="subhead">The three ViDA pillars</h3>
+        <ul class="pillars">
+          <li><span class="pn">Pillar 1: Digital reporting and e-invoicing.</span> Covered in the E-invoicing section.</li>
+          <li><span class="pn">Pillar 2: Platform economy.</span> Coming soon.</li>
+          <li><span class="pn">Pillar 3: Single VAT registration.</span> The OSS / IOSS section covers the current rules and shows the changes that start in 2028.</li>
+        </ul>
+      </section>
+      <p class="viewfoot"></p>
+    </div>
+    <!-- views:end -->
     <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
   </main>
 

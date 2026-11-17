@@ -7,6 +7,7 @@
   --bg: #f3f5f9; --card: #ffffff; --ink: #172036; --muted: #566179; --line: #dce1ea;
   --brand: #1d3c9e; --brand-ink: #ffffff; --hl: #fff1bf; --err: #b93225;
   --ok: #0c744a; --warn: #9a5600; --info: #1d3c9e; --grey: #566179;
+  --shadow: 0 8px 24px rgba(23, 32, 54, .12);
   --paper: #ffffff; --paper-ink: #172036; --paper-muted: #566179; --paper-line: #dce1ea; --paper-warn: #9a5600;
   --mk: #1d3c9e; --mk-ink: #ffffff; --mk-hl: #d97706; --mk-ring: #fde68a;
   --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -14,10 +15,10 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #10141c; --card: #19202c; --ink: #e6e9f0; --muted: #9ba6ba; --line: #2d3647;
   --brand: #86a0f7; --brand-ink: #0f131b; --hl: #4a3f12; --err: #ff8a7a;
-  --ok: #52d3a2; --warn: #f1b45e; --info: #86a0f7; --grey: #9ba6ba; --mk-ring: #7a5a10; color-scheme: dark; } }
+  --ok: #52d3a2; --warn: #f1b45e; --info: #86a0f7; --grey: #9ba6ba; --mk-ring: #7a5a10; --shadow: none; color-scheme: dark; } }
 :root[data-theme="dark"] { --bg: #10141c; --card: #19202c; --ink: #e6e9f0; --muted: #9ba6ba; --line: #2d3647;
   --brand: #86a0f7; --brand-ink: #0f131b; --hl: #4a3f12; --err: #ff8a7a;
-  --ok: #52d3a2; --warn: #f1b45e; --info: #86a0f7; --grey: #9ba6ba; --mk-ring: #7a5a10; color-scheme: dark; }
+  --ok: #52d3a2; --warn: #f1b45e; --info: #86a0f7; --grey: #9ba6ba; --mk-ring: #7a5a10; --shadow: none; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -154,7 +155,6 @@ input[readonly] { background: var(--bg); }
 .secondary { background: var(--card); color: var(--brand); border: 1px solid var(--brand); border-radius: 7px; padding: 10px 16px; font-weight: 600; }
 @media print { .sharebar { display: none; } }
 
-.cmpbar { margin: 8px 0 0; }
 .cmpsel { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
 @media (max-width: 860px) { .cmpsel { grid-template-columns: 1fr 1fr; } .cmpsel .primary { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .cmpsel { grid-template-columns: 1fr; } }
@@ -169,7 +169,7 @@ input[readonly] { background: var(--bg); }
 .stype { display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 4px; }
 .cmphead { margin-top: 20px; }
 #cmptable .badge.st-mandatory { color: var(--ok); } #cmptable .badge.st-phased, #cmptable .badge.st-ondemand { color: var(--warn); } #cmptable .badge.st-planned { color: var(--info); }
-@media print { #compare, .cmpbar { display: none; } }
+@media print { #compare { display: none; } }
 
 .rules .law { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .checklist ul { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
@@ -183,7 +183,6 @@ input[readonly] { background: var(--bg); }
 
 .verdict .pm { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
 
-.cmpbar { display: flex; flex-wrap: wrap; gap: 8px; }
 .osssel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .osssel .primary { justify-self: start; }
 @media (max-width: 600px) { .osssel { grid-template-columns: 1fr; } }
@@ -203,6 +202,71 @@ input[readonly] { background: var(--bg); }
 .oss-foot { color: var(--muted); font-size: 13px; }
 @media print { #oss { display: none; } }
 
+/* Header, navigation and views */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; flex-wrap: wrap; justify-content: flex-start; gap: 4px 20px; padding-top: 0; padding-bottom: 0; }
+.brand { color: var(--ink); text-decoration: none; white-space: nowrap; padding: 12px 0; }
+.userbox { margin-left: auto; padding: 8px 0; }
+.mainnav { flex: 0 1 auto; min-width: 0; }
+.navtoggle { display: none; }
+.navlist { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.navitem { position: relative; }
+.navbtn { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 15px 12px 12px; color: var(--ink); font-weight: 600; }
+.navbtn::after { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+.navbtn:hover, .navitem.open > .navbtn { color: var(--brand); }
+.navbtn[aria-current="page"] { color: var(--brand); border-bottom-color: var(--brand); }
+.soonbadge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 0 6px; border: 1px solid currentColor; border-radius: 99px; color: var(--muted); }
+.navmenu { display: none; position: absolute; top: 100%; left: 0; z-index: 40; width: max-content; min-width: 280px; max-width: min(340px, calc(100vw - 32px)); padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.navitem.open > .navmenu { display: block; }
+.menuitem { display: block; padding: 10px 12px; border-radius: 7px; color: var(--ink); text-decoration: none; }
+.menuitem:hover, .menuitem:focus-visible { background: var(--bg); }
+.menuitem .mt { display: block; font-weight: 600; }
+.menuitem .md { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: 400; }
+@media (max-width: 900px) and (min-width: 701px) { .navitem:last-child .navmenu { left: auto; right: 0; } }
+@media (max-width: 700px) {
+  .top { gap: 0 12px; }
+  .mainnav { margin-left: auto; flex: 0 0 auto; }
+  .navtoggle { display: inline-flex; align-items: center; background: var(--card); color: var(--brand); border: 1px solid var(--brand); border-radius: 7px; padding: 7px 14px; font-weight: 600; }
+  .navlist { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; gap: 0; padding: 8px 16px 16px; background: var(--card); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); max-height: calc(100vh - 64px); overflow-y: auto; }
+  .navlist.open { display: flex; }
+  .navbtn { pointer-events: none; width: 100%; padding: 12px 0 4px; border-bottom: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .navbtn::after { display: none; }
+  .navbtn[aria-current="page"] { color: var(--brand); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .navmenu { display: block; position: static; width: auto; min-width: 0; max-width: none; padding: 0; border: 0; box-shadow: none; background: none; }
+  .userbox { flex: 1 0 100%; margin-left: 0; padding: 0 0 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navitem.open > .navmenu { animation: navfade .12s ease-out; }
+  .homecard { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .homecard:hover, .homecard:focus-visible { transform: translateY(-2px); }
+}
+@keyframes navfade { from { opacity: 0; transform: translateY(-4px); } }
+
+.hometitle { margin-top: 8px; }
+.homegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0; }
+.homecard { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.homecard:hover, .homecard:focus-visible { border-color: var(--brand); box-shadow: var(--shadow); }
+.homecard .ct { font: 700 19px/1.3 var(--font-head, inherit); }
+.homecard .cd { color: var(--muted); flex: 1; }
+.homecard .badge { color: var(--brand); }
+.homecard.soon { background: var(--bg); }
+.homecard.soon .badge { color: var(--grey); }
+.viewfoot { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+.subhead { margin: 20px 0 8px; }
+.plain { margin: 0; padding-left: 20px; }
+.pillars { list-style: none; margin: 0; padding: 0; }
+.pillars li { padding: 10px 0; border-top: 1px solid var(--line); }
+.pillars li:first-child { border-top: 0; }
+.pillars .pn { font-weight: 600; }
+.cmpsel2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+@media (max-width: 600px) { .cmpsel2 { grid-template-columns: 1fr; } }
+#result { scroll-margin-top: 72px; }
+@media print { .mainnav, .homegrid { display: none; } }
+
+/* Paints the phone's top safe-area band so nothing scrolls into view above the sticky header. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--card); }
+
+#oss > .cmpnote { font-weight: 400; font-size: 14px; color: var(--muted); margin: 6px 0 14px; }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -210,56 +274,129 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 .intro { color: var(--muted); max-width: 65ch; margin: 16px 0 0; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
-<header class="top"><div class="brand"><span class="logo">ViDA</span> E-Invoicing Guide</div></header>
+<header class="top">
+    <a class="brand" href="#home" data-route="home"><span class="logo">ViDA</span> Guide</a>
+    <nav id="mainnav" class="mainnav" aria-label="Main">
+      <button type="button" id="navtoggle" class="navtoggle" aria-expanded="false" aria-controls="navlist">Menu</button>
+      <ul id="navlist" class="navlist">
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="einvoicing" aria-haspopup="true" aria-expanded="false" aria-controls="menu-einvoicing">E-invoicing</button>
+          <div class="navmenu" id="menu-einvoicing">
+            <a class="menuitem" href="#einvoicing" data-route="einvoicing"><span class="mt">Country guide</span><span class="md">Requirements by member state, sector and customer</span></a>
+            <a class="menuitem" href="#compare" data-route="compare"><span class="mt">Compare countries</span><span class="md">Two to four countries side by side, with a change log</span></a>
+            <a class="menuitem" href="#einvoicing" data-route="einvoicing" data-focus="product"><span class="mt">Product VAT treatment</span><span class="md">Type a product description to see its VAT rate</span></a>
+          </div>
+        </li>
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="oss" aria-haspopup="true" aria-expanded="false" aria-controls="menu-oss">OSS / IOSS</button>
+          <div class="navmenu" id="menu-oss">
+            <a class="menuitem" href="#oss" data-route="oss"><span class="mt">OSS / IOSS guide</span><span class="md">Which VAT scheme applies to sales to consumers in other EU countries</span></a>
+          </div>
+        </li>
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="platform" aria-haspopup="true" aria-expanded="false" aria-controls="menu-platform">Platform economy <span class="soonbadge">Soon</span></button>
+          <div class="navmenu" id="menu-platform">
+            <a class="menuitem" href="#platform-economy" data-route="platform-economy"><span class="mt">Overview</span><span class="md">Coming soon: platforms as deemed suppliers</span></a>
+          </div>
+        </li>
+      </ul>
+    </nav>
+    </header>
 <main id="app">
-  <p class="intro">Choose the member state of the business, its sector, the place of supply and the type of customer. The guide shows whether e-invoicing is mandatory and a sample invoice with every requirement marked.</p>
-  <form id="selector" class="card selector">
-    <label>Member state of the business <select id="state"></select></label>
-    <label>Business sector <select id="sector"></select></label>
-    <label>Place of supply <select id="pos"></select></label>
-    <label>Customer <select id="customer"></select></label>
-    <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
-    <button type="submit" class="primary">Show requirements</button>
-  </form>
-  <div class="cmpbar"><button type="button" id="comparebtn" class="secondary" aria-controls="compare">Compare countries</button><button type="button" id="ossbtn" class="secondary" aria-controls="oss">OSS / IOSS guide</button></div>
-  <section id="compare" class="card" hidden>
-    <h3>Compare member states</h3>
-    <div class="cmpsel">
-      <label>Country 1 <select id="cmp1"></select></label>
-      <label>Country 2 <select id="cmp2"></select></label>
-      <label>Country 3 <select id="cmp3"></select></label>
-      <label>Country 4 <select id="cmp4"></select></label>
-      <button type="button" id="cmprun" class="primary">Compare</button>
+
+    <div id="view-home" class="view" hidden>
+      <h1 class="hometitle">VAT in the Digital Age guide for VAT professionals</h1>
+      <p class="lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and more to come.</p>
+      <div class="homegrid">
+        <button type="button" class="homecard" data-route="einvoicing"><span class="ct">E-invoicing</span><span class="cd">Requirements by member state, sector and customer, with a sample invoice and a readiness checklist.</span><span class="badge">27 member states</span></button>
+        <button type="button" class="homecard" data-route="oss"><span class="ct">OSS / IOSS</span><span class="cd">Which VAT scheme applies to sales to consumers in other EU countries.</span><span class="badge">Guide</span></button>
+        <button type="button" class="homecard soon" data-route="platform-economy"><span class="ct">Platform economy</span><span class="cd">ViDA Pillar 2: platforms as deemed suppliers.</span><span class="badge">Coming soon</span></button>
+      </div>
+      <section class="card" id="homechanges">
+        <h3>Recent changes</h3>
+        <ul id="homelog" class="timeline"></ul>
+      </section>
+      <p class="viewfoot"></p>
     </div>
-    <p id="cmperr" class="err" role="alert"></p>
-    <p class="cmpnote">Each column shows a domestic supply in that country.</p>
-    <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
-    <h4 class="cmphead">Recent changes</h4>
-    <ul id="cmplog" class="timeline"></ul>
-  </section>
-  <section id="oss" class="card" hidden>
-    <h3>OSS and IOSS guide</h3>
-    <p class="cmpnote">Find out which VAT scheme applies to sales to consumers in other EU countries. The guide covers the main cases only.</p>
-    <div class="osssel">
-      <label>Where is the supplier established? <select id="oss-supplier"><option value="eu">In an EU member state</option><option value="non-eu">Outside the EU</option></select></label>
-      <label>Member state where the supplier is established <select id="oss-home"></select></label>
-      <label>What is sold? <select id="oss-what"><option value="goods-eu-stock">Goods dispatched from EU stock to another member state</option><option value="import-le150">Goods imported in consignments of up to €150</option><option value="import-gt150">Goods imported above €150</option><option value="services-tbe">Telecommunications, broadcasting or electronic services</option><option value="services-other">Other services</option><option value="marketplace">Goods sold through a marketplace</option></select></label>
-      <label>Who is the customer? <select id="oss-customer"><option value="consumer">Consumer</option><option value="business">Business</option></select></label>
-      <label>Are the supplier's EU-wide cross-border sales to consumers above €10,000 a year? <select id="oss-over10k"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
-      <label>Member state of the customer <select id="oss-dest"></select></label>
-      <button type="button" id="oss-run" class="primary">Show result</button>
+    <div id="view-einvoicing" class="view" hidden>
+      <p class="intro">Choose the member state of the business, its sector, the place of supply and the type of customer. The guide shows whether e-invoicing is mandatory and a sample invoice with every requirement marked.</p>
+      <form id="selector" class="card selector">
+        <label>Member state of the business <select id="state"></select></label>
+        <label>Business sector <select id="sector"></select></label>
+        <label>Place of supply <select id="pos"></select></label>
+        <label>Customer <select id="customer"></select></label>
+        <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="For example: hotel stay, restaurant meal, books"></label>
+        <button type="submit" class="primary">Show requirements</button>
+      </form>
+      <div id="sharebar" class="sharebar" hidden>
+        <button type="button" id="copylink" class="primary">Copy link</button>
+        <button type="button" id="copysummary" class="secondary">Copy summary</button>
+        <input id="shareurl" readonly aria-label="Link to this scenario">
+        <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
+        <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
+      </div>
+      <div id="result"></div>
     </div>
-    <p id="oss-err" class="err" role="alert"></p>
-    <div id="oss-result"></div>
-  </section>
-  <div id="sharebar" class="sharebar" hidden>
-    <button type="button" id="copylink" class="primary">Copy link</button>
-    <button type="button" id="copysummary" class="secondary">Copy summary</button>
-    <input id="shareurl" readonly aria-label="Link to this scenario">
-    <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
-    <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
-  </div>
-  <div id="result"></div>
+    <div id="view-compare" class="view" hidden>
+      <section id="compare" class="card">
+        <h3>Compare member states</h3>
+        <div class="cmpsel2">
+          <label>Business sector <select id="cmp-sector"></select></label>
+          <label>Customer <select id="cmp-customer"></select></label>
+        </div>
+        <div class="cmpsel">
+          <label>Country 1 <select id="cmp1"></select></label>
+          <label>Country 2 <select id="cmp2"></select></label>
+          <label>Country 3 <select id="cmp3"></select></label>
+          <label>Country 4 <select id="cmp4"></select></label>
+          <button type="button" id="cmprun" class="primary">Compare</button>
+        </div>
+        <p id="cmperr" class="err" role="alert"></p>
+        <p class="cmpnote">Each column shows a domestic supply in that country.</p>
+        <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
+        <h4 class="cmphead">Recent changes</h4>
+        <ul id="cmplog" class="timeline"></ul>
+      </section>
+    </div>
+    <div id="view-oss" class="view" hidden>
+      <section id="oss" class="card">
+        <h3>OSS and IOSS guide</h3>
+        <p class="cmpnote">Find out which VAT scheme applies to sales to consumers in other EU countries. The guide covers the main cases only.</p>
+        <div class="osssel">
+          <label>Where is the supplier established? <select id="oss-supplier"><option value="eu">In an EU member state</option><option value="non-eu">Outside the EU</option></select></label>
+          <label>Member state where the supplier is established <select id="oss-home"></select></label>
+          <label>What is sold? <select id="oss-what"><option value="goods-eu-stock">Goods dispatched from EU stock to another member state</option><option value="import-le150">Goods imported in consignments of up to €150</option><option value="import-gt150">Goods imported above €150</option><option value="services-tbe">Telecommunications, broadcasting or electronic services</option><option value="services-other">Other services</option><option value="marketplace">Goods sold through a marketplace</option></select></label>
+          <label>Who is the customer? <select id="oss-customer"><option value="consumer">Consumer</option><option value="business">Business</option></select></label>
+          <label>Are the supplier's EU-wide cross-border sales to consumers above €10,000 a year? <select id="oss-over10k"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option></select></label>
+          <label>Member state of the customer <select id="oss-dest"></select></label>
+          <button type="button" id="oss-run" class="primary">Show result</button>
+        </div>
+        <p id="oss-err" class="err" role="alert"></p>
+        <div id="oss-result"></div>
+      </section>
+    </div>
+    <div id="view-platform" class="view" hidden>
+      <h1 class="hometitle">Platform economy (ViDA Pillar 2) <span class="badge">Coming soon</span></h1>
+      <section class="card">
+        <p>From 1 July 2028 the deemed-supplier measure applies to short-term accommodation rental and passenger transport platforms. Member states may delay it until 1 January 2030. The platform becomes responsible for collecting and remitting the VAT when the suppliers using it do not, for example because they are small businesses or individuals.</p>
+        <p class="oss-src">Source: European Commission, VAT in the Digital Age.</p>
+        <h3 class="subhead">Planned for this section:</h3>
+        <ul class="plain">
+          <li>Which platforms and services are in scope</li>
+          <li>Who accounts for the VAT: the platform or the underlying supplier</li>
+          <li>Member state choices and dates</li>
+          <li>Invoicing consequences</li>
+        </ul>
+        <h3 class="subhead">The three ViDA pillars</h3>
+        <ul class="pillars">
+          <li><span class="pn">Pillar 1: Digital reporting and e-invoicing.</span> Covered in the E-invoicing section.</li>
+          <li><span class="pn">Pillar 2: Platform economy.</span> Coming soon.</li>
+          <li><span class="pn">Pillar 3: Single VAT registration.</span> The OSS / IOSS section covers the current rules and shows the changes that start in 2028.</li>
+        </ul>
+      </section>
+      <p class="viewfoot"></p>
+    </div>
+    
   <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
 </main>
 <script>
@@ -1236,7 +1373,7 @@ module.exports = {
 M["engine"] = function (module, exports, require) {
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
-const { getCountry, isLive, VIDA_TIMELINE } = require('./countries');
+const { getCountry, isLive, listCountries, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
 const CHECKLISTS = require('./checklists');
 
@@ -1509,6 +1646,20 @@ function compare(sel, codes, asOf) {
   return { rows, log: log.slice(0, 10) };
 }
 
+// The newest dated changes across all countries, newest first: [{ date, code, country, summary, type }].
+function recentChanges(limit) {
+  const n = Math.min(Math.max(Math.floor(Number(limit)) || 0, 0), 100);
+  const log = [];
+  for (const { code } of listCountries()) {
+    const c = getCountry(code);
+    for (const ch of (c && c.changes) || []) {
+      if (ch && typeof ch.date === 'string' && ch.summary) log.push({ date: ch.date, code, country: c.name, summary: ch.summary, type: ch.type });
+    }
+  }
+  log.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.country.localeCompare(b.country)));
+  return log.slice(0, n);
+}
+
 const x = (s) => String(s).replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
 
 const UNIT_CODES = { hours: 'HUR', day: 'DAY', days: 'DAY', nights: 'DAY' };
@@ -1595,7 +1746,7 @@ function meta() {
   };
 }
 
-module.exports = { assess, meta, compare, timelineIso };
+module.exports = { assess, meta, compare, timelineIso, recentChanges };
 
 };
 M["oss"] = function (module, exports, require) {
@@ -1755,7 +1906,7 @@ function assessOss(input) {
 module.exports = { assessOss, needs, PORTALS, RATE_UNCHECKED };
 
 };
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, assessOss: require('oss').assessOss };
+window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss };
 })();
 // Shared by the server app and the static build.
 const $ = (id) => document.getElementById(id);
@@ -2049,6 +2200,8 @@ function initShare(opts) {
   return {
     // Call once, after the selects are filled.
     start() { fromHash(true); },
+    // True when the current hash is a complete scenario, which this module renders by itself.
+    scenario() { const d = decodeSel(location.hash, opts.allowed); return keys.every((k) => d[k]); },
     // Call after every successful render.
     after() {
       const h = encodeSel(current());
@@ -2063,6 +2216,7 @@ function initShare(opts) {
 const FLAG = { old: 'Review older than 90 days', unreviewed: 'Initial draft, not yet source-checked' };
 const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
 let openFullResult = () => {};
+const viewHooks = {};
 
 function renderCompare(result) {
   const res = result || {};
@@ -2072,8 +2226,8 @@ function renderCompare(result) {
   const none = '<span class="pm">No data</span>';
   const cell = (fn) => rows.map((r) => `<td>${r.ok ? fn(r) : none}</td>`).join('');
   const line = (label, fn) => `<tr><th scope="row">${esc(label)}</th>${cell(fn)}</tr>`;
-  const sectorName = $('sector').selectedOptions[0] ? $('sector').selectedOptions[0].textContent : '';
-  const customerName = $('customer').selectedOptions[0] ? $('customer').selectedOptions[0].textContent : '';
+  const sectorName = $('cmp-sector').selectedOptions[0] ? $('cmp-sector').selectedOptions[0].textContent : '';
+  const customerName = $('cmp-customer').selectedOptions[0] ? $('cmp-customer').selectedOptions[0].textContent : '';
   $('cmptable').innerHTML = `
     <caption>${esc([sectorName, customerName].filter(Boolean).join(' · '))}</caption>
     <thead><tr><td></td>${rows.map((r) => `<th scope="col"><div class="cn">${esc(r.name)}</div><button type="button" class="link" data-open="${esc(r.code)}">Open full result</button></th>`).join('')}</tr></thead>
@@ -2101,21 +2255,20 @@ function initCompare(opts) {
   ids.forEach((id, i) => { $(id).innerHTML = (i >= 2 ? '<option value="">None</option>' : '') + all; });
   $('cmp3').value = ''; $('cmp4').value = '';
   openFullResult = (code) => opts.open(code);
-  $('comparebtn').setAttribute('aria-expanded', 'false');
-  $('comparebtn').onclick = () => {
-    const open = $('compare').hidden;
-    $('compare').hidden = !open;
-    $('comparebtn').setAttribute('aria-expanded', String(open));
-    if (open) {
-      $('cmp1').value = $('state').value;
-      if ($('cmp2').value === $('cmp1').value) $('cmp2').value = [...$('cmp2').options].find((o) => o.value && o.value !== $('cmp1').value).value;
-    }
+  // The compare view has its own sector and customer selects, preset from the e-invoicing ones each time it opens.
+  $('cmp-sector').innerHTML = $('sector').innerHTML;
+  $('cmp-customer').innerHTML = $('customer').innerHTML;
+  viewHooks.compare = () => {
+    $('cmp-sector').value = $('sector').value;
+    $('cmp-customer').value = $('customer').value;
+    $('cmp1').value = $('state').value;
+    if ($('cmp2').value === $('cmp1').value) $('cmp2').value = [...$('cmp2').options].find((o) => o.value && o.value !== $('cmp1').value).value;
   };
   $('cmprun').onclick = async () => {
     const codes = [...new Set(ids.map((id) => $(id).value).filter(Boolean))];
     if (codes.length < 2) return renderCompare({ error: 'Choose at least two different member states.' });
     try {
-      renderCompare(await opts.compare({ state: $('state').value, sector: $('sector').value, customer: $('customer').value, description: $('product').value }, codes));
+      renderCompare(await opts.compare({ state: codes[0], sector: $('cmp-sector').value, customer: $('cmp-customer').value, description: '' }, codes));
     } catch (e) { renderCompare({ error: e.message || 'Something went wrong.' }); }
   };
 }
@@ -2175,13 +2328,7 @@ function initOss(opts) {
   };
   ['oss-supplier', 'oss-what', 'oss-customer', 'oss-over10k'].forEach((id) => { $(id).onchange = sync; });
   sync();
-  $('ossbtn').setAttribute('aria-expanded', 'false');
-  $('ossbtn').onclick = () => {
-    const open = $('oss').hidden;
-    $('oss').hidden = !open;
-    $('ossbtn').setAttribute('aria-expanded', String(open));
-    if (open) $('oss-home').value = $('state').value;
-  };
+  viewHooks.oss = () => { $('oss-home').value = $('state').value; };
   $('oss-run').onclick = async () => {
     const v = (id) => $(id).value;
     try {
@@ -2190,7 +2337,152 @@ function initOss(opts) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds };
+
+// ---------- views, routing and navigation ----------
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform' };
+const NAV_SECTION = { home: '', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform' };
+
+// Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
+function routeFromHash(hash) {
+  try {
+    if (typeof hash !== 'string' || hash.length > 64) return 'home';
+    const h = hash.replace(/^#/, '').toLowerCase();
+    if (ROUTES.includes(h)) return h;
+    if (/^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/.test(h)) return 'einvoicing';
+  } catch (e) { /* fall through */ }
+  return 'home';
+}
+
+function renderRecent(list) {
+  const el = $('homelog');
+  if (!el) return;
+  const items = Array.isArray(list) ? list : [];
+  el.innerHTML = items.length
+    ? items.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    : '<li>No dated changes recorded.</li>';
+}
+
+// opts: { recentChanges(limit) -> list or promise }
+function initHome(opts) {
+  Promise.resolve().then(() => opts.recentChanges(5)).then(renderRecent).catch(() => renderRecent([]));
+}
+
+// Top navigation: hover (mouse), click, tap and keyboard all open the section menus.
+function initNav(go) {
+  const nav = $('mainnav');
+  if (!nav) return;
+  const items = [...nav.querySelectorAll('.navitem')];
+  const toggle = $('navtoggle'), list = $('navlist');
+  const mq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
+  const btn = (li) => li.querySelector('.navbtn');
+  const entries = (li) => [...li.querySelectorAll('.menuitem')];
+  const timers = new Map();
+  const setOpen = (li, on, byHover) => {
+    clearTimeout(timers.get(li));
+    li.classList.toggle('open', on);
+    li.dataset.by = on && byHover ? 'hover' : '';
+    if (!mq.matches) btn(li).setAttribute('aria-expanded', String(on));
+  };
+  const closeAll = (except) => items.forEach((li) => { if (li !== except) setOpen(li, false); });
+  const closeList = () => { list.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); };
+  const applyMode = () => {
+    closeAll(); closeList();
+    items.forEach((li) => {
+      if (mq.matches) { btn(li).tabIndex = -1; btn(li).setAttribute('aria-expanded', 'true'); }
+      else { btn(li).removeAttribute('tabindex'); btn(li).setAttribute('aria-expanded', 'false'); }
+    });
+  };
+  applyMode();
+  if (mq.addEventListener) mq.addEventListener('change', applyMode);
+
+  items.forEach((li, i) => {
+    const b = btn(li);
+    li.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || mq.matches) return;
+      clearTimeout(timers.get(li));
+      closeAll(li);
+      if (!li.classList.contains('open')) setOpen(li, true, true);
+    });
+    li.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || mq.matches) return;
+      timers.set(li, setTimeout(() => { if (li.dataset.by === 'hover') setOpen(li, false); }, 180));
+    });
+    b.addEventListener('click', () => {
+      if (mq.matches) return;
+      if (li.classList.contains('open') && li.dataset.by === 'hover') { li.dataset.by = ''; return; }
+      const on = !li.classList.contains('open');
+      closeAll(li);
+      setOpen(li, on, false);
+    });
+    b.addEventListener('keydown', (e) => {
+      if (mq.matches) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); closeAll(li); setOpen(li, true, false); entries(li)[0].focus(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = items[(i + (e.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length];
+        btn(next).focus();
+      }
+    });
+    entries(li).forEach((a, j, all) => {
+      a.addEventListener('keydown', (e) => {
+        const to = { ArrowDown: all[j + 1] || all[0], ArrowUp: all[j - 1] || all[all.length - 1], Home: all[0], End: all[all.length - 1] }[e.key];
+        if (to) { e.preventDefault(); to.focus(); }
+      });
+      a.addEventListener('click', (e) => { e.preventDefault(); closeAll(); closeList(); go(a.dataset.route, a.dataset.focus); });
+    });
+    li.addEventListener('focusout', (e) => { if (!mq.matches && !li.contains(e.relatedTarget)) setOpen(li, false); });
+  });
+
+  toggle.addEventListener('click', () => {
+    const on = !list.classList.contains('open');
+    list.classList.toggle('open', on);
+    toggle.setAttribute('aria-expanded', String(on));
+  });
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) { closeAll(); closeList(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = items.find((li) => li.classList.contains('open'));
+    if (open) { const b = btn(open); closeAll(); b.focus(); }
+    else if (list.classList.contains('open')) { closeList(); toggle.focus(); }
+  });
+}
+
+// opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere }
+// Returns { go, show, start }. Call start() after the selects are filled (and again after each sign-in).
+function initRouter(opts) {
+  const o = opts || {};
+  let current = null, started = false;
+  document.querySelectorAll('.viewfoot').forEach((el) => { el.textContent = `Content last checked on 17 November 2026. Maintained by ${MAINTAINER}.`; });
+
+  const show = (route) => {
+    const changed = route !== current;
+    current = route;
+    ROUTES.forEach((r) => { const v = $(VIEW_IDS[r]); if (v) v.hidden = r !== route; });
+    document.querySelectorAll('.navbtn').forEach((b) => {
+      if (b.dataset.section === NAV_SECTION[route]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (!changed) return;
+    try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ }
+    if (viewHooks[route]) viewHooks[route]();
+    if (route === 'einvoicing' && o.run && !$('result').innerHTML.trim() && !(o.skipDefault && o.skipDefault())) o.run(true);
+  };
+  const go = (route, focusId) => {
+    if (!ROUTES.includes(route)) return;
+    try { if (location.hash !== `#${route}`) location.hash = route; } catch (e) { /* hash not settable here */ }
+    show(route);
+    const el = focusId && $(focusId);
+    if (el) el.focus();
+  };
+  document.querySelectorAll('[data-route]:not(.menuitem)').forEach((el) => {
+    el.addEventListener('click', (e) => { e.preventDefault(); go(el.dataset.route, el.dataset.focus); });
+  });
+  initNav(go);
+  window.addEventListener('hashchange', () => { if (started) show(routeFromHash(location.hash)); });
+  return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
+}
+
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash };
 
 (function () {
   var g = window.guide;
@@ -2202,7 +2494,7 @@ if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summ
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
   $('state').onchange = function () { $('pos').value = $('state').value; };
   $('sector').onchange = function () { $('customer').value = g.meta.sectors.find(function (s) { return s.id === $('sector').value; }).defaultCustomer; };
-  var share;
+  var share, router;
   function show(noScroll) {
     var r = g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });
     if (!r) return;
@@ -2217,13 +2509,17 @@ if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summ
   initCompare({
     countries: g.countries,
     compare: function (sel, codes) { return g.compare(sel, codes); },
-    open: function (code) { $('state').value = code; $('pos').value = code; show(false); }
+    open: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); }
   });
   initOss({
     countries: g.countries,
     assess: function (sel) { return g.assessOss(sel); }
   });
-  // No hash: show the default selection. A partial or invalid hash fills what is valid and shows nothing.
-  if (!location.hash || location.hash === '#') show(true); else share.start();
+  initHome({ recentChanges: g.recentChanges });
+  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); } });
+  // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
+  // until the e-invoicing view opens.
+  share.start();
+  router.start();
 })();
 </script>

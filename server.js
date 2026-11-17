@@ -3,7 +3,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const { db, sha, createInvite, findInvite } = require('./src/db');
 const { listCountries } = require('./src/countries');
-const { assess, meta, compare } = require('./src/engine');
+const { assess, meta, compare, recentChanges } = require('./src/engine');
 const { assessOss } = require('./src/oss');
 
 const PORT = process.env.PORT || 3000;
@@ -113,6 +113,7 @@ app.delete('/api/invites/:id', admin, (req, res) => {
 
 // ---- guide ----
 app.get('/api/meta', auth, (req, res) => res.json({ countries: listCountries(), ...meta() }));
+app.get('/api/recent-changes', auth, (req, res) => res.json(recentChanges(5)));
 app.post('/api/assess', auth, (req, res) => {
   const b = req.body || {};
   const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer), description: String(b.description || '').slice(0, 200) });

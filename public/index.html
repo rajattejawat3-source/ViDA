@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ViDA E-Invoicing Guide</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">ViDA</span> E-Invoicing Guide</div>
+    <div id="userbox" class="userbox" hidden>
+      <span id="useremail"></span>
+      <button id="openinvites" class="link" hidden>Invites</button>
+      <button id="logout" class="link">Sign out</button>
+    </div>
+  </header>
+
+  <main id="auth" class="auth" hidden>
+    <h1>E-invoicing requirements by EU member state</h1>
+    <p class="lead">Pick a member state, sector and place of supply, and see a sample invoice with every requirement marked.</p>
+    <form id="authform" class="card">
+      <h2 id="authtitle">Sign in</h2>
+      <p id="authintro" class="lead" hidden></p>
+      <label>Email <input type="email" id="email" autocomplete="email" required></label>
+      <label><span id="pwlabel">Password</span> <input type="password" id="password" autocomplete="current-password" minlength="8" required></label>
+      <p id="autherr" class="err" role="alert"></p>
+      <button type="submit" id="authsubmit" class="primary">Sign in</button>
+      <p class="switch" id="authfoot">Access is by invitation only.</p>
+    </form>
+  </main>
+
+  <main id="app" hidden>
+    <form id="selector" class="card selector">
+      <label>Member state of the business <select id="state"></select></label>
+      <label>Business sector <select id="sector"></select></label>
+      <label>Place of supply <select id="pos"></select></label>
+      <label>Customer <select id="customer"></select></label>
+      <button type="submit" class="primary">Show requirements</button>
+    </form>
+    <section id="invites" class="card" hidden>
+      <h3>Invite people</h3>
+      <form id="inviteform" class="inviteform">
+        <label>Email of the person to invite <input type="email" id="inviteemail" required></label>
+        <label class="check"><input type="checkbox" id="inviteadmin"> Can invite others</label>
+        <button type="submit" class="primary">Create invite link</button>
+      </form>
+      <p id="inviteerr" class="err" role="alert"></p>
+      <div id="invitelink" class="note" hidden>
+        Send this link to <strong id="invitefor"></strong>. It works once, for 14 days, and is shown only now.
+        <div class="linkrow"><input id="inviteurl" readonly aria-label="Invite link"><button type="button" id="copyinvite" class="primary">Copy</button></div>
+      </div>
+      <table class="invitelist"><thead><tr><th>Email</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody id="invitebody"></tbody></table>
+    </section>
+    <div id="result"></div>
+    <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format.</p>
+  </main>
+
+  <script src="render.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status });
+  return data;
+}
+
+// ---------- auth ----------
+// Accounts are by invitation: an invite link (?invite=token) opens the "set password" form.
+let inviteToken = new URLSearchParams(location.search).get('invite');
+function setMode(invitedEmail) {
+  const reg = !!invitedEmail;
+  $('authtitle').textContent = reg ? 'Accept your invitation' : 'Sign in';
+  $('authsubmit').textContent = reg ? 'Create account' : 'Sign in';
+  $('pwlabel').textContent = reg ? 'Choose a password (at least 8 characters)' : 'Password';
+  $('password').autocomplete = reg ? 'new-password' : 'current-password';
+  $('email').readOnly = reg;
+  if (reg) $('email').value = invitedEmail;
+  $('authfoot').hidden = reg;
+  $('autherr').textContent = '';
+}
+$('authform').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const u = inviteToken
+      ? await api('/api/register', { token: inviteToken, password: $('password').value })
+      : await api('/api/login', { email: $('email').value, password: $('password').value });
+    $('password').value = '';
+    if (inviteToken) { inviteToken = null; history.replaceState(null, '', location.pathname); }
+    showApp(u);
+  } catch (err) { $('autherr').textContent = err.message; }
+};
+$('logout').onclick = async () => { await api('/api/logout', {}); showAuth(); };
+
+function showAuth() {
+  setMode(null);
+  $('app').hidden = true; $('userbox').hidden = true; $('auth').hidden = false;
+  $('result').innerHTML = ''; $('invites').hidden = true;
+}
+
+// ---------- invites (administrators) ----------
+async function loadInvites() {
+  const list = await api('/api/invites');
+  $('invitebody').innerHTML = list.length ? list.map((i) => `<tr><td>${esc(i.email)}${i.isAdmin ? ' <span class="tag">admin</span>' : ''}</td><td>${esc(i.status)}</td>
+    <td>${new Date(i.created).toLocaleDateString('en-GB')}</td><td>${i.status === 'accepted' ? '' : `<button class="link" data-revoke="${i.id}">Revoke</button>`}</td></tr>`).join('')
+    : '<tr><td colspan="4">No invites yet.</td></tr>';
+  document.querySelectorAll('[data-revoke]').forEach((b) => {
+    b.onclick = async () => { await fetch(`/api/invites/${b.dataset.revoke}`, { method: 'DELETE' }); loadInvites(); };
+  });
+}
+$('openinvites').onclick = () => { $('invites').hidden = !$('invites').hidden; if (!$('invites').hidden) loadInvites(); };
+$('inviteform').onsubmit = async (e) => {
+  e.preventDefault();
+  $('inviteerr').textContent = ''; $('invitelink').hidden = true;
+  try {
+    const r = await api('/api/invites', { email: $('inviteemail').value, admin: $('inviteadmin').checked });
+    $('invitefor').textContent = r.email;
+    $('inviteurl').value = location.origin + r.link;
+    $('invitelink').hidden = false;
+    $('inviteemail').value = ''; $('inviteadmin').checked = false;
+    loadInvites();
+  } catch (err) { $('inviteerr').textContent = err.message; }
+};
+$('copyinvite').onclick = async () => {
+  $('inviteurl').select();
+  try { await navigator.clipboard.writeText($('inviteurl').value); $('copyinvite').textContent = 'Copied'; } catch { document.execCommand('copy'); }
+  setTimeout(() => { $('copyinvite').textContent = 'Copy'; }, 1500);
+};
+
+let metaData;
+async function showApp(user) {
+  $('auth').hidden = true; $('app').hidden = false; $('userbox').hidden = false;
+  $('useremail').textContent = user.email;
+  $('openinvites').hidden = !user.isAdmin;
+  if (!metaData) {
+    metaData = await api('/api/meta');
+    const opts = (list, label) => list.map((o) => `<option value="${esc(o.code || o.id)}">${esc(label(o))}</option>`).join('');
+    $('state').innerHTML = opts(metaData.countries.filter((c) => c.live), (c) => c.name);
+    $('pos').innerHTML = opts(metaData.countries, (c) => c.name);
+    $('sector').innerHTML = opts(metaData.sectors, (s) => s.name);
+    $('customer').innerHTML = opts(metaData.customerTypes, (t) => t.name);
+    $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
+    $('state').onchange = () => { $('pos').value = $('state').value; };
+    $('sector').onchange = () => { $('customer').value = metaData.sectors.find((s) => s.id === $('sector').value).defaultCustomer; };
+  }
+}
+
+// ---------- result ----------
+$('selector').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    render(await api('/api/assess', { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value }));
+  } catch (err) {
+    if (err.status === 401) return showAuth();
+    $('result').innerHTML = `<p class="err">${esc(err.message)}</p>`;
+  }
+};
+
+(async () => {
+  if (inviteToken) {
+    await fetch('/api/logout', { method: 'POST' });
+    showAuth();
+    try { setMode((await api(`/api/invite/${encodeURIComponent(inviteToken)}`)).email); }
+    catch (err) { inviteToken = null; $('autherr').textContent = err.message; }
+    return;
+  }
+  api('/api/me').then(showApp).catch(showAuth);
+})();

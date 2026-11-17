@@ -1,0 +1,123 @@
+const path = require('node:path');
+const crypto = require('node:crypto');
+const express = require('express');
+const { db, sha, createInvite, findInvite } = require('./src/db');
+const { listCountries } = require('./src/countries');
+const { assess, meta } = require('./src/engine');
+
+const PORT = process.env.PORT || 3000;
+const SESSION_MS = 7 * 24 * 3600 * 1000;
+const hashPw = (pw, salt = crypto.randomBytes(16).toString('hex')) =>
+  `${salt}:${crypto.scryptSync(pw, salt, 64).toString('hex')}`;
+function checkPw(pw, stored) {
+  const [salt, hash] = stored.split(':');
+  const a = Buffer.from(hash, 'hex');
+  const b = crypto.scryptSync(pw, salt, 64);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '10kb' }));
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'self'", 'Referrer-Policy': 'no-referrer' });
+  next();
+});
+
+const sid = (req) => (/(?:^|;\s*)sid=([a-f0-9]{64})/.exec(req.headers.cookie || '') || [])[1];
+function currentUser(req) {
+  const token = sid(req);
+  if (!token) return null;
+  const row = db.prepare('SELECT u.id, u.email, u.is_admin, s.expires FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?').get(sha(token));
+  return row && row.expires > Date.now() ? row : null;
+}
+function startSession(res, userId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  db.prepare('INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)').run(sha(token), userId, Date.now() + SESSION_MS);
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.set('Set-Cookie', `sid=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MS / 1000}${secure}`);
+}
+
+// Simple per-IP throttle on the sign-in and invite endpoints: 10 attempts per 10 minutes.
+const attempts = new Map();
+function throttle(req, res, next) {
+  const now = Date.now();
+  const list = (attempts.get(req.ip) || []).filter((t) => now - t < 600000);
+  if (list.length >= 10) return res.status(429).json({ error: 'Too many attempts. Try again in a few minutes.' });
+  list.push(now);
+  attempts.set(req.ip, list);
+  next();
+}
+
+// ---- accounts: by invitation only ----
+app.get('/api/invite/:token', throttle, (req, res) => {
+  const inv = findInvite(req.params.token);
+  if (!inv) return res.status(404).json({ error: 'This invite link is not valid or has expired. Ask for a new one.' });
+  res.json({ email: inv.email });
+});
+
+app.post('/api/register', throttle, (req, res) => {
+  const inv = findInvite(req.body?.token);
+  if (!inv) return res.status(403).json({ error: 'This invite link is not valid or has expired. Ask for a new one.' });
+  const password = req.body?.password;
+  if (typeof password !== 'string' || password.length < 8 || password.length > 200) return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(inv.email)) return res.status(409).json({ error: 'An account with this email already exists. Sign in instead.' });
+  const info = db.prepare('INSERT INTO users (email, pw, is_admin, created) VALUES (?, ?, ?, ?)').run(inv.email, hashPw(password), inv.is_admin, new Date().toISOString());
+  db.prepare('UPDATE invites SET used_at = ? WHERE id = ?').run(Date.now(), inv.id);
+  startSession(res, Number(info.lastInsertRowid));
+  res.json({ email: inv.email, isAdmin: !!inv.is_admin });
+});
+
+app.post('/api/login', throttle, (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  if (!user || !checkPw(String(req.body?.password || ''), user.pw)) return res.status(401).json({ error: 'Email or password is incorrect.' });
+  startSession(res, user.id);
+  res.json({ email, isAdmin: !!user.is_admin });
+});
+
+app.post('/api/logout', (req, res) => {
+  if (sid(req)) db.prepare('DELETE FROM sessions WHERE token = ?').run(sha(sid(req)));
+  res.set('Set-Cookie', 'sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+  res.json({ ok: true });
+});
+
+app.get('/api/me', (req, res) => {
+  const u = currentUser(req);
+  if (!u) return res.status(401).json({ error: 'Not signed in.' });
+  res.json({ email: u.email, isAdmin: !!u.is_admin });
+});
+
+function auth(req, res, next) {
+  req.user = currentUser(req);
+  return req.user ? next() : res.status(401).json({ error: 'Not signed in.' });
+}
+const admin = (req, res, next) => auth(req, res, () => (req.user.is_admin ? next() : res.status(403).json({ error: 'Only an administrator can manage invites.' })));
+
+// ---- invites (administrators) ----
+app.get('/api/invites', admin, (req, res) => {
+  const now = Date.now();
+  res.json(db.prepare('SELECT id, email, is_admin, created, expires, used_at FROM invites ORDER BY created DESC').all()
+    .map((i) => ({ id: i.id, email: i.email, isAdmin: !!i.is_admin, created: i.created, status: i.used_at ? 'accepted' : i.expires < now ? 'expired' : 'pending' })));
+});
+app.post('/api/invites', admin, (req, res) => {
+  const r = createInvite(req.body?.email, { admin: req.body?.admin === true, invitedBy: req.user.email });
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.json(r);
+});
+app.delete('/api/invites/:id', admin, (req, res) => {
+  db.prepare('DELETE FROM invites WHERE id = ? AND used_at IS NULL').run(Number(req.params.id));
+  res.json({ ok: true });
+});
+
+// ---- guide ----
+app.get('/api/meta', auth, (req, res) => res.json({ countries: listCountries(), ...meta() }));
+app.post('/api/assess', auth, (req, res) => {
+  const b = req.body || {};
+  const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer) });
+  if (!result) return res.status(400).json({ error: 'Invalid selection.' });
+  res.json(result);
+});
+
+app.use(express.static(path.join(__dirname, 'public')));
+app.listen(PORT, () => console.log(`ViDA e-invoicing guide running on http://localhost:${PORT}`));

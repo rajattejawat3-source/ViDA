@@ -1,0 +1,114 @@
+// Spain profile. Plain data: edit freely.
+// Working draft for professional review; check against the Reglamento de facturación (RD 1619/2012),
+// RD 238/2026 (B2B e-invoicing) and RD 1007/2023 (VERI*FACTU).
+module.exports = {
+  vatIdExample: 'ESB12345678', currency: 'EUR', lang: 'es',
+  simplified: 'A simplified invoice (factura simplificada) is allowed up to €400 including VAT, and up to €3,000 for retail sales, hospitality, passenger transport and certain other activities.',
+
+  sample: {
+    sellerAddress: 'Calle Ejemplo 1, 28001 Madrid, Spain',
+    buyerAddress: 'Avenida del Mercado 25, 08001 Barcelona, Spain',
+    businessBuyer: 'Cliente Comercial S.L.',
+    publicBuyer: 'Ayuntamiento de Ejemplo',
+    iban: 'ES91 2100 0418 4502 0005 1332',
+  },
+  // Sample lines that are all taxed at the standard rate in Spain.
+  sectorLines: { hospitality: [['Event room hire, 1 day', 1, 'day', 650.0], ['Audiovisual equipment hire', 1, 'item', 180.0]] },
+
+  b2b: {
+    status: 'planned',
+    headline: 'B2B e-invoicing is enacted (Royal Decree 238/2026) but does not apply yet. The start dates depend on a ministerial order.',
+    details: [
+      'Royal Decree 238/2026 has been in force since 20 April 2026. It covers invoices between businesses and professionals established in Spain.',
+      'The obligation starts 12 months after the ministerial order on the public e-invoicing solution takes effect for businesses with turnover above €8 million in the previous year, and 24 months after for everyone else.',
+      'The draft order foresaw taking effect on 1 October 2026, which would mean about October 2027 and October 2028. Publication of the final order in the BOE was not confirmed at the last review, so treat those dates as estimates.',
+      'Invoices can be exchanged through private e-invoicing platforms or the free public solution run by the tax agency. Platforms must interconnect, and a copy of each invoice goes to the public solution.',
+      'The recipient must report the invoice status, including acceptance or rejection and full payment with its date.',
+      'Until then, a paper or PDF invoice meeting the Invoicing Regulation (RD 1619/2012) is valid; an e-invoice needs the recipient’s consent.',
+    ],
+    formats: ['UBL', 'UN/CEFACT CII', 'EDIFACT', 'Facturae'],
+    channel: 'Private e-invoicing platforms or the public solution (which uses UBL)',
+  },
+  b2c: {
+    status: 'voluntary',
+    headline: 'No e-invoicing mandate for sales to consumers; RD 238/2026 covers only B2B.',
+    details: [
+      'Spain requires an invoice for sales to consumers too, but a simplified invoice (the till ticket) is normally enough. A consumer can ask for a full invoice.',
+      'From 2027 VERI*FACTU applies to the invoicing software itself, so tickets and invoices to consumers will carry a QR code.',
+    ],
+    formats: [], channel: null,
+  },
+  b2g: {
+    status: 'mandatory',
+    headline: 'E-invoicing to public administrations has been mandatory since 15 January 2015 (Law 25/2013).',
+    details: [
+      'It applies to companies and other legal entities. Each administration may exempt invoices of €5,000 or less.',
+      'The invoice must be in Facturae format with an electronic signature and is submitted through an entry point such as FACe.',
+      'The invoice must carry the three DIR3 codes that identify the receiving administration.',
+    ],
+    formats: ['Facturae 3.2.x (signed)'],
+    channel: 'FACe, or the entry point of the region or municipality',
+  },
+
+  terms: {
+    number: 'Número y, en su caso, serie', issueDate: 'Fecha de expedición', supplyDate: 'Fecha de la operación',
+    seller: 'Nombre o razón social y domicilio del expedidor', sellerVat: 'NIF del expedidor',
+    buyer: 'Nombre o razón social y domicilio del destinatario', buyerVat: 'NIF del destinatario',
+    lines: 'Descripción de las operaciones', price: 'Precio unitario sin impuesto, descuentos',
+    rate: 'Tipo impositivo', taxable: 'Base imponible', vatAmount: 'Cuota tributaria',
+    exemption: 'Mención de exención / «Inversión del sujeto pasivo»', payment: 'Datos de pago', totals: 'Importes totales',
+  },
+  reqNotes: {
+    sellerVat: 'On domestic invoices the Spanish tax number (NIF) is used; the ES-prefixed VAT ID is needed for intra-EU transactions.',
+    buyerVat: 'Spain requires the recipient’s NIF on every full invoice to a business or professional.',
+    number: 'Separate series are mandatory for corrective invoices and for invoices issued by the recipient or a third party.',
+  },
+
+  national: [
+    { label: 'VERI*FACTU QR code and legend', value: 'QR + “Factura verificable en la sede electrónica de la AEAT” / “VERI*FACTU”', bt: '—', basis: 'RD 1007/2023', note: 'Mandatory from 1 January 2027 for corporate income taxpayers and 1 July 2027 for other businesses, for invoices produced with invoicing software. The legend appears when invoice records are sent to the tax agency in real time. Not required for taxpayers on SII or in the Basque Country and Navarre.', local: 'Código QR y leyenda VERI*FACTU' },
+    { label: 'DIR3 codes of the administration', value: 'Oficina contable L01280796 · Órgano gestor L01280796 · Unidad tramitadora L01280796', bt: 'Facturae AdministrativeCentres', basis: 'Law 25/2013; Facturae', note: 'Accounting office, managing body and processing unit. The administration provides them, usually in the contract.', structuredOnly: true, only: ['b2g'], local: 'Oficina contable, órgano gestor, unidad tramitadora' },
+  ],
+
+  rulesTitle: 'Spanish invoicing rules',
+  rules: [
+    { title: 'Who must be invoiced', text: 'Every supply must be invoiced, including sales to consumers, with limited exceptions. For consumers a simplified invoice is normally enough.' },
+    { title: 'Deadline', text: 'Issue the invoice at the time of supply. Where the customer is a business, it may be issued up to the 16th day of the following month.' },
+    { title: 'Mandatory wording', text: '“Inversión del sujeto pasivo” for reverse charge, “Facturación por el destinatario” for self-billing, and “Régimen especial del criterio de caja” for cash accounting.' },
+    { title: 'Rates', text: '21% standard; 10% for hospitality, passenger transport and most food; 4% for basic foodstuffs, books and medicines.' },
+    { title: 'Equivalence surcharge', text: 'Suppliers selling to sole-trader retailers under the recargo de equivalencia add a surcharge (5.2% on 21% goods) and show it separately on the invoice.' },
+    { title: 'Territory', text: 'The Canary Islands, Ceuta and Melilla are outside the VAT territory. The Basque Country and Navarre have their own invoicing systems (such as TicketBAI) in place of VERI*FACTU.' },
+    { title: 'SII', text: 'Businesses with turnover above €6 million, VAT groups and monthly-refund taxpayers report invoice records to the tax agency within four working days, and are outside VERI*FACTU.' },
+    { title: 'Retention', text: 'Keep invoices for 4 years for tax purposes; the Commercial Code requires 6 years for accounting records.' },
+  ],
+
+  sectorNotes: {
+    retail: {
+      b2c: ['Retail sales to consumers are documented with a simplified invoice (ticket), allowed up to €3,000 including VAT. Many small retailers are under the equivalence surcharge scheme and do not charge VAT in the usual way.'],
+      b2b: ['A business customer who wants to deduct the VAT needs either a full invoice or a “qualified” simplified invoice showing its NIF and address and the VAT amount separately.'],
+    },
+    wholesale: { b2b: ['If the customer is a sole-trader retailer under the equivalence surcharge scheme, add the surcharge and show it as a separate line next to the VAT.'] },
+    construction: {
+      b2b: ['Construction and renovation work supplied to a developer or main contractor falls under the reverse charge (Article 84.Uno.2.f of the VAT Act): no VAT is charged and the invoice states “Inversión del sujeto pasivo”. The sample shows a supply where VAT is charged normally.'],
+      b2c: ['Renovation of private homes can qualify for the 10% rate when the conditions on materials are met.'],
+    },
+    hospitality: { all: ['The sample uses items taxed at 21%. Hotel accommodation and restaurant services are taxed at 10%. Simplified invoices are allowed up to €3,000 in this sector.'] },
+    ecommerce: { b2c: ['Online sales to Spanish consumers must be invoiced; a simplified invoice is enough up to €400 including VAT.'] },
+    services: { b2b: ['Professionals invoicing Spanish businesses usually also show the income tax withholding (retención de IRPF), which is not part of the VAT invoice requirements.'] },
+  },
+
+  timeline: [
+    { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
+    { date: '20 Apr 2026', text: 'Royal Decree 238/2026 on mandatory B2B e-invoicing in force.' },
+    { date: '1 Jan 2027', text: 'VERI*FACTU for corporate income taxpayers.' },
+    { date: '1 Jul 2027', text: 'VERI*FACTU for other businesses and professionals.' },
+    { date: 'About Oct 2027 (estimate)', text: 'B2B e-invoicing for businesses with turnover above €8 million: 12 months after the ministerial order.' },
+    { date: 'About Oct 2028 (estimate)', text: 'B2B e-invoicing for all other businesses: 24 months after the ministerial order.' },
+  ],
+  sources: [
+    { title: 'BOE: Real Decreto 238/2026', url: 'https://www.boe.es/eli/es/rd/2026/03/25/238/con' },
+    { title: 'Agencia Tributaria: nota informativa sobre el RD de facturación', url: 'https://www3.agenciatributaria.gob.es/static_files/Sede/Actualidad/Novedades/2026/Nota_informativa_RD_Facturacion.pdf' },
+    { title: 'Cuatrecasas: aprobado el Reglamento de facturación electrónica obligatoria B2B', url: 'https://www.cuatrecasas.com/es/spain/fiscalidad/art/reglamento-facturacion-electronica-obligatorio-operaciones' },
+    { title: 'B2Brouter: plazos de la factura electrónica B2B', url: 'https://www.b2brouter.net/es/plazos-obligatoriedad-factura-electronica-b2b/' },
+    { title: 'Legal Today: nueva prórroga de VERI*FACTU hasta 2027', url: 'https://www.legaltoday.com/actualidad-juridica/noticias-de-derecho/nueva-prorroga-verifactu-no-sera-obligatorio-hasta-2027-para-sociedades-y-otros-contribuyentes-2025-12-04/' },
+  ],
+};

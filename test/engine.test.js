@@ -24,6 +24,19 @@ for (const state of STATES) {
 }
 const label = (s) => `${s.state}/${s.sector}/${s.customer}/${s.placeOfSupply}`;
 
+
+// Builds the published page once into a temporary file, so tests never overwrite dist/.
+let builtCache;
+function builtPage() {
+  if (builtCache === undefined) {
+    const out = path.join(require('node:os').tmpdir(), `vida-test-build-${process.pid}.html`);
+    require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-static.js')], { stdio: 'ignore', env: { ...process.env, BUILD_OUT: out } });
+    builtCache = fs.readFileSync(out, 'utf8');
+    fs.rmSync(out, { force: true });
+  }
+  return builtCache;
+}
+
 test('covers all 27 member states', () => {
   assert.strictEqual(STATES.length, 27);
   assert.strictEqual(SECTORS.length, 8);
@@ -363,8 +376,7 @@ test('summaryText has the review date, disclaimer and no "undefined"', () => {
 });
 
 test('the built page has the share bar and the compare table', () => {
-  require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-static.js')], { stdio: 'ignore' });
-  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  const html = builtPage();
   assert.ok(html.includes('id="sharebar"'));
   assert.ok(html.includes('id="cmptable"'));
 });
@@ -500,7 +512,7 @@ test('law basis is set on the listed rules and reaches the page', () => {
     const r = assess({ state: code, sector: 'services', customer: 'b2b', placeOfSupply: code });
     for (const [title, law] of Object.entries(o)) assert.strictEqual(r.rules.find((x) => x.title === title).law, law);
   }
-  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  const html = builtPage();
   assert.ok(html.includes('Basis: ') && html.includes('Section 14b UStG'));
 });
 
@@ -540,7 +552,7 @@ test('checklist: status and days to go', () => {
 });
 
 test('built page contains the checklist code', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  const html = builtPage();
   assert.ok(html.includes('chk-'));
 });
 
@@ -636,7 +648,7 @@ test('OSS: rate marker, sources, portals and upcoming', () => {
 
 test('OSS: banned wording is absent and the built page has the guide', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'oss.js'), 'utf8');
-  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  const html = builtPage();
   for (const bad of ['two calendar years', 'lock-in', 'ECB', 'nil return', 'Art 219a', 'Article 219a', 'mini one stop']) {
     assert.ok(!src.toLowerCase().includes(bad.toLowerCase()), `src: ${bad}`);
     assert.ok(!html.toLowerCase().includes(bad.toLowerCase()), `page: ${bad}`);
@@ -700,8 +712,21 @@ test('recentChanges returns the newest dated changes first', () => {
 });
 
 test('the built page has the five views and the navigation, and no toggle buttons', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'vida-guide.html'), 'utf8');
+  const html = builtPage();
   for (const id of ['view-home', 'view-einvoicing', 'view-compare', 'view-oss', 'view-platform', 'aria-haspopup', 'cmp-sector', 'cmp-customer']) assert.ok(html.includes(id), id);
   assert.ok(!html.includes('comparebtn') && !html.includes('ossbtn'));
   assert.strictEqual((html.match(/class="disclaimer"/g) || []).length, 1);
 });
+
+test('the build embeds the published page address by default', () => {
+  assert.ok(builtPage().includes('window.VIDA_BASE_URL = "https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy"'));
+});
+
+test('cross-border B2C goods samples state the EUR 10,000 assumption', () => {
+  const r = assess({ state: 'NL', sector: 'ecommerce', placeOfSupply: 'DE', customer: 'b2c' });
+  assert.strictEqual(r.invoice.rate, 19);
+  assert.ok(r.notes.some((n) => n.startsWith('The sample invoice assumes EU-wide cross-border sales to consumers above €10,000, so it uses the Germany rate.')));
+  assert.ok(!assess({ state: 'NL', sector: 'services', placeOfSupply: 'DE', customer: 'b2c' }).notes.some((n) => n.includes('above €10,000, so it uses')));
+  assert.ok(!assess({ state: 'NL', sector: 'ecommerce', placeOfSupply: 'NL', customer: 'b2c' }).notes.some((n) => n.includes('above €10,000, so it uses')));
+});
+

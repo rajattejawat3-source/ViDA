@@ -39,7 +39,10 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 `;
 
 const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'checklists', 'engine', 'oss'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
-const base = JSON.stringify(process.env.PUBLIC_URL || '').replace(/</g, '\\u003c');
+// The published page's address, used by "Copy link". Override with PUBLIC_URL (an empty value disables it).
+const DEFAULT_PUBLIC_URL = 'https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy';
+const publicUrl = process.env.PUBLIC_URL !== undefined ? process.env.PUBLIC_URL : DEFAULT_PUBLIC_URL;
+const base = JSON.stringify(publicUrl).replace(/</g, '\\u003c');
 const js = `
 window.VIDA_BASE_URL = ${base};
 (function () {
@@ -106,6 +109,8 @@ ${viewsMarkup}
 </main>
 <script>${js.replace(/<\/script/g, '<\\/script')}</script>
 `;
-fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-fs.writeFileSync(path.join(root, 'dist', 'vida-guide.html'), html);
-console.log('built dist/vida-guide.html', (html.length / 1024).toFixed(0) + ' KB');
+// BUILD_OUT lets tests build elsewhere so they never overwrite the deployable page.
+const out = process.env.BUILD_OUT ? path.resolve(process.env.BUILD_OUT) : path.join(root, 'dist', 'vida-guide.html');
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, html);
+console.log('built', path.relative(root, out) || out, (html.length / 1024).toFixed(0) + ' KB');

@@ -169,6 +169,10 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     if (typeof airline.domesticRate !== 'number' && productRate === null) notes.push(`The domestic rate for passenger air transport in ${c.name} has not been source-checked yet; the sample invoice uses the standard rate.`);
   }
   if (productRate !== null) notes.push(PRODUCT_NOTE);
+  // Cross-border B2C goods: the sample uses the destination rate, which applies only above the EUR 10,000 EU-wide limit.
+  if (crossBorder && customer === 'b2c' && !isService && sector !== 'airlines' && productRate === null) {
+    notes.push(`The sample invoice assumes EU-wide cross-border sales to consumers above €10,000, so it uses the ${pos.name} rate. Below the limit, the ${c.name} rate may be charged instead.`);
+  }
   if (customer === 'b2c' && c.simplified && !crossBorder) notes.push(c.simplified);
   const eTags = 'The requirements tagged “E-invoice standard”, and national fields that cite an e-invoice format, apply only if you send a structured e-invoice; they are not needed on a paper or PDF invoice.';
   if (structured && verdict.status === 'phased') notes.push(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);

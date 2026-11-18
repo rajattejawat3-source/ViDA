@@ -113,6 +113,8 @@ app.delete('/api/invites/:id', admin, (req, res) => {
 
 // ---- guide ----
 app.get('/api/meta', auth, (req, res) => res.json({ countries: listCountries(), ...meta() }));
+app.get('/api/timeline', auth, (req, res) => res.json(require('./src/timeline')));
+app.get('/api/legal', auth, (req, res) => res.json(require('./src/legal')));
 app.get('/api/recent-changes', auth, (req, res) => res.json(recentChanges(5)));
 app.post('/api/assess', auth, (req, res) => {
   const b = req.body || {};

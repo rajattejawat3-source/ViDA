@@ -267,6 +267,151 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 #oss > .cmpnote { font-weight: 400; font-size: 14px; color: var(--muted); margin: 6px 0 14px; }
 
+/* ---- ViDA timeline and legal library ---- */
+:root {
+  --lane-all: #566179; --lane-p1: #1d3c9e; --lane-p2: #0b6b6b; --lane-p3: #8a2f6f; --lane-ms: #8a5200;
+  --st-optional: #6b2f8a; --st-delayed: #b93225; --today: #b93225; --tl-stripe: rgba(86, 97, 121, .08); --tl-edge: #566179;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --lane-all: #9ba6ba; --lane-p1: #86a0f7; --lane-p2: #4fc3c3; --lane-p3: #e08ac4; --lane-ms: #e0a24a;
+    --st-optional: #d3a0ee; --st-delayed: #ff8a7a; --today: #ff8a7a; --tl-stripe: rgba(155, 166, 186, .1); --tl-edge: #9ba6ba; }
+}
+:root[data-theme="dark"] { --lane-all: #9ba6ba; --lane-p1: #86a0f7; --lane-p2: #4fc3c3; --lane-p3: #e08ac4; --lane-ms: #e0a24a;
+  --st-optional: #d3a0ee; --st-delayed: #ff8a7a; --today: #ff8a7a; --tl-stripe: rgba(155, 166, 186, .1); --tl-edge: #9ba6ba; }
+
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.lane-all { --lane: var(--lane-all); } .lane-p1 { --lane: var(--lane-p1); } .lane-p2 { --lane: var(--lane-p2); } .lane-p3 { --lane: var(--lane-p3); } .lane-ms { --lane: var(--lane-ms); }
+
+.tl { margin: 12px 0 8px; }
+.tl-legend { color: var(--muted); margin: 0 0 12px; max-width: 80ch; }
+.tl-controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 12px; }
+.tl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl-chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 7px 14px; font-weight: 600; font-size: 13px; }
+.tl-chip[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.tl-statuses { display: block; border: 0; padding: 0; margin: 0; min-width: 0; }
+.tl-statuses legend { float: left; padding: 0; margin-right: 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); line-height: 24px; }
+.tl-check { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; margin-right: 14px; color: var(--ink); font-weight: 500; font-size: 13px; line-height: 24px; }
+.tl-check input { width: auto; margin: 0 2px 0 0; accent-color: var(--brand); }
+.tl-count { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+.tl-ico { flex: none; }
+
+.tl-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.tl-wrap.open { grid-template-columns: minmax(0, 1fr) 340px; }
+.tl-region { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.tl-canvas { position: relative; padding: 4px 12px 12px; }
+.tl-canvas.tl-desk { padding: 0; }
+.tl-svg, .tl-bands { display: none; }
+.tl-desk .tl-svg { display: block; position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
+.tl-desk .tl-bands { display: block; }
+.tl-band { position: absolute; left: 0; right: 0; z-index: 0; border-top: 1px solid var(--line); border-left: 4px solid var(--lane); pointer-events: none; }
+.tl-bandlabel { position: sticky; left: 10px; display: inline-block; padding: 5px 8px 0; font-size: 12px; font-weight: 700; color: var(--ink); }
+.tl-bandempty { position: sticky; left: 10px; display: block; padding: 0 8px; font-size: 13px; color: var(--muted); }
+.tl-yearhead { margin: 18px 0 8px; font-size: 17px; }
+.tl-desk .tl-yearhead { position: absolute; margin: 0; z-index: 1; text-align: center; font-size: 15px; line-height: 24px; pointer-events: none; }
+.tl-today { position: absolute; z-index: 3; margin-left: 5px; font-size: 12px; font-weight: 700; color: var(--today); white-space: nowrap; line-height: 22px; background: var(--card); padding: 0 4px; border-radius: 4px; }
+.tl-today.flip { transform: translateX(-100%); margin-left: -5px; }
+.tl-todayrow { margin: 14px 0; border-top: 2px solid var(--today); color: var(--today); font-weight: 700; padding-top: 4px; }
+.tl-stripe { fill: var(--tl-stripe); }
+.tl-edge { fill: none; stroke: var(--tl-edge); stroke-width: 1.6; }
+.tl-edge.chronological { stroke-dasharray: 6 5; }
+.tl-edge.far { opacity: .18; }
+.tl-edge.on { opacity: 1; stroke: var(--brand); stroke-width: 3; }
+.tl-arrowhead { fill: var(--tl-edge); }
+.tl-diamond { fill: var(--card); stroke: var(--tl-edge); stroke-width: 1.8; }
+.tl-todayline { stroke: var(--today); stroke-width: 2; }
+
+.tl-node { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; margin: 0 0 8px; text-align: left; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-left: 5px solid var(--lane); border-radius: 8px; padding: 8px 10px; overflow: hidden; }
+.tl-desk .tl-node { position: absolute; z-index: 2; margin: 0; }
+.tl-node:hover { border-color: var(--brand); border-left-color: var(--lane); }
+.tl-node[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--brand); }
+.tl-node.st-proposed { border-style: dashed; border-left-style: solid; }
+.tl-ndate { font-size: 12px; font-weight: 700; color: var(--muted); }
+.tl-ntitle { font-size: 13px; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.tl-nlane { font-size: 12px; color: var(--muted); }
+.tl-desk .tl-nlane { display: none; }
+.tl-node .tl-badge { margin-top: auto; }
+.tl-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 1px 9px 1px 6px; border-radius: 99px; border: 1px solid currentColor; background: var(--card); white-space: nowrap; }
+.tl-badge.st-in-force, .tl-check.st-in-force { color: var(--ok); } .tl-badge.st-upcoming, .tl-check.st-upcoming { color: var(--info); }
+.tl-badge.st-optional, .tl-check.st-optional { color: var(--st-optional); } .tl-badge.st-proposed, .tl-check.st-proposed { color: var(--warn); }
+.tl-badge.st-delayed, .tl-check.st-delayed { color: var(--st-delayed); }
+.tl-check span { color: var(--ink); }
+
+.tl-panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-wrap: anywhere; }
+.tl-wrap.open .tl-panel { position: sticky; top: calc(var(--hdr-h, 49px) + 8px); max-height: calc(100vh - var(--hdr-h, 49px) - 24px); overflow-y: auto; }
+.tl-phead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tl-pdate { margin: 0; color: var(--muted); font-weight: 600; }
+.tl-close { padding: 6px 12px; font-size: 14px; }
+.tl-panel h3 { margin: 6px 0 8px; font-size: 18px; }
+.tl-panel h3:focus { outline: none; }
+.tl-panel h4 { margin: 14px 0 4px; }
+.tl-panel ul { margin: 0; padding-left: 20px; }
+.tl-pmeta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.tl-legal { list-style: none; padding-left: 0 !important; }
+.tl-legal li { margin: 4px 0; }
+.tl-sel, .lg-sel { user-select: all; -webkit-user-select: all; hyphens: none; overflow-wrap: anywhere; }
+.tl-source { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.tl-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tl-tool { padding: 8px 12px; font-size: 14px; }
+@media (max-width: 899px) { .tl-wrap.open { grid-template-columns: minmax(0, 1fr); } .tl-wrap.open .tl-panel { position: static; max-height: none; } }
+@media (max-width: 719px) { .tl-node { border-radius: 8px; } .tl-canvas { padding-top: 0; } }
+@media (prefers-reduced-motion: no-preference) { .tl-node { transition: box-shadow .12s ease, border-color .12s ease; } }
+
+.lg-intro { max-width: 75ch; }
+.lg-chips { position: sticky; top: var(--hdr-h, 49px); z-index: 20; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); margin-top: 12px; }
+@media (max-width: 719px) { .lg-chips { flex-wrap: nowrap; overflow-x: auto; } }
+.lg-chip { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 6px 10px; border: 1px solid var(--brand); border-radius: 99px; color: var(--brand); background: var(--card); font-weight: 700; font-size: 13px; text-decoration: none; }
+.lg-chip.pending { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.lg-chip.dim { opacity: .45; }
+.lg-chip:hover { background: var(--hl); color: var(--ink); }
+.lg-legend { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.lg-filters { display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px; align-items: end; margin: 14px 0 4px; }
+.lg-filters .lg-count { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+@media (max-width: 719px) { .lg-filters { grid-template-columns: 1fr; } }
+.lg-empty { margin: 16px 0; padding: 12px 14px; background: var(--card); border: 1px dashed var(--line); border-radius: 8px; }
+.lg-group > h2 { margin: 24px 0 8px; font-size: 21px; scroll-margin-top: calc(var(--hdr-h, 49px) + var(--bar-h, 48px) + 8px); }
+.lg-group > h2:focus, .lg-head h3:focus { outline: none; }
+.lg-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 12px 0; scroll-margin-top: calc(var(--hdr-h, 49px) + var(--bar-h, 48px) + 8px); overflow-wrap: anywhere; }
+.lg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lg-head h3 { margin: 0; font-size: 19px; }
+.lg-head h3:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.lg-code { color: var(--muted); font-weight: 600; font-size: 14px; }
+.lg-sum { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 600; }
+.lg-chipstatus, .lg-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; border: 1px solid currentColor; border-radius: 99px; padding: 1px 9px 1px 7px; white-space: nowrap; }
+.lg-chipstatus.ok, .lg-badge.ok { color: var(--ok); } .lg-chipstatus.todo, .lg-badge.todo { color: var(--muted); }
+.lg-ico { flex: none; }
+.lg-block { margin-top: 14px; }
+.lg-block h4 { margin-bottom: 6px; }
+.lg-cite { margin: 0 0 12px; }
+.lg-cite p { margin: 4px 0; }
+.lg-title { font-weight: 500; }
+.lg-citeline { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.lg-citetext { font-weight: 700; }
+.lg-copy { padding: 4px 10px; font-size: 13px; }
+.lg-copied { font-size: 13px; color: var(--muted); }
+.lg-fallback { margin-top: 6px; font-size: 13px; }
+.lg-url { word-break: break-all; }
+.lg-note, .lg-src { font-size: 13px; color: var(--muted); }
+.lg-tag { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+.lg-pending { margin: 8px 0 0; color: var(--muted); }
+.lg-card.pending { background: var(--bg); }
+.lg-map { width: 100%; border-collapse: collapse; font-size: 14px; }
+.lg-map th, .lg-map td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+.lg-map thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.lg-map tbody th { font-weight: 600; width: 22%; }
+.lg-art.muted { color: var(--muted); }
+.lg-map tr.lg-hl > * { background: var(--hl); }
+.lg-open { padding: 4px 10px; font-size: 13px; }
+.lg-further { margin: 12px 0; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.lg-further summary { cursor: pointer; font-weight: 600; }
+.lg-further ul { margin: 8px 0 0; padding-left: 20px; }
+@media (max-width: 719px) {
+  .lg-map thead { display: none; }
+  .lg-map, .lg-map tbody, .lg-map tr, .lg-map th, .lg-map td { display: block; width: auto !important; }
+  .lg-map tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .lg-map th, .lg-map td { border: 0; padding: 2px 0; }
+  .lg-map td:empty { display: none; }
+}
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -279,6 +424,12 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
     <nav id="mainnav" class="mainnav" aria-label="Main">
       <button type="button" id="navtoggle" class="navtoggle" aria-expanded="false" aria-controls="navlist">Menu</button>
       <ul id="navlist" class="navlist">
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="timeline" aria-haspopup="true" aria-expanded="false" aria-controls="menu-timeline">Timeline</button>
+          <div class="navmenu" id="menu-timeline">
+            <a class="menuitem" href="#home" data-route="home"><span class="mt">ViDA timeline</span><span class="md">All steps from 2025 to 2035</span></a>
+          </div>
+        </li>
         <li class="navitem">
           <button type="button" class="navbtn" data-section="einvoicing" aria-haspopup="true" aria-expanded="false" aria-controls="menu-einvoicing">E-invoicing</button>
           <div class="navmenu" id="menu-einvoicing">
@@ -299,6 +450,13 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
             <a class="menuitem" href="#platform-economy" data-route="platform-economy"><span class="mt">Overview</span><span class="md">Coming soon: platforms as deemed suppliers</span></a>
           </div>
         </li>
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="legal" aria-haspopup="true" aria-expanded="false" aria-controls="menu-legal">Legal library</button>
+          <div class="navmenu" id="menu-legal">
+            <a class="menuitem" href="#legal" data-route="legal"><span class="mt">All jurisdictions</span><span class="md">VAT law citations, official addresses and article maps</span></a>
+            <a class="menuitem" href="#legal-eu" data-route="legal-eu"><span class="mt">EU law</span><span class="md">The VAT Directive, the ViDA acts and related instruments</span></a>
+          </div>
+        </li>
       </ul>
     </nav>
     </header>
@@ -307,6 +465,20 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
     <div id="view-home" class="view" hidden>
       <h1 class="hometitle">VAT in the Digital Age guide for VAT professionals</h1>
       <p class="lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and more to come.</p>
+      <p class="tl-legend">How to read this: time runs left to right and is not to scale. Solid lines are legal links, dashed lines follow in time. Select a step for details.</p>
+      <section id="timeline" class="tl" aria-label="ViDA timeline">
+        <div class="tl-controls">
+          <div id="tl-lanes" class="tl-chips" role="group" aria-label="Show lane"></div>
+          <fieldset id="tl-statuses" class="tl-statuses"><legend>Status</legend></fieldset>
+          <p id="tl-count" class="tl-count" role="status" aria-live="polite"></p>
+        </div>
+        <div id="tl-wrap" class="tl-wrap">
+          <div id="tl-region" class="tl-region" role="region" tabindex="0" aria-label="ViDA timeline chart, scrolls sideways">
+            <div id="tl-canvas" class="tl-canvas"></div>
+          </div>
+          <aside id="tl-panel" class="tl-panel" aria-label="Step details" hidden></aside>
+        </div>
+      </section>
       <div class="homegrid">
         <button type="button" class="homecard" data-route="einvoicing"><span class="ct">E-invoicing</span><span class="cd">Requirements by member state, sector and customer, with a sample invoice and a readiness checklist.</span><span class="badge">27 member states</span></button>
         <button type="button" class="homecard" data-route="oss"><span class="ct">OSS / IOSS</span><span class="cd">Which VAT scheme applies to sales to consumers in other EU countries.</span><span class="badge">Guide</span></button>
@@ -316,6 +488,21 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
         <h3>Recent changes</h3>
         <ul id="homelog" class="timeline"></ul>
       </section>
+      <p class="viewfoot"></p>
+    </div>
+    <div id="view-legal" class="view" hidden>
+      <h1 class="hometitle">Legal library</h1>
+      <p class="lead lg-intro">The library gives citations, article numbers and official addresses. It does not reproduce the legal texts. Open the official address for the exact wording.</p>
+      <nav id="lg-chips" class="lg-chips" aria-label="Jump to a jurisdiction"></nav>
+      <p class="lg-legend">Chips with a hollow mark are not yet researched.</p>
+      <div class="lg-filters">
+        <label>Search by name, code, citation or article <input type="search" id="lg-q" autocomplete="off" maxlength="80"></label>
+        <label>Topic <select id="lg-topic"></select></label>
+        <button type="button" id="lg-clear" class="secondary">Clear filters</button>
+        <p id="lg-count" class="lg-count" role="status" aria-live="polite"></p>
+      </div>
+      <div id="lg-list" class="lg-list"></div>
+      <p id="lg-empty" class="lg-empty" role="status" hidden>No jurisdiction matches these filters. Clear the filters to see all.</p>
       <p class="viewfoot"></p>
     </div>
     <div id="view-einvoicing" class="view" hidden>
@@ -1052,9 +1239,9 @@ module.exports = {
     simplified: 'A simplified invoice is allowed up to €150 excluding VAT.',
     b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['Parliament postponed the start from 2026 to 2028 in June 2025.', 'E-invoice data will also be reported to the State Revenue Service.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Peppol, e-invoice operators or the official e-address' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2025.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Official e-address or Peppol' },
+    b2g: { status: 'mandatory', headline: 'Suppliers to budget institutions have been in scope of structured e-invoicing since 1 January 2026.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Official e-address or Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Jan 2025', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
+    timeline: [{ date: '1 Jan 2026', text: 'Suppliers to budget institutions in scope of structured e-invoicing.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
     sources: [{ title: 'Edicom: Latvia postpones B2B e-invoicing mandate to 2028', url: 'https://edicomgroup.com/blog/latvia-electronic-invoicing' }, { title: 'Marosa: e-invoicing mandate in Latvia 2028', url: 'https://marosavat.com/e-invoicing-mandate-latvia-2028/' }],
   }),
 
@@ -1139,8 +1326,8 @@ module.exports = {
 
   SI: std({
     vatIdExample: 'SI12345678', suffix: 'd.o.o.', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['The e-invoicing act, adopted in October 2025 and published on 6 November 2025, sets the start at 1 January 2028, later than earlier drafts. The framework is Peppol-compatible and the planned real-time reporting was dropped.'], formats: ['e-SLOG 2.0', 'EN 16931 (UBL or CII)'], channel: 'E-invoice exchange providers or Peppol' },
+    simplified: 'A simplified invoice is allowed (article 83 of the VAT Act); the limit has not been checked.',
+    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['The e-invoicing act, adopted in October 2025 and published on 6 November 2025, sets the start at 1 January 2028, later than earlier drafts. Chapter 4 of the act applies earlier, from 1 April 2027.'], formats: ['EN 16931'], channel: 'E-invoice exchange providers' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2015.', details: [], formats: ['e-SLOG'], channel: 'The public payments administration’s platform (UJP eRačun)' },
     timeline: [{ date: '1 Jan 2015', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
@@ -1911,7 +2098,471 @@ function assessOss(input) {
 module.exports = { assessOss, needs, PORTALS, RATE_UNCHECKED };
 
 };
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss };
+M["timeline"] = function (module, exports, require) {
+// ViDA timeline: plain data for the landing page flow chart.
+// Only entries that passed independent verification on 18 November 2026 are included (checked: CHECKED).
+// Not included on purpose: the buyer's-consent change, the 2027 and 2033 Commission reports, central VIES dates,
+// call-off stock dates, the Art 222 version-to-date mapping, and the BG, DK, EE and SI national points.
+const CHECKED = '2026-11-18';
+
+const LANES = [
+  { id: 'all', name: 'Whole package' },
+  { id: 'p1', name: 'Pillar 1: Digital reporting and e-invoicing' },
+  { id: 'p2', name: 'Pillar 2: Platform economy' },
+  { id: 'p3', name: 'Pillar 3: Single VAT registration' },
+  { id: 'ms', name: 'Member states' },
+];
+
+// status: in-force | upcoming | optional | proposed | delayed
+const STATUSES = {
+  'in-force': 'In force',
+  upcoming: 'Upcoming',
+  optional: 'Optional for member states',
+  proposed: 'Proposed, not law',
+  delayed: 'Delayed',
+};
+
+const EUR = 'https://eur-lex.europa.eu/eli/';
+const DIR = { url: EUR + 'dir/2025/516/oj/eng', type: 'O', conf: 'high', label: 'EUR-Lex: Directive (EU) 2025/516' };
+
+const NODES = [
+  // ---- Whole package ----
+  { id: 'adoption', date: '2025-03-11', lane: 'all', kind: 'eu', status: 'in-force',
+    title: 'Council adopts the ViDA package',
+    text: 'The Council adopted Directive (EU) 2025/516, Regulation (EU) 2025/517 and Implementing Regulation (EU) 2025/518.',
+    who: ['All businesses and member states'],
+    legal: [{ cite: 'Directive (EU) 2025/516', lib: 'eu-vida-dir' }, { cite: 'Regulation (EU) 2025/517', lib: 'eu-vida-reg' }, { cite: 'Implementing Regulation (EU) 2025/518', lib: 'eu-vida-impl' }],
+    actions: [], tools: [], edges: [{ to: 'oj-publication', kind: 'chronological' }], source: DIR, checked: CHECKED },
+  { id: 'oj-publication', date: '2025-03-25', lane: 'all', kind: 'eu', status: 'in-force',
+    title: 'The three acts are published',
+    text: 'The Directive, the Regulation and the Implementing Regulation appeared in the Official Journal.',
+    who: ['All businesses and member states'], legal: [{ cite: 'Directive (EU) 2025/516', lib: 'eu-vida-dir' }],
+    actions: [], tools: [], edges: [{ to: 'entry-into-force', kind: 'legal' }], source: DIR, checked: CHECKED },
+  { id: 'entry-into-force', date: '2025-04-14', lane: 'all', kind: 'eu', status: 'in-force',
+    title: 'Directive 2025/516 enters into force',
+    text: 'Member states can start introducing the measures. Transposition deadlines follow on 31 December 2026, 30 June 2028 and 30 June 2030.',
+    who: ['Member states'], legal: [{ cite: 'Directive (EU) 2025/516', lib: 'eu-vida-dir' }],
+    actions: [], tools: [],
+    edges: [{ to: 'ms-option-domestic', kind: 'legal' }, { to: 'clarifications-2027', kind: 'legal' }, { to: 'svr-2028', kind: 'legal' }, { to: 'dr-start', kind: 'legal' }],
+    source: DIR, checked: CHECKED },
+  { id: 'customs-flat-duty', date: '2026-07-01', lane: 'all', kind: 'eu', status: 'in-force',
+    title: 'EUR 3 customs duty on low-value parcels',
+    text: 'A flat customs duty of €3 applies to each category of item (tariff subheading) in consignments of up to €150, until 1 July 2028. The Commission must assess readiness by 1 December 2027. This is customs duty, not VAT.',
+    who: ['Importers and online shoppers'], legal: [{ cite: 'Regulation (EU) 2026/382', lib: 'eu-customs-reg' }],
+    actions: [], tools: ['oss'], edges: [{ to: 'ioss-150-proposal', kind: 'chronological' }],
+    source: { url: EUR + 'reg/2026/382/oj', type: 'O', conf: 'high', label: 'EUR-Lex: Regulation (EU) 2026/382' }, checked: CHECKED },
+
+  // ---- Pillar 1: digital reporting and e-invoicing ----
+  { id: 'ms-option-domestic', date: '2025-04-14', lane: 'p1', kind: 'option', status: 'optional',
+    title: 'Member states may introduce domestic e-invoicing',
+    text: 'From entry into force, member states can introduce domestic e-invoicing obligations on their own timetable. This is a national choice, not an EU duty. The national go-live dates are in the Member states lane.',
+    who: ['Member states', 'Businesses in those member states'], legal: [{ cite: 'Directive (EU) 2025/516', lib: 'eu-vida-dir' }],
+    actions: ['Check whether your member state has introduced a domestic mandate.', 'Open the country guide for the member state of your business.'],
+    tools: ['einvoicing', 'compare'], edges: [{ to: 'lane:ms', kind: 'legal' }], source: DIR, checked: CHECKED },
+  { id: 'dr-start', date: '2030-07-01', lane: 'p1', kind: 'eu', status: 'upcoming',
+    title: 'EU e-invoicing and digital reporting start for intra-EU B2B',
+    text: 'Article 5 of Directive 2025/516: member states must adopt the laws by 30 June 2030 and apply them from 1 July 2030.',
+    who: ['Businesses making intra-EU B2B supplies', 'Tax authorities'], legal: [{ cite: 'Directive (EU) 2025/516, Article 5', lib: 'eu-vida-dir' }],
+    actions: ['Review your invoicing and reporting process for intra-EU B2B supplies.'],
+    tools: ['einvoicing', 'compare'], edges: [{ to: 'invoice-rules-2030', kind: 'legal' }, { to: 'alignment-2035', kind: 'legal' }], source: DIR, checked: CHECKED },
+  { id: 'invoice-rules-2030', date: '2030-07-01', lane: 'p1', kind: 'eu', status: 'upcoming',
+    title: 'Invoice issue rules in Arts 222 and 223 change',
+    text: 'Directive 2025/516 replaces Article 222. One version requires an invoice no later than 10 days after the chargeable event for Article 138 supplies and reverse-charge supplies. Another version sets the 15th day of the following month. Which version applies from which date is not yet confirmed. Article 223 allows summary invoices within 10 days after the end of the month.',
+    who: ['Issuers of intra-EU B2B invoices'], legal: [{ cite: 'Directive 2006/112/EC, Arts 222 and 223, as replaced or amended by Directive (EU) 2025/516', lib: 'eu-vat-dir' }],
+    actions: [], tools: ['einvoicing'], edges: [], source: DIR, checked: CHECKED },
+  { id: 'alignment-2035', date: '2035-01-01', lane: 'p1', kind: 'eu', status: 'upcoming',
+    title: 'Domestic real-time reporting aligned with the EU system',
+    text: 'Member states with domestic real-time reporting systems must align them with the EU system by 1 January 2035. The Commission says this date could be extended after the Commission’s assessment.',
+    who: ['Member states with real-time reporting systems'], legal: [{ cite: 'Directive (EU) 2025/516', lib: 'eu-vida-dir' }],
+    actions: [], tools: [], edges: [], source: { url: 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-digital-age-vida_en', type: 'O', conf: 'high', label: 'European Commission: VAT in the Digital Age' }, checked: CHECKED },
+
+  // ---- Pillar 2: platform economy ----
+  { id: 'platform-rule-2028', date: '2028-07-01', lane: 'p2', kind: 'option', status: 'optional',
+    title: 'Platform deemed-supplier rule can start',
+    text: 'A platform that facilitates short-term accommodation or road passenger transport is deemed to have received and supplied the services, unless the provider gave the platform a VAT ID. Member states may apply the rule from 1 July 2028 and no later than 1 January 2030.',
+    who: ['Platforms', 'Hosts and drivers using them'],
+    legal: [{ cite: 'Directive 2006/112/EC, Art 28a, as inserted by Directive (EU) 2025/516', lib: 'eu-vat-dir' }, { cite: 'Implementing Regulation (EU) 2025/518', lib: 'eu-vida-impl' }],
+    actions: ['Platforms: check whether you facilitate short-term accommodation or road passenger transport.', 'Hosts and drivers: check whether to give the platform your VAT ID.'],
+    tools: ['platform-economy'], edges: [{ to: 'platform-delay-ends', kind: 'legal' }], source: DIR, checked: CHECKED },
+  { id: 'platform-delay-ends', date: '2030-01-01', lane: 'p2', kind: 'eu', status: 'upcoming',
+    title: 'Latest date for the platform rule',
+    text: 'The platform rule applies in every member state from 1 January 2030 at the latest.',
+    who: ['Member states', 'Platforms'], legal: [{ cite: 'Directive (EU) 2025/516, Article 3', lib: 'eu-vida-dir' }],
+    actions: [], tools: ['platform-economy'], edges: [], source: DIR, checked: CHECKED },
+  { id: 'ioss-150-proposal', date: '2026-11-09', lane: 'p2', kind: 'proposed', status: 'proposed',
+    title: 'Proposal: remove the €150 IOSS limit',
+    text: 'On 9 November 2026 the Council reached a general approach to remove the €150 limit for the IOSS. It would apply from 1 July 2028, with a review by 1 December 2030. The European Parliament must be consulted again. It is not law.',
+    who: ['Non-EU sellers', 'Marketplaces'], legal: [],
+    actions: [], tools: ['oss'], edges: [],
+    source: { url: 'https://taxation-customs.ec.europa.eu/news/commission-welcomes-council-agreement-removing-eur150-threshold-vat-import-one-stop-shop-2026-11-09_en', type: 'O', conf: 'high', label: 'European Commission news, 9 November 2026' }, checked: CHECKED },
+
+  // ---- Pillar 3: single VAT registration ----
+  { id: 'clarifications-2027', date: '2027-01-01', lane: 'p3', kind: 'eu', status: 'upcoming',
+    title: 'OSS and IOSS clarifications apply',
+    text: 'Article 2 of Directive 2025/516: member states must adopt the laws by 31 December 2026 and apply them from 1 January 2027.',
+    who: ['OSS and IOSS users'], legal: [{ cite: 'Directive (EU) 2025/516, Article 2', lib: 'eu-vida-dir' }],
+    actions: ['Check your OSS and IOSS registration and return processes.'], tools: ['oss'], edges: [], source: DIR, checked: CHECKED },
+  { id: 'svr-2028', date: '2028-07-01', lane: 'p3', kind: 'eu', status: 'upcoming',
+    title: 'Single VAT registration starts',
+    text: 'Article 3 of Directive 2025/516: member states must adopt the laws by 30 June 2028 and apply them from 1 July 2028. The single VAT registration includes the wider OSS.',
+    who: ['Cross-border sellers'], legal: [{ cite: 'Directive (EU) 2025/516, Article 3', lib: 'eu-vida-dir' }],
+    actions: ['Check whether the wider OSS applies to your supplies.'], tools: ['oss'], edges: [], source: DIR, checked: CHECKED },
+
+  // ---- Member states (national go-lives; each links to its country guide) ----
+  { id: 'be-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'BE',
+    title: 'Belgium: B2B e-invoicing mandatory', text: 'Structured B2B e-invoicing via Peppol applies to invoices issued from 1 January 2026.',
+    who: ['Businesses established in Belgium'], legal: [{ cite: 'VAT Code, art. 53, §2bis', lib: 'be' }], actions: [], tools: ['einvoicing'], edges: [],
+    source: { url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', type: 'O', conf: 'high', label: 'Belgian federal e-invoicing page' }, checked: CHECKED },
+  { id: 'hr-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'HR',
+    title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses on 1 January 2026. Other businesses follow on 1 January 2027.',
+    who: ['Businesses established in Croatia'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+  { id: 'pl-2026', date: '2026-02-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'PL',
+    title: 'Poland: KSeF for large taxpayers', text: 'KSeF issuing started on 1 February 2026 for large taxpayers and on 1 April 2026 for others. The smallest taxpayers follow on 1 January 2027.',
+    who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+  { id: 'gr-2026', date: '2026-03-02', lane: 'ms', kind: 'ms', status: 'in-force', code: 'GR',
+    title: 'Greece: B2B e-invoicing for large businesses', text: 'Large businesses started on 2 March 2026. All other businesses started on 2 November 2026, with a transition period to 31 January 2027.',
+    who: ['Businesses established in Greece'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+  { id: 'fr-2026', date: '2026-09-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'FR',
+    title: 'France: receiving for all, issuing for large and mid-sized businesses', text: 'From 1 September 2026 every business must be able to receive e-invoices and large and mid-sized businesses must issue them. SMEs follow on 1 September 2027.',
+    who: ['Businesses established in France'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+  { id: 'de-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
+    title: 'Germany: issuing for businesses above €800,000', text: 'Businesses whose 2026 turnover exceeded €800,000 must issue e-invoices from 1 January 2027.',
+    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+  { id: 'si-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SI',
+    title: 'Slovenia: e-invoicing act applies', text: 'The act on the exchange of e-invoices (Uradni list RS 85/2025, adopted 23 October 2025) applies from 1 January 2028, except chapter 4, which applies from 1 April 2027.',
+    who: ['Taxable persons established in Slovenia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
+    source: { url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', type: 'O', conf: 'high', label: 'PISRS: ZIERDED' }, checked: CHECKED },
+  { id: 'sk-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SK',
+    title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies. All taxable persons must be able to receive e-invoices from 1 January 2027.',
+    who: ['Taxable persons established in Slovakia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
+    source: { url: 'https://www.financnasprava.sk/en/businesses/taxes-businesses/value-added-tax/e-invoicing', type: 'O', conf: 'medium', label: 'Slovak Financial Administration: e-invoicing' }, checked: CHECKED },
+  { id: 'de-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
+    title: 'Germany: issuing for all domestic B2B', text: 'All domestic B2B invoices must be e-invoices from 1 January 2028.',
+    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+  { id: 'lv-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'LV',
+    title: 'Latvia: structured e-invoices for all companies', text: 'The Saeima adopted the Accounting Law amendments on 5 June 2025. Structured e-invoices apply to all Latvian companies from 1 January 2028. Suppliers that are budget institutions have been in scope since 1 January 2026.',
+    who: ['Companies established in Latvia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
+    source: { url: 'https://www.saeima.lv/lv/aktualitates/saeimas-zinas/24961-/34793-obligatie-e-rekini-visiem-uznemumiem-bus-jaievies-no-2028-gada', type: 'O', conf: 'high', label: 'Saeima news' }, checked: CHECKED },
+  { id: 'lu-2028', date: '2028-07-01', lane: 'ms', kind: 'ms', status: 'proposed', code: 'LU',
+    title: 'Luxembourg: B2B e-invoicing bill', text: 'Bill 8815 was filed on 30 July 2026 and is in committee. As drafted, all businesses must be able to receive e-invoices from 1 January 2028, large businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not law.',
+    who: ['Businesses established in Luxembourg'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
+    source: { url: 'https://www.chd.lu/fr/dossier/8815', type: 'O', conf: 'high', label: 'Chamber of Deputies: bill 8815' }, checked: CHECKED },
+  { id: 'es-2027', date: '2027-10-06', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'ES',
+    title: 'Spain: B2B e-invoicing above €8 million', text: 'Under Royal Decree 238/2026, businesses with turnover above €8 million must issue B2B e-invoices from 6 October 2027. All other businesses follow on 6 October 2028.',
+    who: ['Businesses established in Spain'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+  { id: 'ie-2028', date: '2028-11-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'IE',
+    title: 'Ireland: phase 1 of domestic B2B e-invoicing', text: 'About 2,400 large corporates issue e-invoices and report, and all businesses must be able to receive them. Phase 2 follows on 1 November 2029 and phase 3 on 1 July 2030.',
+    who: ['Businesses established in Ireland'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
+    source: { url: 'https://www.revenue.ie/en/vat/vida-vat-modernisation/vat-modernisation-timeline.aspx', type: 'O', conf: 'high', label: 'Revenue: VAT modernisation timeline' }, checked: CHECKED },
+  { id: 'nl-2030', date: '2030-07-01', lane: 'ms', kind: 'ms', status: 'proposed', code: 'NL',
+    title: 'Netherlands: cabinet plan for B2B e-invoicing', text: 'On 11 September 2026 the cabinet announced that domestic and cross-border B2B e-invoicing would become mandatory from 1 July 2030, with domestic reporting from 1 July 2031. It is not law.',
+    who: ['Businesses established in the Netherlands'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+];
+
+module.exports = { CHECKED, LANES, STATUSES, NODES };
+
+};
+M["legal"] = function (module, exports, require) {
+// Legal library: plain data. Citations and official addresses only; the library does not reproduce legal texts.
+// Only rows that passed independent verification on 18 November 2026 carry `checked`. Rows without it are shown as
+// "Not yet checked" and show no article number. Article numbers from memory are never included.
+const CHECKED = '2026-11-18';
+
+// Topic rows shown on a card (in this order). A card lists only the topics it has data for, plus the
+// unchecked topics for member state cards.
+const TOPICS = [
+  { key: 'content', label: 'Invoice content' },
+  { key: 'deadline', label: 'Invoice issue deadline' },
+  { key: 'simplified', label: 'Simplified invoices' },
+  { key: 'summary', label: 'Summary invoices' },
+  { key: 'retention', label: 'Invoice retention' },
+  { key: 'einvoice', label: 'Electronic invoicing' },
+  { key: 'reverse', label: 'Reverse charge' },
+  { key: 'rates', label: 'VAT rates' },
+  { key: 'oss', label: 'OSS and IOSS' },
+  { key: 'smallbiz', label: 'Small business scheme' },
+  { key: 'platforms', label: 'Platforms as deemed suppliers' },
+  { key: 'reporting', label: 'Digital reporting' },
+  { key: 'standard', label: 'E-invoice standard' },
+  { key: 'penalties', label: 'Penalties for invoice errors' },
+];
+const MS_TOPICS = ['content', 'deadline', 'simplified', 'retention', 'einvoice', 'reverse', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties'];
+
+const ELI = 'https://eur-lex.europa.eu/eli/';
+const O = 'O';
+
+const EU = [
+  { id: 'eu-vat-dir', code: 'EU', level: 'eu', name: 'VAT Directive', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
+    main: { title: 'Council Directive 2006/112/EC of 28 November 2006 on the common system of value added tax', cite: 'Directive 2006/112/EC',
+      url: ELI + 'dir/2006/112/2025-04-14/eng', type: O, note: 'Consolidated version of 14 April 2025. No later consolidation was found.', checked: CHECKED },
+    topics: {
+      deadline: { art: 'Art. 222, replaced by Directive (EU) 2025/516 (two versions: see the timeline)', checked: CHECKED },
+      summary: { art: 'Art. 223 (summary invoices within 10 days after the end of the month, as amended)', checked: CHECKED },
+      smallbiz: { art: 'Art. 284 (national cap of EUR 85,000, as amended by Directive (EU) 2020/285)', checked: CHECKED },
+      platforms: { art: 'Art. 28a (inserted by Directive (EU) 2025/516)', checked: CHECKED },
+      oss: { art: 'Title XII, Chapter 6, special schemes for B2C services and distance sales; the IOSS is in Section 4', checked: CHECKED },
+    } },
+  { id: 'eu-vida-dir', code: 'EU', level: 'eu', name: 'ViDA Directive', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
+    main: { title: 'Council Directive (EU) 2025/516 of 11 March 2025 (VAT in the Digital Age)', cite: 'Directive (EU) 2025/516, OJ 25 March 2025',
+      url: ELI + 'dir/2025/516/oj/eng', type: O, note: 'Entered into force on 14 April 2025; staged application.', checked: CHECKED },
+    topics: {
+      oss: { art: 'Art. 2 (clarifications from 1 January 2027); Art. 3 (single VAT registration from 1 July 2028)', checked: CHECKED },
+      platforms: { art: 'Art. 3, point (1): apply no earlier than 1 July 2028 and no later than 1 January 2030', checked: CHECKED },
+      einvoice: { art: 'Art. 5 (application from 1 July 2030)', checked: CHECKED },
+      reporting: { art: 'Art. 5 (application from 1 July 2030)', checked: CHECKED },
+    } },
+  { id: 'eu-vida-reg', code: 'EU', level: 'eu', name: 'ViDA Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
+    main: { title: 'Council Regulation (EU) 2025/517 of 11 March 2025, amending Regulation (EU) No 904/2010 on administrative cooperation', cite: 'Regulation (EU) 2025/517',
+      url: ELI + 'reg/2025/517/oj/eng', type: O, note: 'Applies in stages: Art. 1 from entry into force, Art. 2 from 1 July 2028, Art. 3 from 1 July 2029, Art. 4 from 1 July 2030, Art. 5 from 1 July 2032.', checked: CHECKED },
+    topics: { reporting: { art: 'Arts. 1 to 5, applied in stages up to 1 July 2032', checked: CHECKED } } },
+  { id: 'eu-vida-impl', code: 'EU', level: 'eu', name: 'ViDA Implementing Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
+    main: { title: 'Council Implementing Regulation (EU) 2025/518 of 11 March 2025, amending Implementing Regulation (EU) No 282/2011', cite: 'Implementing Regulation (EU) 2025/518',
+      url: ELI + 'reg_impl/2025/518/oj/eng', type: O, note: 'Applies from 1 July 2028, except Art. 1, points (2) to (7), which apply from entry into force.', checked: CHECKED },
+    topics: { platforms: { art: 'Defines when a platform "facilitates" a supply', checked: CHECKED } } },
+  { id: 'eu-customs-reg', code: 'EU', level: 'eu', name: 'Low-value parcels Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
+    main: { title: 'Council Regulation (EU) 2026/382 of 11 February 2026 (customs duty on low-value consignments)', cite: 'Regulation (EU) 2026/382, OJ 18 February 2026',
+      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item category in consignments up to EUR 150, from 1 July 2026 until 1 July 2028.', checked: CHECKED },
+    topics: { oss: { art: 'Flat customs duty of EUR 3 (customs, not VAT)', checked: CHECKED } } },
+  { id: 'eu-en16931', code: 'EU', level: 'eu', name: 'EN 16931 reference', lang: ['all EU languages'], access: 'Free (EUR-Lex); the standard itself is a CEN standard, not law',
+    main: { title: 'Commission Implementing Decision (EU) 2017/1870 of 16 October 2017 (reference of EN 16931-1:2017 and the syntax list)', cite: 'Decision (EU) 2017/1870, OJ L 266',
+      url: ELI + 'dec_impl/2017/1870/oj/eng', type: O, note: 'Publishes the reference of EN 16931-1:2017 and the syntax list CEN/TS 16931-2:2017.', checked: CHECKED },
+    topics: { standard: { art: 'Whole decision', checked: CHECKED } } },
+  { id: 'eu-sme-dir', code: 'EU', level: 'eu', name: 'SME scheme Directive', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
+    main: { title: 'Council Directive (EU) 2020/285 of 18 February 2020 (special scheme for small enterprises)', cite: 'Directive (EU) 2020/285',
+      url: ELI + 'dir/2020/285/oj/eng', type: O, note: 'Amends Art. 284: national cap of EUR 85,000, a 10% turnover overshoot keeps the exemption, applications from 1 January 2025.', checked: CHECKED },
+    topics: { smallbiz: { art: 'Art. 284 of Directive 2006/112/EC, as amended', checked: CHECKED } } },
+];
+
+// EU instruments whose citation comes from research but whose address and articles are not yet checked.
+const EU_FURTHER = [
+  'Council Implementing Regulation (EU) No 282/2011',
+  'Council Regulation (EU) No 904/2010 (administrative cooperation)',
+  'Council Directive 2010/45/EU (invoicing)',
+  'Directive 2014/55/EU (e-invoicing in public procurement)',
+  'Council Directive (EU) 2017/2455 and Directive (EU) 2019/1995 (e-commerce package)',
+  'Council Implementing Regulation (EU) 2019/2026',
+  'Council Regulation (EU) 2017/2454',
+];
+
+const MS = [
+  { id: 'nl', code: 'NL', name: 'Netherlands', level: 'ms', lang: ['Dutch'], access: 'Free; Dutch only',
+    main: { title: 'Wet op de omzetbelasting 1968 (Value Added Tax Act 1968)', cite: 'BWBR0002629', url: 'https://wetten.overheid.nl/BWBR0002629/2026-01-01/0', type: O, checked: CHECKED },
+    rules: [{ title: 'Besluit administratieve verplichtingen omzetbelasting', cite: 'BWBR0051015', url: 'https://wetten.overheid.nl/BWBR0051015/2025-05-09/0', type: O, checked: CHECKED }],
+    lastAmendment: { text: 'Consolidated version of 1 January 2026', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 35a(1)', checked: CHECKED },
+      deadline: { art: 'art. 34g (the 15th day of the month after the supply)', checked: CHECKED },
+      simplified: { art: 'art. 35a(2)', checked: CHECKED },
+    } },
+  { id: 'de', code: 'DE', name: 'Germany', level: 'ms', lang: ['German'], access: 'Free; German only',
+    main: { title: 'Umsatzsteuergesetz (UStG, Value Added Tax Act)', cite: 'UStG', url: 'https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html', type: O, checked: CHECKED },
+    rules: [{ title: 'Umsatzsteuer-Durchführungsverordnung (UStDV)', cite: 'UStDV 1980', url: 'https://www.gesetze-im-internet.de/ustdv_1980/BJNR023590979.html', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      reverse: { art: 'section 13b UStG', checked: CHECKED },
+      smallbiz: { art: 'section 19 UStG (limits of EUR 25,000 in the prior year and EUR 100,000 in the current year); section 34a UStDV (invoices of small businesses)', checked: CHECKED },
+    } },
+  { id: 'es', code: 'ES', name: 'Spain', level: 'ms', lang: ['Spanish'], access: 'Free; Spanish only',
+    main: { title: 'Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido', cite: 'BOE-A-1992-28740', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740', type: O, checked: CHECKED },
+    rules: [{ title: 'Real Decreto 1624/1992 (VAT Regulation)', cite: 'BOE-A-1992-28925', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-1992-28925', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: { reverse: { art: 'art. 84, Uno.2 (operations by non-established persons)', checked: CHECKED } } },
+  { id: 'it', code: 'IT', name: 'Italy', level: 'ms', lang: ['Italian'], access: 'Free; Italian only',
+    main: { title: 'Decreto del Presidente della Repubblica 26 ottobre 1972, n. 633 (VAT decree)', cite: 'DPR 633/1972',
+      url: 'https://www.agenziaentrate.gov.it/portale/documents/180690/1186737/DPr+633_1972_DPr+633_1972.pdf/7b12ef83-1253-4a08-35b4-43fd1f55d339?t=1509972360812', type: O,
+      note: 'Revenue Agency PDF; an older consolidation of the text.', checked: CHECKED },
+    rules: [], lastAmendment: null,
+    topics: { reverse: { art: 'art. 17, sixth paragraph', checked: CHECKED } } },
+  { id: 'fr', code: 'FR', name: 'France', level: 'ms', lang: ['French'], access: 'Free; French only',
+    main: { title: 'Code général des impôts (VAT provisions)', cite: 'CGI', url: null, type: O, checked: null },
+    rules: [{ title: 'Décret 2024-1195 of 21 December 2024 (adds franchise businesses to the simplified invoice list in annexe II; in force 1 January 2025)', cite: 'Décret 2024-1195', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050806529', type: O, checked: CHECKED }],
+    lastAmendment: { text: 'Décret 2024-1195 of 21 December 2024 (invoice mentions for franchise businesses)', checked: CHECKED },
+    topics: {
+      content: { art: 'Annexe II, art. 242 nonies A', url: 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050811276', checked: CHECKED },
+      smallbiz: { art: 'arts. 293 B and 293 B ter', checked: CHECKED },
+    } },
+  { id: 'pl', code: 'PL', name: 'Poland', level: 'ms', lang: ['Polish'], access: 'Free; Polish only',
+    main: { title: 'Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (VAT Act)', cite: 'Dz.U. 2025 poz. 775 (consolidated text, since amended)',
+      url: 'https://eli.gov.pl/eli/DU/2004/535', type: O, note: 'A newer consolidation may exist.', checked: CHECKED },
+    rules: [], lastAmendment: null, topics: {} },
+  { id: 'be', code: 'BE', name: 'Belgium', level: 'ms', lang: ['Dutch', 'French'], access: 'Free; no official English text',
+    main: { title: 'BTW-Wetboek / Code de la taxe sur la valeur ajoutée (VAT Code)', cite: 'VAT Code', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null,
+    topics: { einvoice: { art: 'art. 53, §2bis (B2B e-invoicing via Peppol for invoices issued from 1 January 2026)', url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', checked: CHECKED } } },
+  { id: 'at', code: 'AT', name: 'Austria', level: 'ms', lang: ['German'], access: 'Free; German only',
+    main: { title: 'Umsatzsteuergesetz 1994 (UStG 1994)', cite: 'BGBl. 663/1994', url: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873', type: O, note: 'RIS consolidated version of 22 October 2026.', checked: CHECKED },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: '§ 11', checked: CHECKED },
+      simplified: { art: '§ 11(6) (invoices up to EUR 400)', checked: CHECKED },
+      reverse: { art: '§ 19 (partial text seen)', checked: CHECKED },
+    } },
+];
+
+// Further member states, verified by the Growth check.
+const MS2 = [
+  { id: 'bg', code: 'BG', name: 'Bulgaria', level: 'ms', lang: ['Bulgarian'], access: 'Free (Lex.bg partly paid); Bulgarian only',
+    main: { title: 'Закон за данъка върху добавената стойност (ЗДДС, Law on VAT)', cite: 'ЗДДС', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null,
+    topics: { content: { art: 'art. 114(1)', checked: CHECKED } } },
+  { id: 'hr', code: 'HR', name: 'Croatia', level: 'ms', lang: ['Croatian'], access: 'Free (Narodne novine); Croatian only',
+    main: { title: 'Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 115/2016, 39/2022, 113/2022, 114/2023, 151/2025)', cite: 'NN 73/2013', url: null, type: O, checked: null },
+    rules: [
+      { title: 'Pravilnik o porezu na dodanu vrijednost', cite: 'NN 79/2013', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2013_06_79_1633.html', type: O, checked: CHECKED },
+      { title: 'Zakon o fiskalizaciji', cite: 'NN 89/2025', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', type: O, checked: CHECKED },
+    ],
+    lastAmendment: { text: 'Zakon o fiskalizaciji, NN 89/2025 (13 June 2025)', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 79', checked: CHECKED },
+      einvoice: { art: 'Zakon o fiskalizaciji NN 89/2025: businesses outside the VAT system receive and fiscalise e-invoices from 1 January 2026 and issue them from 1 January 2027; recipients fiscalise within 5 working days', url: 'https://porezna-uprava.gov.hr/hr/izdavanje-i-primanje-eracuna-i-fiskalizacija-eracuna/8047', checked: CHECKED },
+    } },
+  { id: 'cy', code: 'CY', name: 'Cyprus', level: 'ms', lang: ['Greek'], access: 'Free (cylaw.org); Greek only; the Tax Department publishes English guidance, not law',
+    main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null, topics: {} },
+  { id: 'cz', code: 'CZ', name: 'Czechia', level: 'ms', lang: ['Czech'], access: 'Free; Czech only',
+    main: { title: 'Zákon č. 235/2004 Sb., o dani z přidané hodnoty', cite: '235/2004 Sb.', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: '§ 29', checked: CHECKED },
+      deadline: { art: '§ 28', checked: CHECKED },
+      simplified: { art: '§ 30a (content of a simplified tax document)', checked: CHECKED },
+    } },
+  { id: 'dk', code: 'DK', name: 'Denmark', level: 'ms', lang: ['Danish'], access: 'Free (Retsinformation); Danish only; English guidance on skat.dk is not law',
+    main: { title: 'Bekendtgørelse af lov om merværdiafgift (momsloven)', cite: 'LBK nr. 209 af 27/02/2024', url: 'https://www.retsinformation.dk/api/pdf/241297', type: O, note: 'Shown as in force in a print of 1 October 2026; amended since (Lov 332/2024, Lov 1783 of 29/12/2025).', checked: CHECKED },
+    rules: [{ title: 'Momsbekendtgørelsen', cite: 'BEK nr. 1435 af 29/11/2023', url: 'https://www.retsinformation.dk/eli/lta/2023/1435', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      retention: { art: 'Bookkeeping Act (bogføringsloven): 5 years from the end of the financial year the material relates to (no section number cleared)', url: 'https://erhvervsstyrelsen.dk/vejledning-bogfoeringsloven', checked: CHECKED },
+      einvoice: { art: 'Bookkeeping Act: digital standard bookkeeping systems must support sending and receiving e-invoices; a PDF is not an e-invoice (OIOUBL or Peppol BIS)', url: 'https://erhvervsstyrelsen.dk/vejledning-bogfoeringsloven', checked: CHECKED },
+    } },
+  { id: 'ee', code: 'EE', name: 'Estonia', level: 'ms', lang: ['Estonian'], access: 'Free (Riigi Teataja); Estonian only',
+    main: { title: 'Käibemaksuseadus (KMS, VAT Act)', cite: 'KMS', url: 'https://www.riigiteataja.ee/akt/130122025021', type: O, note: 'One consolidated version; the address changes with every version and a later version applies from 1 January 2027.', checked: CHECKED },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: '§ 37', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
+      deadline: { art: '§ 37 (7 calendar days; EMTA guidance: intra-EU supplies by the 15th of the following month)', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
+      simplified: { art: 'EMTA handbook: simplified invoice up to EUR 160 excluding VAT (guidance, not law; check the current text)', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
+      retention: { art: 'EMTA guidance: copies of issued invoices kept 7 years', url: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/vat-accounting-and-invoices', checked: CHECKED },
+    } },
+  { id: 'fi', code: 'FI', name: 'Finland', level: 'ms', lang: ['Finnish', 'Swedish'], access: 'Free (Finlex); the English translation is outdated and unofficial',
+    main: { title: 'Arvonlisäverolaki (VAT Act)', cite: '1501/1993', url: 'https://www.finlex.fi/en/legislation/1993/1501', type: O, checked: CHECKED },
+    rules: [], lastAmendment: null,
+    topics: { content: { art: '§ 209 e (mandatory invoice markings; § 209 b is the duty to issue an invoice)', url: 'https://www.vero.fi/en/detailed-guidance/guidance/48090/vat-invoice-requirements/', checked: CHECKED } } },
+  { id: 'gr', code: 'GR', name: 'Greece', level: 'ms', lang: ['Greek'], access: 'Free (et.gr, aade.gr); Greek only',
+    main: { title: 'Κώδικας Φόρου Προστιθέμενης Αξίας (VAT Code)', cite: "ν. 5144/2024, ΦΕΚ Α' 162/11.10.2024", url: 'https://api.et.gr/apiFEK/1/2024/162/pdf', type: O, note: 'Gazette text of 2024; amended since (for example by ν. 5222/2025). AADE also posts a 2026 text: https://www.aade.gr/sites/default/files/2026-04/n.5144_2024.pdf', checked: CHECKED },
+    rules: [], lastAmendment: null, topics: {} },
+  { id: 'hu', code: 'HU', name: 'Hungary', level: 'ms', lang: ['Hungarian'], access: 'Free (njt.hu); Hungarian only',
+    main: { title: '2007. évi CXXVII. törvény az általános forgalmi adóról (Áfa tv.)', cite: '2007. évi CXXVII. törvény', url: 'https://njt.hu/jogszabaly/2007-127-00-00', type: O, checked: CHECKED },
+    rules: [{ title: '23/2014. (VI. 30.) NGM rendelet (invoicing and receipt rules; § 11/A: tax-inspection data export function of invoicing software; current status of § 11/A not checked)', cite: '23/2014. (VI. 30.) NGM', url: 'https://njt.hu/jogszabaly/2014-23-20-2X', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      content: { art: '§ 169', checked: CHECKED },
+      deadline: { art: '§ 163(1) (no later than the date of supply; other deadlines for listed cases)', checked: CHECKED },
+    } },
+  { id: 'ie', code: 'IE', name: 'Ireland', level: 'ms', lang: ['English'], access: 'Free (Irish Statute Book, Law Reform Commission)',
+    main: { title: 'Value-Added Tax Consolidation Act 2010 (No. 31 of 2010), revised text', cite: 'No. 31 of 2010', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html', type: O, checked: CHECKED },
+    rules: [{ title: 'Value-Added Tax Regulations 2010 (Reg. 20 was substituted from 1 January 2013; the made text is not current)', cite: 'S.I. No. 639/2010', url: 'https://www.irishstatutebook.ie/eli/2010/si/639/made/en/print', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      content: { art: 'Regulation 20 of S.I. 639/2010 (as substituted)', checked: CHECKED },
+      simplified: { art: 's. 66(1) (simplified invoice for supplies of EUR 100 or less)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', checked: CHECKED },
+      retention: { art: 's. 84(1) (6 years from the date of the latest transaction)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/84/revised/en/html', checked: CHECKED },
+      einvoice: { art: 's. 66(2A) (controls on authenticity of origin, integrity of content, audit trail)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', checked: CHECKED },
+    } },
+  { id: 'ro', code: 'RO', name: 'Romania', level: 'ms', lang: ['Romanian'], access: 'Free (legislatie.just.ro); Romanian only',
+    main: { title: 'Legea nr. 227/2015 privind Codul fiscal (Title VII, TVA)', cite: 'Legea 227/2015', url: null, type: O, checked: null },
+    rules: [
+      { title: 'Ordonanța de urgență nr. 120/2021 (RO e-Factura)', cite: 'OUG 120/2021', url: null, type: O, checked: null },
+      { title: 'Ordonanța de urgență nr. 89/2025 (amends OUG 120/2021), Monitorul Oficial 1203 of 24 December 2025', cite: 'OUG 89/2025', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', type: O, checked: CHECKED },
+    ],
+    lastAmendment: { text: 'OUG 89/2025 of 23 December 2025 (applies from 1 January 2026)', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 319(20) (seen in ANAF compilations of 2017 to 2019; current consolidation not opened)', checked: CHECKED },
+      deadline: { art: 'art. 319(16) (the 15th of the month after the taxable event; seen in ANAF compilations of 2017 to 2019)', checked: CHECKED },
+      einvoice: { art: 'OUG 120/2021 art. 10(7) as amended by OUG 89/2025: 5 working days from issue, but no later than 5 working days from the legal issue deadline', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_89_2025.pdf', checked: CHECKED },
+      reverse: { art: 'art. 331 (both supplier and customer VAT-registered); the invoice carries "taxare inversă" (art. 319(20)(m))', checked: CHECKED },
+    } },
+  { id: 'pt', code: 'PT', name: 'Portugal', level: 'ms', lang: ['Portuguese'], access: 'Free (DRE, Portal das Finanças); Portuguese only; AT has English pages (not law)',
+    main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: CHECKED },
+    rules: [{ title: 'Decreto-Lei n.º 28/2019, de 15 de fevereiro (invoicing software)', cite: 'DL 28/2019', url: 'https://files.dre.pt/1s/2019/02/03300/0124401256.pdf', type: O, checked: CHECKED }],
+    lastAmendment: { text: 'Decreto-Lei n.º 35/2025 of 24 March 2025 (art. 53); the Portal das Finanças consolidation is updated to Lei n.º 65/2026 (content not checked)', checked: CHECKED },
+    topics: {
+      deadline: { art: 'art. 36, n.º 1 (by the 5th working day after the tax becomes due)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: CHECKED },
+      simplified: { art: 'art. 40 (EUR 1,000 for retailers selling goods to non-taxable persons; EUR 100 for other supplies; excluding VAT)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', checked: CHECKED },
+      einvoice: { art: "art. 36, n.º 10 (an electronic invoice needs the recipient's acceptance; AT Ofício-Circulado 30211/2019)", checked: CHECKED },
+      smallbiz: { art: 'art. 53 (exemption up to EUR 15,000 turnover in the previous year; ends in-year if exceeded by more than 25%, that is EUR 18,750)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx', checked: CHECKED },
+    } },
+  { id: 'sk', code: 'SK', name: 'Slovakia', level: 'ms', lang: ['Slovak'], access: 'Free (Slov-Lex); Slovak only',
+    main: { title: 'Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty', cite: '222/2004 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/222/20260101', type: O, note: 'Version in force on 1 January 2026.', checked: CHECKED },
+    rules: [{ title: 'Zákon č. 385/2025 Z. z. (e-invoicing; amends 222/2004)', cite: '385/2025 Z. z.', url: null, type: O, checked: null }],
+    lastAmendment: { text: 'Act 385/2025 Z. z. (promulgated 19 December 2025; per the Financial Administration)', checked: CHECKED },
+    topics: {
+      content: { art: '§ 74(1)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: CHECKED },
+      deadline: { art: '§ 73 (15 days from the supply; summary invoice 15 days from the end of the month)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: CHECKED },
+      einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.07.06_faq_efaktura.pdf', checked: CHECKED },
+    } },
+  { id: 'si', code: 'SI', name: 'Slovenia', level: 'ms', lang: ['Slovenian'], access: 'Free (PISRS); Slovenian only',
+    main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: CHECKED },
+    rules: [
+      { title: 'Pravilnik o izvajanju Zakona o davku na dodano vrednost', cite: 'Pravilnik ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=PRAV7542', type: O, checked: CHECKED },
+      { title: 'Zakon o izmenjavi elektronskih računov in drugih elektronskih dokumentov (ZIERDED)', cite: 'Uradni list RS 85/2025', url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032', type: O, checked: CHECKED },
+    ],
+    lastAmendment: { text: 'ZIERDED, Uradni list RS 85/2025 (adopted 23 October 2025, published 6 November 2025, in force 6 December 2025); later ZDDV-1 amendments not checked', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 82', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: CHECKED },
+      simplified: { art: 'art. 83 (simplified invoice; limit not cleared)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: CHECKED },
+      reverse: { art: 'art. 76.a (invoice marking for reverse-charge supplies)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Mehanizem_obrnjene_davcne_obveznosti_v_dolocenih_sektorjih.doc', checked: CHECKED },
+      einvoice: { art: 'ZIERDED art. 28: applies from 1 January 2028, except chapter 4 from 1 April 2027', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', checked: CHECKED },
+    } },
+  { id: 'se', code: 'SE', name: 'Sweden', level: 'ms', lang: ['Swedish'], access: 'Free (riksdagen.se); Swedish only; no official English translation',
+    main: { title: 'Mervärdesskattelag (2023:200)', cite: 'SFS 2023:200', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', type: O, checked: CHECKED },
+    rules: [{ title: 'Bokföringslag (1999:1078)', cite: 'SFS 1999:1078', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      content: { art: '17 kap. 24 § (25 §: items 9 to 11 may be omitted where the buyer owes the VAT)', checked: CHECKED },
+      simplified: { art: '17 kap. 26 § (up to SEK 4,000 including VAT, or where trade practice makes full content difficult); minimum content 28 §', checked: CHECKED },
+      retention: { art: 'Bokföringslagen 7 kap. 2 § (to the end of the 7th year after the calendar year in which the financial year ended)', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', checked: CHECKED },
+      smallbiz: { art: '18 kap. (exemption for small businesses; threshold not cleared)', checked: CHECKED },
+    } },
+  { id: 'lv', code: 'LV', name: 'Latvia', level: 'ms', lang: ['Latvian'], access: 'Free (likumi.lv); Latvian only',
+    main: { title: 'Pievienotās vērtības nodokļa likums (VAT Act)', cite: 'PVN likums', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', type: O, checked: CHECKED },
+    rules: [{ title: 'Grāmatvedības likums (Accounting Law; structured e-invoices)', cite: 'Grāmatvedības likums', url: 'https://m.likumi.lv/ta/id/324249-gramatvedibas-likums', type: O, checked: CHECKED }],
+    lastAmendment: { text: 'Amendments to the Accounting Law on structured e-invoices (adopted 5 June 2025)', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 128 (the word "pašaprēķins" on invoices issued by the recipient under art. 130)', checked: CHECKED },
+      deadline: { art: 'art. 131 (invoice issue deadlines; art. 130 is recipient self-billing)', checked: CHECKED },
+      einvoice: { art: 'Accounting Law: structured e-invoices with budget institutions from 1 January 2026; between companies from 1 January 2028', url: 'https://likumi.lv/ta/id/356316-grozijumi-gramatvedibas-likuma', checked: CHECKED },
+      reporting: { art: 'Structured e-invoice data is sent to VID from 1 January 2026 by companies dealing with budget institutions (voluntary for others)', url: 'https://www.vid.gov.lv/lv/jaunums/mk-atbalsta-regulejumu-e-rekinu-noformesanai', checked: CHECKED },
+    } },
+  { id: 'lt', code: 'LT', name: 'Lithuania', level: 'ms', lang: ['Lithuanian'], access: 'Free (e-seimas.lrs.lt, vmi.lt); Lithuanian only',
+    main: { title: 'Pridėtinės vertės mokesčio įstatymas, 5 March 2002, No IX-751', cite: 'No IX-751', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: 'art. 80', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: CHECKED },
+      simplified: { art: 'art. 80(9) (shorter list of details); art. 79(14): cash-register receipts are not simplified invoices', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: CHECKED },
+    } },
+  { id: 'lu', code: 'LU', name: 'Luxembourg', level: 'ms', lang: ['French'], access: 'Free (pfi.public.lu); French only',
+    main: { title: 'Loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée', cite: 'Loi TVA 1979', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', type: O, note: 'Informational coordinated text of 1 January 2026; the administration says the only official coordinated text dates from 1979.', checked: CHECKED },
+    rules: [], lastAmendment: { text: 'Informational coordinated text of 1 January 2026', checked: CHECKED },
+    topics: { content: { art: 'art. 62 (definition of the invoice and its content, para. 3)', checked: CHECKED } } },
+  { id: 'mt', code: 'MT', name: 'Malta', level: 'ms', lang: ['English', 'Maltese'], access: 'Free (legislation.mt)',
+    main: { title: 'Value Added Tax Act, Chapter 406 of the Laws of Malta', cite: 'Cap. 406', url: 'https://legislation.mt/eli/cap/406/eng/pdf', type: O, checked: CHECKED },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: 'art. 50(5) and the Twelfth Schedule (Tax Invoice)', checked: CHECKED },
+      deadline: { art: 'art. 50(1) (time determined by the Twelfth Schedule; days not cleared)', checked: CHECKED },
+      reverse: { art: 'Twelfth Schedule: the invoice carries the words "Reverse Charge"', checked: CHECKED },
+    } }
+];
+
+const ORDER = ['eu-vat-dir', 'eu-vida-dir', 'eu-sme-dir', 'eu-vida-reg', 'eu-vida-impl', 'eu-customs-reg', 'eu-en16931'];
+const EU_SORTED = ORDER.map((id) => EU.find((e) => e.id === id));
+const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
+
+module.exports = { CHECKED, TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES };
+
+};
+window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
 })();
 // Shared by the server app and the static build.
 const $ = (id) => document.getElementById(id);
@@ -2344,19 +2995,47 @@ function initOss(opts) {
 
 
 // ---------- views, routing and navigation ----------
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy'];
-const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform' };
-const NAV_SECTION = { home: '', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform' };
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal' };
+const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal' };
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
+// The legal family (legal, legal-eu, legal-nl, legal-nl-deadline, and any other legal-...) is tested before the
+// scenario pattern, which also splits on hyphens, and always opens the legal view.
 function routeFromHash(hash) {
   try {
     if (typeof hash !== 'string' || hash.length > 64) return 'home';
     const h = hash.replace(/^#/, '').toLowerCase();
     if (ROUTES.includes(h)) return h;
+    if (h.startsWith('legal-')) return 'legal';
     if (/^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/.test(h)) return 'einvoicing';
   } catch (e) { /* fall through */ }
   return 'home';
+}
+
+// Pure: reads a legal library hash. Returns { id, topic } for a known entry (and optional topic row), or null.
+// ids: entry ids from the library data ('eu' always names the EU group). topics: topic keys, defaults to the library's own.
+// Never throws; anything unknown, hostile or over-long gives null.
+function legalTarget(hash, ids, topics) {
+  try {
+    if (typeof hash !== 'string' || hash.length > 80 || !Array.isArray(ids)) return null;
+    const m = /^#?legal-([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(hash.toLowerCase());
+    if (!m) return null;
+    const rest = m[1];
+    if (rest === 'eu') return { id: 'eu', topic: null };
+    let keys = topics;
+    if (!Array.isArray(keys)) {
+      if (typeof window !== 'undefined' && window.guide && window.guide.legal) keys = window.guide.legal.TOPICS;
+      else if (typeof require === 'function') keys = require('../src/legal').TOPICS;
+    }
+    keys = (Array.isArray(keys) ? keys : []).map((t) => (t && typeof t === 'object' ? t.key : t));
+    const known = ids.filter((x) => typeof x === 'string').sort((a, b) => b.length - a.length);
+    for (const id of known) {
+      if (rest === id) return { id, topic: null };
+      if (rest.startsWith(`${id}-`) && keys.includes(rest.slice(id.length + 1))) return { id, topic: rest.slice(id.length + 1) };
+    }
+  } catch (e) { /* fall through */ }
+  return null;
 }
 
 function renderRecent(list) {
@@ -2453,7 +3132,8 @@ function initNav(go) {
   });
 }
 
-// opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere }
+// opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
+//         legal(hash): scrolls the legal view to the card named by the hash }
 // Returns { go, show, start }. Call start() after the selects are filled (and again after each sign-in).
 function initRouter(opts) {
   const o = opts || {};
@@ -2467,15 +3147,19 @@ function initRouter(opts) {
     document.querySelectorAll('.navbtn').forEach((b) => {
       if (b.dataset.section === NAV_SECTION[route]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    if (!changed) return;
-    try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ }
-    if (viewHooks[route]) viewHooks[route]();
-    if (route === 'einvoicing' && o.run && !$('result').innerHTML.trim() && !(o.skipDefault && o.skipDefault())) o.run(true);
+    if (changed) {
+      try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ }
+      if (viewHooks[route]) viewHooks[route]();
+      if (route === 'einvoicing' && o.run && !$('result').innerHTML.trim() && !(o.skipDefault && o.skipDefault())) o.run(true);
+    }
+    // The legal view reads the full hash each time (legal-nl, legal-nl-deadline), so it runs even when the view did not change.
+    if (route === 'legal' && o.legal) o.legal(location.hash);
   };
   const go = (route, focusId) => {
-    if (!ROUTES.includes(route)) return;
+    const view = ROUTES.includes(route) ? route : (/^legal-[a-z0-9]+(-[a-z0-9]+)*$/.test(String(route)) ? 'legal' : null);
+    if (!view) return;
     try { if (location.hash !== `#${route}`) location.hash = route; } catch (e) { /* hash not settable here */ }
-    show(route);
+    show(view);
     const el = focusId && $(focusId);
     if (el) el.focus();
   };
@@ -2487,7 +3171,651 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash };
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget };
+
+// ViDA timeline: the landing page flow chart. Pure helpers (layout, today marker, edges, markup) come first,
+// then initTimeline() wires them to the page. Data comes from src/timeline.js and src/legal.js.
+const TL = (function () {
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const parseIso = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso == null ? '' : iso));
+    return m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 ? { y: +m[1], m: +m[2], d: +m[3] } : null;
+  };
+  const shortDate = (iso) => { const p = parseIso(iso); return p ? `${p.d} ${MON[p.m - 1]} ${p.y}` : ''; };
+  const longDate = (iso) => { const p = parseIso(iso); return p ? `${p.d} ${MONTH[p.m - 1]} ${p.y}` : ''; };
+  const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
+  const laneShort = (lane) => String((lane && lane.name) || '').split(':')[0];
+
+  const BADGE = { 'in-force': 'In force', upcoming: 'Upcoming', optional: 'Optional', proposed: 'Proposed', delayed: 'Delayed' };
+  const SRC_TYPE = { O: 'Official source', P: 'Professional firm' };
+  const TOOLS = { einvoicing: ['einvoicing', 'Open the country guide'], compare: ['compare', 'Compare countries'], oss: ['oss', 'OSS and IOSS guide'], 'platform-economy': ['platform-economy', 'Platform economy'] };
+
+  // Icons are drawn, not typed, so no status depends on colour or on a font.
+  const ICON_PATH = {
+    'in-force': '<path d="M3 8.5l3.2 3.2L13 4.5"/>',
+    upcoming: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.3l2.2 1.3"/>',
+    optional: '<path d="M2.5 8H7M7 8l5.5-4.5M7 8l5.5 4.5"/>',
+    proposed: '<circle cx="8" cy="8" r="5.5" stroke-dasharray="2.4 2"/>',
+    delayed: '<path d="M6 4v8M10 4v8"/>',
+  };
+  const icon = (status) => `<svg class="tl-ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATH[status] || ICON_PATH.upcoming}</svg>`;
+
+  // Box sizes (px) of the horizontal chart.
+  const W = 192, H = 124, GX = 16, GY = 12, HEAD = 56, LABEL = 28, EMPTY = 28, LANE_PAD = 10;
+
+  const laneOrder = (lanes) => Object.fromEntries(lanes.map((l, i) => [l.id, i]));
+  // Date order, then lane order, then id. Tab order and the phone list follow it.
+  function sortNodes(nodes, lanes) {
+    const li = laneOrder(lanes);
+    return nodes.filter((n) => n && n.checked && parseIso(n.date)).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (li[a.lane] - li[b.lane]) || (a.id < b.id ? -1 : 1)));
+  }
+
+  // Layout of the horizontal chart. The time axis is not linear: a year column is as wide as its number of steps asks
+  // (one column of node width for up to four steps, one more for each further four), and never narrower than one node.
+  // Steps that share a lane and year are split between the columns by date and stacked in rows, so boxes never overlap.
+  // vis: { lanes: Set of lane ids to show or null for all, ids: Set of node ids to show or null for all }.
+  function layoutTimeline(nodes, lanes, vis) {
+    const v = vis || {};
+    const all = sortNodes(nodes, lanes);
+    let y0 = 2025, y1 = 2035;
+    all.forEach((n) => { const y = parseIso(n.date).y; if (y < y0) y0 = y; if (y > y1) y1 = y; });
+    const count = {};
+    all.forEach((n) => { const y = parseIso(n.date).y; count[y] = (count[y] || 0) + 1; });
+    const years = [], yearAt = {};
+    let x = 0;
+    for (let y = y0; y <= y1; y++) {
+      const cols = Math.max(1, Math.ceil((count[y] || 0) / 4));
+      const box = { year: y, x, cols, w: cols * (W + GX), count: count[y] || 0 };
+      years.push(box); yearAt[y] = box; x += box.w;
+    }
+    const nodeShown = (n) => !v.ids || v.ids.has(n.id);
+    const pos = {}, laneBox = {}, shownLanes = [];
+    let top = HEAD;
+    lanes.forEach((l) => {
+      if (v.lanes && !v.lanes.has(l.id)) return;
+      const mine = all.filter((n) => n.lane === l.id && nodeShown(n));
+      const byYear = {};
+      mine.forEach((n) => { (byYear[parseIso(n.date).y] = byYear[parseIso(n.date).y] || []).push(n); });
+      let rows = 0;
+      Object.keys(byYear).forEach((yr) => {
+        const list = byYear[yr], Y = yearAt[yr], used = new Array(Y.cols).fill(0);
+        list.forEach((n, i) => {
+          const c = Math.floor((i * Y.cols) / list.length), r = used[c]++;
+          pos[n.id] = { id: n.id, lane: l.id, col: c, row: r, w: W, h: H, x: Y.x + c * (W + GX) + GX / 2, y: top + LABEL + r * (H + GY) };
+        });
+        rows = Math.max(rows, ...used);
+      });
+      const hgt = LABEL + (rows ? rows * (H + GY) - GY : EMPTY) + LANE_PAD;
+      laneBox[l.id] = { id: l.id, top, h: hgt, rows };
+      shownLanes.push(l.id);
+      top += hgt;
+    });
+    return { years, width: x, height: top, nodes: pos, lanes: laneBox, shownLanes };
+  }
+
+  // Today marker. today: a Date, or an ISO date string. The marker is drawn at the column gap nearest to the date,
+  // so it never cuts through a box. Before the first year it sits at the left edge, after the last year at the right edge.
+  function todayPosition(today, layout) {
+    let p = null;
+    if (today instanceof Date && !isNaN(today)) p = { y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate() };
+    else if (typeof today === 'string') p = parseIso(today);
+    if (!p || !layout || !layout.years.length) return null;
+    const label = `Today, ${p.d} ${MONTH[p.m - 1]} ${p.y}`;
+    const first = layout.years[0], last = layout.years[layout.years.length - 1];
+    if (p.y < first.year) return { x: 0, edge: 'before', label };
+    if (p.y > last.year) return { x: layout.width, edge: 'after', label };
+    const Y = layout.years[p.y - first.year];
+    const start = Date.UTC(p.y, 0, 1), end = Date.UTC(p.y + 1, 0, 1);
+    const frac = (Date.UTC(p.y, p.m - 1, p.d) - start) / (end - start);
+    return { x: Y.x + Math.round(frac * Y.cols) * (W + GX), edge: null, label };
+  }
+
+  // Edge geometry between two laid-out boxes. Returns an SVG path.
+  function edgePath(a, b, fromDiamond) {
+    const f = (n) => Math.round(n * 10) / 10;
+    if (b.x >= a.x + a.w + 4) {
+      const x1 = a.x + a.w + (fromDiamond ? 20 : 0), y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+      const dx = Math.max(10, Math.min((x2 - x1) / 2, 90));
+      return `M${f(x1)} ${f(y1)}C${f(x1 + dx)} ${f(y1)} ${f(x2 - dx)} ${f(y2)} ${f(x2)} ${f(y2)}`;
+    }
+    if (b.x + b.w > a.x - 4) { // same column: leave from the bottom or top edge
+      const down = b.y >= a.y;
+      const x1 = a.x + a.w / 2, y1 = down ? a.y + a.h : a.y, x2 = b.x + b.w / 2, y2 = down ? b.y : b.y + b.h;
+      const dy = Math.max(6, Math.abs(y2 - y1) / 2);
+      return `M${f(x1)} ${f(y1)}C${f(x1)} ${f(down ? y1 + dy : y1 - dy)} ${f(x2)} ${f(down ? y2 - dy : y2 + dy)} ${f(x2)} ${f(y2)}`;
+    }
+    const x1 = a.x, y1 = a.y + a.h / 2, x2 = b.x + b.w, y2 = b.y + b.h / 2;
+    const dx = Math.max(10, Math.min((x1 - x2) / 2, 90));
+    return `M${f(x1)} ${f(y1)}C${f(x1 - dx)} ${f(y1)} ${f(x2 + dx)} ${f(y2)} ${f(x2)} ${f(y2)}`;
+  }
+
+  // Edges to draw: [{ from, to, kind, d, diamond }]. A target of "lane:ms" leads to the first visible step of that lane.
+  // Steps of kind "option" are branch points and get a diamond.
+  function computeEdges(nodes, lanes, layout) {
+    const out = [];
+    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const sorted = sortNodes(nodes, lanes);
+    nodes.forEach((n) => {
+      (n.edges || []).forEach((e) => {
+        const a = layout.nodes[n.id];
+        let tid = e.to;
+        if (typeof tid === 'string' && tid.startsWith('lane:')) {
+          const lane = tid.slice(5);
+          const first = sorted.find((m) => m.lane === lane && layout.nodes[m.id]);
+          tid = first && first.id;
+        }
+        const b = tid && byId[tid] && layout.nodes[tid];
+        if (!a || !b) return;
+        const diamond = n.kind === 'option';
+        out.push({ from: n.id, to: tid, kind: e.kind === 'legal' ? 'legal' : 'chronological', d: edgePath(a, b, diamond), diamond });
+      });
+    });
+    return out;
+  }
+
+  const nodeLabel = (n, statuses, lane) => `${shortDate(n.date)}, ${n.title}, ${String(statuses[n.status] || n.status).toLowerCase()}, ${laneShort(lane)}`;
+
+  function nodeHtml(n, statuses, lane) {
+    return `<button type="button" class="tl-node lane-${h(n.lane)} st-${h(n.status)}" data-id="${h(n.id)}" data-lane="${h(n.lane)}" aria-expanded="false" aria-controls="tl-panel" aria-label="${h(nodeLabel(n, statuses, lane))}">`
+      + `<span class="tl-ndate">${h(shortDate(n.date))}</span>`
+      + `<span class="tl-ntitle">${h(n.title)}</span>`
+      + `<span class="tl-nlane">${h(laneShort(lane))}</span>`
+      + `<span class="tl-badge st-${h(n.status)}">${icon(n.status)}<span>${h(BADGE[n.status] || n.status)}</span></span>`
+      + '</button>';
+  }
+
+  // Details panel. ctx: { statuses, lanes, libIds (array of legal entry ids), countries: { code: name }, byId }
+  function panelHtml(n, ctx) {
+    const c = ctx || {};
+    const statuses = c.statuses || {};
+    const lane = (c.lanes || []).find((l) => l.id === n.lane);
+    const libIds = new Set(c.libIds || []);
+    const legal = (n.legal || []).map((l) => `<li><span class="tl-sel">${h(l.cite)}</span>${l.lib && libIds.has(l.lib) ? ` <a class="tl-liblink" href="#legal-${h(l.lib)}" data-go="legal-${h(l.lib)}">Legal library</a>` : ''}</li>`).join('');
+    const who = (n.who || []).map((w) => `<li>${h(w)}</li>`).join('');
+    const actions = (n.actions || []).map((a) => `<li>${h(a)}</li>`).join('');
+    const leads = (n.edges || []).map((e) => {
+      const t = String(e.to).startsWith('lane:') ? ((c.lanes || []).find((l) => l.id === String(e.to).slice(5)) || {}).name : (c.byId && c.byId[e.to] || {}).title;
+      return t ? `<li>${h(t)} (${e.kind === 'legal' ? 'legal link' : 'next in time'})</li>` : '';
+    }).join('');
+    const s = n.source;
+    const url = s && safeUrl(s.url);
+    const source = s
+      ? `<p class="tl-source">Source: ${url ? `<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(s.label || url)}</a>` : h(s.label || 'Not recorded')}. ${h(SRC_TYPE[s.type] || 'Source type not recorded')}, confidence ${h(s.conf || 'not recorded')}. Last checked ${h(shortDate(n.checked))}.</p>`
+      : `<p class="tl-source">Source: not yet recorded for this step. Last checked ${h(shortDate(n.checked))}.</p>`;
+    const name = n.code && c.countries && c.countries[n.code];
+    const tools = (n.tools || []).filter((t) => TOOLS[t]).map((t) => {
+      const label = t === 'einvoicing' && n.code && name ? `Open ${name} in the country guide` : TOOLS[t][1];
+      return `<button type="button" class="secondary tl-tool" data-tool="${h(t)}"${t === 'einvoicing' && n.code ? ` data-code="${h(n.code)}"` : ''}>${h(label)}</button>`;
+    }).join('');
+    return `<div class="tl-phead"><p class="tl-pdate">${h(longDate(n.date))}</p><button type="button" class="tl-close secondary" id="tl-close">Close</button></div>`
+      + `<h3 id="tl-ptitle" tabindex="-1">${h(n.title)}</h3>`
+      + `<p class="tl-pmeta"><span class="tl-badge st-${h(n.status)}">${icon(n.status)}<span>${h(statuses[n.status] || n.status)}</span></span> <span class="tl-pillar">${h(lane ? lane.name : '')}</span></p>`
+      + `<p>${h(n.text)}</p>`
+      + (who ? `<h4>Who is affected</h4><ul>${who}</ul>` : '')
+      + `<h4>Status</h4><p>${h(statuses[n.status] || n.status)}</p>`
+      + `<h4>Legal basis</h4>${legal ? `<ul class="tl-legal">${legal}</ul>` : '<p>None listed.</p>'}`
+      + (actions ? `<h4>What to do</h4><ul>${actions}</ul>` : '')
+      + (leads ? `<h4 class="sr">Leads to</h4><ul class="sr">${leads}</ul>` : '')
+      + source
+      + (tools ? `<div class="tl-tools">${tools}</div>` : '');
+  }
+
+  const statusKeys = (statuses) => Object.keys(statuses);
+  function controlsHtml(lanes, statuses) {
+    const chips = [{ id: '', label: 'All lanes', title: 'Show every lane' }].concat(lanes.map((l) => ({ id: l.id, label: laneShort(l), title: l.name })))
+      .map((c, i) => `<button type="button" class="tl-chip" data-lane="${h(c.id)}" aria-pressed="${i === 0 ? 'true' : 'false'}" title="${h(c.title)}">${h(c.label)}</button>`).join('');
+    const boxes = statusKeys(statuses).map((k) => `<label class="tl-check st-${h(k)}"><input type="checkbox" data-status="${h(k)}" checked>${icon(k)}<span>${h(statuses[k])}</span></label>`).join('');
+    return { chips, boxes };
+  }
+
+  // The whole chart as markup: svg layer, lane bands, year heads, today row and steps, in date order (the phone list order).
+  function chartHtml(nodes, lanes, statuses, today) {
+    const sorted = sortNodes(nodes, lanes);
+    const laneBy = Object.fromEntries(lanes.map((l) => [l.id, l]));
+    const t = parseIso(typeof today === 'string' ? today : today instanceof Date ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}` : '');
+    const tIso = t ? `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}` : null;
+    const tLabel = t ? `Today, ${t.d} ${MONTH[t.m - 1]} ${t.y}` : '';
+    const todayRow = tIso ? `<div class="tl-todayrow" data-today-row><span>${h(tLabel)}</span></div>` : '';
+    const parts = [];
+    let placed = !tIso, lastYear = null;
+    sorted.forEach((n) => {
+      const y = parseIso(n.date).y;
+      const newYear = y !== lastYear;
+      if (!placed && n.date > tIso) {
+        if (newYear && t.y < y) { parts.push(todayRow); placed = true; } else if (!newYear) { parts.push(todayRow); placed = true; }
+      }
+      if (newYear) { parts.push(`<h3 class="tl-yearhead" data-year="${y}">${y}</h3>`); lastYear = y; }
+      if (!placed && n.date > tIso) { parts.push(todayRow); placed = true; }
+      parts.push(nodeHtml(n, statuses, laneBy[n.lane]));
+    });
+    if (!placed) parts.push(todayRow);
+    const bands = lanes.map((l) => `<div class="tl-band lane-${h(l.id)}" data-lane="${h(l.id)}"><span class="tl-bandlabel">${h(l.name)}</span><span class="tl-bandempty" hidden>No steps match the filters.</span></div>`).join('');
+    return `<svg class="tl-svg" aria-hidden="true" focusable="false"><defs>`
+      + `<marker id="tl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" class="tl-arrowhead"/></marker></defs><g class="tl-stripes"></g><line class="tl-todayline" y1="0" y2="0" hidden/><g class="tl-edges"></g></svg>`
+      + `<div class="tl-bands">${bands}</div><div class="tl-today" hidden>${h(tLabel)}</div>${parts.join('')}`;
+  }
+
+  return { h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
+})();
+
+// opts: { data: { LANES, STATUSES, NODES } or null, libIds: [legal entry ids], countries: [{code, name}],
+//         openCountry(code), go(route), today (Date, optional) }
+function initTimeline(opts) {
+  const o = opts || {};
+  const $$ = (id) => document.getElementById(id);
+  const region = $$('tl-region');
+  if (!region) return {};
+  const d = o.data;
+  if (!d || !Array.isArray(d.NODES)) {
+    $$('tl-canvas').innerHTML = '<p class="err">The timeline could not be loaded.</p>';
+    return {};
+  }
+  const lanes = d.LANES, statuses = d.STATUSES;
+  const nodes = d.NODES.filter((n) => n && n.checked);
+  const today = o.today || new Date();
+  const countries = Object.fromEntries((o.countries || []).map((c) => [c.code, c.name]));
+  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const ctx = { statuses, lanes, libIds: o.libIds || [], countries, byId };
+  const canvas = $$('tl-canvas'), panel = $$('tl-panel'), count = $$('tl-count');
+  const mq = window.matchMedia ? window.matchMedia('(min-width: 720px)') : { matches: true };
+  const state = { lane: '', statuses: new Set(Object.keys(statuses)), open: null };
+  let scrolled = false, layout = null;
+
+  const ctl = TL.controlsHtml(lanes, statuses);
+  $$('tl-lanes').innerHTML = ctl.chips;
+  $$('tl-statuses').insertAdjacentHTML('beforeend', ctl.boxes);
+  canvas.innerHTML = TL.chartHtml(nodes, lanes, statuses, today);
+  const btn = {};
+  canvas.querySelectorAll('.tl-node').forEach((b) => { btn[b.dataset.id] = b; });
+
+  const visibleIds = () => new Set(nodes.filter((n) => state.statuses.has(n.status) && (!state.lane || n.lane === state.lane)).map((n) => n.id));
+  const px = (el, props) => { Object.keys(props).forEach((k) => { el.style[k] = props[k] === '' ? '' : `${props[k]}px`; }); };
+  const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); return e; };
+
+  function relayout() {
+    const ids = visibleIds();
+    const desk = mq.matches;
+    nodes.forEach((n) => { btn[n.id].hidden = !ids.has(n.id); });
+    count.textContent = ids.size === 0 ? 'No steps match these filters.' : `Showing ${ids.size} of ${nodes.length} steps.`;
+    canvas.querySelectorAll('.tl-band').forEach((b) => { b.hidden = !!state.lane && b.dataset.lane !== state.lane; });
+    canvas.querySelectorAll('.tl-yearhead').forEach((y) => { y.hidden = !nodes.some((n) => ids.has(n.id) && n.date.slice(0, 4) === y.dataset.year); });
+    const tr = canvas.querySelector('[data-today-row]');
+    if (!desk) {
+      canvas.classList.remove('tl-desk');
+      px(canvas, { width: '', height: '' });
+      nodes.forEach((n) => px(btn[n.id], { left: '', top: '', width: '', height: '' }));
+      canvas.querySelectorAll('.tl-band').forEach((b) => px(b, { top: '', height: '' }));
+      canvas.querySelectorAll('.tl-yearhead').forEach((y) => px(y, { left: '', width: '', top: '' }));
+      const lab0 = canvas.querySelector('.tl-today'); if (lab0) lab0.hidden = true;
+      if (tr) tr.hidden = false;
+      layout = null;
+      return;
+    }
+    if (tr) tr.hidden = true;
+    canvas.classList.add('tl-desk');
+    layout = TL.layoutTimeline(nodes, lanes, { lanes: state.lane ? new Set([state.lane]) : null, ids });
+    px(canvas, { width: layout.width, height: layout.height });
+    nodes.forEach((n) => { const p = layout.nodes[n.id]; if (p) px(btn[n.id], { left: p.x, top: p.y, width: p.w, height: p.h }); });
+    canvas.querySelectorAll('.tl-band').forEach((b) => { const l = layout.lanes[b.dataset.lane]; if (l) px(b, { top: l.top, height: l.h }); });
+    canvas.querySelectorAll('.tl-band').forEach((b) => { const l = layout.lanes[b.dataset.lane]; b.querySelector('.tl-bandempty').hidden = !(l && l.rows === 0); });
+    // years
+    canvas.querySelectorAll('.tl-yearhead').forEach((y) => {
+      const Y = layout.years.find((q) => String(q.year) === y.dataset.year);
+      if (Y) { px(y, { left: Y.x, width: Y.w, top: 28 }); }
+    });
+    const svg = canvas.querySelector('.tl-svg');
+    svg.setAttribute('width', layout.width); svg.setAttribute('height', layout.height);
+    const stripes = svg.querySelector('.tl-stripes');
+    stripes.textContent = '';
+    layout.years.forEach((Y, i) => { if (i % 2 === 0) stripes.appendChild(svgEl('rect', { x: Y.x, y: 0, width: Y.w, height: layout.height, class: 'tl-stripe' })); });
+    const edges = svg.querySelector('.tl-edges');
+    edges.textContent = '';
+    const far = (e) => { const a = layout.nodes[e.from], b = layout.nodes[e.to]; return a && b && Math.abs(b.x - a.x) > 3 * (TL.W + TL.GX); };
+    TL.computeEdges(nodes.filter((n) => ids.has(n.id)), lanes, layout).forEach((e) => {
+      const g = svgEl('path', { d: e.d, class: `tl-edge ${e.kind}${far(e) ? ' far' : ''}${state.open && (e.from === state.open || e.to === state.open) ? ' on' : ''}`, 'marker-end': 'url(#tl-arrow)' });
+      g.dataset.from = e.from; g.dataset.to = e.to;
+      edges.appendChild(g);
+      if (e.diamond) {
+        const a = layout.nodes[e.from], cx = a.x + a.w + 10, cy = a.y + a.h / 2;
+        if (!edges.querySelector(`[data-dia="${e.from}"]`)) {
+          const dia = svgEl('path', { d: `M${a.x + a.w} ${cy}H${cx - 8}M${cx - 8} ${cy}L${cx} ${cy - 8}L${cx + 8} ${cy}L${cx} ${cy + 8}Z`, class: 'tl-diamond' });
+          dia.dataset.dia = e.from; edges.appendChild(dia);
+        }
+      }
+    });
+    const pos = TL.todayPosition(today, layout);
+    const line = svg.querySelector('.tl-todayline'), lab = canvas.querySelector('.tl-today');
+    if (pos) {
+      line.removeAttribute('hidden'); line.setAttribute('x1', pos.x); line.setAttribute('x2', pos.x); line.setAttribute('y2', layout.height);
+      lab.hidden = false; lab.textContent = pos.label; lab.classList.toggle('flip', pos.x > layout.width - 200);
+      px(lab, { left: pos.x, top: 2 });
+      lab.dataset.x = pos.x;
+    }
+  }
+
+  function scrollToToday() {
+    if (scrolled || !mq.matches || !layout || !region.clientWidth) return;
+    const pos = TL.todayPosition(today, layout);
+    if (!pos) return;
+    scrolled = true;
+    region.scrollLeft = pos.x > region.clientWidth * 0.8 ? Math.max(0, pos.x - region.clientWidth * 0.8) : 0; // start at the beginning unless today is off screen; instant, never animated
+  }
+
+  function close(focusNode) {
+    const id = state.open;
+    if (!id) return;
+    state.open = null;
+    panel.hidden = true; panel.innerHTML = '';
+    $$('tl-wrap').classList.remove('open');
+    if (btn[id]) { btn[id].setAttribute('aria-expanded', 'false'); if (focusNode) btn[id].focus(); }
+    if (mq.matches) relayout();
+  }
+  function open(id) {
+    const n = byId[id];
+    if (!n || !btn[id]) return;
+    if (state.open && btn[state.open]) btn[state.open].setAttribute('aria-expanded', 'false');
+    state.open = id;
+    panel.innerHTML = TL.panelHtml(n, ctx);
+    panel.hidden = false;
+    $$('tl-wrap').classList.add('open');
+    btn[id].setAttribute('aria-expanded', 'true');
+    if (mq.matches) relayout();
+    const head = $$('tl-ptitle');
+    if (head) head.focus({ preventScroll: true });
+    try { panel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* no scrolling here */ }
+    $$('tl-close').onclick = () => close(true);
+    panel.querySelectorAll('[data-go]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); if (o.go) o.go(a.dataset.go); }; });
+    panel.querySelectorAll('.tl-tool').forEach((b) => {
+      b.onclick = () => {
+        if (b.dataset.code && o.openCountry) return o.openCountry(b.dataset.code);
+        if (o.go) o.go(b.dataset.tool);
+      };
+    });
+  }
+
+  canvas.addEventListener('click', (e) => { const b = e.target.closest('.tl-node'); if (b) { if (state.open === b.dataset.id) close(true); else open(b.dataset.id); } });
+  // Arrow keys: left and right move along the lane by date, up and down move to the nearest step in the next lane.
+  canvas.addEventListener('keydown', (e) => {
+    const b = e.target.closest('.tl-node');
+    if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const ids = visibleIds();
+    const order = TL.sortNodes(nodes, lanes).filter((n) => ids.has(n.id));
+    const me = byId[b.dataset.id];
+    let to = null;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const inLane = order.filter((n) => n.lane === me.lane), i = inLane.indexOf(me);
+      to = inLane[i + (e.key === 'ArrowRight' ? 1 : -1)];
+    } else {
+      const laneIds = lanes.map((l) => l.id).filter((l) => order.some((n) => n.lane === l));
+      const li = laneIds.indexOf(me.lane) + (e.key === 'ArrowDown' ? 1 : -1);
+      const cand = order.filter((n) => n.lane === laneIds[li]);
+      to = cand.slice().sort((x, y) => Math.abs(Date.parse(x.date) - Date.parse(me.date)) - Math.abs(Date.parse(y.date) - Date.parse(me.date)))[0];
+    }
+    e.preventDefault();
+    if (to && btn[to.id]) btn[to.id].focus();
+  });
+  $$('tl-wrap').addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.open) { e.preventDefault(); close(true); } });
+
+  $$('tl-lanes').addEventListener('click', (e) => {
+    const c = e.target.closest('.tl-chip');
+    if (!c) return;
+    state.lane = c.dataset.lane;
+    $$('tl-lanes').querySelectorAll('.tl-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    if (state.open && !visibleIds().has(state.open)) close(false);
+    relayout();
+  });
+  $$('tl-statuses').addEventListener('change', (e) => {
+    const k = e.target.dataset && e.target.dataset.status;
+    if (!k) return;
+    if (e.target.checked) state.statuses.add(k); else state.statuses.delete(k);
+    if (state.open && !visibleIds().has(state.open)) close(false);
+    relayout();
+  });
+  if (mq.addEventListener) mq.addEventListener('change', relayout);
+
+  relayout();
+  const onShow = () => { relayout(); scrollToToday(); };
+  if (typeof viewHooks !== 'undefined') viewHooks.home = onShow;
+  return { onShow, relayout, open, close, state };
+}
+
+if (typeof module !== 'undefined') module.exports = TL;
+
+// Legal library: pure rendering and filtering helpers, then initLegal() wires them to the page.
+// Data comes from src/legal.js. A topic row without `checked` never shows its article text, not even in a tooltip.
+const LG = (function () {
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const shortDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : ''; };
+  const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
+  const SRC = { O: 'Official source', P: 'Professional firm' };
+  const INVOICING = ['content', 'deadline', 'simplified', 'einvoice'];
+
+  const icon = (kind) => (kind === 'ok'
+    ? '<svg class="lg-ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>'
+    : '<svg class="lg-ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.5"/></svg>');
+
+  const topicLabel = (data, key) => ((data.TOPICS || []).find((t) => t.key === key) || {}).label || key;
+
+  // Rows of the article map, in display order. Member states always list the 11 MS_TOPICS; EU instruments list only
+  // the topics they have data for. A row is "checked" only when its data carries `checked`.
+  function rowList(entry, data) {
+    const topics = entry.topics || {};
+    const order = (data.TOPICS || []).map((t) => t.key);
+    const keys = entry.level === 'eu' ? order.filter((k) => Object.hasOwn(topics, k)) : (data.MS_TOPICS || []);
+    return keys.map((key) => {
+      const item = Object.hasOwn(topics, key) ? topics[key] : null;
+      const checked = !!(item && item.checked);
+      return { key, label: topicLabel(data, key), checked, art: checked ? String(item.art == null ? '' : item.art) : '', url: checked ? safeUrl(item.url) : null, date: checked ? item.checked : null };
+    });
+  }
+
+  const copyBtn = (text, what) => `<button type="button" class="secondary lg-copy" data-copy="${h(text)}" aria-label="Copy citation: ${h(text)}">${h(what || 'Copy citation')}</button>`;
+
+  // One citation block: title, selectable citation, copy button, address.
+  function citeHtml(item, label) {
+    if (!item) return '';
+    const url = safeUrl(item.url);
+    const addr = url
+      ? `<p class="lg-addr">Official address: <a class="lg-sel lg-url" href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(url)}</a></p>`
+      : '<p class="lg-addr">Official address: not yet checked</p>';
+    return `<div class="lg-cite">`
+      + (label ? `<h5>${h(label)}</h5>` : '')
+      + `<p class="lg-title">${h(item.title)}</p>`
+      + `<p class="lg-citeline"><span class="lg-sel lg-citetext">${h(item.cite)}</span> ${copyBtn(item.cite)}${item.checked ? '' : ' <span class="lg-tag">Not yet checked</span>'}<span class="lg-copied" role="status" aria-live="polite"></span></p>`
+      + `<input class="lg-fallback" readonly hidden aria-label="Citation to copy" value="${h(item.cite)}">`
+      + addr
+      + (item.note ? `<p class="lg-note">${h(item.note)}</p>` : '')
+      + (item.type ? `<p class="lg-src">${h(SRC[item.type] || 'Source type not recorded')}</p>` : '')
+      + '</div>';
+  }
+
+  function rowHtml(entry, row) {
+    const guide = entry.level === 'ms' && INVOICING.includes(row.key)
+      ? `<button type="button" class="secondary lg-open" data-open="${h(entry.code)}">Open in the country guide</button>` : '';
+    const rid = `lg-${h(entry.id)}-${h(row.key)}`;
+    if (!row.checked) {
+      return `<tr id="${rid}" data-topic="${h(row.key)}" class="unchecked"><th scope="row">${h(row.label)}</th>`
+        + `<td class="lg-art muted">Not yet checked</td>`
+        + `<td><span class="lg-badge todo">${icon('todo')}<span>Not yet checked</span></span></td><td>${guide}</td></tr>`;
+    }
+    return `<tr id="${rid}" data-topic="${h(row.key)}"><th scope="row">${h(row.label)}</th>`
+      + `<td class="lg-art"><span class="lg-sel">${h(row.art)}</span>${row.url ? ` <a href="${h(row.url)}" target="_blank" rel="noopener noreferrer">Open the page</a>` : ''}</td>`
+      + `<td><span class="lg-badge ok">${icon('ok')}<span>Checked ${h(shortDate(row.date))}</span></span></td><td>${guide}</td></tr>`;
+  }
+
+  function cardHtml(entry, data) {
+    const code = h(entry.code);
+    if (entry.pending) {
+      return `<article class="lg-card pending" id="lg-${h(entry.id)}" data-id="${h(entry.id)}"><header class="lg-head"><h3 tabindex="-1">${h(entry.name)} <span class="lg-code">${code}</span></h3><span class="lg-chipstatus todo">${icon('todo')}<span>Not yet researched</span></span></header>`
+        + '<p class="lg-pending">Not yet researched</p></article>';
+    }
+    const rows = rowList(entry, data);
+    const done = rows.filter((r) => r.checked).length;
+    const summary = entry.level === 'ms' ? `${done} of ${rows.length} topics checked` : `${done} ${done === 1 ? 'topic' : 'topics'} checked`;
+    const rules = (entry.rules || []).map((r) => citeHtml(r)).join('');
+    const am = entry.level === 'ms'
+      ? `<div class="lg-block"><h4>Last confirmed amendment</h4><p>${entry.lastAmendment && entry.lastAmendment.checked ? h(entry.lastAmendment.text) : 'Not yet checked'}</p></div>` : '';
+    const table = rows.length
+      ? `<table class="lg-map"><caption class="sr">Article map by topic for ${h(entry.name)}</caption><thead><tr><th scope="col">Topic</th><th scope="col">Article</th><th scope="col">State</th><th scope="col"><span class="sr">Guide</span></th></tr></thead><tbody>${rows.map((r) => rowHtml(entry, r)).join('')}</tbody></table>`
+      : '<p class="lg-note">No topics listed.</p>';
+    return `<article class="lg-card" id="lg-${h(entry.id)}" data-id="${h(entry.id)}">`
+      + `<header class="lg-head"><h3 tabindex="-1">${h(entry.name)} <span class="lg-code">${code}</span></h3><span class="lg-chipstatus ok">${icon('ok')}<span>Researched</span></span><span class="lg-sum">${h(summary)}</span></header>`
+      + `<div class="lg-block"><h4>Main VAT act</h4>${citeHtml(entry.main)}</div>`
+      + (rules ? `<div class="lg-block"><h4>Implementing rules</h4>${rules}</div>` : '')
+      + `<div class="lg-block"><h4>Language and access</h4><p>${h((entry.lang || []).join(', ') || 'Not recorded')}. ${h(entry.access || '')}</p></div>`
+      + am
+      + `<div class="lg-block"><h4>Article map</h4>${table}</div>`
+      + '</article>';
+  }
+
+  // Order: EU entries as given, then member states A to Z by English name (researched and pending together).
+  function orderEntries(entries) {
+    const eu = entries.filter((e) => e.level === 'eu');
+    const ms = entries.filter((e) => e.level !== 'eu').slice().sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    return { eu, ms };
+  }
+
+  function jumpChipsHtml(entries) {
+    const { ms } = orderEntries(entries);
+    const chip = (href, id, label, name, pending) => `<a class="lg-chip${pending ? ' pending' : ''}" href="#${href}" data-go="${href}" data-legal="${h(id)}" title="${h(name)}${pending ? ', not yet researched' : ''}" aria-label="${h(name)}${pending ? ', not yet researched' : ''}">${pending ? icon('todo') : ''}<span>${h(label)}</span></a>`;
+    return chip('legal-eu', 'eu', 'EU', 'EU law', false) + ms.map((e) => chip(`legal-${e.id}`, e.id, e.code, e.name, !!e.pending)).join('');
+  }
+
+  // Filtering. Returns { cards: { id: { show, rows: { key: bool } } }, further: bool, shown, total }.
+  function filterLibrary(data, q, topic) {
+    const text = String(q || '').trim().toLowerCase();
+    const cards = {};
+    let shown = 0;
+    data.ENTRIES.forEach((e) => {
+      const rows = e.pending ? [] : rowList(e, data);
+      const base = [e.name, e.code, e.main && e.main.cite, e.main && e.main.title].concat((e.rules || []).map((r) => `${r.cite} ${r.title}`)).join(' ').toLowerCase();
+      const cardHit = !text || base.includes(text);
+      const vis = {};
+      let n = 0;
+      rows.forEach((r) => {
+        const rowText = `${r.label} ${r.art}`.toLowerCase();
+        vis[r.key] = (!topic || r.key === topic) && (cardHit || rowText.includes(text));
+        if (vis[r.key]) n++;
+      });
+      const show = n > 0 || (rows.length === 0 && !topic && cardHit);
+      if (show) shown++;
+      cards[e.id] = { show, rows: vis };
+    });
+    const further = !topic && (data.EU_FURTHER || []).some((t) => !text || String(t).toLowerCase().includes(text));
+    return { cards, further, shown, total: data.ENTRIES.length };
+  }
+
+  function listHtml(data) {
+    const { eu, ms } = orderEntries(data.ENTRIES);
+    const further = (data.EU_FURTHER || []).length
+      ? `<details class="lg-further" id="lg-further"><summary>Further EU instruments (not yet checked)</summary><ul>${data.EU_FURTHER.map((t) => `<li>${h(t)}</li>`).join('')}</ul></details>` : '';
+    return `<section class="lg-group" id="lg-eu" aria-labelledby="lg-eu-h"><h2 id="lg-eu-h" tabindex="-1">EU law</h2>${eu.map((e) => cardHtml(e, data)).join('')}${further}</section>`
+      + `<section class="lg-group" id="lg-ms" aria-labelledby="lg-ms-h"><h2 id="lg-ms-h" tabindex="-1">Member states</h2>${ms.map((e) => cardHtml(e, data)).join('')}</section>`;
+  }
+
+  return { h, shortDate, safeUrl, rowList, citeHtml, rowHtml, cardHtml, orderEntries, jumpChipsHtml, filterLibrary, listHtml };
+})();
+
+// opts: { data: { TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES } or null, openCountry(code), go(route) }
+// Returns { goto(hash) }: scrolls to the card or row named by a legal hash, or to the top of the view.
+function initLegal(opts) {
+  const o = opts || {};
+  const $$ = (id) => document.getElementById(id);
+  const root = $$('lg-list');
+  if (!root) return { goto() {} };
+  const data = o.data;
+  if (!data || !Array.isArray(data.ENTRIES)) {
+    root.innerHTML = '<p class="err">The legal library could not be loaded.</p>';
+    return { goto() {} };
+  }
+  const topics = data.TOPICS || [];
+  const ids = data.ENTRIES.map((e) => e.id).concat(['eu']);
+  $$('lg-chips').innerHTML = LG.jumpChipsHtml(data.ENTRIES);
+  $$('lg-topic').innerHTML = `<option value="">All topics</option>${topics.map((t) => `<option value="${LG.h(t.key)}">${LG.h(t.label)}</option>`).join('')}`;
+  root.innerHTML = LG.listHtml(data);
+
+  const status = (el, t) => { const s = el.closest('.lg-citeline').querySelector('.lg-copied'); if (s) s.textContent = t; };
+  const copy = async (btn) => {
+    const text = btn.dataset.copy || '';
+    const box = btn.closest('.lg-cite').querySelector('.lg-fallback');
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+      await navigator.clipboard.writeText(text);
+      box.hidden = true;
+      status(btn, 'Copied');
+    } catch (e) {
+      // The clipboard is refused: show the text in a box and select it so Ctrl+C copies exactly the citation.
+      box.hidden = false; box.focus(); box.select();
+      status(btn, 'Press Ctrl+C to copy');
+    }
+  };
+  root.addEventListener('click', (e) => {
+    const c = e.target.closest('.lg-copy');
+    if (c) return copy(c);
+    const op = e.target.closest('.lg-open');
+    if (op && o.openCountry) o.openCountry(op.dataset.open);
+  });
+  $$('lg-chips').addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-go]');
+    if (a) { e.preventDefault(); if (o.go) o.go(a.dataset.go); }
+  });
+
+  function applyFilters() {
+    const q = $$('lg-q').value, topic = $$('lg-topic').value;
+    const f = LG.filterLibrary(data, q, topic);
+    data.ENTRIES.forEach((e) => {
+      const card = $$(`lg-${e.id}`), r = f.cards[e.id];
+      if (!card) return;
+      card.hidden = !r.show;
+      Object.keys(r.rows).forEach((k) => { const tr = $$(`lg-${e.id}-${k}`); if (tr) tr.hidden = !r.rows[k]; });
+    });
+    $$('lg-further').hidden = !f.further;
+    ['eu', 'ms'].forEach((g) => { const sec = $$(`lg-${g}`); sec.hidden = !sec.querySelector('.lg-card:not([hidden]), details:not([hidden])'); });
+    $$('lg-empty').hidden = f.shown > 0 || f.further;
+    $$('lg-count').textContent = f.shown > 0 ? `Showing ${f.shown} of ${f.total} jurisdictions.` : 'No jurisdiction matches.';
+    $$('lg-chips').querySelectorAll('a[data-legal]').forEach((a) => { const r = f.cards[a.dataset.legal]; a.classList.toggle('dim', !!r && !r.show); });
+  }
+  $$('lg-q').addEventListener('input', applyFilters);
+  $$('lg-topic').addEventListener('change', applyFilters);
+  $$('lg-clear').addEventListener('click', () => { $$('lg-q').value = ''; $$('lg-topic').value = ''; applyFilters(); $$('lg-q').focus(); });
+
+  const measure = () => {
+    const root = document.documentElement;
+    const top = document.querySelector('.top'), bar = $$('lg-chips');
+    try {
+      root.style.setProperty('--hdr-h', `${top ? top.offsetHeight : 49}px`);
+      root.style.setProperty('--bar-h', `${bar && bar.offsetHeight ? bar.offsetHeight : 48}px`);
+    } catch (e) { /* styles not settable here */ }
+  };
+  window.addEventListener('resize', measure);
+
+  let marked = null;
+  function goto(hash) {
+    measure();
+    if (marked) { marked.classList.remove('lg-hl'); marked = null; }
+    const t = legalTarget(hash, ids, topics.map((x) => x.key));
+    if (!t) { try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ } return; }
+    const card = t.id === 'eu' ? $$('lg-eu-h') : $$(`lg-${t.id}`);
+    if (!card) return;
+    if (card.closest('[hidden]') || card.hidden) { $$('lg-q').value = ''; $$('lg-topic').value = ''; applyFilters(); }
+    const row = t.topic ? $$(`lg-${t.id}-${t.topic}`) : null;
+    if (row && row.hidden) { $$('lg-q').value = ''; $$('lg-topic').value = ''; applyFilters(); }
+    const head = t.id === 'eu' ? card : card.querySelector('h3');
+    try { (t.id === 'eu' ? card : card).scrollIntoView({ block: 'start' }); } catch (e) { /* no scrolling here */ }
+    if (head) head.focus({ preventScroll: true });
+    if (row) {
+      row.classList.add('lg-hl'); marked = row;
+      try { row.scrollIntoView({ block: 'center' }); } catch (e) { /* no scrolling here */ }
+    }
+  }
+  applyFilters();
+  return { goto };
+}
+
+if (typeof module !== 'undefined') module.exports = Object.assign({}, LG, { legalTarget: (typeof legalTarget === 'function' ? legalTarget : require('./render.js').legalTarget) });
 
 (function () {
   var g = window.guide;
@@ -2521,7 +3849,10 @@ if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summ
     assess: function (sel) { return g.assessOss(sel); }
   });
   initHome({ recentChanges: g.recentChanges });
-  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); } });
+  var openCountry = function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); };
+  initTimeline({ data: g.timeline, libIds: g.legal.ENTRIES.map(function (e) { return e.id; }), countries: g.countries, openCountry: openCountry, go: function (r) { router.go(r); } });
+  var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: function (r) { router.go(r); } });
+  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto });
   // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
   // until the e-invoicing view opens.
   share.start();

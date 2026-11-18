@@ -38,7 +38,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;
 
-const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'checklists', 'engine', 'oss'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
+const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'checklists', 'engine', 'oss', 'timeline', 'legal'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
 // The published page's address, used by "Copy link". Override with PUBLIC_URL (an empty value disables it).
 const DEFAULT_PUBLIC_URL = 'https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy';
 const publicUrl = process.env.PUBLIC_URL !== undefined ? process.env.PUBLIC_URL : DEFAULT_PUBLIC_URL;
@@ -49,9 +49,11 @@ window.VIDA_BASE_URL = ${base};
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
 ${mods}
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss };
+window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
 })();
 ${read('public/render.js')}
+${read('public/timeline.js')}
+${read('public/legal.js')}
 (function () {
   var g = window.guide;
   var opts = function (list, label) { return list.map(function (o) { return '<option value="' + esc(o.code || o.id) + '">' + esc(label(o)) + '</option>'; }).join(''); };
@@ -84,7 +86,10 @@ ${read('public/render.js')}
     assess: function (sel) { return g.assessOss(sel); }
   });
   initHome({ recentChanges: g.recentChanges });
-  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); } });
+  var openCountry = function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); };
+  initTimeline({ data: g.timeline, libIds: g.legal.ENTRIES.map(function (e) { return e.id; }), countries: g.countries, openCountry: openCountry, go: function (r) { router.go(r); } });
+  var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: function (r) { router.go(r); } });
+  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto });
   // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
   // until the e-invoicing view opens.
   share.start();

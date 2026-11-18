@@ -134,13 +134,164 @@ const MS = [
     } },
 ];
 
-// Member states not yet researched or not yet verified. Cards show the name and "Not yet researched".
-const PENDING = [
-  ['BG', 'Bulgaria'], ['HR', 'Croatia'], ['CY', 'Cyprus'], ['CZ', 'Czechia'], ['DK', 'Denmark'], ['EE', 'Estonia'], ['FI', 'Finland'], ['GR', 'Greece'],
-  ['HU', 'Hungary'], ['IE', 'Ireland'], ['LV', 'Latvia'], ['LT', 'Lithuania'], ['LU', 'Luxembourg'], ['MT', 'Malta'], ['PT', 'Portugal'], ['RO', 'Romania'],
-  ['SK', 'Slovakia'], ['SI', 'Slovenia'], ['SE', 'Sweden'],
-].map(([code, name]) => ({ id: code.toLowerCase(), code, name, level: 'ms', pending: true }));
+// Further member states, verified by the Growth check.
+const MS2 = [
+  { id: 'bg', code: 'BG', name: 'Bulgaria', level: 'ms', lang: ['Bulgarian'], access: 'Free (Lex.bg partly paid); Bulgarian only',
+    main: { title: 'Закон за данъка върху добавената стойност (ЗДДС, Law on VAT)', cite: 'ЗДДС', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null,
+    topics: { content: { art: 'art. 114(1)', checked: CHECKED } } },
+  { id: 'hr', code: 'HR', name: 'Croatia', level: 'ms', lang: ['Croatian'], access: 'Free (Narodne novine); Croatian only',
+    main: { title: 'Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 115/2016, 39/2022, 113/2022, 114/2023, 151/2025)', cite: 'NN 73/2013', url: null, type: O, checked: null },
+    rules: [
+      { title: 'Pravilnik o porezu na dodanu vrijednost', cite: 'NN 79/2013', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2013_06_79_1633.html', type: O, checked: CHECKED },
+      { title: 'Zakon o fiskalizaciji', cite: 'NN 89/2025', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', type: O, checked: CHECKED },
+    ],
+    lastAmendment: { text: 'Zakon o fiskalizaciji, NN 89/2025 (13 June 2025)', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 79', checked: CHECKED },
+      einvoice: { art: 'Zakon o fiskalizaciji NN 89/2025: businesses outside the VAT system receive and fiscalise e-invoices from 1 January 2026 and issue them from 1 January 2027; recipients fiscalise within 5 working days', url: 'https://porezna-uprava.gov.hr/hr/izdavanje-i-primanje-eracuna-i-fiskalizacija-eracuna/8047', checked: CHECKED },
+    } },
+  { id: 'cy', code: 'CY', name: 'Cyprus', level: 'ms', lang: ['Greek'], access: 'Free (cylaw.org); Greek only; the Tax Department publishes English guidance, not law',
+    main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null, topics: {} },
+  { id: 'cz', code: 'CZ', name: 'Czechia', level: 'ms', lang: ['Czech'], access: 'Free; Czech only',
+    main: { title: 'Zákon č. 235/2004 Sb., o dani z přidané hodnoty', cite: '235/2004 Sb.', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: '§ 29', checked: CHECKED },
+      deadline: { art: '§ 28', checked: CHECKED },
+      simplified: { art: '§ 30a (content of a simplified tax document)', checked: CHECKED },
+    } },
+  { id: 'dk', code: 'DK', name: 'Denmark', level: 'ms', lang: ['Danish'], access: 'Free (Retsinformation); Danish only; English guidance on skat.dk is not law',
+    main: { title: 'Bekendtgørelse af lov om merværdiafgift (momsloven)', cite: 'LBK nr. 209 af 27/02/2024', url: 'https://www.retsinformation.dk/api/pdf/241297', type: O, note: 'Shown as in force in a print of 1 October 2026; amended since (Lov 332/2024, Lov 1783 of 29/12/2025).', checked: CHECKED },
+    rules: [{ title: 'Momsbekendtgørelsen', cite: 'BEK nr. 1435 af 29/11/2023', url: 'https://www.retsinformation.dk/eli/lta/2023/1435', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      retention: { art: 'Bookkeeping Act (bogføringsloven): 5 years from the end of the financial year the material relates to (no section number cleared)', url: 'https://erhvervsstyrelsen.dk/vejledning-bogfoeringsloven', checked: CHECKED },
+      einvoice: { art: 'Bookkeeping Act: digital standard bookkeeping systems must support sending and receiving e-invoices; a PDF is not an e-invoice (OIOUBL or Peppol BIS)', url: 'https://erhvervsstyrelsen.dk/vejledning-bogfoeringsloven', checked: CHECKED },
+    } },
+  { id: 'ee', code: 'EE', name: 'Estonia', level: 'ms', lang: ['Estonian'], access: 'Free (Riigi Teataja); Estonian only',
+    main: { title: 'Käibemaksuseadus (KMS, VAT Act)', cite: 'KMS', url: 'https://www.riigiteataja.ee/akt/130122025021', type: O, note: 'One consolidated version; the address changes with every version and a later version applies from 1 January 2027.', checked: CHECKED },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: '§ 37', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
+      deadline: { art: '§ 37 (7 calendar days; EMTA guidance: intra-EU supplies by the 15th of the following month)', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
+      simplified: { art: 'EMTA handbook: simplified invoice up to EUR 160 excluding VAT (guidance, not law; check the current text)', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
+      retention: { art: 'EMTA guidance: copies of issued invoices kept 7 years', url: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/vat-accounting-and-invoices', checked: CHECKED },
+    } },
+  { id: 'fi', code: 'FI', name: 'Finland', level: 'ms', lang: ['Finnish', 'Swedish'], access: 'Free (Finlex); the English translation is outdated and unofficial',
+    main: { title: 'Arvonlisäverolaki (VAT Act)', cite: '1501/1993', url: 'https://www.finlex.fi/en/legislation/1993/1501', type: O, checked: CHECKED },
+    rules: [], lastAmendment: null,
+    topics: { content: { art: '§ 209 e (mandatory invoice markings; § 209 b is the duty to issue an invoice)', url: 'https://www.vero.fi/en/detailed-guidance/guidance/48090/vat-invoice-requirements/', checked: CHECKED } } },
+  { id: 'gr', code: 'GR', name: 'Greece', level: 'ms', lang: ['Greek'], access: 'Free (et.gr, aade.gr); Greek only',
+    main: { title: 'Κώδικας Φόρου Προστιθέμενης Αξίας (VAT Code)', cite: "ν. 5144/2024, ΦΕΚ Α' 162/11.10.2024", url: 'https://api.et.gr/apiFEK/1/2024/162/pdf', type: O, note: 'Gazette text of 2024; amended since (for example by ν. 5222/2025). AADE also posts a 2026 text: https://www.aade.gr/sites/default/files/2026-04/n.5144_2024.pdf', checked: CHECKED },
+    rules: [], lastAmendment: null, topics: {} },
+  { id: 'hu', code: 'HU', name: 'Hungary', level: 'ms', lang: ['Hungarian'], access: 'Free (njt.hu); Hungarian only',
+    main: { title: '2007. évi CXXVII. törvény az általános forgalmi adóról (Áfa tv.)', cite: '2007. évi CXXVII. törvény', url: 'https://njt.hu/jogszabaly/2007-127-00-00', type: O, checked: CHECKED },
+    rules: [{ title: '23/2014. (VI. 30.) NGM rendelet (invoicing and receipt rules; § 11/A: tax-inspection data export function of invoicing software; current status of § 11/A not checked)', cite: '23/2014. (VI. 30.) NGM', url: 'https://njt.hu/jogszabaly/2014-23-20-2X', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      content: { art: '§ 169', checked: CHECKED },
+      deadline: { art: '§ 163(1) (no later than the date of supply; other deadlines for listed cases)', checked: CHECKED },
+    } },
+  { id: 'ie', code: 'IE', name: 'Ireland', level: 'ms', lang: ['English'], access: 'Free (Irish Statute Book, Law Reform Commission)',
+    main: { title: 'Value-Added Tax Consolidation Act 2010 (No. 31 of 2010), revised text', cite: 'No. 31 of 2010', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html', type: O, checked: CHECKED },
+    rules: [{ title: 'Value-Added Tax Regulations 2010 (Reg. 20 was substituted from 1 January 2013; the made text is not current)', cite: 'S.I. No. 639/2010', url: 'https://www.irishstatutebook.ie/eli/2010/si/639/made/en/print', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      content: { art: 'Regulation 20 of S.I. 639/2010 (as substituted)', checked: CHECKED },
+      simplified: { art: 's. 66(1) (simplified invoice for supplies of EUR 100 or less)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', checked: CHECKED },
+      retention: { art: 's. 84(1) (6 years from the date of the latest transaction)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/84/revised/en/html', checked: CHECKED },
+      einvoice: { art: 's. 66(2A) (controls on authenticity of origin, integrity of content, audit trail)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', checked: CHECKED },
+    } },
+  { id: 'ro', code: 'RO', name: 'Romania', level: 'ms', lang: ['Romanian'], access: 'Free (legislatie.just.ro); Romanian only',
+    main: { title: 'Legea nr. 227/2015 privind Codul fiscal (Title VII, TVA)', cite: 'Legea 227/2015', url: null, type: O, checked: null },
+    rules: [
+      { title: 'Ordonanța de urgență nr. 120/2021 (RO e-Factura)', cite: 'OUG 120/2021', url: null, type: O, checked: null },
+      { title: 'Ordonanța de urgență nr. 89/2025 (amends OUG 120/2021), Monitorul Oficial 1203 of 24 December 2025', cite: 'OUG 89/2025', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', type: O, checked: CHECKED },
+    ],
+    lastAmendment: { text: 'OUG 89/2025 of 23 December 2025 (applies from 1 January 2026)', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 319(20) (seen in ANAF compilations of 2017 to 2019; current consolidation not opened)', checked: CHECKED },
+      deadline: { art: 'art. 319(16) (the 15th of the month after the taxable event; seen in ANAF compilations of 2017 to 2019)', checked: CHECKED },
+      einvoice: { art: 'OUG 120/2021 art. 10(7) as amended by OUG 89/2025: 5 working days from issue, but no later than 5 working days from the legal issue deadline', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_89_2025.pdf', checked: CHECKED },
+      reverse: { art: 'art. 331 (both supplier and customer VAT-registered); the invoice carries "taxare inversă" (art. 319(20)(m))', checked: CHECKED },
+    } },
+  { id: 'pt', code: 'PT', name: 'Portugal', level: 'ms', lang: ['Portuguese'], access: 'Free (DRE, Portal das Finanças); Portuguese only; AT has English pages (not law)',
+    main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: CHECKED },
+    rules: [{ title: 'Decreto-Lei n.º 28/2019, de 15 de fevereiro (invoicing software)', cite: 'DL 28/2019', url: 'https://files.dre.pt/1s/2019/02/03300/0124401256.pdf', type: O, checked: CHECKED }],
+    lastAmendment: { text: 'Decreto-Lei n.º 35/2025 of 24 March 2025 (art. 53); the Portal das Finanças consolidation is updated to Lei n.º 65/2026 (content not checked)', checked: CHECKED },
+    topics: {
+      deadline: { art: 'art. 36, n.º 1 (by the 5th working day after the tax becomes due)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: CHECKED },
+      simplified: { art: 'art. 40 (EUR 1,000 for retailers selling goods to non-taxable persons; EUR 100 for other supplies; excluding VAT)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', checked: CHECKED },
+      einvoice: { art: "art. 36, n.º 10 (an electronic invoice needs the recipient's acceptance; AT Ofício-Circulado 30211/2019)", checked: CHECKED },
+      smallbiz: { art: 'art. 53 (exemption up to EUR 15,000 turnover in the previous year; ends in-year if exceeded by more than 25%, that is EUR 18,750)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx', checked: CHECKED },
+    } },
+  { id: 'sk', code: 'SK', name: 'Slovakia', level: 'ms', lang: ['Slovak'], access: 'Free (Slov-Lex); Slovak only',
+    main: { title: 'Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty', cite: '222/2004 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/222/20260101', type: O, note: 'Version in force on 1 January 2026.', checked: CHECKED },
+    rules: [{ title: 'Zákon č. 385/2025 Z. z. (e-invoicing; amends 222/2004)', cite: '385/2025 Z. z.', url: null, type: O, checked: null }],
+    lastAmendment: { text: 'Act 385/2025 Z. z. (promulgated 19 December 2025; per the Financial Administration)', checked: CHECKED },
+    topics: {
+      content: { art: '§ 74(1)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: CHECKED },
+      deadline: { art: '§ 73 (15 days from the supply; summary invoice 15 days from the end of the month)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: CHECKED },
+      einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.07.06_faq_efaktura.pdf', checked: CHECKED },
+    } },
+  { id: 'si', code: 'SI', name: 'Slovenia', level: 'ms', lang: ['Slovenian'], access: 'Free (PISRS); Slovenian only',
+    main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: CHECKED },
+    rules: [
+      { title: 'Pravilnik o izvajanju Zakona o davku na dodano vrednost', cite: 'Pravilnik ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=PRAV7542', type: O, checked: CHECKED },
+      { title: 'Zakon o izmenjavi elektronskih računov in drugih elektronskih dokumentov (ZIERDED)', cite: 'Uradni list RS 85/2025', url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032', type: O, checked: CHECKED },
+    ],
+    lastAmendment: { text: 'ZIERDED, Uradni list RS 85/2025 (adopted 23 October 2025, published 6 November 2025, in force 6 December 2025); later ZDDV-1 amendments not checked', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 82', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: CHECKED },
+      simplified: { art: 'art. 83 (simplified invoice; limit not cleared)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: CHECKED },
+      reverse: { art: 'art. 76.a (invoice marking for reverse-charge supplies)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Mehanizem_obrnjene_davcne_obveznosti_v_dolocenih_sektorjih.doc', checked: CHECKED },
+      einvoice: { art: 'ZIERDED art. 28: applies from 1 January 2028, except chapter 4 from 1 April 2027', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', checked: CHECKED },
+    } },
+  { id: 'se', code: 'SE', name: 'Sweden', level: 'ms', lang: ['Swedish'], access: 'Free (riksdagen.se); Swedish only; no official English translation',
+    main: { title: 'Mervärdesskattelag (2023:200)', cite: 'SFS 2023:200', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', type: O, checked: CHECKED },
+    rules: [{ title: 'Bokföringslag (1999:1078)', cite: 'SFS 1999:1078', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', type: O, checked: CHECKED }],
+    lastAmendment: null,
+    topics: {
+      content: { art: '17 kap. 24 § (25 §: items 9 to 11 may be omitted where the buyer owes the VAT)', checked: CHECKED },
+      simplified: { art: '17 kap. 26 § (up to SEK 4,000 including VAT, or where trade practice makes full content difficult); minimum content 28 §', checked: CHECKED },
+      retention: { art: 'Bokföringslagen 7 kap. 2 § (to the end of the 7th year after the calendar year in which the financial year ended)', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', checked: CHECKED },
+      smallbiz: { art: '18 kap. (exemption for small businesses; threshold not cleared)', checked: CHECKED },
+    } },
+  { id: 'lv', code: 'LV', name: 'Latvia', level: 'ms', lang: ['Latvian'], access: 'Free (likumi.lv); Latvian only',
+    main: { title: 'Pievienotās vērtības nodokļa likums (VAT Act)', cite: 'PVN likums', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', type: O, checked: CHECKED },
+    rules: [{ title: 'Grāmatvedības likums (Accounting Law; structured e-invoices)', cite: 'Grāmatvedības likums', url: 'https://m.likumi.lv/ta/id/324249-gramatvedibas-likums', type: O, checked: CHECKED }],
+    lastAmendment: { text: 'Amendments to the Accounting Law on structured e-invoices (adopted 5 June 2025)', checked: CHECKED },
+    topics: {
+      content: { art: 'art. 128 (the word "pašaprēķins" on invoices issued by the recipient under art. 130)', checked: CHECKED },
+      deadline: { art: 'art. 131 (invoice issue deadlines; art. 130 is recipient self-billing)', checked: CHECKED },
+      einvoice: { art: 'Accounting Law: structured e-invoices with budget institutions from 1 January 2026; between companies from 1 January 2028', url: 'https://likumi.lv/ta/id/356316-grozijumi-gramatvedibas-likuma', checked: CHECKED },
+      reporting: { art: 'Structured e-invoice data is sent to VID from 1 January 2026 by companies dealing with budget institutions (voluntary for others)', url: 'https://www.vid.gov.lv/lv/jaunums/mk-atbalsta-regulejumu-e-rekinu-noformesanai', checked: CHECKED },
+    } },
+  { id: 'lt', code: 'LT', name: 'Lithuania', level: 'ms', lang: ['Lithuanian'], access: 'Free (e-seimas.lrs.lt, vmi.lt); Lithuanian only',
+    main: { title: 'Pridėtinės vertės mokesčio įstatymas, 5 March 2002, No IX-751', cite: 'No IX-751', url: null, type: O, checked: null },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: 'art. 80', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: CHECKED },
+      simplified: { art: 'art. 80(9) (shorter list of details); art. 79(14): cash-register receipts are not simplified invoices', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: CHECKED },
+    } },
+  { id: 'lu', code: 'LU', name: 'Luxembourg', level: 'ms', lang: ['French'], access: 'Free (pfi.public.lu); French only',
+    main: { title: 'Loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée', cite: 'Loi TVA 1979', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', type: O, note: 'Informational coordinated text of 1 January 2026; the administration says the only official coordinated text dates from 1979.', checked: CHECKED },
+    rules: [], lastAmendment: { text: 'Informational coordinated text of 1 January 2026', checked: CHECKED },
+    topics: { content: { art: 'art. 62 (definition of the invoice and its content, para. 3)', checked: CHECKED } } },
+  { id: 'mt', code: 'MT', name: 'Malta', level: 'ms', lang: ['English', 'Maltese'], access: 'Free (legislation.mt)',
+    main: { title: 'Value Added Tax Act, Chapter 406 of the Laws of Malta', cite: 'Cap. 406', url: 'https://legislation.mt/eli/cap/406/eng/pdf', type: O, checked: CHECKED },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: 'art. 50(5) and the Twelfth Schedule (Tax Invoice)', checked: CHECKED },
+      deadline: { art: 'art. 50(1) (time determined by the Twelfth Schedule; days not cleared)', checked: CHECKED },
+      reverse: { art: 'Twelfth Schedule: the invoice carries the words "Reverse Charge"', checked: CHECKED },
+    } }
+];
 
-const ENTRIES = [...EU, ...MS, ...PENDING];
+const ORDER = ['eu-vat-dir', 'eu-vida-dir', 'eu-sme-dir', 'eu-vida-reg', 'eu-vida-impl', 'eu-customs-reg', 'eu-en16931'];
+const EU_SORTED = ORDER.map((id) => EU.find((e) => e.id === id));
+const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 
 module.exports = { CHECKED, TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES };

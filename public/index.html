@@ -14,6 +14,12 @@
       <button type="button" id="navtoggle" class="navtoggle" aria-expanded="false" aria-controls="navlist">Menu</button>
       <ul id="navlist" class="navlist">
         <li class="navitem">
+          <button type="button" class="navbtn" data-section="timeline" aria-haspopup="true" aria-expanded="false" aria-controls="menu-timeline">Timeline</button>
+          <div class="navmenu" id="menu-timeline">
+            <a class="menuitem" href="#home" data-route="home"><span class="mt">ViDA timeline</span><span class="md">All steps from 2025 to 2035</span></a>
+          </div>
+        </li>
+        <li class="navitem">
           <button type="button" class="navbtn" data-section="einvoicing" aria-haspopup="true" aria-expanded="false" aria-controls="menu-einvoicing">E-invoicing</button>
           <div class="navmenu" id="menu-einvoicing">
             <a class="menuitem" href="#einvoicing" data-route="einvoicing"><span class="mt">Country guide</span><span class="md">Requirements by member state, sector and customer</span></a>
@@ -31,6 +37,13 @@
           <button type="button" class="navbtn" data-section="platform" aria-haspopup="true" aria-expanded="false" aria-controls="menu-platform">Platform economy <span class="soonbadge">Soon</span></button>
           <div class="navmenu" id="menu-platform">
             <a class="menuitem" href="#platform-economy" data-route="platform-economy"><span class="mt">Overview</span><span class="md">Coming soon: platforms as deemed suppliers</span></a>
+          </div>
+        </li>
+        <li class="navitem">
+          <button type="button" class="navbtn" data-section="legal" aria-haspopup="true" aria-expanded="false" aria-controls="menu-legal">Legal library</button>
+          <div class="navmenu" id="menu-legal">
+            <a class="menuitem" href="#legal" data-route="legal"><span class="mt">All jurisdictions</span><span class="md">VAT law citations, official addresses and article maps</span></a>
+            <a class="menuitem" href="#legal-eu" data-route="legal-eu"><span class="mt">EU law</span><span class="md">The VAT Directive, the ViDA acts and related instruments</span></a>
           </div>
         </li>
       </ul>
@@ -76,6 +89,20 @@
     <div id="view-home" class="view" hidden>
       <h1 class="hometitle">VAT in the Digital Age guide for VAT professionals</h1>
       <p class="lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and more to come.</p>
+      <p class="tl-legend">How to read this: time runs left to right and is not to scale. Solid lines are legal links, dashed lines follow in time. Select a step for details.</p>
+      <section id="timeline" class="tl" aria-label="ViDA timeline">
+        <div class="tl-controls">
+          <div id="tl-lanes" class="tl-chips" role="group" aria-label="Show lane"></div>
+          <fieldset id="tl-statuses" class="tl-statuses"><legend>Status</legend></fieldset>
+          <p id="tl-count" class="tl-count" role="status" aria-live="polite"></p>
+        </div>
+        <div id="tl-wrap" class="tl-wrap">
+          <div id="tl-region" class="tl-region" role="region" tabindex="0" aria-label="ViDA timeline chart, scrolls sideways">
+            <div id="tl-canvas" class="tl-canvas"></div>
+          </div>
+          <aside id="tl-panel" class="tl-panel" aria-label="Step details" hidden></aside>
+        </div>
+      </section>
       <div class="homegrid">
         <button type="button" class="homecard" data-route="einvoicing"><span class="ct">E-invoicing</span><span class="cd">Requirements by member state, sector and customer, with a sample invoice and a readiness checklist.</span><span class="badge">27 member states</span></button>
         <button type="button" class="homecard" data-route="oss"><span class="ct">OSS / IOSS</span><span class="cd">Which VAT scheme applies to sales to consumers in other EU countries.</span><span class="badge">Guide</span></button>
@@ -85,6 +112,21 @@
         <h3>Recent changes</h3>
         <ul id="homelog" class="timeline"></ul>
       </section>
+      <p class="viewfoot"></p>
+    </div>
+    <div id="view-legal" class="view" hidden>
+      <h1 class="hometitle">Legal library</h1>
+      <p class="lead lg-intro">The library gives citations, article numbers and official addresses. It does not reproduce the legal texts. Open the official address for the exact wording.</p>
+      <nav id="lg-chips" class="lg-chips" aria-label="Jump to a jurisdiction"></nav>
+      <p class="lg-legend">Chips with a hollow mark are not yet researched.</p>
+      <div class="lg-filters">
+        <label>Search by name, code, citation or article <input type="search" id="lg-q" autocomplete="off" maxlength="80"></label>
+        <label>Topic <select id="lg-topic"></select></label>
+        <button type="button" id="lg-clear" class="secondary">Clear filters</button>
+        <p id="lg-count" class="lg-count" role="status" aria-live="polite"></p>
+      </div>
+      <div id="lg-list" class="lg-list"></div>
+      <p id="lg-empty" class="lg-empty" role="status" hidden>No jurisdiction matches these filters. Clear the filters to see all.</p>
       <p class="viewfoot"></p>
     </div>
     <div id="view-einvoicing" class="view" hidden>
@@ -170,6 +212,8 @@
   </main>
 
   <script src="render.js"></script>
+  <script src="timeline.js"></script>
+  <script src="legal.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

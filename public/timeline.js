@@ -1,0 +1,409 @@
+// ViDA timeline: the landing page flow chart. Pure helpers (layout, today marker, edges, markup) come first,
+// then initTimeline() wires them to the page. Data comes from src/timeline.js and src/legal.js.
+const TL = (function () {
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const parseIso = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso == null ? '' : iso));
+    return m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 ? { y: +m[1], m: +m[2], d: +m[3] } : null;
+  };
+  const shortDate = (iso) => { const p = parseIso(iso); return p ? `${p.d} ${MON[p.m - 1]} ${p.y}` : ''; };
+  const longDate = (iso) => { const p = parseIso(iso); return p ? `${p.d} ${MONTH[p.m - 1]} ${p.y}` : ''; };
+  const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
+  const laneShort = (lane) => String((lane && lane.name) || '').split(':')[0];
+
+  const BADGE = { 'in-force': 'In force', upcoming: 'Upcoming', optional: 'Optional', proposed: 'Proposed', delayed: 'Delayed' };
+  const SRC_TYPE = { O: 'Official source', P: 'Professional firm' };
+  const TOOLS = { einvoicing: ['einvoicing', 'Open the country guide'], compare: ['compare', 'Compare countries'], oss: ['oss', 'OSS and IOSS guide'], 'platform-economy': ['platform-economy', 'Platform economy'] };
+
+  // Icons are drawn, not typed, so no status depends on colour or on a font.
+  const ICON_PATH = {
+    'in-force': '<path d="M3 8.5l3.2 3.2L13 4.5"/>',
+    upcoming: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.3l2.2 1.3"/>',
+    optional: '<path d="M2.5 8H7M7 8l5.5-4.5M7 8l5.5 4.5"/>',
+    proposed: '<circle cx="8" cy="8" r="5.5" stroke-dasharray="2.4 2"/>',
+    delayed: '<path d="M6 4v8M10 4v8"/>',
+  };
+  const icon = (status) => `<svg class="tl-ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATH[status] || ICON_PATH.upcoming}</svg>`;
+
+  // Box sizes (px) of the horizontal chart.
+  const W = 192, H = 124, GX = 16, GY = 12, HEAD = 56, LABEL = 28, EMPTY = 28, LANE_PAD = 10;
+
+  const laneOrder = (lanes) => Object.fromEntries(lanes.map((l, i) => [l.id, i]));
+  // Date order, then lane order, then id. Tab order and the phone list follow it.
+  function sortNodes(nodes, lanes) {
+    const li = laneOrder(lanes);
+    return nodes.filter((n) => n && n.checked && parseIso(n.date)).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (li[a.lane] - li[b.lane]) || (a.id < b.id ? -1 : 1)));
+  }
+
+  // Layout of the horizontal chart. The time axis is not linear: a year column is as wide as its number of steps asks
+  // (one column of node width for up to four steps, one more for each further four), and never narrower than one node.
+  // Steps that share a lane and year are split between the columns by date and stacked in rows, so boxes never overlap.
+  // vis: { lanes: Set of lane ids to show or null for all, ids: Set of node ids to show or null for all }.
+  function layoutTimeline(nodes, lanes, vis) {
+    const v = vis || {};
+    const all = sortNodes(nodes, lanes);
+    let y0 = 2025, y1 = 2035;
+    all.forEach((n) => { const y = parseIso(n.date).y; if (y < y0) y0 = y; if (y > y1) y1 = y; });
+    const count = {};
+    all.forEach((n) => { const y = parseIso(n.date).y; count[y] = (count[y] || 0) + 1; });
+    const years = [], yearAt = {};
+    let x = 0;
+    for (let y = y0; y <= y1; y++) {
+      const cols = Math.max(1, Math.ceil((count[y] || 0) / 4));
+      const box = { year: y, x, cols, w: cols * (W + GX), count: count[y] || 0 };
+      years.push(box); yearAt[y] = box; x += box.w;
+    }
+    const nodeShown = (n) => !v.ids || v.ids.has(n.id);
+    const pos = {}, laneBox = {}, shownLanes = [];
+    let top = HEAD;
+    lanes.forEach((l) => {
+      if (v.lanes && !v.lanes.has(l.id)) return;
+      const mine = all.filter((n) => n.lane === l.id && nodeShown(n));
+      const byYear = {};
+      mine.forEach((n) => { (byYear[parseIso(n.date).y] = byYear[parseIso(n.date).y] || []).push(n); });
+      let rows = 0;
+      Object.keys(byYear).forEach((yr) => {
+        const list = byYear[yr], Y = yearAt[yr], used = new Array(Y.cols).fill(0);
+        list.forEach((n, i) => {
+          const c = Math.floor((i * Y.cols) / list.length), r = used[c]++;
+          pos[n.id] = { id: n.id, lane: l.id, col: c, row: r, w: W, h: H, x: Y.x + c * (W + GX) + GX / 2, y: top + LABEL + r * (H + GY) };
+        });
+        rows = Math.max(rows, ...used);
+      });
+      const hgt = LABEL + (rows ? rows * (H + GY) - GY : EMPTY) + LANE_PAD;
+      laneBox[l.id] = { id: l.id, top, h: hgt, rows };
+      shownLanes.push(l.id);
+      top += hgt;
+    });
+    return { years, width: x, height: top, nodes: pos, lanes: laneBox, shownLanes };
+  }
+
+  // Today marker. today: a Date, or an ISO date string. The marker is drawn at the column gap nearest to the date,
+  // so it never cuts through a box. Before the first year it sits at the left edge, after the last year at the right edge.
+  function todayPosition(today, layout) {
+    let p = null;
+    if (today instanceof Date && !isNaN(today)) p = { y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate() };
+    else if (typeof today === 'string') p = parseIso(today);
+    if (!p || !layout || !layout.years.length) return null;
+    const label = `Today, ${p.d} ${MONTH[p.m - 1]} ${p.y}`;
+    const first = layout.years[0], last = layout.years[layout.years.length - 1];
+    if (p.y < first.year) return { x: 0, edge: 'before', label };
+    if (p.y > last.year) return { x: layout.width, edge: 'after', label };
+    const Y = layout.years[p.y - first.year];
+    const start = Date.UTC(p.y, 0, 1), end = Date.UTC(p.y + 1, 0, 1);
+    const frac = (Date.UTC(p.y, p.m - 1, p.d) - start) / (end - start);
+    return { x: Y.x + Math.round(frac * Y.cols) * (W + GX), edge: null, label };
+  }
+
+  // Edge geometry between two laid-out boxes. Returns an SVG path.
+  function edgePath(a, b, fromDiamond) {
+    const f = (n) => Math.round(n * 10) / 10;
+    if (b.x >= a.x + a.w + 4) {
+      const x1 = a.x + a.w + (fromDiamond ? 20 : 0), y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+      const dx = Math.max(10, Math.min((x2 - x1) / 2, 90));
+      return `M${f(x1)} ${f(y1)}C${f(x1 + dx)} ${f(y1)} ${f(x2 - dx)} ${f(y2)} ${f(x2)} ${f(y2)}`;
+    }
+    if (b.x + b.w > a.x - 4) { // same column: leave from the bottom or top edge
+      const down = b.y >= a.y;
+      const x1 = a.x + a.w / 2, y1 = down ? a.y + a.h : a.y, x2 = b.x + b.w / 2, y2 = down ? b.y : b.y + b.h;
+      const dy = Math.max(6, Math.abs(y2 - y1) / 2);
+      return `M${f(x1)} ${f(y1)}C${f(x1)} ${f(down ? y1 + dy : y1 - dy)} ${f(x2)} ${f(down ? y2 - dy : y2 + dy)} ${f(x2)} ${f(y2)}`;
+    }
+    const x1 = a.x, y1 = a.y + a.h / 2, x2 = b.x + b.w, y2 = b.y + b.h / 2;
+    const dx = Math.max(10, Math.min((x1 - x2) / 2, 90));
+    return `M${f(x1)} ${f(y1)}C${f(x1 - dx)} ${f(y1)} ${f(x2 + dx)} ${f(y2)} ${f(x2)} ${f(y2)}`;
+  }
+
+  // Edges to draw: [{ from, to, kind, d, diamond }]. A target of "lane:ms" leads to the first visible step of that lane.
+  // Steps of kind "option" are branch points and get a diamond.
+  function computeEdges(nodes, lanes, layout) {
+    const out = [];
+    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const sorted = sortNodes(nodes, lanes);
+    nodes.forEach((n) => {
+      (n.edges || []).forEach((e) => {
+        const a = layout.nodes[n.id];
+        let tid = e.to;
+        if (typeof tid === 'string' && tid.startsWith('lane:')) {
+          const lane = tid.slice(5);
+          const first = sorted.find((m) => m.lane === lane && layout.nodes[m.id]);
+          tid = first && first.id;
+        }
+        const b = tid && byId[tid] && layout.nodes[tid];
+        if (!a || !b) return;
+        const diamond = n.kind === 'option';
+        out.push({ from: n.id, to: tid, kind: e.kind === 'legal' ? 'legal' : 'chronological', d: edgePath(a, b, diamond), diamond });
+      });
+    });
+    return out;
+  }
+
+  const nodeLabel = (n, statuses, lane) => `${shortDate(n.date)}, ${n.title}, ${String(statuses[n.status] || n.status).toLowerCase()}, ${laneShort(lane)}`;
+
+  function nodeHtml(n, statuses, lane) {
+    return `<button type="button" class="tl-node lane-${h(n.lane)} st-${h(n.status)}" data-id="${h(n.id)}" data-lane="${h(n.lane)}" aria-expanded="false" aria-controls="tl-panel" aria-label="${h(nodeLabel(n, statuses, lane))}">`
+      + `<span class="tl-ndate">${h(shortDate(n.date))}</span>`
+      + `<span class="tl-ntitle">${h(n.title)}</span>`
+      + `<span class="tl-nlane">${h(laneShort(lane))}</span>`
+      + `<span class="tl-badge st-${h(n.status)}">${icon(n.status)}<span>${h(BADGE[n.status] || n.status)}</span></span>`
+      + '</button>';
+  }
+
+  // Details panel. ctx: { statuses, lanes, libIds (array of legal entry ids), countries: { code: name }, byId }
+  function panelHtml(n, ctx) {
+    const c = ctx || {};
+    const statuses = c.statuses || {};
+    const lane = (c.lanes || []).find((l) => l.id === n.lane);
+    const libIds = new Set(c.libIds || []);
+    const legal = (n.legal || []).map((l) => `<li><span class="tl-sel">${h(l.cite)}</span>${l.lib && libIds.has(l.lib) ? ` <a class="tl-liblink" href="#legal-${h(l.lib)}" data-go="legal-${h(l.lib)}">Legal library</a>` : ''}</li>`).join('');
+    const who = (n.who || []).map((w) => `<li>${h(w)}</li>`).join('');
+    const actions = (n.actions || []).map((a) => `<li>${h(a)}</li>`).join('');
+    const leads = (n.edges || []).map((e) => {
+      const t = String(e.to).startsWith('lane:') ? ((c.lanes || []).find((l) => l.id === String(e.to).slice(5)) || {}).name : (c.byId && c.byId[e.to] || {}).title;
+      return t ? `<li>${h(t)} (${e.kind === 'legal' ? 'legal link' : 'next in time'})</li>` : '';
+    }).join('');
+    const s = n.source;
+    const url = s && safeUrl(s.url);
+    const source = s
+      ? `<p class="tl-source">Source: ${url ? `<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(s.label || url)}</a>` : h(s.label || 'Not recorded')}. ${h(SRC_TYPE[s.type] || 'Source type not recorded')}, confidence ${h(s.conf || 'not recorded')}. Last checked ${h(shortDate(n.checked))}.</p>`
+      : `<p class="tl-source">Source: not yet recorded for this step. Last checked ${h(shortDate(n.checked))}.</p>`;
+    const name = n.code && c.countries && c.countries[n.code];
+    const tools = (n.tools || []).filter((t) => TOOLS[t]).map((t) => {
+      const label = t === 'einvoicing' && n.code && name ? `Open ${name} in the country guide` : TOOLS[t][1];
+      return `<button type="button" class="secondary tl-tool" data-tool="${h(t)}"${t === 'einvoicing' && n.code ? ` data-code="${h(n.code)}"` : ''}>${h(label)}</button>`;
+    }).join('');
+    return `<div class="tl-phead"><p class="tl-pdate">${h(longDate(n.date))}</p><button type="button" class="tl-close secondary" id="tl-close">Close</button></div>`
+      + `<h3 id="tl-ptitle" tabindex="-1">${h(n.title)}</h3>`
+      + `<p class="tl-pmeta"><span class="tl-badge st-${h(n.status)}">${icon(n.status)}<span>${h(statuses[n.status] || n.status)}</span></span> <span class="tl-pillar">${h(lane ? lane.name : '')}</span></p>`
+      + `<p>${h(n.text)}</p>`
+      + (who ? `<h4>Who is affected</h4><ul>${who}</ul>` : '')
+      + `<h4>Status</h4><p>${h(statuses[n.status] || n.status)}</p>`
+      + `<h4>Legal basis</h4>${legal ? `<ul class="tl-legal">${legal}</ul>` : '<p>None listed.</p>'}`
+      + (actions ? `<h4>What to do</h4><ul>${actions}</ul>` : '')
+      + (leads ? `<h4 class="sr">Leads to</h4><ul class="sr">${leads}</ul>` : '')
+      + source
+      + (tools ? `<div class="tl-tools">${tools}</div>` : '');
+  }
+
+  const statusKeys = (statuses) => Object.keys(statuses);
+  function controlsHtml(lanes, statuses) {
+    const chips = [{ id: '', label: 'All lanes', title: 'Show every lane' }].concat(lanes.map((l) => ({ id: l.id, label: laneShort(l), title: l.name })))
+      .map((c, i) => `<button type="button" class="tl-chip" data-lane="${h(c.id)}" aria-pressed="${i === 0 ? 'true' : 'false'}" title="${h(c.title)}">${h(c.label)}</button>`).join('');
+    const boxes = statusKeys(statuses).map((k) => `<label class="tl-check st-${h(k)}"><input type="checkbox" data-status="${h(k)}" checked>${icon(k)}<span>${h(statuses[k])}</span></label>`).join('');
+    return { chips, boxes };
+  }
+
+  // The whole chart as markup: svg layer, lane bands, year heads, today row and steps, in date order (the phone list order).
+  function chartHtml(nodes, lanes, statuses, today) {
+    const sorted = sortNodes(nodes, lanes);
+    const laneBy = Object.fromEntries(lanes.map((l) => [l.id, l]));
+    const t = parseIso(typeof today === 'string' ? today : today instanceof Date ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}` : '');
+    const tIso = t ? `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}` : null;
+    const tLabel = t ? `Today, ${t.d} ${MONTH[t.m - 1]} ${t.y}` : '';
+    const todayRow = tIso ? `<div class="tl-todayrow" data-today-row><span>${h(tLabel)}</span></div>` : '';
+    const parts = [];
+    let placed = !tIso, lastYear = null;
+    sorted.forEach((n) => {
+      const y = parseIso(n.date).y;
+      const newYear = y !== lastYear;
+      if (!placed && n.date > tIso) {
+        if (newYear && t.y < y) { parts.push(todayRow); placed = true; } else if (!newYear) { parts.push(todayRow); placed = true; }
+      }
+      if (newYear) { parts.push(`<h3 class="tl-yearhead" data-year="${y}">${y}</h3>`); lastYear = y; }
+      if (!placed && n.date > tIso) { parts.push(todayRow); placed = true; }
+      parts.push(nodeHtml(n, statuses, laneBy[n.lane]));
+    });
+    if (!placed) parts.push(todayRow);
+    const bands = lanes.map((l) => `<div class="tl-band lane-${h(l.id)}" data-lane="${h(l.id)}"><span class="tl-bandlabel">${h(l.name)}</span><span class="tl-bandempty" hidden>No steps match the filters.</span></div>`).join('');
+    return `<svg class="tl-svg" aria-hidden="true" focusable="false"><defs>`
+      + `<marker id="tl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" class="tl-arrowhead"/></marker></defs><g class="tl-stripes"></g><line class="tl-todayline" y1="0" y2="0" hidden/><g class="tl-edges"></g></svg>`
+      + `<div class="tl-bands">${bands}</div><div class="tl-today" hidden>${h(tLabel)}</div>${parts.join('')}`;
+  }
+
+  return { h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
+})();
+
+// opts: { data: { LANES, STATUSES, NODES } or null, libIds: [legal entry ids], countries: [{code, name}],
+//         openCountry(code), go(route), today (Date, optional) }
+function initTimeline(opts) {
+  const o = opts || {};
+  const $$ = (id) => document.getElementById(id);
+  const region = $$('tl-region');
+  if (!region) return {};
+  const d = o.data;
+  if (!d || !Array.isArray(d.NODES)) {
+    $$('tl-canvas').innerHTML = '<p class="err">The timeline could not be loaded.</p>';
+    return {};
+  }
+  const lanes = d.LANES, statuses = d.STATUSES;
+  const nodes = d.NODES.filter((n) => n && n.checked);
+  const today = o.today || new Date();
+  const countries = Object.fromEntries((o.countries || []).map((c) => [c.code, c.name]));
+  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const ctx = { statuses, lanes, libIds: o.libIds || [], countries, byId };
+  const canvas = $$('tl-canvas'), panel = $$('tl-panel'), count = $$('tl-count');
+  const mq = window.matchMedia ? window.matchMedia('(min-width: 720px)') : { matches: true };
+  const state = { lane: '', statuses: new Set(Object.keys(statuses)), open: null };
+  let scrolled = false, layout = null;
+
+  const ctl = TL.controlsHtml(lanes, statuses);
+  $$('tl-lanes').innerHTML = ctl.chips;
+  $$('tl-statuses').insertAdjacentHTML('beforeend', ctl.boxes);
+  canvas.innerHTML = TL.chartHtml(nodes, lanes, statuses, today);
+  const btn = {};
+  canvas.querySelectorAll('.tl-node').forEach((b) => { btn[b.dataset.id] = b; });
+
+  const visibleIds = () => new Set(nodes.filter((n) => state.statuses.has(n.status) && (!state.lane || n.lane === state.lane)).map((n) => n.id));
+  const px = (el, props) => { Object.keys(props).forEach((k) => { el.style[k] = props[k] === '' ? '' : `${props[k]}px`; }); };
+  const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); return e; };
+
+  function relayout() {
+    const ids = visibleIds();
+    const desk = mq.matches;
+    nodes.forEach((n) => { btn[n.id].hidden = !ids.has(n.id); });
+    count.textContent = ids.size === 0 ? 'No steps match these filters.' : `Showing ${ids.size} of ${nodes.length} steps.`;
+    canvas.querySelectorAll('.tl-band').forEach((b) => { b.hidden = !!state.lane && b.dataset.lane !== state.lane; });
+    canvas.querySelectorAll('.tl-yearhead').forEach((y) => { y.hidden = !nodes.some((n) => ids.has(n.id) && n.date.slice(0, 4) === y.dataset.year); });
+    const tr = canvas.querySelector('[data-today-row]');
+    if (!desk) {
+      canvas.classList.remove('tl-desk');
+      px(canvas, { width: '', height: '' });
+      nodes.forEach((n) => px(btn[n.id], { left: '', top: '', width: '', height: '' }));
+      canvas.querySelectorAll('.tl-band').forEach((b) => px(b, { top: '', height: '' }));
+      canvas.querySelectorAll('.tl-yearhead').forEach((y) => px(y, { left: '', width: '', top: '' }));
+      const lab0 = canvas.querySelector('.tl-today'); if (lab0) lab0.hidden = true;
+      if (tr) tr.hidden = false;
+      layout = null;
+      return;
+    }
+    if (tr) tr.hidden = true;
+    canvas.classList.add('tl-desk');
+    layout = TL.layoutTimeline(nodes, lanes, { lanes: state.lane ? new Set([state.lane]) : null, ids });
+    px(canvas, { width: layout.width, height: layout.height });
+    nodes.forEach((n) => { const p = layout.nodes[n.id]; if (p) px(btn[n.id], { left: p.x, top: p.y, width: p.w, height: p.h }); });
+    canvas.querySelectorAll('.tl-band').forEach((b) => { const l = layout.lanes[b.dataset.lane]; if (l) px(b, { top: l.top, height: l.h }); });
+    canvas.querySelectorAll('.tl-band').forEach((b) => { const l = layout.lanes[b.dataset.lane]; b.querySelector('.tl-bandempty').hidden = !(l && l.rows === 0); });
+    // years
+    canvas.querySelectorAll('.tl-yearhead').forEach((y) => {
+      const Y = layout.years.find((q) => String(q.year) === y.dataset.year);
+      if (Y) { px(y, { left: Y.x, width: Y.w, top: 28 }); }
+    });
+    const svg = canvas.querySelector('.tl-svg');
+    svg.setAttribute('width', layout.width); svg.setAttribute('height', layout.height);
+    const stripes = svg.querySelector('.tl-stripes');
+    stripes.textContent = '';
+    layout.years.forEach((Y, i) => { if (i % 2 === 0) stripes.appendChild(svgEl('rect', { x: Y.x, y: 0, width: Y.w, height: layout.height, class: 'tl-stripe' })); });
+    const edges = svg.querySelector('.tl-edges');
+    edges.textContent = '';
+    const far = (e) => { const a = layout.nodes[e.from], b = layout.nodes[e.to]; return a && b && Math.abs(b.x - a.x) > 3 * (TL.W + TL.GX); };
+    TL.computeEdges(nodes.filter((n) => ids.has(n.id)), lanes, layout).forEach((e) => {
+      const g = svgEl('path', { d: e.d, class: `tl-edge ${e.kind}${far(e) ? ' far' : ''}${state.open && (e.from === state.open || e.to === state.open) ? ' on' : ''}`, 'marker-end': 'url(#tl-arrow)' });
+      g.dataset.from = e.from; g.dataset.to = e.to;
+      edges.appendChild(g);
+      if (e.diamond) {
+        const a = layout.nodes[e.from], cx = a.x + a.w + 10, cy = a.y + a.h / 2;
+        if (!edges.querySelector(`[data-dia="${e.from}"]`)) {
+          const dia = svgEl('path', { d: `M${a.x + a.w} ${cy}H${cx - 8}M${cx - 8} ${cy}L${cx} ${cy - 8}L${cx + 8} ${cy}L${cx} ${cy + 8}Z`, class: 'tl-diamond' });
+          dia.dataset.dia = e.from; edges.appendChild(dia);
+        }
+      }
+    });
+    const pos = TL.todayPosition(today, layout);
+    const line = svg.querySelector('.tl-todayline'), lab = canvas.querySelector('.tl-today');
+    if (pos) {
+      line.removeAttribute('hidden'); line.setAttribute('x1', pos.x); line.setAttribute('x2', pos.x); line.setAttribute('y2', layout.height);
+      lab.hidden = false; lab.textContent = pos.label; lab.classList.toggle('flip', pos.x > layout.width - 200);
+      px(lab, { left: pos.x, top: 2 });
+      lab.dataset.x = pos.x;
+    }
+  }
+
+  function scrollToToday() {
+    if (scrolled || !mq.matches || !layout || !region.clientWidth) return;
+    const pos = TL.todayPosition(today, layout);
+    if (!pos) return;
+    scrolled = true;
+    region.scrollLeft = pos.x > region.clientWidth * 0.8 ? Math.max(0, pos.x - region.clientWidth * 0.8) : 0; // start at the beginning unless today is off screen; instant, never animated
+  }
+
+  function close(focusNode) {
+    const id = state.open;
+    if (!id) return;
+    state.open = null;
+    panel.hidden = true; panel.innerHTML = '';
+    $$('tl-wrap').classList.remove('open');
+    if (btn[id]) { btn[id].setAttribute('aria-expanded', 'false'); if (focusNode) btn[id].focus(); }
+    if (mq.matches) relayout();
+  }
+  function open(id) {
+    const n = byId[id];
+    if (!n || !btn[id]) return;
+    if (state.open && btn[state.open]) btn[state.open].setAttribute('aria-expanded', 'false');
+    state.open = id;
+    panel.innerHTML = TL.panelHtml(n, ctx);
+    panel.hidden = false;
+    $$('tl-wrap').classList.add('open');
+    btn[id].setAttribute('aria-expanded', 'true');
+    if (mq.matches) relayout();
+    const head = $$('tl-ptitle');
+    if (head) head.focus({ preventScroll: true });
+    try { panel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* no scrolling here */ }
+    $$('tl-close').onclick = () => close(true);
+    panel.querySelectorAll('[data-go]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); if (o.go) o.go(a.dataset.go); }; });
+    panel.querySelectorAll('.tl-tool').forEach((b) => {
+      b.onclick = () => {
+        if (b.dataset.code && o.openCountry) return o.openCountry(b.dataset.code);
+        if (o.go) o.go(b.dataset.tool);
+      };
+    });
+  }
+
+  canvas.addEventListener('click', (e) => { const b = e.target.closest('.tl-node'); if (b) { if (state.open === b.dataset.id) close(true); else open(b.dataset.id); } });
+  // Arrow keys: left and right move along the lane by date, up and down move to the nearest step in the next lane.
+  canvas.addEventListener('keydown', (e) => {
+    const b = e.target.closest('.tl-node');
+    if (!b || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const ids = visibleIds();
+    const order = TL.sortNodes(nodes, lanes).filter((n) => ids.has(n.id));
+    const me = byId[b.dataset.id];
+    let to = null;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const inLane = order.filter((n) => n.lane === me.lane), i = inLane.indexOf(me);
+      to = inLane[i + (e.key === 'ArrowRight' ? 1 : -1)];
+    } else {
+      const laneIds = lanes.map((l) => l.id).filter((l) => order.some((n) => n.lane === l));
+      const li = laneIds.indexOf(me.lane) + (e.key === 'ArrowDown' ? 1 : -1);
+      const cand = order.filter((n) => n.lane === laneIds[li]);
+      to = cand.slice().sort((x, y) => Math.abs(Date.parse(x.date) - Date.parse(me.date)) - Math.abs(Date.parse(y.date) - Date.parse(me.date)))[0];
+    }
+    e.preventDefault();
+    if (to && btn[to.id]) btn[to.id].focus();
+  });
+  $$('tl-wrap').addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.open) { e.preventDefault(); close(true); } });
+
+  $$('tl-lanes').addEventListener('click', (e) => {
+    const c = e.target.closest('.tl-chip');
+    if (!c) return;
+    state.lane = c.dataset.lane;
+    $$('tl-lanes').querySelectorAll('.tl-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    if (state.open && !visibleIds().has(state.open)) close(false);
+    relayout();
+  });
+  $$('tl-statuses').addEventListener('change', (e) => {
+    const k = e.target.dataset && e.target.dataset.status;
+    if (!k) return;
+    if (e.target.checked) state.statuses.add(k); else state.statuses.delete(k);
+    if (state.open && !visibleIds().has(state.open)) close(false);
+    relayout();
+  });
+  if (mq.addEventListener) mq.addEventListener('change', relayout);
+
+  relayout();
+  const onShow = () => { relayout(); scrollToToday(); };
+  if (typeof viewHooks !== 'undefined') viewHooks.home = onShow;
+  return { onShow, relayout, open, close, state };
+}
+
+if (typeof module !== 'undefined') module.exports = TL;

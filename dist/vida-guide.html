@@ -412,6 +412,34 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .lg-map td:empty { display: none; }
 }
 
+/* Landing page polish */
+.top { background: linear-gradient(90deg, var(--card), var(--card)); }
+.logo { background: linear-gradient(135deg, var(--brand), var(--lane-p3, #8a2f6f)); }
+.hero { position: relative; overflow: hidden; margin: 8px 0 22px; padding: 28px 28px 24px; border-radius: 16px; color: var(--paper);
+  background: radial-gradient(900px 300px at 100% 0%, rgba(255, 255, 255, .16), transparent 60%), linear-gradient(135deg, #1b2f7a 0%, #2a46b8 55%, #6a2f9a 100%); }
+.hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255, 255, 255, .07); pointer-events: none; }
+.hero-kicker { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero .hometitle { margin: 0 0 10px; font-size: clamp(26px, 4.2vw, 40px); line-height: 1.15; max-width: 22ch; }
+.hero-lead { margin: 0 0 18px; max-width: 62ch; font-size: 16px; opacity: .92; }
+.hero-stats { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 20px; padding: 0; }
+.hero-stats li { display: flex; flex-direction: column; }
+.hero-stats strong { font-size: 28px; line-height: 1.1; }
+.hero-stats span { font-size: 13px; opacity: .85; }
+.hero-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; position: relative; z-index: 1; }
+.hero-card { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; text-decoration: none; color: var(--paper);
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .28); transition: transform .15s ease, background .15s ease; }
+.hero-card:hover { background: rgba(255, 255, 255, .22); transform: translateY(-2px); }
+.hero-card:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+.hc-t { font-weight: 700; } .hc-d { font-size: 13px; opacity: .88; }
+@media (max-width: 860px) { .hero-links { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .hero { padding: 20px 16px; border-radius: 12px; } .hero-links { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .hero-card { transition: none; } .hero-card:hover { transform: none; } }
+.tl-node { box-shadow: 0 1px 2px rgba(23, 32, 54, .06); transition: box-shadow .15s ease, transform .15s ease; }
+.tl-node:hover { box-shadow: 0 6px 16px rgba(23, 32, 54, .16); transform: translateY(-1px); }
+.tl-region { box-shadow: var(--shadow); }
+.card { box-shadow: 0 1px 2px rgba(23, 32, 54, .05); }
+@media (prefers-reduced-motion: reduce) { .tl-node { transition: none; } .tl-node:hover { transform: none; } }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -463,8 +491,23 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 <main id="app">
 
     <div id="view-home" class="view" hidden>
-      <h1 class="hometitle">VAT in the Digital Age guide for VAT professionals</h1>
-      <p class="lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and more to come.</p>
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="hero-kicker">ViDA: VAT in the Digital Age</p>
+        <h1 id="hero-title" class="hometitle">Every ViDA deadline, rule and law, in one place</h1>
+        <p class="hero-lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and the legal texts behind them, built for VAT professionals.</p>
+        <ul class="hero-stats" aria-label="At a glance">
+          <li><strong>27</strong><span>member states</span></li>
+          <li><strong>3</strong><span>pillars</span></li>
+          <li><strong>2030</strong><span>EU-wide e-invoicing</span></li>
+          <li><strong>34</strong><span>legal library entries</span></li>
+        </ul>
+        <nav class="hero-links" aria-label="Start here">
+          <a class="hero-card" href="#einvoicing"><span class="hc-t">Country guide</span><span class="hc-d">Pick a country, sector and customer, get the sample invoice</span></a>
+          <a class="hero-card" href="#oss"><span class="hc-t">OSS / IOSS</span><span class="hc-d">Which scheme applies to sales to consumers</span></a>
+          <a class="hero-card" href="#compare"><span class="hc-t">Compare countries</span><span class="hc-d">Side by side, with a change log</span></a>
+          <a class="hero-card" href="#legal"><span class="hc-t">Legal library</span><span class="hc-d">Citations and official addresses by jurisdiction</span></a>
+        </nav>
+      </section>
       <p class="tl-legend">How to read this: time runs left to right and is not to scale. Solid lines are legal links, dashed lines follow in time. Select a step for details.</p>
       <section id="timeline" class="tl" aria-label="ViDA timeline">
         <div class="tl-controls">

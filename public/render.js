@@ -429,19 +429,47 @@ function initOss(opts) {
 
 
 // ---------- views, routing and navigation ----------
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy'];
-const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform' };
-const NAV_SECTION = { home: '', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform' };
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal' };
+const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal' };
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
+// The legal family (legal, legal-eu, legal-nl, legal-nl-deadline, and any other legal-...) is tested before the
+// scenario pattern, which also splits on hyphens, and always opens the legal view.
 function routeFromHash(hash) {
   try {
     if (typeof hash !== 'string' || hash.length > 64) return 'home';
     const h = hash.replace(/^#/, '').toLowerCase();
     if (ROUTES.includes(h)) return h;
+    if (h.startsWith('legal-')) return 'legal';
     if (/^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/.test(h)) return 'einvoicing';
   } catch (e) { /* fall through */ }
   return 'home';
+}
+
+// Pure: reads a legal library hash. Returns { id, topic } for a known entry (and optional topic row), or null.
+// ids: entry ids from the library data ('eu' always names the EU group). topics: topic keys, defaults to the library's own.
+// Never throws; anything unknown, hostile or over-long gives null.
+function legalTarget(hash, ids, topics) {
+  try {
+    if (typeof hash !== 'string' || hash.length > 80 || !Array.isArray(ids)) return null;
+    const m = /^#?legal-([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(hash.toLowerCase());
+    if (!m) return null;
+    const rest = m[1];
+    if (rest === 'eu') return { id: 'eu', topic: null };
+    let keys = topics;
+    if (!Array.isArray(keys)) {
+      if (typeof window !== 'undefined' && window.guide && window.guide.legal) keys = window.guide.legal.TOPICS;
+      else if (typeof require === 'function') keys = require('../src/legal').TOPICS;
+    }
+    keys = (Array.isArray(keys) ? keys : []).map((t) => (t && typeof t === 'object' ? t.key : t));
+    const known = ids.filter((x) => typeof x === 'string').sort((a, b) => b.length - a.length);
+    for (const id of known) {
+      if (rest === id) return { id, topic: null };
+      if (rest.startsWith(`${id}-`) && keys.includes(rest.slice(id.length + 1))) return { id, topic: rest.slice(id.length + 1) };
+    }
+  } catch (e) { /* fall through */ }
+  return null;
 }
 
 function renderRecent(list) {
@@ -538,7 +566,8 @@ function initNav(go) {
   });
 }
 
-// opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere }
+// opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
+//         legal(hash): scrolls the legal view to the card named by the hash }
 // Returns { go, show, start }. Call start() after the selects are filled (and again after each sign-in).
 function initRouter(opts) {
   const o = opts || {};
@@ -552,15 +581,19 @@ function initRouter(opts) {
     document.querySelectorAll('.navbtn').forEach((b) => {
       if (b.dataset.section === NAV_SECTION[route]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    if (!changed) return;
-    try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ }
-    if (viewHooks[route]) viewHooks[route]();
-    if (route === 'einvoicing' && o.run && !$('result').innerHTML.trim() && !(o.skipDefault && o.skipDefault())) o.run(true);
+    if (changed) {
+      try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ }
+      if (viewHooks[route]) viewHooks[route]();
+      if (route === 'einvoicing' && o.run && !$('result').innerHTML.trim() && !(o.skipDefault && o.skipDefault())) o.run(true);
+    }
+    // The legal view reads the full hash each time (legal-nl, legal-nl-deadline), so it runs even when the view did not change.
+    if (route === 'legal' && o.legal) o.legal(location.hash);
   };
   const go = (route, focusId) => {
-    if (!ROUTES.includes(route)) return;
+    const view = ROUTES.includes(route) ? route : (/^legal-[a-z0-9]+(-[a-z0-9]+)*$/.test(String(route)) ? 'legal' : null);
+    if (!view) return;
     try { if (location.hash !== `#${route}`) location.hash = route; } catch (e) { /* hash not settable here */ }
-    show(route);
+    show(view);
     const el = focusId && $(focusId);
     if (el) el.focus();
   };
@@ -572,4 +605,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash };
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget };

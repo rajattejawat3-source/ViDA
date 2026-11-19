@@ -428,3 +428,28 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .tl-region { box-shadow: var(--shadow); }
 .card { box-shadow: 0 1px 2px rgba(23, 32, 54, .05); }
 @media (prefers-reduced-motion: reduce) { .tl-node { transition: none; } .tl-node:hover { transform: none; } }
+
+/* More life on the landing page */
+.hero { background-size: 160% 160%; animation: hero-drift 18s ease-in-out infinite alternate; }
+@keyframes hero-drift { from { background-position: 0% 40%; } to { background-position: 100% 60%; } }
+.hero::before { content: ""; position: absolute; left: -80px; top: -90px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255, 255, 255, .06); pointer-events: none; }
+.hero-h { margin: 4px 0 8px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hero-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; position: relative; z-index: 1; }
+.hn-card { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "d u" "t t" "dt dt"; align-items: baseline; column-gap: 8px; text-align: left; padding: 12px 14px; border-radius: 12px; color: #fff; background: rgba(8, 14, 40, .32); border: 1px solid rgba(255, 255, 255, .22); transition: transform .15s ease, background .15s ease; }
+.hn-card:hover { background: rgba(8, 14, 40, .5); transform: translateY(-2px); }
+.hn-card:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hn-days { grid-area: d; font-size: 30px; font-weight: 800; line-height: 1.1; }
+.hn-unit { grid-area: u; font-size: 13px; opacity: .85; }
+.hn-title { grid-area: t; font-weight: 600; margin-top: 4px; }
+.hn-date { grid-area: dt; font-size: 12px; opacity: .8; }
+.hero-stats strong { font-variant-numeric: tabular-nums; }
+.hero-card { position: relative; }
+.hero-card::after { content: "\2192"; position: absolute; right: 14px; top: 12px; opacity: .7; transition: transform .15s ease; }
+.hero-card:hover::after { transform: translateX(4px); }
+.tl-node { animation: tl-in .4s ease both; }
+@keyframes tl-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tl-chip { transition: background .15s ease, transform .15s ease; }
+.tl-chip:hover { transform: translateY(-1px); }
+@media (max-width: 860px) { .hero-next { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .hero { animation: none; } .tl-node { animation: none; } .hn-card, .hero-card::after, .tl-chip { transition: none; } .hn-card:hover, .tl-chip:hover { transform: none; } }
+#timeline { scroll-margin-top: 72px; }

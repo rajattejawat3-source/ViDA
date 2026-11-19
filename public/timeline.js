@@ -222,7 +222,19 @@ const TL = (function () {
       + `<div class="tl-bands">${bands}</div><div class="tl-today" hidden>${h(tLabel)}</div>${parts.join('')}`;
   }
 
-  return { h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
+  // The next dated steps that are still ahead: [{ id, title, date, days, status }], soonest first. Proposed and in-force steps are left out.
+  function nextMilestones(nodes, today, limit) {
+    const t = today instanceof Date ? today : new Date();
+    const start = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
+    return (nodes || []).map((n) => {
+      const p = parseIso(n.date);
+      return p && n.status !== 'proposed' && n.status !== 'in-force' ? { id: n.id, title: n.title, date: n.date, status: n.status, days: Math.round((Date.UTC(p.y, p.m - 1, p.d) - start) / 86400000) } : null;
+    }).filter((m) => m && m.days >= 0).sort((a, b) => a.days - b.days || (a.id < b.id ? -1 : 1))
+      .reduce((out, m) => { const last = out[out.length - 1]; if (last && last.days === m.days) last.more += 1; else out.push(Object.assign({ more: 0 }, m)); return out; }, [])
+      .slice(0, Math.max(0, limit || 3));
+  }
+
+  return { nextMilestones, h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
 })();
 
 // opts: { data: { LANES, STATUSES, NODES } or null, libIds: [legal entry ids], countries: [{code, name}],
@@ -401,6 +413,27 @@ function initTimeline(opts) {
   if (mq.addEventListener) mq.addEventListener('change', relayout);
 
   relayout();
+  const next = $$('hero-next');
+  if (next) {
+    const list = TL.nextMilestones(nodes, today, 3);
+    next.innerHTML = list.map((m) => `<button type="button" class="hn-card" data-id="${TL.h(m.id)}"><span class="hn-days">${m.days === 0 ? 'Today' : m.days}</span><span class="hn-unit">${m.days === 0 ? '' : m.days === 1 ? 'day to go' : 'days to go'}</span><span class="hn-title">${TL.h(m.title)}</span><span class="hn-date">${TL.h(TL.shortDate(m.date))}${m.more ? ` and ${m.more} more ${m.more === 1 ? 'step' : 'steps'}` : ''}</span></button>`).join('');
+    next.hidden = !list.length;
+    const heading = $$('hero-next-h'); if (heading) heading.hidden = !list.length;
+    next.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('.hn-card');
+      if (!b) return;
+      open(b.dataset.id);
+      const t = $$('timeline'); if (t && t.scrollIntoView) { try { t.scrollIntoView({ block: 'start' }); } catch (x) { /* no scrolling here */ } }
+    });
+  }
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.hero-stats strong[data-n]').forEach((el) => {
+    const end = +el.dataset.n, from = el.dataset.from ? +el.dataset.from : 0;
+    if (reduce || !window.requestAnimationFrame || !end) { el.textContent = String(end); return; }
+    const t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3); el.textContent = String(Math.round(from + (end - from) * e)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
   const onShow = () => { relayout(); scrollToToday(); };
   if (typeof viewHooks !== 'undefined') viewHooks.home = onShow;
   return { onShow, relayout, open, close, state };

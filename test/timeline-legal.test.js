@@ -175,3 +175,19 @@ test('the built page has the new views, filters and data', () => {
   for (const id of ['view-legal', 'tl-region', 'tl-panel', 'lg-chips', 'aria-pressed', 'tl-count', 'timeline: require', 'legal: require', 'ms-option-domestic', 'BWBR0002629', 'menu-legal', 'menu-timeline']) assert.ok(html.includes(id), id);
   assert.ok(html.includes('role="region"') && html.includes('tabindex="0"'));
 });
+
+test('nextMilestones: soonest first, skips proposed, in-force and past steps', () => {
+  const nodes = [
+    { id: 'a', title: 'A', date: '2027-01-01', status: 'upcoming' },
+    { id: 'b', title: 'B', date: '2026-11-18', status: 'upcoming' },
+    { id: 'c', title: 'C', date: '2026-11-17', status: 'upcoming' },
+    { id: 'd', title: 'D', date: '2026-12-01', status: 'proposed' },
+    { id: 'e', title: 'E', date: '2030-07-01', status: 'in-force' },
+    { id: 'f', title: 'F', date: 'bad', status: 'upcoming' },
+  ];
+  const r = TL.nextMilestones(nodes, new Date(2026, 10, 18), 5);
+  assert.deepStrictEqual(r.map((m) => [m.id, m.days]), [['b', 0], ['a', 44]]);
+  const same = TL.nextMilestones([{ id: 'x', title: 'X', date: '2027-01-01', status: 'upcoming' }, { id: 'y', title: 'Y', date: '2027-01-01', status: 'upcoming' }], new Date(2026, 10, 18), 3);
+  assert.deepStrictEqual(same.map((m) => [m.id, m.more]), [['x', 1]]);
+  assert.deepStrictEqual(TL.nextMilestones(null, new Date(), 3), []);
+});

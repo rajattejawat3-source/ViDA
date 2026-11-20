@@ -97,6 +97,7 @@ async function showApp(user) {
     });
     initHome({ recentChanges: () => api('/api/recent-changes') });
     const openCountry = async (code) => { $('state').value = code; $('pos').value = code; await showResult(true); router.show('einvoicing'); };
+    api('/api/map').then((data) => initMap({ data, openCountry })).catch(() => initMap({ data: [], openCountry }));
     const [timeline, legal] = await Promise.all([api('/api/timeline').catch(() => null), api('/api/legal').catch(() => null)]);
     initTimeline({ data: timeline, libIds: legal ? legal.ENTRIES.map((e) => e.id) : [], countries: metaData.countries, openCountry, go: (r) => router.go(r) });
     const legalUi = initLegal({ data: legal, openCountry, go: (r) => router.go(r) });

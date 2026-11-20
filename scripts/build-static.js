@@ -49,7 +49,7 @@ window.VIDA_BASE_URL = ${base};
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
 ${mods}
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
+window.guide = { countries: require('countries').listCountries(), map: require('countries').b2bMap(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
 })();
 ${read('public/render.js')}
 ${read('public/timeline.js')}
@@ -86,6 +86,7 @@ ${read('public/legal.js')}
     assess: function (sel) { return g.assessOss(sel); }
   });
   initHome({ recentChanges: g.recentChanges });
+  initMap({ data: g.map, openCountry: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); } });
   var openCountry = function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); };
   initTimeline({ data: g.timeline, libIds: g.legal.ENTRIES.map(function (e) { return e.id; }), countries: g.countries, openCountry: openCountry, go: function (r) { router.go(r); } });
   var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: function (r) { router.go(r); } });

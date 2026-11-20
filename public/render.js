@@ -482,6 +482,44 @@ function renderRecent(list) {
 }
 
 // opts: { recentChanges(limit) -> list or promise }
+// EU tile map on the home page: one tile per member state, coloured by B2B e-invoicing status. Tiles are placed on a grid
+// by class (no inline styles, the login version has a strict content security policy).
+const MAP_POS = { SE: [4, 0], FI: [5, 0], DK: [3, 1], EE: [6, 1], IE: [0, 2], NL: [2, 2], DE: [3, 2], PL: [4, 2], LT: [5, 2], LV: [6, 2], BE: [2, 3], CZ: [3, 3], SK: [4, 3], HU: [5, 3], RO: [6, 3], FR: [1, 4], LU: [2, 4], AT: [3, 4], SI: [4, 4], HR: [5, 4], BG: [6, 4], PT: [0, 5], ES: [1, 5], IT: [3, 5], GR: [5, 5], CY: [7, 5], MT: [4, 6] };
+const MAP_STATUS = [
+  { id: 'mandatory', label: 'Mandatory', glyph: '●' },
+  { id: 'phased', label: 'Phased in', glyph: '◐' },
+  { id: 'planned', label: 'Planned', glyph: '○' },
+  { id: 'ondemand', label: 'On request', glyph: '◇' },
+  { id: 'voluntary', label: 'Voluntary', glyph: '–' },
+];
+function mapHtml(data) {
+  const byId = Object.fromEntries(MAP_STATUS.map((m) => [m.id, m]));
+  const tiles = (data || []).filter((c) => MAP_POS[c.code]).map((c) => {
+    const st = byId[c.status] || { id: 'unknown', label: 'Not classified', glyph: '?' };
+    const [col, row] = MAP_POS[c.code];
+    return `<button type="button" class="mp-tile mp-c${col} mp-r${row} mp-${esc(st.id)}" data-code="${esc(c.code)}" aria-label="${esc(c.name)}, B2B e-invoicing: ${esc(st.label.toLowerCase())}. Open the country guide"><span class="mp-code">${esc(c.code)}</span><span class="mp-glyph" aria-hidden="true">${st.glyph}</span></button>`;
+  }).join('');
+  const counts = {};
+  (data || []).forEach((c) => { counts[c.status] = (counts[c.status] || 0) + 1; });
+  const legend = MAP_STATUS.map((m) => `<li class="mp-key mp-${m.id}"><span class="mp-swatch" aria-hidden="true">${m.glyph}</span>${esc(m.label)} <strong>${counts[m.id] || 0}</strong></li>`).join('');
+  return { tiles, legend };
+}
+function initMap(opts) {
+  const grid = $('map-grid');
+  if (!grid) return;
+  const data = (opts && opts.data) || [];
+  const sec = $('map');
+  if (!data.length) { if (sec) sec.hidden = true; return; }
+  const m = mapHtml(data);
+  grid.innerHTML = m.tiles;
+  $('map-legend').innerHTML = m.legend;
+  const cap = $('map-caption'), byCode = Object.fromEntries(data.map((c) => [c.code, c]));
+  const show = (code) => { const c = byCode[code]; if (c && cap) cap.textContent = c.headline ? `${c.name}: ${c.headline}` : c.name; };
+  grid.addEventListener('mouseover', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
+  grid.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
+  grid.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b && opts.openCountry) opts.openCountry(b.dataset.code); });
+}
+
 function initHome(opts) {
   Promise.resolve().then(() => opts.recentChanges(5)).then(renderRecent).catch(() => renderRecent([]));
 }
@@ -605,4 +643,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget };
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS };

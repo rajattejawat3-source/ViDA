@@ -45,6 +45,14 @@ function listCountries() {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// B2B e-invoicing status per member state, for the home page map: [{ code, name, status, headline }].
+function b2bMap() {
+  return listCountries().map(({ code, name }) => {
+    const c = getCountry(code), b = (c && c.b2b) || {};
+    return { code, name, status: b.status || 'unknown', headline: b.headline || '' };
+  });
+}
+
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, isLive, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, isLive, VIDA_TIMELINE };

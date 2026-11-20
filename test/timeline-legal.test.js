@@ -191,3 +191,18 @@ test('nextMilestones: soonest first, skips proposed, in-force and past steps', (
   assert.deepStrictEqual(same.map((m) => [m.id, m.more]), [['x', 1]]);
   assert.deepStrictEqual(TL.nextMilestones(null, new Date(), 3), []);
 });
+
+test('home map: every member state has exactly one tile, on its own grid cell, with a known status', () => {
+  const { mapHtml, MAP_POS } = require('../public/render.js');
+  const { b2bMap } = require('../src/countries');
+  const data = b2bMap();
+  assert.strictEqual(data.length, 27);
+  const cells = new Set(Object.values(MAP_POS).map((p) => p.join(',')));
+  assert.strictEqual(Object.keys(MAP_POS).length, 27);
+  assert.strictEqual(cells.size, 27);
+  for (const c of data) assert.ok(MAP_POS[c.code] && ['mandatory', 'phased', 'planned', 'ondemand', 'voluntary'].includes(c.status), c.code);
+  const m = mapHtml(data);
+  assert.strictEqual((m.tiles.match(/class="mp-tile /g) || []).length, 27);
+  assert.ok(!/style=/.test(m.tiles));
+  assert.ok(mapHtml([{ code: 'NL', name: '<b>x</b>', status: 'planned', headline: '' }]).tiles.includes('&lt;b&gt;'));
+});

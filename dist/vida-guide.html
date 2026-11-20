@@ -465,6 +465,25 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-reduced-motion: reduce) { .hero { animation: none; } .tl-node { animation: none; } .hn-card, .hero-card::after, .tl-chip { transition: none; } .hn-card:hover, .tl-chip:hover { transform: none; } }
 #timeline { scroll-margin-top: 72px; }
 
+/* EU tile map */
+.map { margin: 0 0 22px; padding: 18px 18px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.map h2 { margin: 0 0 4px; }
+.map-lead { margin: 0 0 12px; color: var(--muted); }
+.mp-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 14px; padding: 0; font-size: 13px; }
+.mp-key { display: inline-flex; align-items: center; gap: 6px; }
+.mp-swatch { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--paper); }
+.mp-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; max-width: 640px; }
+.mp-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; aspect-ratio: 1; min-height: 44px; border: 0; border-radius: 10px; color: var(--paper); font-weight: 700; transition: transform .15s ease, box-shadow .15s ease; }
+.mp-tile:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 6px 14px rgba(23, 32, 54, .3); }
+.mp-code { font-size: 15px; } .mp-glyph { font-size: 12px; opacity: .9; }
+.mp-mandatory { --mp: #0f7a4d; } .mp-phased { --mp: #b25e00; } .mp-planned { --mp: var(--mk); } .mp-ondemand { --mp: #6b2f8a; } .mp-voluntary { --mp: #566179; } .mp-unknown { --mp: #566179; }
+.mp-tile, .mp-swatch { background: var(--mp); }
+.mp-caption { min-height: 3em; margin: 12px 0 0; color: var(--ink); font-size: 14px; }
+.mp-c0 { grid-column: 1; } .mp-c1 { grid-column: 2; } .mp-c2 { grid-column: 3; } .mp-c3 { grid-column: 4; } .mp-c4 { grid-column: 5; } .mp-c5 { grid-column: 6; } .mp-c6 { grid-column: 7; } .mp-c7 { grid-column: 8; }
+.mp-r0 { grid-row: 1; } .mp-r1 { grid-row: 2; } .mp-r2 { grid-row: 3; } .mp-r3 { grid-row: 4; } .mp-r4 { grid-row: 5; } .mp-r5 { grid-row: 6; } .mp-r6 { grid-row: 7; }
+@media (prefers-color-scheme: dark) { .mp-mandatory { --mp: #1c9a69; } .mp-phased { --mp: #c8741a; } .mp-planned { --mp: #4a64d0; } .mp-ondemand { --mp: #8a4fb0; } .mp-voluntary { --mp: #6b7893; } }
+@media (prefers-reduced-motion: reduce) { .mp-tile { transition: none; } .mp-tile:hover { transform: none; } }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -534,6 +553,13 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
           <a class="hero-card" href="#compare"><span class="hc-t">Compare countries</span><span class="hc-d">Side by side, with a change log</span></a>
           <a class="hero-card" href="#legal"><span class="hc-t">Legal library</span><span class="hc-d">Citations and official addresses by jurisdiction</span></a>
         </nav>
+      </section>
+      <section id="map" class="map" aria-labelledby="map-h">
+        <h2 id="map-h">Where B2B e-invoicing stands today</h2>
+        <p class="map-lead">One tile per member state, coloured by its domestic B2B e-invoicing status. Select a tile to open that country's guide.</p>
+        <ul id="map-legend" class="mp-legend"></ul>
+        <div id="map-grid" class="mp-grid"></div>
+        <p id="map-caption" class="mp-caption" role="status" aria-live="polite">Hover or focus a tile to see the headline.</p>
       </section>
       <p class="tl-legend">How to read this: time runs left to right and is not to scale. Solid lines are legal links, dashed lines follow in time. Select a step for details.</p>
       <section id="timeline" class="tl" aria-label="ViDA timeline">
@@ -1465,9 +1491,17 @@ function listCountries() {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// B2B e-invoicing status per member state, for the home page map: [{ code, name, status, headline }].
+function b2bMap() {
+  return listCountries().map(({ code, name }) => {
+    const c = getCountry(code), b = (c && c.b2b) || {};
+    return { code, name, status: b.status || 'unknown', headline: b.headline || '' };
+  });
+}
+
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, isLive, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, isLive, VIDA_TIMELINE };
 
 };
 M["products"] = function (module, exports, require) {
@@ -2632,7 +2666,7 @@ const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 module.exports = { CHECKED, TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES };
 
 };
-window.guide = { countries: require('countries').listCountries(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
+window.guide = { countries: require('countries').listCountries(), map: require('countries').b2bMap(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
 })();
 // Shared by the server app and the static build.
 const $ = (id) => document.getElementById(id);
@@ -3118,6 +3152,44 @@ function renderRecent(list) {
 }
 
 // opts: { recentChanges(limit) -> list or promise }
+// EU tile map on the home page: one tile per member state, coloured by B2B e-invoicing status. Tiles are placed on a grid
+// by class (no inline styles, the login version has a strict content security policy).
+const MAP_POS = { SE: [4, 0], FI: [5, 0], DK: [3, 1], EE: [6, 1], IE: [0, 2], NL: [2, 2], DE: [3, 2], PL: [4, 2], LT: [5, 2], LV: [6, 2], BE: [2, 3], CZ: [3, 3], SK: [4, 3], HU: [5, 3], RO: [6, 3], FR: [1, 4], LU: [2, 4], AT: [3, 4], SI: [4, 4], HR: [5, 4], BG: [6, 4], PT: [0, 5], ES: [1, 5], IT: [3, 5], GR: [5, 5], CY: [7, 5], MT: [4, 6] };
+const MAP_STATUS = [
+  { id: 'mandatory', label: 'Mandatory', glyph: '●' },
+  { id: 'phased', label: 'Phased in', glyph: '◐' },
+  { id: 'planned', label: 'Planned', glyph: '○' },
+  { id: 'ondemand', label: 'On request', glyph: '◇' },
+  { id: 'voluntary', label: 'Voluntary', glyph: '–' },
+];
+function mapHtml(data) {
+  const byId = Object.fromEntries(MAP_STATUS.map((m) => [m.id, m]));
+  const tiles = (data || []).filter((c) => MAP_POS[c.code]).map((c) => {
+    const st = byId[c.status] || { id: 'unknown', label: 'Not classified', glyph: '?' };
+    const [col, row] = MAP_POS[c.code];
+    return `<button type="button" class="mp-tile mp-c${col} mp-r${row} mp-${esc(st.id)}" data-code="${esc(c.code)}" aria-label="${esc(c.name)}, B2B e-invoicing: ${esc(st.label.toLowerCase())}. Open the country guide"><span class="mp-code">${esc(c.code)}</span><span class="mp-glyph" aria-hidden="true">${st.glyph}</span></button>`;
+  }).join('');
+  const counts = {};
+  (data || []).forEach((c) => { counts[c.status] = (counts[c.status] || 0) + 1; });
+  const legend = MAP_STATUS.map((m) => `<li class="mp-key mp-${m.id}"><span class="mp-swatch" aria-hidden="true">${m.glyph}</span>${esc(m.label)} <strong>${counts[m.id] || 0}</strong></li>`).join('');
+  return { tiles, legend };
+}
+function initMap(opts) {
+  const grid = $('map-grid');
+  if (!grid) return;
+  const data = (opts && opts.data) || [];
+  const sec = $('map');
+  if (!data.length) { if (sec) sec.hidden = true; return; }
+  const m = mapHtml(data);
+  grid.innerHTML = m.tiles;
+  $('map-legend').innerHTML = m.legend;
+  const cap = $('map-caption'), byCode = Object.fromEntries(data.map((c) => [c.code, c]));
+  const show = (code) => { const c = byCode[code]; if (c && cap) cap.textContent = c.headline ? `${c.name}: ${c.headline}` : c.name; };
+  grid.addEventListener('mouseover', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
+  grid.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
+  grid.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b && opts.openCountry) opts.openCountry(b.dataset.code); });
+}
+
 function initHome(opts) {
   Promise.resolve().then(() => opts.recentChanges(5)).then(renderRecent).catch(() => renderRecent([]));
 }
@@ -3241,7 +3313,7 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget };
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS };
 
 // ViDA timeline: the landing page flow chart. Pure helpers (layout, today marker, edges, markup) come first,
 // then initTimeline() wires them to the page. Data comes from src/timeline.js and src/legal.js.
@@ -3952,6 +4024,7 @@ if (typeof module !== 'undefined') module.exports = Object.assign({}, LG, { lega
     assess: function (sel) { return g.assessOss(sel); }
   });
   initHome({ recentChanges: g.recentChanges });
+  initMap({ data: g.map, openCountry: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); } });
   var openCountry = function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); };
   initTimeline({ data: g.timeline, libIds: g.legal.ENTRIES.map(function (e) { return e.id; }), countries: g.countries, openCountry: openCountry, go: function (r) { router.go(r); } });
   var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: function (r) { router.go(r); } });

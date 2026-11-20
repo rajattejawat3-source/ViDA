@@ -1,0 +1,27 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+test('site build: home, 27 country pages, sitemap, robots, no third-party requests', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vida-site-test-'));
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-site.js')], { env: { ...process.env, SITE_OUT: out, SITE_URL: 'https://example.org/guide' }, stdio: 'ignore' });
+  const home = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  assert.ok(home.startsWith('<!doctype html>') && home.includes('<html lang="en">'));
+  assert.ok(home.includes('rel="canonical" href="https://example.org/guide/"'));
+  assert.ok(!home.includes('googleapis'));
+  assert.ok(home.includes('"https://example.org/guide/"'), 'copy-link base url');
+  const dirs = fs.readdirSync(path.join(out, 'country')).filter((d) => fs.statSync(path.join(out, 'country', d)).isDirectory());
+  assert.strictEqual(dirs.length, 27);
+  for (const d of dirs) {
+    const h = fs.readFileSync(path.join(out, 'country', d, 'index.html'), 'utf8');
+    assert.ok(/<h1>E-invoicing in [^<]+<\/h1>/.test(h) && h.includes('not tax or legal advice') && h.includes(`href="https://example.org/guide/country/${d}/"`), d);
+    assert.ok(!/<script(?![^>]*ld\+json)/.test(h), `${d} has no scripts besides structured data`);
+  }
+  const map = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8');
+  assert.strictEqual((map.match(/<loc>/g) || []).length, 29);
+  assert.ok(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8').includes('Sitemap: https://example.org/guide/sitemap.xml'));
+  assert.ok(fs.existsSync(path.join(out, '404.html')) && fs.existsSync(path.join(out, '.nojekyll')));
+});

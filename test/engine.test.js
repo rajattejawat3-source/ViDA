@@ -476,7 +476,7 @@ test('compare: every pair of member states runs without error', () => {
 
 test('changes entries are exactly the ones specified', () => {
   const have = STATES.flatMap((c) => (getCountry(c).changes || []).map((x) => `${c}:${x.date}:${x.type}:${x.source}`)).sort();
-  assert.deepStrictEqual(have, ['DK:2026-09-29:P:null', 'ES:2026-10-05:O:null', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:P:null', 'PL:2026-09-16:P:null', 'PL:2026-11-06:O:null', 'PT:2026-10-08:O:null']);
+  assert.deepStrictEqual(have, ['DK:2026-09-29:P:null', 'ES:2026-10-05:O:null', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:P:null', 'PL:2026-09-16:P:null', 'PL:2026-11-06:O:null', 'PT:2026-10-08:O:null', 'PT:2026-11-24:O:null']);
 });
 
 // ---------- text corrections, legal basis, readiness checklist ----------
@@ -735,7 +735,7 @@ test('Poland and Portugal reflect the November 2026 legislative status', () => {
   assert.ok(pl.b2b.details.some((d) => d.startsWith('In November 2026 the Sejm passed a law')));
   assert.ok(!JSON.stringify(pl).includes('has proposed deferring'));
   assert.ok(pl.b2b.details.some((d) => d === 'Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.'));
-  assert.ok(pt.b2b.details.some((d) => d.includes('would keep accepting PDF invoices until 31 December 2027')));
-  assert.strictEqual(require('../src/engine').recentChanges(1)[0].date, '2026-11-06');
+  assert.ok(pt.b2b.details.some((d) => d.includes('would keep accepting PDF invoices until 31 December 2027') && d.includes('approved the bill in the final global vote on 24 November 2026') && !d.includes('is due on')));
+  assert.strictEqual(require('../src/engine').recentChanges(1)[0].date, '2026-11-24');
 });
 

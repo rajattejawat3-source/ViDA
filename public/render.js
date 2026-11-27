@@ -429,9 +429,9 @@ function initOss(opts) {
 
 
 // ---------- views, routing and navigation ----------
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal'];
-const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal' };
-const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal' };
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare' };
+const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal' };
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
 // The legal family (legal, legal-eu, legal-nl, legal-nl-deadline, and any other legal-...) is tested before the

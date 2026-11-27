@@ -206,3 +206,42 @@ test('home map: every member state has exactly one tile, on its own grid cell, w
   assert.ok(!/style=/.test(m.tiles));
   assert.ok(mapHtml([{ code: 'NL', name: '<b>x</b>', status: 'planned', headline: '' }]).tiles.includes('&lt;b&gt;'));
 });
+
+test('law compare: EU and national rows side by side, only checked rows, hostile input is safe', () => {
+  const r = LG.lawCompare(L, 'deadline', ['de', 'nl', 'xx', 'de', 'eu-vat-dir']);
+  assert.strictEqual(r.topic, 'deadline');
+  assert.ok(r.eu.length >= 1 && r.eu.every((x) => x.art && x.date));
+  assert.deepStrictEqual(r.states.map((s) => s.id), ['de', 'nl']);
+  assert.strictEqual(LG.lawCompare(L, 'nope', ['de']).topic, null);
+  assert.strictEqual(LG.lawCompare(L, 'deadline', ['a', 'b', 'c', 'd', 'e', 'f']).states.length, 0);
+  // an unchecked national row is "not yet checked" and carries no article text
+  const d = JSON.parse(JSON.stringify(L));
+  d.ENTRIES.find((e) => e.id === 'de').topics.deadline = { art: 'art. 99999 SECRETART', url: 'https://example.org/secret' };
+  const st = LG.lawCompare(d, 'deadline', ['de']).states[0];
+  assert.ok(!st.checked && st.art === '' && st.url === null);
+  const html = LG.compareHtml(LG.lawCompare(d, 'deadline', ['de']));
+  assert.ok(!html.includes('SECRETART') && html.includes('Not yet checked'));
+  assert.ok(LG.compareHtml(LG.lawCompare(L, 'deadline', [])).includes('Pick one or more member states'));
+});
+
+test('law search: finds checked articles, skips unchecked, escapes output, limits hits', () => {
+  const s = LG.searchArticles(L, 'reverse charge');
+  assert.ok(s.total > 0 && s.hits.every((x) => x.art));
+  assert.deepStrictEqual(LG.searchArticles(L, 'a'), { hits: [], total: 0 });
+  assert.deepStrictEqual(LG.searchArticles(L, null), { hits: [], total: 0 });
+  const d = JSON.parse(JSON.stringify(L));
+  d.ENTRIES.find((e) => e.id === 'de').topics.reverse = { art: 'ZZSECRETZZ' };
+  assert.strictEqual(LG.searchArticles(d, 'ZZSECRETZZ').total, 0);
+  d.ENTRIES.find((e) => e.id === 'de').topics.reverse = { art: '<img src=x onerror=alert(1)>', checked: '2026-11-18' };
+  const html = LG.hitsHtml(LG.searchArticles(d, 'onerror'), 'onerror');
+  assert.ok(html.includes('&lt;img') && !html.includes('<img'));
+  assert.ok(LG.searchArticles(L, 'art', 3).hits.length <= 3);
+  assert.ok(LG.hitsHtml({ hits: [], total: 0 }, 'zzz').includes('not searchable'));
+});
+
+test('law-compare route is known and sits under the legal menu', () => {
+  assert.strictEqual(routeFromHash('law-compare'), 'law-compare');
+  assert.strictEqual(routeFromHash('#LAW-COMPARE'), 'law-compare');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  assert.ok(html.includes('data-route="law-compare"') && html.includes('id="view-lawcompare"'));
+});

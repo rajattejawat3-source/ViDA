@@ -101,6 +101,7 @@ async function showApp(user) {
     const [timeline, legal] = await Promise.all([api('/api/timeline').catch(() => null), api('/api/legal').catch(() => null)]);
     initTimeline({ data: timeline, libIds: legal ? legal.ENTRIES.map((e) => e.id) : [], countries: metaData.countries, openCountry, go: (r) => router.go(r) });
     const legalUi = initLegal({ data: legal, openCountry, go: (r) => router.go(r) });
+    initLawCompare({ data: legal, go: (r) => router.go(r) });
     router = initRouter({ run: showResult, skipDefault: () => share.scenario(), legal: legalUi.goto });
     share.start();
   }

@@ -131,7 +131,73 @@ const LG = (function () {
       + `<section class="lg-group" id="lg-ms" aria-labelledby="lg-ms-h"><h2 id="lg-ms-h" tabindex="-1">Member states</h2>${ms.map((e) => cardHtml(e, data)).join('')}</section>`;
   }
 
-  return { h, shortDate, safeUrl, rowList, citeHtml, rowHtml, cardHtml, orderEntries, jumpChipsHtml, filterLibrary, listHtml };
+
+  // ---- EU law against national law ----
+  // Only rows with `checked` take part, so nothing unverified can be shown or found.
+  const checkedRows = (entry, data) => rowList(entry, data).filter((r) => r.checked);
+
+  // One topic: the EU provisions on it, and for each chosen state its article (or "not yet checked").
+  // codes: member state ids (up to 4). Unknown ids are ignored.
+  function lawCompare(data, topic, codes) {
+    const entries = (data && data.ENTRIES) || [];
+    const key = (data.TOPICS || []).some((t) => t.key === topic) ? topic : null;
+    if (!key) return { topic: null, label: '', eu: [], states: [] };
+    const eu = [];
+    entries.filter((e) => e.level === 'eu').forEach((e) => {
+      checkedRows(e, data).filter((r) => r.key === key).forEach((r) => eu.push({ id: e.id, name: e.name, main: e.main || null, art: r.art, url: r.url, date: r.date }));
+    });
+    const seen = new Set();
+    const states = (Array.isArray(codes) ? codes : []).filter((c) => { if (seen.has(c)) return false; seen.add(c); return true; }).slice(0, 4).map((id) => {
+      const e = entries.find((x) => x.id === id && x.level === 'ms');
+      if (!e) return null;
+      const row = rowList(e, data).find((r) => r.key === key) || { checked: false };
+      return { id: e.id, code: e.code, name: e.name, main: e.main || null, checked: !!row.checked, art: row.checked ? row.art : '', url: row.checked ? row.url : null, date: row.checked ? row.date : null };
+    }).filter(Boolean);
+    return { topic: key, label: topicLabel(data, key), eu, states };
+  }
+
+  // Search the checked article rows of every jurisdiction. Matches the article text, the topic name, the instrument name and its citation.
+  // Returns { hits: [{ id, name, code, level, topic, label, art, url, date }], total } with at most `limit` hits, EU first.
+  function searchArticles(data, q, limit) {
+    const text = String(q || '').trim().toLowerCase();
+    if (text.length < 2) return { hits: [], total: 0 };
+    const hits = [];
+    ((data && data.ENTRIES) || []).forEach((e) => {
+      const base = `${e.name} ${e.code} ${(e.main && e.main.cite) || ''} ${(e.main && e.main.title) || ''}`.toLowerCase();
+      checkedRows(e, data).forEach((r) => {
+        if (`${r.label} ${r.art}`.toLowerCase().includes(text) || base.includes(text)) hits.push({ id: e.id, name: e.name, code: e.code, level: e.level, topic: r.key, label: r.label, art: r.art, url: r.url, date: r.date });
+      });
+    });
+    hits.sort((a, b) => (a.level === b.level ? 0 : a.level === 'eu' ? -1 : 1));
+    const max = Math.min(Math.max(Math.floor(Number(limit)) || 40, 1), 100);
+    return { hits: hits.slice(0, max), total: hits.length };
+  }
+
+  const artCell = (x) => (x.checked === false
+    ? `<span class="lg-state">${icon('open')}<span>Not yet checked</span></span>`
+    : `<span class="lc-art">${h(x.art)}</span>${x.url ? ` <a href="${h(x.url)}" target="_blank" rel="noopener noreferrer">Official text</a>` : ''}${x.date ? `<span class="lc-date">Checked ${h(shortDate(x.date))}</span>` : ''}`);
+
+  function compareHtml(res) {
+    if (!res.topic) return '<p class="lg-note">Choose a topic.</p>';
+    const euCol = res.eu.length
+      ? res.eu.map((x) => `<div class="lc-item"><strong>${h(x.name)}</strong><br>${artCell(x)}</div>`).join('')
+      : '<span class="lg-state">' + icon('open') + '<span>No EU provision checked for this topic yet</span></span>';
+    if (!res.states.length) return `<div class="lc-grid lc-one"><section class="lc-col lc-eu"><h4>EU law</h4>${euCol}</section></div><p class="lg-note">Pick one or more member states to compare.</p>`;
+    const cols = res.states.map((st) => `<section class="lc-col"><h4>${h(st.name)} <span class="lg-code">${h(st.code)}</span></h4>`
+      + `<div class="lc-item">${st.main ? `<span class="lc-main">${h(st.main.cite || st.main.title)}</span><br>` : ''}${artCell(st)}</div>`
+      + `<p class="lc-links"><a href="#legal-${h(st.id)}-${h(res.topic)}" data-go="legal-${h(st.id)}-${h(res.topic)}">Open in the library</a></p></section>`).join('');
+    return `<div class="lc-grid lc-n${res.states.length}"><section class="lc-col lc-eu"><h4>EU law</h4>${euCol}</section>${cols}</div>`;
+  }
+
+  function hitsHtml(res, q) {
+    if (!res.hits.length) return String(q || '').trim().length < 2 ? '' : '<p class="lg-note">No checked article matches. Articles that have not been checked are not searchable.</p>';
+    return `<ul class="lc-hits">${res.hits.map((x) => `<li><div><strong>${h(x.name)}</strong> <span class="lg-code">${h(x.code)}</span> <span class="lc-topic">${h(x.label)}</span></div>`
+      + `<div class="lc-art">${h(x.art)}</div><div class="lc-hitlinks"><a href="#legal-${h(x.id)}-${h(x.topic)}" data-go="legal-${h(x.id)}-${h(x.topic)}">Open in the library</a>`
+      + `<button type="button" class="secondary lc-use" data-topic="${h(x.topic)}"${x.level === 'ms' ? ` data-state="${h(x.id)}"` : ''}>Compare this topic</button></div></li>`).join('')}</ul>`
+      + (res.total > res.hits.length ? `<p class="lg-note">Showing ${res.hits.length} of ${res.total} matches. Narrow the search to see the rest.</p>` : '');
+  }
+
+  return { lawCompare, searchArticles, compareHtml, hitsHtml, h, shortDate, safeUrl, rowList, citeHtml, rowHtml, cardHtml, orderEntries, jumpChipsHtml, filterLibrary, listHtml };
 })();
 
 // opts: { data: { TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES } or null, openCountry(code), go(route) }
@@ -228,6 +294,43 @@ function initLegal(opts) {
   }
   applyFilters();
   return { goto };
+}
+
+
+// EU law against national law: pick a topic and up to three member states, or search the checked articles.
+function initLawCompare(opts) {
+  const o = opts || {};
+  const $$ = (id) => document.getElementById(id);
+  const out = $$('lc-out');
+  if (!out) return;
+  const data = o.data;
+  if (!data || !Array.isArray(data.ENTRIES)) { out.innerHTML = '<p class="err">The legal library could not be loaded.</p>'; return; }
+  const states = data.ENTRIES.filter((e) => e.level === 'ms');
+  $$('lc-topic').innerHTML = data.TOPICS.map((t) => `<option value="${LG.h(t.key)}">${LG.h(t.label)}</option>`).join('');
+  ['lc-s1', 'lc-s2', 'lc-s3'].forEach((id, i) => { $$(id).innerHTML = `<option value="">${i === 0 ? 'Choose a member state' : 'None'}</option>${states.map((e) => `<option value="${LG.h(e.id)}">${LG.h(e.name)}</option>`).join('')}`; });
+  $$('lc-topic').value = 'deadline';
+  const render = () => {
+    const codes = ['lc-s1', 'lc-s2', 'lc-s3'].map((id) => $$(id).value).filter(Boolean);
+    out.innerHTML = LG.compareHtml(LG.lawCompare(data, $$('lc-topic').value, codes));
+  };
+  const search = () => { const q = $$('lc-q').value; $$('lc-hits').innerHTML = LG.hitsHtml(LG.searchArticles(data, q, 40), q); };
+  ['lc-topic', 'lc-s1', 'lc-s2', 'lc-s3'].forEach((id) => $$(id).addEventListener('change', render));
+  $$('lc-q').addEventListener('input', search);
+  const go = (e) => { const a = e.target.closest && e.target.closest('a[data-go]'); if (a && o.go) { e.preventDefault(); o.go(a.dataset.go); } };
+  out.addEventListener('click', go);
+  $$('lc-hits').addEventListener('click', (e) => {
+    go(e);
+    const b = e.target.closest && e.target.closest('.lc-use');
+    if (!b) return;
+    $$('lc-topic').value = b.dataset.topic;
+    if (b.dataset.state && !['lc-s1', 'lc-s2', 'lc-s3'].some((id) => $$(id).value === b.dataset.state)) {
+      const free = ['lc-s1', 'lc-s2', 'lc-s3'].find((id) => !$$(id).value);
+      if (free) $$(free).value = b.dataset.state;
+    }
+    render();
+    try { out.scrollIntoView({ block: 'nearest' }); } catch (x) { /* no scrolling here */ }
+  });
+  render();
 }
 
 if (typeof module !== 'undefined') module.exports = Object.assign({}, LG, { legalTarget: (typeof legalTarget === 'function' ? legalTarget : require('./render.js').legalTarget) });

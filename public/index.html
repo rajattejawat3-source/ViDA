@@ -43,6 +43,7 @@
           <button type="button" class="navbtn" data-section="legal" aria-haspopup="true" aria-expanded="false" aria-controls="menu-legal">Legal library</button>
           <div class="navmenu" id="menu-legal">
             <a class="menuitem" href="#legal" data-route="legal"><span class="mt">All jurisdictions</span><span class="md">VAT law citations, official addresses and article maps</span></a>
+            <a class="menuitem" href="#law-compare" data-route="law-compare"><span class="mt">Compare EU and national law</span><span class="md">Search checked articles and put them side by side</span></a>
             <a class="menuitem" href="#legal-eu" data-route="legal-eu"><span class="mt">EU law</span><span class="md">The VAT Directive, the ViDA acts and related instruments</span></a>
           </div>
         </li>
@@ -135,6 +136,26 @@
       <section class="card" id="homechanges">
         <h3>Recent changes</h3>
         <ul id="homelog" class="timeline"></ul>
+      </section>
+      <p class="viewfoot"></p>
+    </div>
+    <div id="view-lawcompare" class="view" hidden>
+      <h1 class="hometitle">Compare EU and national law</h1>
+      <p class="lead">Search the checked articles across the EU instruments and the member states, or choose a topic and compare the EU rule with up to three national laws. Only articles that have been checked against the official text appear here.</p>
+      <section class="card" aria-labelledby="lc-search-h">
+        <h3 id="lc-search-h">Search articles</h3>
+        <label>Search by topic, article, act or country<input id="lc-q" type="search" autocomplete="off" placeholder="For example: reverse charge, Art. 222, UStG, simplified"></label>
+        <div id="lc-hits" role="status" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="lc-cmp-h">
+        <h3 id="lc-cmp-h">Compare a topic</h3>
+        <div class="lc-pick">
+          <label>Topic<select id="lc-topic"></select></label>
+          <label>Member state 1<select id="lc-s1"></select></label>
+          <label>Member state 2<select id="lc-s2"></select></label>
+          <label>Member state 3<select id="lc-s3"></select></label>
+        </div>
+        <div id="lc-out" class="lc-out" aria-live="polite"></div>
       </section>
       <p class="viewfoot"></p>
     </div>

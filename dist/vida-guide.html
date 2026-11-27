@@ -484,6 +484,23 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-color-scheme: dark) { .mp-mandatory { --mp: #1c9a69; } .mp-phased { --mp: #c8741a; } .mp-planned { --mp: #4a64d0; } .mp-ondemand { --mp: #8a4fb0; } .mp-voluntary { --mp: #6b7893; } }
 @media (prefers-reduced-motion: reduce) { .mp-tile { transition: none; } .mp-tile:hover { transform: none; } }
 
+/* EU law against national law */
+.lc-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 860px) { .lc-pick { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .lc-pick { grid-template-columns: 1fr; } }
+.lc-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lc-grid.lc-one { grid-template-columns: minmax(0, 1fr); } .lc-grid.lc-n1 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lc-grid.lc-n2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { .lc-grid, .lc-grid.lc-n2, .lc-grid.lc-n1 { grid-template-columns: 1fr; } }
+.lc-col { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); overflow-wrap: anywhere; }
+.lc-col h4 { margin: 0 0 8px; } .lc-eu { border-top: 4px solid var(--brand); }
+.lc-item { margin: 0 0 10px; } .lc-art { font-weight: 600; } .lc-date { display: block; font-size: 12px; color: var(--muted); }
+.lc-main { color: var(--muted); font-size: 13px; } .lc-links { margin: 6px 0 0; font-size: 14px; }
+.lc-hits { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.lc-hits li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
+.lc-topic { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.lc-hitlinks { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 6px; }
+.lc-col .lg-state { display: inline-flex; align-items: center; gap: 6px; }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -526,6 +543,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
           <button type="button" class="navbtn" data-section="legal" aria-haspopup="true" aria-expanded="false" aria-controls="menu-legal">Legal library</button>
           <div class="navmenu" id="menu-legal">
             <a class="menuitem" href="#legal" data-route="legal"><span class="mt">All jurisdictions</span><span class="md">VAT law citations, official addresses and article maps</span></a>
+            <a class="menuitem" href="#law-compare" data-route="law-compare"><span class="mt">Compare EU and national law</span><span class="md">Search checked articles and put them side by side</span></a>
             <a class="menuitem" href="#legal-eu" data-route="legal-eu"><span class="mt">EU law</span><span class="md">The VAT Directive, the ViDA acts and related instruments</span></a>
           </div>
         </li>
@@ -583,6 +601,26 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
       <section class="card" id="homechanges">
         <h3>Recent changes</h3>
         <ul id="homelog" class="timeline"></ul>
+      </section>
+      <p class="viewfoot"></p>
+    </div>
+    <div id="view-lawcompare" class="view" hidden>
+      <h1 class="hometitle">Compare EU and national law</h1>
+      <p class="lead">Search the checked articles across the EU instruments and the member states, or choose a topic and compare the EU rule with up to three national laws. Only articles that have been checked against the official text appear here.</p>
+      <section class="card" aria-labelledby="lc-search-h">
+        <h3 id="lc-search-h">Search articles</h3>
+        <label>Search by topic, article, act or country<input id="lc-q" type="search" autocomplete="off" placeholder="For example: reverse charge, Art. 222, UStG, simplified"></label>
+        <div id="lc-hits" role="status" aria-live="polite"></div>
+      </section>
+      <section class="card" aria-labelledby="lc-cmp-h">
+        <h3 id="lc-cmp-h">Compare a topic</h3>
+        <div class="lc-pick">
+          <label>Topic<select id="lc-topic"></select></label>
+          <label>Member state 1<select id="lc-s1"></select></label>
+          <label>Member state 2<select id="lc-s2"></select></label>
+          <label>Member state 3<select id="lc-s3"></select></label>
+        </div>
+        <div id="lc-out" class="lc-out" aria-live="polite"></div>
       </section>
       <p class="viewfoot"></p>
     </div>
@@ -3099,9 +3137,9 @@ function initOss(opts) {
 
 
 // ---------- views, routing and navigation ----------
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal'];
-const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal' };
-const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal' };
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare' };
+const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal' };
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
 // The legal family (legal, legal-eu, legal-nl, legal-nl-deadline, and any other legal-...) is tested before the
@@ -3891,7 +3929,73 @@ const LG = (function () {
       + `<section class="lg-group" id="lg-ms" aria-labelledby="lg-ms-h"><h2 id="lg-ms-h" tabindex="-1">Member states</h2>${ms.map((e) => cardHtml(e, data)).join('')}</section>`;
   }
 
-  return { h, shortDate, safeUrl, rowList, citeHtml, rowHtml, cardHtml, orderEntries, jumpChipsHtml, filterLibrary, listHtml };
+
+  // ---- EU law against national law ----
+  // Only rows with `checked` take part, so nothing unverified can be shown or found.
+  const checkedRows = (entry, data) => rowList(entry, data).filter((r) => r.checked);
+
+  // One topic: the EU provisions on it, and for each chosen state its article (or "not yet checked").
+  // codes: member state ids (up to 4). Unknown ids are ignored.
+  function lawCompare(data, topic, codes) {
+    const entries = (data && data.ENTRIES) || [];
+    const key = (data.TOPICS || []).some((t) => t.key === topic) ? topic : null;
+    if (!key) return { topic: null, label: '', eu: [], states: [] };
+    const eu = [];
+    entries.filter((e) => e.level === 'eu').forEach((e) => {
+      checkedRows(e, data).filter((r) => r.key === key).forEach((r) => eu.push({ id: e.id, name: e.name, main: e.main || null, art: r.art, url: r.url, date: r.date }));
+    });
+    const seen = new Set();
+    const states = (Array.isArray(codes) ? codes : []).filter((c) => { if (seen.has(c)) return false; seen.add(c); return true; }).slice(0, 4).map((id) => {
+      const e = entries.find((x) => x.id === id && x.level === 'ms');
+      if (!e) return null;
+      const row = rowList(e, data).find((r) => r.key === key) || { checked: false };
+      return { id: e.id, code: e.code, name: e.name, main: e.main || null, checked: !!row.checked, art: row.checked ? row.art : '', url: row.checked ? row.url : null, date: row.checked ? row.date : null };
+    }).filter(Boolean);
+    return { topic: key, label: topicLabel(data, key), eu, states };
+  }
+
+  // Search the checked article rows of every jurisdiction. Matches the article text, the topic name, the instrument name and its citation.
+  // Returns { hits: [{ id, name, code, level, topic, label, art, url, date }], total } with at most `limit` hits, EU first.
+  function searchArticles(data, q, limit) {
+    const text = String(q || '').trim().toLowerCase();
+    if (text.length < 2) return { hits: [], total: 0 };
+    const hits = [];
+    ((data && data.ENTRIES) || []).forEach((e) => {
+      const base = `${e.name} ${e.code} ${(e.main && e.main.cite) || ''} ${(e.main && e.main.title) || ''}`.toLowerCase();
+      checkedRows(e, data).forEach((r) => {
+        if (`${r.label} ${r.art}`.toLowerCase().includes(text) || base.includes(text)) hits.push({ id: e.id, name: e.name, code: e.code, level: e.level, topic: r.key, label: r.label, art: r.art, url: r.url, date: r.date });
+      });
+    });
+    hits.sort((a, b) => (a.level === b.level ? 0 : a.level === 'eu' ? -1 : 1));
+    const max = Math.min(Math.max(Math.floor(Number(limit)) || 40, 1), 100);
+    return { hits: hits.slice(0, max), total: hits.length };
+  }
+
+  const artCell = (x) => (x.checked === false
+    ? `<span class="lg-state">${icon('open')}<span>Not yet checked</span></span>`
+    : `<span class="lc-art">${h(x.art)}</span>${x.url ? ` <a href="${h(x.url)}" target="_blank" rel="noopener noreferrer">Official text</a>` : ''}${x.date ? `<span class="lc-date">Checked ${h(shortDate(x.date))}</span>` : ''}`);
+
+  function compareHtml(res) {
+    if (!res.topic) return '<p class="lg-note">Choose a topic.</p>';
+    const euCol = res.eu.length
+      ? res.eu.map((x) => `<div class="lc-item"><strong>${h(x.name)}</strong><br>${artCell(x)}</div>`).join('')
+      : '<span class="lg-state">' + icon('open') + '<span>No EU provision checked for this topic yet</span></span>';
+    if (!res.states.length) return `<div class="lc-grid lc-one"><section class="lc-col lc-eu"><h4>EU law</h4>${euCol}</section></div><p class="lg-note">Pick one or more member states to compare.</p>`;
+    const cols = res.states.map((st) => `<section class="lc-col"><h4>${h(st.name)} <span class="lg-code">${h(st.code)}</span></h4>`
+      + `<div class="lc-item">${st.main ? `<span class="lc-main">${h(st.main.cite || st.main.title)}</span><br>` : ''}${artCell(st)}</div>`
+      + `<p class="lc-links"><a href="#legal-${h(st.id)}-${h(res.topic)}" data-go="legal-${h(st.id)}-${h(res.topic)}">Open in the library</a></p></section>`).join('');
+    return `<div class="lc-grid lc-n${res.states.length}"><section class="lc-col lc-eu"><h4>EU law</h4>${euCol}</section>${cols}</div>`;
+  }
+
+  function hitsHtml(res, q) {
+    if (!res.hits.length) return String(q || '').trim().length < 2 ? '' : '<p class="lg-note">No checked article matches. Articles that have not been checked are not searchable.</p>';
+    return `<ul class="lc-hits">${res.hits.map((x) => `<li><div><strong>${h(x.name)}</strong> <span class="lg-code">${h(x.code)}</span> <span class="lc-topic">${h(x.label)}</span></div>`
+      + `<div class="lc-art">${h(x.art)}</div><div class="lc-hitlinks"><a href="#legal-${h(x.id)}-${h(x.topic)}" data-go="legal-${h(x.id)}-${h(x.topic)}">Open in the library</a>`
+      + `<button type="button" class="secondary lc-use" data-topic="${h(x.topic)}"${x.level === 'ms' ? ` data-state="${h(x.id)}"` : ''}>Compare this topic</button></div></li>`).join('')}</ul>`
+      + (res.total > res.hits.length ? `<p class="lg-note">Showing ${res.hits.length} of ${res.total} matches. Narrow the search to see the rest.</p>` : '');
+  }
+
+  return { lawCompare, searchArticles, compareHtml, hitsHtml, h, shortDate, safeUrl, rowList, citeHtml, rowHtml, cardHtml, orderEntries, jumpChipsHtml, filterLibrary, listHtml };
 })();
 
 // opts: { data: { TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES } or null, openCountry(code), go(route) }
@@ -3990,6 +4094,43 @@ function initLegal(opts) {
   return { goto };
 }
 
+
+// EU law against national law: pick a topic and up to three member states, or search the checked articles.
+function initLawCompare(opts) {
+  const o = opts || {};
+  const $$ = (id) => document.getElementById(id);
+  const out = $$('lc-out');
+  if (!out) return;
+  const data = o.data;
+  if (!data || !Array.isArray(data.ENTRIES)) { out.innerHTML = '<p class="err">The legal library could not be loaded.</p>'; return; }
+  const states = data.ENTRIES.filter((e) => e.level === 'ms');
+  $$('lc-topic').innerHTML = data.TOPICS.map((t) => `<option value="${LG.h(t.key)}">${LG.h(t.label)}</option>`).join('');
+  ['lc-s1', 'lc-s2', 'lc-s3'].forEach((id, i) => { $$(id).innerHTML = `<option value="">${i === 0 ? 'Choose a member state' : 'None'}</option>${states.map((e) => `<option value="${LG.h(e.id)}">${LG.h(e.name)}</option>`).join('')}`; });
+  $$('lc-topic').value = 'deadline';
+  const render = () => {
+    const codes = ['lc-s1', 'lc-s2', 'lc-s3'].map((id) => $$(id).value).filter(Boolean);
+    out.innerHTML = LG.compareHtml(LG.lawCompare(data, $$('lc-topic').value, codes));
+  };
+  const search = () => { const q = $$('lc-q').value; $$('lc-hits').innerHTML = LG.hitsHtml(LG.searchArticles(data, q, 40), q); };
+  ['lc-topic', 'lc-s1', 'lc-s2', 'lc-s3'].forEach((id) => $$(id).addEventListener('change', render));
+  $$('lc-q').addEventListener('input', search);
+  const go = (e) => { const a = e.target.closest && e.target.closest('a[data-go]'); if (a && o.go) { e.preventDefault(); o.go(a.dataset.go); } };
+  out.addEventListener('click', go);
+  $$('lc-hits').addEventListener('click', (e) => {
+    go(e);
+    const b = e.target.closest && e.target.closest('.lc-use');
+    if (!b) return;
+    $$('lc-topic').value = b.dataset.topic;
+    if (b.dataset.state && !['lc-s1', 'lc-s2', 'lc-s3'].some((id) => $$(id).value === b.dataset.state)) {
+      const free = ['lc-s1', 'lc-s2', 'lc-s3'].find((id) => !$$(id).value);
+      if (free) $$(free).value = b.dataset.state;
+    }
+    render();
+    try { out.scrollIntoView({ block: 'nearest' }); } catch (x) { /* no scrolling here */ }
+  });
+  render();
+}
+
 if (typeof module !== 'undefined') module.exports = Object.assign({}, LG, { legalTarget: (typeof legalTarget === 'function' ? legalTarget : require('./render.js').legalTarget) });
 
 (function () {
@@ -4028,6 +4169,7 @@ if (typeof module !== 'undefined') module.exports = Object.assign({}, LG, { lega
   var openCountry = function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); };
   initTimeline({ data: g.timeline, libIds: g.legal.ENTRIES.map(function (e) { return e.id; }), countries: g.countries, openCountry: openCountry, go: function (r) { router.go(r); } });
   var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: function (r) { router.go(r); } });
+  initLawCompare({ data: g.legal, go: function (r) { router.go(r); } });
   router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto });
   // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
   // until the e-invoicing view opens.

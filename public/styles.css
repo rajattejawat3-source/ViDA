@@ -472,3 +472,20 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .mp-r0 { grid-row: 1; } .mp-r1 { grid-row: 2; } .mp-r2 { grid-row: 3; } .mp-r3 { grid-row: 4; } .mp-r4 { grid-row: 5; } .mp-r5 { grid-row: 6; } .mp-r6 { grid-row: 7; }
 @media (prefers-color-scheme: dark) { .mp-mandatory { --mp: #1c9a69; } .mp-phased { --mp: #c8741a; } .mp-planned { --mp: #4a64d0; } .mp-ondemand { --mp: #8a4fb0; } .mp-voluntary { --mp: #6b7893; } }
 @media (prefers-reduced-motion: reduce) { .mp-tile { transition: none; } .mp-tile:hover { transform: none; } }
+
+/* EU law against national law */
+.lc-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 860px) { .lc-pick { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .lc-pick { grid-template-columns: 1fr; } }
+.lc-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lc-grid.lc-one { grid-template-columns: minmax(0, 1fr); } .lc-grid.lc-n1 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lc-grid.lc-n2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { .lc-grid, .lc-grid.lc-n2, .lc-grid.lc-n1 { grid-template-columns: 1fr; } }
+.lc-col { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); overflow-wrap: anywhere; }
+.lc-col h4 { margin: 0 0 8px; } .lc-eu { border-top: 4px solid var(--brand); }
+.lc-item { margin: 0 0 10px; } .lc-art { font-weight: 600; } .lc-date { display: block; font-size: 12px; color: var(--muted); }
+.lc-main { color: var(--muted); font-size: 13px; } .lc-links { margin: 6px 0 0; font-size: 14px; }
+.lc-hits { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.lc-hits li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
+.lc-topic { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.lc-hitlinks { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 6px; }
+.lc-col .lg-state { display: inline-flex; align-items: center; gap: 6px; }

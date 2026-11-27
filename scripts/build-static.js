@@ -90,6 +90,7 @@ ${read('public/legal.js')}
   var openCountry = function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); };
   initTimeline({ data: g.timeline, libIds: g.legal.ENTRIES.map(function (e) { return e.id; }), countries: g.countries, openCountry: openCountry, go: function (r) { router.go(r); } });
   var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: function (r) { router.go(r); } });
+  initLawCompare({ data: g.legal, go: function (r) { router.go(r); } });
   router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto });
   // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
   // until the e-invoicing view opens.

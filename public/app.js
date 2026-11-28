@@ -99,15 +99,17 @@ async function showApp(user) {
     const openCountry = async (code) => { $('state').value = code; $('pos').value = code; await showResult(true); router.show('einvoicing'); };
     const go = (r) => router.go(r);
     api('/api/map').then((data) => initMap({ data, openCountry, go })).catch(() => initMap({ data: [], openCountry, go }));
-    const [timeline, legal, hub] = await Promise.all([api('/api/timeline').catch(() => null), api('/api/legal').catch(() => null), api('/api/hub').catch(() => [])]);
+    const [timeline, legal, hub, glossary] = await Promise.all([api('/api/timeline').catch(() => null), api('/api/legal').catch(() => null), api('/api/hub').catch(() => []), api('/api/glossary').catch(() => null)]);
     const tlUi = initTimeline({ data: timeline, libIds: legal ? legal.ENTRIES.map((e) => e.id) : [], countries: metaData.countries, openCountry, go });
     const openStep = (id) => { if (tlUi && tlUi.open) tlUi.open(id); };
     const legalUi = initLegal({ data: legal, openCountry, go });
     initLawCompare({ data: legal, go });
     const hubUi = initHub({ hub, timeline, legal, rowList: LG.rowList, openCountry, go, openStep });
     initUpdates({ hub, legal, rowList: LG.rowList, go });
-    initSearch({ go, openStep, getIndex: () => SR.buildIndex({ routes: ROUTES, countries: metaData.countries, hub, timeline, articles: SR.articlesFrom(legal, LG.rowList) }) });
-    router = initRouter({ run: showResult, skipDefault: () => share.scenario(), legal: legalUi.goto, country: hubUi.goto });
+    const glossaryUi = initGlossary({ data: glossary });
+    const terms = GL.clean(glossary && glossary.TERMS).map((t) => ({ id: t.id, term: t.term, short: t.short, also: (t.also || []).join(' ') }));
+    initSearch({ go, openStep, getIndex: () => SR.buildIndex({ routes: ROUTES, countries: metaData.countries, hub, timeline, articles: SR.articlesFrom(legal, LG.rowList), glossary: terms }) });
+    router = initRouter({ run: showResult, skipDefault: () => share.scenario(), legal: legalUi.goto, country: hubUi.goto, glossary: glossaryUi.goto });
     share.start();
   }
   router.start();

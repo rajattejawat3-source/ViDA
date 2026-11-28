@@ -38,7 +38,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;
 
-const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'checklists', 'engine', 'oss', 'timeline', 'legal'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
+const mods = ['nl', 'de', 'es', 'it', 'others', 'countries', 'products', 'checklists', 'engine', 'oss', 'timeline', 'legal', 'glossary'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
 // The published page's address, used by "Copy link". Override with PUBLIC_URL (an empty value disables it).
 const DEFAULT_PUBLIC_URL = 'https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy';
 const publicUrl = process.env.PUBLIC_URL !== undefined ? process.env.PUBLIC_URL : DEFAULT_PUBLIC_URL;
@@ -49,7 +49,7 @@ window.VIDA_BASE_URL = ${base};
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
 ${mods}
-window.guide = { countries: require('countries').listCountries(), map: require('countries').b2bMap(), hub: require('countries').hubAll(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
+window.guide = { countries: require('countries').listCountries(), map: require('countries').b2bMap(), hub: require('countries').hubAll(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal'), glossary: require('glossary') };
 })();
 ${read('public/render.js')}
 ${read('public/timeline.js')}
@@ -57,6 +57,7 @@ ${read('public/legal.js')}
 ${read('public/search.js')}
 ${read('public/hub.js')}
 ${read('public/updates.js')}
+${read('public/glossary.js')}
 (function () {
   var g = window.guide;
   var opts = function (list, label) { return list.map(function (o) { return '<option value="' + esc(o.code || o.id) + '">' + esc(label(o)) + '</option>'; }).join(''); };
@@ -98,8 +99,10 @@ ${read('public/updates.js')}
   initLawCompare({ data: g.legal, go: go });
   var hubUi = initHub({ hub: g.hub, timeline: g.timeline, legal: g.legal, rowList: LG.rowList, openCountry: openCountry, go: go, openStep: openStep });
   initUpdates({ hub: g.hub, legal: g.legal, rowList: LG.rowList, go: go });
-  initSearch({ go: go, openStep: openStep, getIndex: function () { return SR.buildIndex({ routes: ROUTES, countries: g.countries, hub: g.hub, timeline: g.timeline, articles: SR.articlesFrom(g.legal, LG.rowList) }); } });
-  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto, country: hubUi.goto });
+  var glossaryUi = initGlossary({ data: g.glossary });
+  var terms = GL.clean(g.glossary.TERMS).map(function (t) { return { id: t.id, term: t.term, short: t.short, also: (t.also || []).join(' ') }; });
+  initSearch({ go: go, openStep: openStep, getIndex: function () { return SR.buildIndex({ routes: ROUTES, countries: g.countries, hub: g.hub, timeline: g.timeline, articles: SR.articlesFrom(g.legal, LG.rowList), glossary: terms }); } });
+  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto, country: hubUi.goto, glossary: glossaryUi.goto });
   // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
   // until the e-invoicing view opens.
   share.start();

@@ -117,6 +117,7 @@ app.get('/api/map', auth, (req, res) => res.json(require('./src/countries').b2bM
 app.get('/api/hub', auth, (req, res) => res.json(require('./src/countries').hubAll()));
 app.get('/api/timeline', auth, (req, res) => res.json(require('./src/timeline')));
 app.get('/api/legal', auth, (req, res) => res.json(require('./src/legal')));
+app.get('/api/glossary', auth, (req, res) => res.json(require('./src/glossary')));
 app.get('/api/recent-changes', auth, (req, res) => res.json(recentChanges(5)));
 app.post('/api/assess', auth, (req, res) => {
   const b = req.body || {};

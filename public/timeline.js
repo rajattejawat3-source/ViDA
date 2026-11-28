@@ -166,6 +166,7 @@ const TL = (function () {
     }).join('');
     const s = n.source;
     const url = s && safeUrl(s.url);
+    const cal = n.status !== 'in-force' && n.status !== 'proposed' ? `<p class="tl-cal">${calHtml(`ViDA: ${n.title}`, n.date, `${n.text || ''}\n\nFrom the ViDA Guide timeline. Check the official sources before relying on this date.`)}</p>` : '';
     const source = s
       ? `<p class="tl-source">Source: ${url ? `<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(s.label || url)}</a>` : h(s.label || 'Not recorded')}. ${h(SRC_TYPE[s.type] || 'Source type not recorded')}, confidence ${h(s.conf || 'not recorded')}. Last checked ${h(shortDate(n.checked))}.</p>`
       : `<p class="tl-source">Source: not yet recorded for this step. Last checked ${h(shortDate(n.checked))}.</p>`;
@@ -183,7 +184,7 @@ const TL = (function () {
       + `<h4>Legal basis</h4>${legal ? `<ul class="tl-legal">${legal}</ul>` : '<p>None listed.</p>'}`
       + (actions ? `<h4>What to do</h4><ul>${actions}</ul>` : '')
       + (leads ? `<h4 class="sr">Leads to</h4><ul class="sr">${leads}</ul>` : '')
-      + source
+      + cal + source
       + (tools ? `<div class="tl-tools">${tools}</div>` : '');
   }
 
@@ -230,7 +231,11 @@ const TL = (function () {
       const p = parseIso(n.date);
       return p && n.status !== 'proposed' && n.status !== 'in-force' ? { id: n.id, title: n.title, date: n.date, status: n.status, days: Math.round((Date.UTC(p.y, p.m - 1, p.d) - start) / 86400000) } : null;
     }).filter((m) => m && m.days >= 0).sort((a, b) => a.days - b.days || (a.id < b.id ? -1 : 1))
-      .reduce((out, m) => { const last = out[out.length - 1]; if (last && last.days === m.days) last.more += 1; else out.push(Object.assign({ more: 0 }, m)); return out; }, [])
+      .reduce((out, m) => {
+        const last = out[out.length - 1];
+        if (last && last.days === m.days) { last.more += 1; last.items.push({ id: m.id, title: m.title }); } else out.push(Object.assign({ more: 0, items: [{ id: m.id, title: m.title }] }, m));
+        return out;
+      }, [])
       .slice(0, Math.max(0, limit || 3));
   }
 
@@ -255,7 +260,37 @@ const TL = (function () {
     }).join('');
   }
 
-  return { pillarsHtml, PILLARS, nextMilestones, h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
+  // "Add to calendar" links for an all-day event on an ISO date (Google Calendar and Outlook.com open in a new tab;
+  // nothing is downloaded and no personal data is sent). Returns null for an invalid date.
+  function calLinks(title, iso, details) {
+    const p = parseIso(iso);
+    if (!p) return null;
+    const d0 = new Date(Date.UTC(p.y, p.m - 1, p.d)), d1 = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+    const ymd = (d) => d.toISOString().slice(0, 10);
+    const t = String(title || '').slice(0, 200), body = String(details || '').slice(0, 1200);
+    const q = (o) => Object.keys(o).map((k) => `${k}=${encodeURIComponent(o[k])}`).join('&');
+    return {
+      google: `https://calendar.google.com/calendar/render?${q({ action: 'TEMPLATE', text: t, dates: `${ymd(d0).replace(/-/g, '')}/${ymd(d1).replace(/-/g, '')}`, details: body })}`,
+      outlook: `https://outlook.live.com/calendar/0/deeplink/compose?${q({ path: '/calendar/action/compose', rru: 'addevent', subject: t, startdt: ymd(d0), enddt: ymd(d1), allday: 'true', body })}`,
+    };
+  }
+  const calHtml = (title, iso, details) => {
+    const c = calLinks(title, iso, details);
+    return c ? `<span class="cal"><span class="cal-l">Add to calendar:</span> <a href="${h(c.google)}" target="_blank" rel="noopener noreferrer">Google</a> <a href="${h(c.outlook)}" target="_blank" rel="noopener noreferrer">Outlook</a></span>` : '';
+  };
+  // One "Coming up" card per date, listing every step on it.
+  function comingUpHtml(list) {
+    return (list || []).map((m) => {
+      const titles = m.items.map((x) => x.title);
+      const calTitle = `ViDA: ${titles[0]}${titles.length > 1 ? ` (+${titles.length - 1} more)` : ''}`;
+      const details = `${titles.join('\n')}\n\nFrom the ViDA Guide timeline. Check the official sources before relying on this date.`;
+      return `<div class="hn-card"><span class="hn-days">${m.days === 0 ? 'Today' : m.days}</span><span class="hn-unit">${m.days === 0 ? '' : m.days === 1 ? 'day to go' : 'days to go'}</span>`
+        + `<div class="hn-body"><span class="hn-date">${h(longDate(m.date))}</span><ul class="hn-steps">${m.items.map((x) => `<li><button type="button" class="hn-step" data-id="${h(x.id)}">${h(x.title)}</button></li>`).join('')}</ul>`
+        + `${calHtml(calTitle, m.date, details)}</div></div>`;
+    }).join('');
+  }
+
+  return { calLinks, calHtml, comingUpHtml, pillarsHtml, PILLARS, nextMilestones, h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
 })();
 
 // opts: { data: { LANES, STATUSES, NODES } or null, libIds: [legal entry ids], countries: [{code, name}],
@@ -361,6 +396,12 @@ function initTimeline(opts) {
     region.scrollLeft = pos.x > region.clientWidth * 0.8 ? Math.max(0, pos.x - region.clientWidth * 0.8) : 0; // start at the beginning unless today is off screen; instant, never animated
   }
 
+  // On phones the details open directly under the tapped step; on wider screens they sit beside the chart.
+  const wrap = $$('tl-wrap');
+  function placePanel(id) {
+    if (!mq.matches && id && btn[id]) { if (panel.previousElementSibling !== btn[id]) btn[id].insertAdjacentElement('afterend', panel); }
+    else if (panel.parentNode !== wrap) wrap.appendChild(panel);
+  }
   function close(focusNode) {
     const id = state.open;
     if (!id) return;
@@ -376,6 +417,7 @@ function initTimeline(opts) {
     if (state.open && btn[state.open]) btn[state.open].setAttribute('aria-expanded', 'false');
     state.open = id;
     panel.innerHTML = TL.panelHtml(n, ctx);
+    placePanel(id);
     panel.hidden = false;
     $$('tl-wrap').classList.add('open');
     btn[id].setAttribute('aria-expanded', 'true');
@@ -431,7 +473,7 @@ function initTimeline(opts) {
     if (state.open && !visibleIds().has(state.open)) close(false);
     relayout();
   });
-  if (mq.addEventListener) mq.addEventListener('change', relayout);
+  if (mq.addEventListener) mq.addEventListener('change', () => { placePanel(state.open); relayout(); });
 
   relayout();
   const pillars = $$('pillars');
@@ -447,11 +489,11 @@ function initTimeline(opts) {
   const next = $$('hero-next');
   if (next) {
     const list = TL.nextMilestones(nodes, today, 3);
-    next.innerHTML = list.map((m) => `<button type="button" class="hn-card" data-id="${TL.h(m.id)}"><span class="hn-days">${m.days === 0 ? 'Today' : m.days}</span><span class="hn-unit">${m.days === 0 ? '' : m.days === 1 ? 'day to go' : 'days to go'}</span><span class="hn-title">${TL.h(m.title)}</span><span class="hn-date">${TL.h(TL.shortDate(m.date))}${m.more ? ` and ${m.more} more ${m.more === 1 ? 'step' : 'steps'}` : ''}</span></button>`).join('');
+    next.innerHTML = TL.comingUpHtml(list);
     next.hidden = !list.length;
     const heading = $$('hero-next-h'); if (heading) heading.hidden = !list.length;
     next.addEventListener('click', (e) => {
-      const b = e.target.closest && e.target.closest('.hn-card');
+      const b = e.target.closest && e.target.closest('.hn-step');
       if (!b) return;
       open(b.dataset.id);
       const t = $$('timeline'); if (t && t.scrollIntoView) { try { t.scrollIntoView({ block: 'start' }); } catch (x) { /* no scrolling here */ } }

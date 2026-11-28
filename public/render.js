@@ -535,7 +535,7 @@ function initHome(opts) {
 function initNav(go) {
   const nav = $('mainnav');
   if (!nav) return;
-  const items = [...nav.querySelectorAll('.navitem')];
+  const items = [...nav.querySelectorAll('.navitem')].filter((li) => li.querySelector('.navmenu'));
   const toggle = $('navtoggle'), list = $('navlist');
   const mq = window.matchMedia ? window.matchMedia('(max-width: 960px)') : { matches: false };
   const btn = (li) => li.querySelector('.navbtn');
@@ -548,7 +548,7 @@ function initNav(go) {
     if (!mq.matches) btn(li).setAttribute('aria-expanded', String(on));
   };
   const closeAll = (except) => items.forEach((li) => { if (li !== except) setOpen(li, false); });
-  const closeList = () => { list.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); };
+  const closeList = () => { list.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = 'Menu'; };
   const applyMode = () => {
     closeAll(); closeList();
     items.forEach((li) => {
@@ -597,10 +597,13 @@ function initNav(go) {
     li.addEventListener('focusout', (e) => { if (!mq.matches && !li.contains(e.relatedTarget)) setOpen(li, false); });
   });
 
+  // Single-link items close the phone menu when chosen (the router handles the navigation).
+  nav.querySelectorAll('.navlink').forEach((a) => a.addEventListener('click', () => { closeAll(); closeList(); }));
   toggle.addEventListener('click', () => {
     const on = !list.classList.contains('open');
     list.classList.toggle('open', on);
     toggle.setAttribute('aria-expanded', String(on));
+    toggle.textContent = on ? 'Close' : 'Menu';
   });
   document.addEventListener('click', (e) => { if (!nav.contains(e.target)) { closeAll(); closeList(); } });
   document.addEventListener('keydown', (e) => {
@@ -610,6 +613,11 @@ function initNav(go) {
     else if (list.classList.contains('open')) { closeList(); toggle.focus(); }
   });
 }
+
+// The browser tab title for each view; the member-state page sets its own.
+const VIEW_TITLES = { home: 'ViDA timeline', einvoicing: 'Country guide', compare: 'Compare countries', oss: 'OSS and IOSS guide', 'platform-economy': 'Platform economy',
+  legal: 'Legal library', 'law-compare': 'Compare EU and national law', countries: 'Member states', country: 'Member states', 'whats-new': "What's new", 'how-we-check': 'How we check', glossary: 'Glossary' };
+const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Guide`;
 
 // opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
 //         legal(hash): scrolls the legal view to the card named by the hash }
@@ -623,6 +631,7 @@ function initRouter(opts) {
     const changed = route !== current;
     current = route;
     ROUTES.forEach((r) => { const v = $(VIEW_IDS[r]); if (v) v.hidden = r !== route; });
+    try { document.title = viewTitle(route); } catch (e) { /* title not settable */ }
     document.querySelectorAll('.navbtn').forEach((b) => {
       if (b.dataset.section === NAV_SECTION[route]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -648,8 +657,15 @@ function initRouter(opts) {
     el.addEventListener('click', (e) => { e.preventDefault(); go(el.dataset.route, el.dataset.focus); });
   });
   initNav(go);
+  const skip = document.querySelector('[data-skip]');
+  if (skip) skip.addEventListener('click', (e) => {
+    e.preventDefault();
+    const view = $(VIEW_IDS[current]) || $('app');
+    const target = view && (view.querySelector('h1') || view);
+    if (target) { if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus(); }
+  });
   window.addEventListener('hashchange', () => { if (started) show(routeFromHash(location.hash)); });
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS };
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, viewTitle };

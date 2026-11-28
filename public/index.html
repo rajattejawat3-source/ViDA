@@ -9,21 +9,16 @@
 <body>
   <header class="top">
     <!-- nav:start -->
+    <a class="skiplink" href="#app" data-skip>Skip to content</a>
     <a class="brand" href="#home" data-route="home"><span class="logo">ViDA</span> Guide</a>
     <nav id="mainnav" class="mainnav" aria-label="Main" hidden>
       <button type="button" id="navtoggle" class="navtoggle" aria-expanded="false" aria-controls="navlist">Menu</button>
       <ul id="navlist" class="navlist">
-        <li class="navitem">
-          <button type="button" class="navbtn" data-section="timeline" aria-haspopup="true" aria-expanded="false" aria-controls="menu-timeline">Timeline</button>
-          <div class="navmenu" id="menu-timeline">
-            <a class="menuitem" href="#home" data-route="home"><span class="mt">ViDA timeline</span><span class="md">All steps from 2025 to 2035</span></a>
-          </div>
+        <li class="navitem single">
+          <a class="navbtn navlink" href="#home" data-route="home" data-section="timeline">Timeline</a>
         </li>
-        <li class="navitem">
-          <button type="button" class="navbtn" data-section="countries" aria-haspopup="true" aria-expanded="false" aria-controls="menu-countries">Countries</button>
-          <div class="navmenu" id="menu-countries">
-            <a class="menuitem" href="#countries" data-route="countries"><span class="mt">All member states</span><span class="md">Status, key dates and law citations for each of the 27</span></a>
-          </div>
+        <li class="navitem single">
+          <a class="navbtn navlink" href="#countries" data-route="countries" data-section="countries">Countries</a>
         </li>
         <li class="navitem">
           <button type="button" class="navbtn" data-section="einvoicing" aria-haspopup="true" aria-expanded="false" aria-controls="menu-einvoicing">E-invoicing</button>
@@ -33,17 +28,11 @@
             <a class="menuitem" href="#einvoicing" data-route="einvoicing" data-focus="product"><span class="mt">Product VAT treatment</span><span class="md">Type a product description to see its VAT rate</span></a>
           </div>
         </li>
-        <li class="navitem">
-          <button type="button" class="navbtn" data-section="oss" aria-haspopup="true" aria-expanded="false" aria-controls="menu-oss">OSS / IOSS</button>
-          <div class="navmenu" id="menu-oss">
-            <a class="menuitem" href="#oss" data-route="oss"><span class="mt">OSS / IOSS guide</span><span class="md">Which VAT scheme applies to sales to consumers in other EU countries</span></a>
-          </div>
+        <li class="navitem single">
+          <a class="navbtn navlink" href="#oss" data-route="oss" data-section="oss">OSS / IOSS</a>
         </li>
-        <li class="navitem">
-          <button type="button" class="navbtn" data-section="platform" aria-haspopup="true" aria-expanded="false" aria-controls="menu-platform">Platforms <span class="soonbadge">Soon</span></button>
-          <div class="navmenu" id="menu-platform">
-            <a class="menuitem" href="#platform-economy" data-route="platform-economy"><span class="mt">Overview</span><span class="md">Coming soon: platforms as deemed suppliers</span></a>
-          </div>
+        <li class="navitem single">
+          <a class="navbtn navlink" href="#platform-economy" data-route="platform-economy" data-section="platform">Platforms <span class="soonbadge">Soon</span></a>
         </li>
         <li class="navitem">
           <button type="button" class="navbtn" data-section="legal" aria-haspopup="true" aria-expanded="false" aria-controls="menu-legal">Legal library</button>

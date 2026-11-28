@@ -116,3 +116,17 @@ test('static build carries search, member-state views and hub data', () => {
   for (const s of ['id="sitesearch"', 'id="ss-q"', 'id="view-countries"', 'id="view-country"', 'hub: require(\'countries\').hubAll()', 'initSearch(', 'initHub(', 'id="pillars"']) assert.ok(html.includes(s), s);
   assert.ok(!/<div id="sitesearch"[^>]*hidden/.test(html) || html.includes('box.hidden = false'), 'search is shown by script');
 });
+
+test('coming up: one card per date with every step, and calendar links that carry no personal data', () => {
+  const list = TL.nextMilestones(T.NODES, new Date(2026, 10, 28), 3);
+  assert.ok(list.every((m) => m.items.length === m.more + 1));
+  const html = TL.comingUpHtml(list);
+  assert.strictEqual((html.match(/class="hn-card"/g) || []).length, list.length);
+  assert.strictEqual((html.match(/class="hn-step"/g) || []).length, list.reduce((n, m) => n + m.items.length, 0));
+  const c = TL.calLinks('ViDA: <b>x</b> & y', '2027-01-01', 'line');
+  assert.ok(c.google.startsWith('https://calendar.google.com/calendar/render?') && c.google.includes('dates=20270101%2F20270102'));
+  assert.ok(c.outlook.startsWith('https://outlook.live.com/calendar/0/deeplink/compose?') && c.outlook.includes('startdt=2027-01-01') && c.outlook.includes('enddt=2027-01-02'));
+  assert.strictEqual(TL.calLinks('x', '2027-13-40'), null);
+  assert.ok(!TL.calHtml('<script>', '2027-01-01', '').includes('<script>'));
+  assert.ok(TL.calHtml('x', '2028-12-31', '').includes('20281231%2F20290101'), 'next day crosses the year');
+});

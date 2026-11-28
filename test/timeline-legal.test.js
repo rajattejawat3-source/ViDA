@@ -172,7 +172,7 @@ test('the built page has the new views, filters and data', () => {
   const out = path.join(require('node:os').tmpdir(), `vida-tl-build-${process.pid}.html`);
   require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-static.js')], { stdio: 'ignore', env: { ...process.env, BUILD_OUT: out } });
   const html = fs.readFileSync(out, 'utf8'); fs.rmSync(out, { force: true });
-  for (const id of ['view-legal', 'tl-region', 'tl-panel', 'lg-chips', 'aria-pressed', 'tl-count', 'timeline: require', 'legal: require', 'ms-option-domestic', 'BWBR0002629', 'menu-legal', 'menu-timeline']) assert.ok(html.includes(id), id);
+  for (const id of ['view-legal', 'tl-region', 'tl-panel', 'lg-chips', 'aria-pressed', 'tl-count', 'timeline: require', 'legal: require', 'ms-option-domestic', 'BWBR0002629', 'menu-legal', 'data-section="timeline"', 'class="skiplink"']) assert.ok(html.includes(id), id);
   assert.ok(html.includes('role="region"') && html.includes('tabindex="0"'));
 });
 

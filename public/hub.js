@@ -142,6 +142,7 @@ function initHub(o) {
       prev: i > 0 ? byCode[codes[i - 1]] : null,
       next: i < codes.length - 1 ? byCode[codes[i + 1]] : null,
     });
+    try { document.title = `${byCode[code].name} · Member states · ViDA Guide`; } catch (e) { /* title not settable */ }
     const head = out.querySelector('.hb-name');
     if (head) { try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); } }
   }

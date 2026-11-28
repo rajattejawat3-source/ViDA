@@ -24,6 +24,7 @@ module.exports = {
       'From 1 January 2028 all domestic B2B invoices must be e-invoices.',
       'Out of scope: invoices up to €250, passenger tickets, and supplies that are VAT-exempt under section 4 nos. 8–29 UStG. Small businesses (Kleinunternehmer) need not issue e-invoices but must be able to receive them.',
       'No platform or network is prescribed. Email, a portal or Peppol are all acceptable, and the customer’s consent is not needed for an e-invoice.',
+      'Issuing another kind of invoice where an e-invoice was required is not an administrative offence under § 26a UStG (BMF letter of 15 October 2026).',
     ],
     formats: ['XRechnung (UBL or CII)', 'ZUGFeRD 2.0.1 or later (not the MINIMUM or BASIC-WL profiles)', 'Another EN 16931-compatible format, if both parties agree'],
     channel: 'Any: email, portal or Peppol',
@@ -74,7 +75,7 @@ module.exports = {
   rulesTitle: 'German invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'An invoice is mandatory for supplies to other businesses and to legal entities. Consumers must be invoiced only for work on real property.' },
-    { title: 'Deadline', text: 'Issue the invoice within six months of the supply. For intra-Community supplies and reverse-charge services to other member states, by the 15th day of the following month.', law: 'Section 14(2) UStG' },
+    { title: 'Deadline', text: 'Issue the invoice within six months of the supply. For intra-Community supplies and reverse-charge services to other member states, by the 15th day of the following month.', law: 'Sections 14(2) and 14a(1) and (3) UStG' },
     { title: 'Reverse charge wording', text: 'Where the customer owes the VAT (section 13b UStG), charge no VAT and state “Steuerschuldnerschaft des Leistungsempfängers”.' },
     { title: 'Rates', text: '19% standard; 7% for food, books, accommodation and, since 1 January 2026, restaurant meals (not drinks).' },
     { title: 'Small businesses (section 19 UStG)', text: 'A Kleinunternehmer charges no VAT and must note the exemption on the invoice. They may issue paper or PDF invoices but must accept e-invoices.' },
@@ -110,7 +111,7 @@ module.exports = {
     { date: '1 Jan 2028', text: 'Issuing mandatory for all domestic B2B supplies.' },
   ],
   sources: [
-    { title: 'SoftCo: Germany’s e-invoicing mandate in 2026', url: 'https://softco.com/blog/germany-e-invoicing-mandate-2026-update/' },
-    { title: 'e-invoice.app: Germany e-invoicing 2027 deadline', url: 'https://www.e-invoice.app/blog/germany-e-invoicing-2027-deadline' },
+    { title: 'Federal Ministry of Finance: letter of 15 October 2026 on mandatory e-invoicing', url: 'https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2026-10-15-obligatorische-elektronische-rechnung.pdf' },
+    { title: 'Gesetze im Internet: section 14 UStG', url: 'https://www.gesetze-im-internet.de/ustg_1980/__14.html' },
   ],
 };

@@ -72,7 +72,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
         ...(isAirline ? [] : [isService
           ? `${customer === 'b2g' ? `For a service taxable in ${pos.name} and supplied to a public body that is a taxable person` : `For a B2B service taxable in ${pos.name}`}, the customer accounts for the VAT and the invoice must say “Reverse charge”.`
           : `For goods dispatched to a business in ${pos.name}, the intra-Community supply is exempt, provided the customer’s VAT ID is valid and the goods leave ${c.name}.`]),
-        'From 1 July 2030 the invoice must be a structured EN 16931 e-invoice, issued within 10 days of the chargeable event, and its data reported digitally.',
+        'From 1 July 2030 the invoice must be a structured EN 16931 e-invoice, issued no later than 10 days after the chargeable event, and its data reported digitally.',
         ...(state === 'IT' ? ['Italy already requires the data of this invoice to be sent to SdI. In practice the supplier issues it in FatturaPA format with recipient code XXXXXXX and gives the foreign customer a copy by other means.'] : []),
         ...(state === 'PL' ? ['Poland: invoices issued under Polish rules, including intra-EU supplies, go through KSeF.'] : []),
         ...(state === 'FR' ? ['France: cross-border B2B transactions fall under e-reporting rather than e-invoicing.'] : []),
@@ -130,19 +130,19 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   // ---- requirements (n matches the marker on the sample invoice) ----
   const R = [];
   const add = (key, label, basis, bt, scope, note) => R.push({ n: R.length + 1, key, label, basis, bt, scope, note: note || null });
-  add('number', 'Sequential invoice number', 'Art. 226(2) VAT Directive', 'BT-1', 'vat');
-  add('issueDate', 'Date of issue', 'Art. 226(1)', 'BT-2', 'vat');
-  add('supplyDate', 'Date of supply, if different from the issue date', 'Art. 226(7)', 'BT-72', 'vat');
-  add('seller', 'Supplier’s full name and address', 'Art. 226(5)', 'BT-27, BG-5', 'vat');
-  add('sellerVat', 'Supplier’s VAT identification number', 'Art. 226(3)', 'BT-31', 'vat');
-  add('buyer', 'Customer’s full name and address', 'Art. 226(5)', 'BT-44, BG-8', 'vat');
+  add('number', 'Sequential invoice number', 'Art. 226 VAT Directive', 'BT-1', 'vat');
+  add('issueDate', 'Date of issue', 'Art. 226 VAT Directive', 'BT-2', 'vat');
+  add('supplyDate', 'Date of supply, if different from the issue date', 'Art. 226 VAT Directive', 'BT-72', 'vat');
+  add('seller', 'Supplier’s full name and address', 'Art. 226 VAT Directive', 'BT-27, BG-5', 'vat');
+  add('sellerVat', 'Supplier’s VAT identification number', 'Art. 226 VAT Directive', 'BT-31', 'vat');
+  add('buyer', 'Customer’s full name and address', 'Art. 226 VAT Directive', 'BT-44, BG-8', 'vat');
   if (customer !== 'b2c') add('buyerVat', 'Customer’s VAT identification number', 'Art. 226(4)', 'BT-48', 'vat', reverseCharge ? 'Mandatory here: the customer is liable for the VAT or the supply is an intra-Community supply.' : 'Mandatory under EU law only where the customer is liable for the VAT; many member states and e-invoice formats expect it for all B2B invoices.');
-  add('lines', 'Quantity and nature of the goods, or extent and nature of the services', 'Art. 226(6)', 'BT-129, BT-153', 'vat');
-  add('price', 'Unit price excluding VAT, and any discounts not included in it', 'Art. 226(8)', 'BT-146', 'vat');
-  add('rate', 'VAT rate applied', 'Art. 226(9)', 'BT-119, BT-152', 'vat');
-  add('taxable', 'Taxable amount per rate or exemption', 'Art. 226(8)', 'BT-116', 'vat');
-  add('vatAmount', 'VAT amount payable', 'Art. 226(10)', 'BT-117, BT-110', 'vat');
-  if (reverseCharge) add('exemption', isService ? 'The words “Reverse charge”' : 'Reference to the exemption for the intra-Community supply', isService ? 'Art. 226(11a)' : 'Art. 226(11)', 'BT-120, BT-121', 'vat');
+  add('lines', 'Quantity and nature of the goods, or extent and nature of the services', 'Art. 226 VAT Directive', 'BT-129, BT-153', 'vat');
+  add('price', 'Unit price excluding VAT, and any discounts not included in it', 'Art. 226 VAT Directive', 'BT-146', 'vat');
+  add('rate', 'VAT rate applied', 'Art. 226 VAT Directive', 'BT-119, BT-152', 'vat');
+  add('taxable', 'Taxable amount per rate or exemption', 'Art. 226 VAT Directive', 'BT-116', 'vat');
+  add('vatAmount', 'VAT amount payable', 'Art. 226 VAT Directive', 'BT-117, BT-110', 'vat');
+  if (reverseCharge) add('exemption', isService ? 'The words “Reverse charge”' : 'Reference to the exemption for the intra-Community supply', isService ? 'Art. 226(11a)' : 'Art. 226 VAT Directive', 'BT-120, BT-121', 'vat');
   if (structured) {
     add('spec', 'Specification identifier, invoice type code and currency code', 'EN 16931', 'BT-24, BT-3, BT-5', 'en16931', 'These identify the standard and profile the file follows; they have no place on a paper invoice.');
     add('totals', 'Document totals: net, VAT, gross and amount due', 'EN 16931', 'BT-109, BT-110, BT-112, BT-115', 'en16931');

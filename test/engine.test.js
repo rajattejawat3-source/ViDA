@@ -317,7 +317,8 @@ test('Poland B2B carries the cleared KSeF details', () => {
 
 test('Ireland and Bulgaria B2B wording', () => {
   const ie = assess({ state: 'IE', sector: 'retail', placeOfSupply: 'IE', customer: 'b2b' }).verdict.details;
-  assert.ok(ie.includes('Phase 2, November 2029: the domestic obligation extends to VAT-registered businesses that trade cross-border within the EU.'));
+  // growth-verification-2 B33: Revenue's 2026 implementation paper replaces the vatcalc-based phase lines.
+  assert.ok(ie.some((t) => t.startsWith('Phase One on 1 November 2028 covers about 2,400 VAT-registered businesses') && t.includes('Phase Two starts on 1 November 2029 and Phase Three on 1 July 2030.')));
   const bg = assess({ state: 'BG', sector: 'retail', placeOfSupply: 'BG', customer: 'b2b' }).verdict.details;
   assert.ok(bg.some((t) => t.includes('legislation targeted by the end of 2026 and the national system by the end of 2029') && t.includes('has not been confirmed from an official source')));
 });
@@ -413,8 +414,8 @@ test('compare: next date comes from the earliest later timeline entry', () => {
   const nl = r.rows[0], es = r.rows[1];
   assert.strictEqual(nl.nextDate, '2030-07-01');
   assert.strictEqual(nl.nextText, '1 Jul 2030 (planned)');
-  // Spain also lists VERI*FACTU dates on 1 Jan 2027 and 1 Jul 2027, which are earlier than 6 Oct 2027.
-  assert.strictEqual(es.nextDate, '2027-01-01');
+  // The VERI*FACTU dates of 1 Jan 2027 and 1 Jul 2027 are gone (RDL 43/2026 moved them to 6 Oct 2028), so 6 Oct 2027 is next.
+  assert.strictEqual(es.nextDate, '2027-10-06');
   assert.strictEqual(compare(SEL, ['NL', 'ES'], '2027-07-02').rows[1].nextDate, '2027-10-06');
   assert.strictEqual(compare(SEL, ['NL', 'ES'], '2027-07-02').rows[1].nextText, '6 Oct 2027');
   assert.strictEqual(compare(SEL, ['NL', 'ES'], '2040-01-01').rows[0].nextDate, null);
@@ -451,8 +452,8 @@ test('compare: change log is newest first and capped at 10', () => {
   const r = compare(SEL, ['NL', 'ES', 'GR', 'DK', 'LU'], undefined);
   assert.strictEqual(r.error, 'Choose at most four member states.');
   const four = compare(SEL, ['NL', 'ES', 'GR', 'DK'], '2026-11-17');
-  assert.deepStrictEqual(four.log.map((c) => c.date), ['2026-10-05', '2026-09-30', '2026-09-29', '2026-09-11']);
-  assert.deepStrictEqual(four.log.map((c) => c.country), ['Spain', 'Greece', 'Denmark', 'Netherlands']);
+  assert.deepStrictEqual(four.log.map((c) => c.date), ['2026-11-25', '2026-11-18', '2026-10-05', '2026-09-30', '2026-09-29', '2026-09-11']);
+  assert.deepStrictEqual(four.log.map((c) => c.country), ['Spain', 'Netherlands', 'Spain', 'Greece', 'Denmark', 'Netherlands']);
   const p = require('../src/nl');
   const keep = p.changes;
   try {
@@ -476,7 +477,10 @@ test('compare: every pair of member states runs without error', () => {
 
 test('changes entries are exactly the ones specified', () => {
   const have = STATES.flatMap((c) => (getCountry(c).changes || []).map((x) => `${c}:${x.date}:${x.type}:${x.source}`)).sort();
-  assert.deepStrictEqual(have, ['DK:2026-09-29:P:null', 'ES:2026-10-05:O:null', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:P:null', 'PL:2026-09-16:P:null', 'PL:2026-11-06:O:null', 'PT:2026-10-08:O:null', 'PT:2026-11-24:O:null']);
+  assert.deepStrictEqual(have, ['BE:2026-10-27:O:https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', 'DK:2026-09-29:P:null', 'ES:2026-10-05:O:null',
+    'ES:2026-11-25:O:https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:P:null',
+    'NL:2026-11-18:O:https://www.internetconsultatie.nl/efactuur/b1', 'PL:2026-09-16:P:null', 'PL:2026-11-06:O:https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf',
+    'PT:2026-10-08:O:null', 'PT:2026-11-24:O:null']);
 });
 
 // ---------- text corrections, legal basis, readiness checklist ----------
@@ -499,13 +503,13 @@ test('text corrections are in place and the replaced wording is gone', () => {
   assert.strictEqual(natBasis('FR', 'Nature of the transaction'), 'Art. 242 nonies A, annex II CGI');
   const pl = dataOf('PL').b2b.details;
   const at = pl.indexOf('Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.');
-  assert.ok(at >= 0 && pl[at + 1].startsWith('In November 2026 the Sejm passed a law'));
+  assert.ok(at >= 0 && pl[at + 1].startsWith('The law passed by the Sejm on 6 November 2026 (Senate print 922)'));
   assert.strictEqual(natBasis('GR', 'myDATA registration number (MARK), unique ID and QR code'), 'myDATA (AADE)');
   for (const s of ['Law 5222/2025', '16th day', 'French mandate']) assert.ok(!allSrc.includes(s), s);
 });
 
 test('law basis is set on the listed rules and reaches the page', () => {
-  const want = { NL: { Deadline: 'Art. 34g Wet OB 1968', Retention: 'Art. 52 General Tax Act (AWR)' }, DE: { Deadline: 'Section 14(2) UStG', Retention: 'Section 14b UStG' },
+  const want = { NL: { Deadline: 'Art. 34g Wet OB 1968', Retention: 'Art. 52 General Tax Act (AWR)' }, DE: { Deadline: 'Sections 14(2) and 14a(1) and (3) UStG', Retention: 'Section 14b UStG' },
     ES: { Deadline: 'Art. 11 RD 1619/2012', Retention: 'Art. 66 General Tax Act; art. 164 VAT Act; art. 19 RD 1619/2012' }, IT: { Deadline: 'Art. 21(4) DPR 633/1972' } };
   for (const [code, o] of Object.entries(want)) {
     for (const [title, law] of Object.entries(o)) assert.strictEqual(rulesText(code, title).law, law);
@@ -641,9 +645,10 @@ test('OSS: rate marker, sources, portals and upcoming', () => {
     assert.strictEqual(p.url, null);
     assert.ok(p.name);
   }
-  assert.deepStrictEqual(r.upcoming.map((u) => u.status), ['In force', 'Upcoming', 'Upcoming', 'Upcoming', 'Proposed']);
-  assert.strictEqual(r.upcoming.length, 5);
-  assert.strictEqual(r.upcoming[4].date, '1 July 2028 (proposed)');
+  // growth-verification-2 D11: handling fee (in force) and import-VAT liability (2028) added.
+  assert.deepStrictEqual(r.upcoming.map((u) => u.status), ['In force', 'In force', 'Upcoming', 'Upcoming', 'Upcoming', 'Upcoming', 'Proposed']);
+  assert.strictEqual(r.upcoming.length, 7);
+  assert.strictEqual(r.upcoming[6].date, '1 July 2028 (proposed)');
 });
 
 test('OSS: banned wording is absent and the built page has the guide', () => {
@@ -732,10 +737,10 @@ test('cross-border B2C goods samples state the EUR 10,000 assumption', () => {
 
 test('Poland and Portugal reflect the November 2026 legislative status', () => {
   const pl = getCountry('PL'), pt = getCountry('PT');
-  assert.ok(pl.b2b.details.some((d) => d.startsWith('In November 2026 the Sejm passed a law')));
+  assert.ok(pl.b2b.details.some((d) => d.startsWith('The law passed by the Sejm on 6 November 2026 (Senate print 922)') && d.includes('The Senate and the President must still act.')));
   assert.ok(!JSON.stringify(pl).includes('has proposed deferring'));
   assert.ok(pl.b2b.details.some((d) => d === 'Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.'));
   assert.ok(pt.b2b.details.some((d) => d.includes('would keep accepting PDF invoices until 31 December 2027') && d.includes('approved the bill in the final global vote on 24 November 2026') && !d.includes('is due on')));
-  assert.strictEqual(require('../src/engine').recentChanges(1)[0].date, '2026-11-24');
+  assert.strictEqual(require('../src/engine').recentChanges(1)[0].date, '2026-11-25'); // Spain, RDL 43/2026
 });
 

@@ -17,8 +17,7 @@ module.exports = {
     { id: 'es-1', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', source: 'Royal Decree 238/2026; AEAT implementation calendar' },
     { id: 'es-2', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'All other businesses', scope: 'b2b', deadline: '2028-10-06', source: 'Royal Decree 238/2026; AEAT implementation calendar' },
     { id: 'es-3', text: 'Attach a PDF to each e-invoice for 12 months.', who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', source: 'Royal Decree 238/2026, transitional provision 2' },
-    { id: 'es-4', text: 'Adapt your invoicing software for VERI*FACTU. A further delay has been announced but is not yet law.', who: 'Corporate income taxpayers', scope: 'all', deadline: '2027-01-01', source: 'RDL 15/2025; AEAT note' },
-    { id: 'es-5', text: 'Adapt your invoicing software for VERI*FACTU. A further delay has been announced but is not yet law.', who: 'Other businesses and professionals', scope: 'all', deadline: '2027-07-01', source: 'RDL 15/2025; AEAT note' },
+    { id: 'es-4', text: 'Adapt invoicing software to VERI*FACTU.', who: 'Businesses and professionals using invoicing software', scope: 'all', deadline: '2028-10-06', source: 'Real Decreto-ley 43/2026' },
     { id: 'es-6', text: 'Send signed Facturae invoices through FACe.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-01-15', source: 'Law 25/2013, article 4' },
   ],
   IT: [

@@ -18,7 +18,7 @@ const strings = (o, out = []) => { if (typeof o === 'string') out.push(o); else 
 test('timeline data: edges, lanes, statuses, checked', () => {
   const nodeIds = new Set(T.NODES.map((n) => n.id));
   const laneIds = new Set(T.LANES.map((l) => l.id));
-  assert.strictEqual(T.NODES.length, 27);
+  assert.strictEqual(T.NODES.length, 33); // 27 + 6 nodes cleared in growth-verification-2
   for (const n of T.NODES) {
     assert.ok(n.checked, `${n.id} checked`);
     assert.ok(laneIds.has(n.lane), n.id);
@@ -28,7 +28,8 @@ test('timeline data: edges, lanes, statuses, checked', () => {
       else assert.ok(nodeIds.has(e.to), `${n.id} -> ${e.to}`);
       assert.ok(['legal', 'chronological'].includes(e.kind));
     }
-    for (const l of n.legal) assert.ok(ids.includes(l.lib), `${n.id} lib ${l.lib}`);
+    // An act outside the legal library (e.g. Directive (EU) 2025/1539) is cited without a library link.
+    for (const l of n.legal) assert.ok(l.cite && (l.lib === undefined || ids.includes(l.lib)), `${n.id} lib ${l.lib}`);
   }
   assert.ok(T.NODES.some((n) => n.edges.some((e) => e.to === 'lane:ms')));
 });
@@ -81,7 +82,7 @@ test('timeline markup is escaped, and nodes without checked are not rendered', (
   const unchecked = { ...T.NODES[0], id: 'zz', title: 'SECRETNODE', checked: null };
   assert.ok(!TL.chartHtml([unchecked], T.LANES, T.STATUSES, '2026-11-18').includes('SECRETNODE'));
   const chart = TL.chartHtml(T.NODES, T.LANES, T.STATUSES, '2026-11-18');
-  assert.strictEqual((chart.match(/class="tl-node /g) || []).length, 27);
+  assert.strictEqual((chart.match(/class="tl-node /g) || []).length, 33);
   assert.ok(!EMOJI.test(chart));
 });
 
@@ -106,8 +107,10 @@ test('a legal topic row without checked renders no article text', () => {
   const html = LG.cardHtml(nl, L);
   assert.ok(!html.includes('SECRETART') && !html.includes('99999') && !html.includes('example.org/secret'));
   const de = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'de'), L);
-  assert.match(de, /id="lg-de-deadline"[^>]*class="unchecked"><th scope="row">Invoice issue deadline<\/th><td class="lg-art muted">Not yet checked/);
-  assert.ok(de.includes('2 of 11 topics checked'));
+  // The DE deadline row was cleared in growth-verification-2 (contradiction 3); the NL content row shows the unchecked state above.
+  assert.match(de, /id="lg-de-deadline"[^>]*><th scope="row">Invoice issue deadline<\/th><td class="lg-art"><span class="lg-sel">§ 14\(2\) UStG/);
+  assert.match(de, /id="lg-de-content"[^>]*class="unchecked"><th scope="row">Invoice content<\/th><td class="lg-art muted">Not yet checked/);
+  assert.ok(de.includes('3 of 11 topics checked'));
   assert.strictEqual((de.match(/<tr id=/g) || []).length, 11);
   // EU cards list only their own topics
   const eu = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'eu-vida-reg'), L);

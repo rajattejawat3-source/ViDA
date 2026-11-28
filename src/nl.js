@@ -17,7 +17,7 @@ module.exports = {
     headline: 'No B2B e-invoicing mandate today. The cabinet has decided to make it mandatory from 1 July 2030.',
     details: [
       'Today a paper or PDF invoice that meets the Dutch invoice requirements (Article 35a Wet OB 1968) is valid. Sending an e-invoice is voluntary and needs the buyer’s acceptance.',
-      'On 11 September 2026 the cabinet announced mandatory e-invoicing for domestic and cross-border B2B from 1 July 2030, with digital reporting of domestic B2B transactions from 1 July 2031. This is not yet law: the bill goes to consultation in autumn 2026 and to the Tweede Kamer before summer 2027, and details may change.',
+      'An internet consultation on the draft bill runs from 18 November to 16 December 2026: e-invoicing from 1 July 2030 (also for domestic transactions, issued within 10 days of the taxable event) and domestic digital reporting from 1 July 2031. The cabinet aims to send the bill to the House before summer 2027.',
       'The mandate is expected to run over the Peppol network. If you e-invoice voluntarily now, use NLCIUS (SI-UBL 2.0) or Peppol BIS Billing 3.0.',
     ],
     formats: ['NLCIUS / SI-UBL 2.0 (voluntary)', 'Peppol BIS Billing 3.0 (voluntary)'],
@@ -91,17 +91,18 @@ module.exports = {
     services: { b2b: ['Describe the service and the period it covers specifically enough for the customer to support its VAT deduction.'] },
   },
 
-  changes: [{ date: '2026-09-11', summary: 'Cabinet decision: mandatory B2B e-invoicing from 1 July 2030 and domestic digital reporting from 1 July 2031. Not yet law.', type: 'P', source: null }],
+  changes: [{ date: '2026-11-18', summary: 'Internet consultation on the draft e-invoicing bill opens; it runs until 16 December 2026.', type: 'O', source: 'https://www.internetconsultatie.nl/efactuur/b1' }, { date: '2026-09-11', summary: 'Cabinet decision: mandatory B2B e-invoicing from 1 July 2030 and domestic digital reporting from 1 July 2031. Not yet law.', type: 'P', source: null }],
   timeline: [
     { date: '1 Jan 2017', text: 'E-invoicing mandatory for suppliers under new central government contracts.' },
     { date: '18 Apr 2019', text: 'All contracting authorities must be able to receive EN 16931 e-invoices.' },
     { date: '11 Sep 2026', text: 'Cabinet decision to mandate B2B e-invoicing and domestic digital reporting.' },
-    { date: 'Autumn 2026', text: 'Public consultation on the bill (planned).' },
+    { date: '18 Nov to 16 Dec 2026', text: 'Internet consultation on the draft bill.' },
     { date: 'Mid 2027', text: 'Bill to the Tweede Kamer (planned).' },
     { date: '1 Jul 2030 (planned)', text: 'Mandatory e-invoicing for domestic and cross-border B2B.' },
     { date: '1 Jul 2031 (planned)', text: 'Digital reporting of domestic B2B transactions.' },
   ],
   sources: [
+    { title: 'Internetconsultatie: wetsvoorstel e-facturatie', url: 'https://www.internetconsultatie.nl/efactuur/b1' },
     { title: 'Taxlive: kabinet kiest voor verplichte e-facturatie en digitale rapportage', url: 'https://www.taxlive.nl/nl/documenten/vn-vandaag/kabinet-kiest-voor-verplichte-e-facturatie-en-digitale-rapportage-bij-binnenlandse-b2b-transacties/' },
     { title: 'Grant Thornton: Nederland zet in op brede uitrol van e-facturatie', url: 'https://www.grantthornton.nl/insights/tax/btw/nederland-zet-in-op-brede-uitrol-van-e-facturatie-en-digitale-btw-rapportage/' },
     { title: 'Forum Standaardisatie: NLCIUS gebruiksinstructie voor de basisfactuur', url: 'https://forumstandaardisatie.nl/sites/default/files/Downloads/Bijlagen%20OS/NLCIUS/E-Factureren-Gebruiksinstructie-voor-de-basisfactuur-v1.0.2.pdf' },

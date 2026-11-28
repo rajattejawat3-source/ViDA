@@ -429,13 +429,15 @@ function initOss(opts) {
 
 
 // ---------- views, routing and navigation ----------
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check'];
-const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method' };
-const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '' };
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary' };
+const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal' };
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
 // The legal family (legal, legal-eu, legal-nl, legal-nl-deadline, and any other legal-...) is tested before the
-// scenario pattern, which also splits on hyphens, and always opens the legal view.
+// scenario pattern, which also splits on hyphens, and always opens the legal view. Glossary terms (glossary-<id>) are
+// tested before the scenario pattern too, since an id such as b2g-e-invoicing has four parts with the prefix.
+const GLOSSARY_HASH = /^glossary-[a-z0-9]+(-[a-z0-9]+)*$/;
 function routeFromHash(hash) {
   try {
     if (typeof hash !== 'string' || hash.length > 64) return 'home';
@@ -444,6 +446,7 @@ function routeFromHash(hash) {
     if (ROUTES.includes(h)) return h;
     if (h.startsWith('legal-')) return 'legal';
     if (/^country-[a-z]{2}$/.test(h)) return 'country';
+    if (GLOSSARY_HASH.test(h)) return 'glossary';
     if (/^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/.test(h)) return 'einvoicing';
   } catch (e) { /* fall through */ }
   return 'home';
@@ -620,7 +623,7 @@ const VIEW_TITLES = { home: 'ViDA timeline', einvoicing: 'Country guide', compar
 const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Guide`;
 
 // opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
-//         legal(hash): scrolls the legal view to the card named by the hash }
+//         legal(hash): scrolls the legal view to the card named by the hash, glossary(hash): scrolls to the term named by the hash }
 // Returns { go, show, start }. Call start() after the selects are filled (and again after each sign-in).
 function initRouter(opts) {
   const o = opts || {};
@@ -643,10 +646,11 @@ function initRouter(opts) {
     // The legal view reads the full hash each time (legal-nl, legal-nl-deadline), so it runs even when the view did not change.
     if (route === 'legal' && o.legal) o.legal(location.hash);
     if (route === 'country' && o.country) o.country(location.hash);
+    if (route === 'glossary' && o.glossary) o.glossary(location.hash);
   };
   const go = (route, focusId) => {
     const r = String(route);
-    const view = r === 'country' ? 'countries' : ROUTES.includes(r) ? r : /^legal-[a-z0-9]+(-[a-z0-9]+)*$/.test(r) ? 'legal' : /^country-[a-z]{2}$/.test(r) ? 'country' : null;
+    const view = r === 'country' ? 'countries' : ROUTES.includes(r) ? r : /^legal-[a-z0-9]+(-[a-z0-9]+)*$/.test(r) ? 'legal' : /^country-[a-z]{2}$/.test(r) ? 'country' : GLOSSARY_HASH.test(r) ? 'glossary' : null;
     if (!view) return;
     try { if (location.hash !== `#${route}`) location.hash = route; } catch (e) { /* hash not settable here */ }
     show(view);

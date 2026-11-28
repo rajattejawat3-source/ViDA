@@ -1,7 +1,9 @@
 // Legal library: plain data. Citations and official addresses only; the library does not reproduce legal texts.
-// Only rows that passed independent verification on 18 November 2026 carry `checked`. Rows without it are shown as
+// Only rows that passed independent verification (18 or 28 November 2026) carry `checked`. Rows without it are shown as
 // "Not yet checked" and show no article number. Article numbers from memory are never included.
 const CHECKED = '2026-11-18';
+// Rows cleared in docs/growth-verification-2.md.
+const R6 = '2026-11-28';
 
 // Topic rows shown on a card (in this order). A card lists only the topics it has data for, plus the
 // unchecked topics for member state cards.
@@ -31,19 +33,25 @@ const EU = [
     main: { title: 'Council Directive 2006/112/EC of 28 November 2006 on the common system of value added tax', cite: 'Directive 2006/112/EC',
       url: ELI + 'dir/2006/112/2025-04-14/eng', type: O, note: 'Consolidated version of 14 April 2025. No later consolidation was found.', checked: CHECKED },
     topics: {
-      deadline: { art: 'Art. 222, replaced by Directive (EU) 2025/516 (two versions: see the timeline)', checked: CHECKED },
-      summary: { art: 'Art. 223 (summary invoices within 10 days after the end of the month, as amended)', checked: CHECKED },
+      content: { art: 'Art. 226 (only the listed details are required for VAT purposes on invoices issued under Arts 220 and 221; point 7a amended from 1 January 2027 and point 4 from 1 July 2028 by Directive (EU) 2025/516)', url: ELI + 'dir/2006/112/2025-04-14/eng', checked: R6 },
+      deadline: { art: 'Art. 222 (from 1 July 2030: no later than 10 days after the chargeable event for Art. 138 supplies and Arts. 194 to 197 supplies; the 1 July 2028 version not yet checked)', checked: R6 },
+      simplified: { art: 'Art. 220a (simplified invoice allowed up to EUR 100 or the national-currency equivalent) and Art. 226b (minimum content)', checked: R6 },
+      summary: { art: 'Art. 223 (summary invoices for supplies chargeable in the same calendar month; for Art. 222 supplies, issued no later than 10 days after the end of that month, as replaced by Directive (EU) 2025/516)', checked: R6 },
+      retention: { art: 'Arts. 244 to 247 (every taxable person stores copies of invoices; each member state sets the storage period, Art. 247(1))', checked: R6 },
+      einvoice: { art: 'Art. 217 (definition), Art. 218 and Art. 232 (acceptance; Art. 233 authenticity, integrity, legibility). Domestic mandate option from 14 April 2025; structured-data definition and no acceptance needed for EN 16931 e-invoices from 1 July 2030', checked: R6 },
+      reverse: { art: 'Art. 196 (customer pays VAT on Art. 44 services from a non-established supplier); Arts. 199a and 199b (optional reverse charge and QRM, until 31 December 2026)', url: ELI + 'dir/2006/112/2022-07-01', checked: R6 },
       smallbiz: { art: 'Art. 284 (national cap of EUR 85,000, as amended by Directive (EU) 2020/285)', checked: CHECKED },
-      platforms: { art: 'Art. 28a (inserted by Directive (EU) 2025/516)', checked: CHECKED },
+      platforms: { art: 'Art. 28a (inserted by Directive (EU) 2025/516; from 1 July 2028; member states may delay to 1 January 2030 and may exclude small-enterprise-scheme providers)', checked: R6 },
       oss: { art: 'Title XII, Chapter 6, special schemes for B2C services and distance sales; the IOSS is in Section 4', checked: CHECKED },
+      reporting: { art: 'Arts. 262 to 264 (intra-EU transaction reporting from 1 July 2030: issuer at issue, recipient within 5 days); Arts. 271a and 271b (domestic reporting option); alignment by 1 January 2035; interim report by 31 March 2033 (Art. 271c)', checked: R6 },
     } },
   { id: 'eu-vida-dir', code: 'EU', level: 'eu', name: 'ViDA Directive', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
     main: { title: 'Council Directive (EU) 2025/516 of 11 March 2025 (VAT in the Digital Age)', cite: 'Directive (EU) 2025/516, OJ 25 March 2025',
-      url: ELI + 'dir/2025/516/oj/eng', type: O, note: 'Entered into force on 14 April 2025; staged application.', checked: CHECKED },
+      url: ELI + 'dir/2025/516/oj/eng', type: O, note: 'Entered into force on 14 April 2025; staged application. Art 6: application dates 14 April 2025 (option), 1 January 2027, 1 July 2028, 1 July 2029, 1 July 2030', checked: R6 },
     topics: {
       oss: { art: 'Art. 2 (clarifications from 1 January 2027); Art. 3 (single VAT registration from 1 July 2028)', checked: CHECKED },
       platforms: { art: 'Art. 3, point (1): apply no earlier than 1 July 2028 and no later than 1 January 2030', checked: CHECKED },
-      einvoice: { art: 'Art. 5 (application from 1 July 2030)', checked: CHECKED },
+      einvoice: { art: 'Art. 1, points 2 and 3 (domestic mandate option, from 14 April 2025, Art. 6(1)); Art. 5 (from 1 July 2030)', checked: R6 },
       reporting: { art: 'Art. 5 (application from 1 July 2030)', checked: CHECKED },
     } },
   { id: 'eu-vida-reg', code: 'EU', level: 'eu', name: 'ViDA Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
@@ -53,14 +61,14 @@ const EU = [
   { id: 'eu-vida-impl', code: 'EU', level: 'eu', name: 'ViDA Implementing Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
     main: { title: 'Council Implementing Regulation (EU) 2025/518 of 11 March 2025, amending Implementing Regulation (EU) No 282/2011', cite: 'Implementing Regulation (EU) 2025/518',
       url: ELI + 'reg_impl/2025/518/oj/eng', type: O, note: 'Applies from 1 July 2028, except Art. 1, points (2) to (7), which apply from entry into force.', checked: CHECKED },
-    topics: { platforms: { art: 'Defines when a platform "facilitates" a supply', checked: CHECKED } } },
+    topics: { platforms: { art: 'Art. 9 (not applicable to payment-only, listing-only or redirect-only services, or to cost-sharing for road passenger transport); Art. 9c (VAT number given once)', checked: R6 } } },
   { id: 'eu-customs-reg', code: 'EU', level: 'eu', name: 'Low-value parcels Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
     main: { title: 'Council Regulation (EU) 2026/382 of 11 February 2026 (customs duty on low-value consignments)', cite: 'Regulation (EU) 2026/382, OJ 18 February 2026',
       url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item category in consignments up to EUR 150, from 1 July 2026 until 1 July 2028.', checked: CHECKED },
     topics: { oss: { art: 'Flat customs duty of EUR 3 (customs, not VAT)', checked: CHECKED } } },
   { id: 'eu-en16931', code: 'EU', level: 'eu', name: 'EN 16931 reference', lang: ['all EU languages'], access: 'Free (EUR-Lex); the standard itself is a CEN standard, not law',
     main: { title: 'Commission Implementing Decision (EU) 2017/1870 of 16 October 2017 (reference of EN 16931-1:2017 and the syntax list)', cite: 'Decision (EU) 2017/1870, OJ L 266',
-      url: ELI + 'dec_impl/2017/1870/oj/eng', type: O, note: 'Publishes the reference of EN 16931-1:2017 and the syntax list CEN/TS 16931-2:2017.', checked: CHECKED },
+      url: ELI + 'dec_impl/2017/1870/oj/eng', type: O, note: 'Publishes the reference of EN 16931-1:2017 and the syntax list CEN/TS 16931-2:2017. CEN approved EN 16931-1:2026 on 30 March 2026 and the Commission reports it was published in May 2026; the 2017 edition is withdrawn but remains compliant during the migration period. Decision (EU) 2017/1870 still references the 2017 edition until the Commission publishes the new reference.', checked: R6 },
     topics: { standard: { art: 'Whole decision', checked: CHECKED } } },
   { id: 'eu-sme-dir', code: 'EU', level: 'eu', name: 'SME scheme Directive', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
     main: { title: 'Council Directive (EU) 2020/285 of 18 February 2020 (special scheme for small enterprises)', cite: 'Directive (EU) 2020/285',
@@ -77,6 +85,10 @@ const EU_FURTHER = [
   'Council Directive (EU) 2017/2455 and Directive (EU) 2019/1995 (e-commerce package)',
   'Council Implementing Regulation (EU) 2019/2026',
   'Council Regulation (EU) 2017/2454',
+  'Council Directive (EU) 2025/1539 (import VAT liability, from 1 July 2028)',
+  'Commission Implementing Regulation (EU) 2026/1869 (transfer of own goods scheme)',
+  'Commission Delegated Regulation (EU) 2026/2152 (EUR 2 handling fee)',
+  'Directive (EU) 2022/890 (Arts 199a and 199b to 31 December 2026)',
 ];
 
 const MS = [
@@ -94,6 +106,7 @@ const MS = [
     rules: [{ title: 'Umsatzsteuer-Durchführungsverordnung (UStDV)', cite: 'UStDV 1980', url: 'https://www.gesetze-im-internet.de/ustdv_1980/BJNR023590979.html', type: O, checked: CHECKED }],
     lastAmendment: null,
     topics: {
+      deadline: { art: '§ 14(2) UStG (invoice within six months of the supply to a business); § 14a(1) and (3) UStG (by the 15th day of the following month for § 3a(2) services in another member state and intra-EU supplies)', url: 'https://www.gesetze-im-internet.de/ustg_1980/__14.html', checked: R6 },
       reverse: { art: 'section 13b UStG', checked: CHECKED },
       smallbiz: { art: 'section 19 UStG (limits of EUR 25,000 in the prior year and EUR 100,000 in the current year); section 34a UStDV (invoices of small businesses)', checked: CHECKED },
     } },
@@ -234,7 +247,7 @@ const MS2 = [
     topics: {
       content: { art: '§ 74(1)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: CHECKED },
       deadline: { art: '§ 73 (15 days from the supply; summary invoice 15 days from the end of the month)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: CHECKED },
-      einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.07.06_faq_efaktura.pdf', checked: CHECKED },
+      einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', checked: R6 },
     } },
   { id: 'si', code: 'SI', name: 'Slovenia', level: 'ms', lang: ['Slovenian'], access: 'Free (PISRS); Slovenian only',
     main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: CHECKED },

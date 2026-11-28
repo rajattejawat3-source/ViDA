@@ -175,6 +175,7 @@
       <section class="card" aria-labelledby="lc-search-h">
         <h3 id="lc-search-h">Search articles</h3>
         <label>Search by topic, article, act or country<input id="lc-q" type="search" autocomplete="off" placeholder="For example: reverse charge, Art. 222, UStG, simplified"></label>
+        <div id="lc-hint" class="lc-hint"></div>
         <div id="lc-hits" role="status" aria-live="polite"></div>
       </section>
       <section class="card" aria-labelledby="lc-cmp-h">
@@ -184,6 +185,11 @@
           <label>Member state 1<select id="lc-s1"></select></label>
           <label>Member state 2<select id="lc-s2"></select></label>
           <label>Member state 3<select id="lc-s3"></select></label>
+        </div>
+        <div class="lc-share">
+          <button type="button" id="lc-copy" class="secondary">Copy link</button>
+          <span id="lc-status" class="sharestatus" aria-live="polite"></span>
+          <input id="lc-url" class="lc-url" readonly hidden aria-label="Link to this comparison">
         </div>
         <div id="lc-out" class="lc-out" aria-live="polite"></div>
       </section>
@@ -241,7 +247,13 @@
         </div>
         <p id="cmperr" class="err" role="alert"></p>
         <p class="cmpnote">Each column shows a domestic supply in that country.</p>
+        <div id="cmpshare" class="cmpshare" hidden>
+          <button type="button" id="cmpcopy" class="secondary">Copy link</button>
+          <span id="cmpstatus" class="sharestatus" aria-live="polite"></span>
+          <input id="cmpurl" class="cmpurl" readonly hidden aria-label="Link to this comparison">
+        </div>
         <div id="cmpwrap" class="cmpwrap"><table id="cmptable"></table></div>
+        <div id="cmpcards" class="cmpcards"></div>
         <h4 class="cmphead">Recent changes</h4>
         <ul id="cmplog" class="timeline"></ul>
       </section>

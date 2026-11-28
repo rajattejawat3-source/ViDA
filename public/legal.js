@@ -47,18 +47,35 @@ const LG = (function () {
       + '</div>';
   }
 
+  // A checked topic row. Unchecked topics are not rows: they are listed once, in one line, by uncheckedHtml.
   function rowHtml(entry, row) {
+    if (!row.checked) return '';
     const guide = entry.level === 'ms' && INVOICING.includes(row.key)
       ? `<button type="button" class="secondary lg-open" data-open="${h(entry.code)}">Open in the country guide</button>` : '';
     const rid = `lg-${h(entry.id)}-${h(row.key)}`;
-    if (!row.checked) {
-      return `<tr id="${rid}" data-topic="${h(row.key)}" class="unchecked"><th scope="row">${h(row.label)}</th>`
-        + `<td class="lg-art muted">Not yet checked</td>`
-        + `<td><span class="lg-badge todo">${icon('todo')}<span>Not yet checked</span></span></td><td>${guide}</td></tr>`;
-    }
-    return `<tr id="${rid}" data-topic="${h(row.key)}"><th scope="row">${h(row.label)}</th>`
+    return `<tr id="${rid}" data-topic="${h(row.key)}" tabindex="-1"><th scope="row">${h(row.label)}</th>`
       + `<td class="lg-art"><span class="lg-sel">${h(row.art)}</span>${row.url ? ` <a href="${h(row.url)}" target="_blank" rel="noopener noreferrer">Open the page</a>` : ''}</td>`
       + `<td><span class="lg-badge ok">${icon('ok')}<span>Checked ${h(shortDate(row.date))}</span></span></td><td>${guide}</td></tr>`;
+  }
+
+  // "Not yet checked: Invoice content, Simplified invoices, ... (9)". Each topic name keeps its own id, so a deep link
+  // such as #legal-de-deadline still has a target. Only topic labels appear here, never article text.
+  function uncheckedHtml(entry, rows) {
+    const open = rows.filter((r) => !r.checked);
+    if (!open.length) return '';
+    return `<p class="lg-unchecked"><span class="lg-unlabel">Not yet checked:</span> `
+      + open.map((r) => `<span class="lg-untopic" id="lg-${h(entry.id)}-${h(r.key)}" data-topic="${h(r.key)}" tabindex="-1">${h(r.label)}</span>`).join(', ')
+      + ` <span class="lg-uncount">(${open.length})</span></p>`;
+  }
+
+  // Pure: progress of a card. Member states count against their 11 topics; EU instruments only count checked topics.
+  // pct is rounded to 10% steps for the width classes (no inline styles: the login version runs under a strict CSP).
+  function progressOf(entry, rows) {
+    const done = rows.filter((r) => r.checked).length;
+    if (entry.level !== 'ms') return { done, total: null, pct: null, text: `${done} ${done === 1 ? 'topic' : 'topics'} checked` };
+    const total = rows.length;
+    const pct = total ? Math.round((done / total) * 10) * 10 : 0;
+    return { done, total, pct: done > 0 && pct === 0 ? 10 : pct, text: `${done} of ${total} topics checked` };
   }
 
   function cardHtml(entry, data) {
@@ -68,35 +85,43 @@ const LG = (function () {
         + '<p class="lg-pending">Not yet researched</p></article>';
     }
     const rows = rowList(entry, data);
-    const done = rows.filter((r) => r.checked).length;
-    const summary = entry.level === 'ms' ? `${done} of ${rows.length} topics checked` : `${done} ${done === 1 ? 'topic' : 'topics'} checked`;
+    const p = progressOf(entry, rows);
+    const bar = p.pct == null ? '' : `<span class="lg-prog" aria-hidden="true"><span class="lg-bar lg-w${p.pct}"></span></span>`;
     const rules = (entry.rules || []).map((r) => citeHtml(r)).join('');
     const am = entry.level === 'ms'
       ? `<div class="lg-block"><h4>Last confirmed amendment</h4><p>${entry.lastAmendment && entry.lastAmendment.checked ? h(entry.lastAmendment.text) : 'Not yet checked'}</p></div>` : '';
-    const table = rows.length
-      ? `<table class="lg-map"><caption class="sr">Article map by topic for ${h(entry.name)}</caption><thead><tr><th scope="col">Topic</th><th scope="col">Article</th><th scope="col">State</th><th scope="col"><span class="sr">Guide</span></th></tr></thead><tbody>${rows.map((r) => rowHtml(entry, r)).join('')}</tbody></table>`
-      : '<p class="lg-note">No topics listed.</p>';
-    return `<article class="lg-card" id="lg-${h(entry.id)}" data-id="${h(entry.id)}">`
-      + `<header class="lg-head"><h3 tabindex="-1">${h(entry.name)} <span class="lg-code">${code}</span></h3><span class="lg-chipstatus ok">${icon('ok')}<span>Researched</span></span><span class="lg-sum">${h(summary)}</span></header>`
+    const checked = rows.filter((r) => r.checked);
+    const table = checked.length
+      ? `<table class="lg-map"><caption class="sr">Checked articles by topic for ${h(entry.name)}</caption><thead><tr><th scope="col">Topic</th><th scope="col">Article</th><th scope="col">State</th><th scope="col"><span class="sr">Guide</span></th></tr></thead><tbody>${checked.map((r) => rowHtml(entry, r)).join('')}</tbody></table>`
+      : (rows.length ? '<p class="lg-note">No topic has been checked yet.</p>' : '<p class="lg-note">No topics listed.</p>');
+    const mainCite = entry.main && (entry.main.cite || entry.main.title);
+    return `<details class="lg-card" id="lg-${h(entry.id)}" data-id="${h(entry.id)}">`
+      + '<summary class="lg-head">'
+      + `<span class="lg-headmain"><h3 tabindex="-1">${h(entry.name)} <span class="lg-code">${code}</span></h3>`
+      + (mainCite ? `<span class="lg-maincite">${h(mainCite)}</span>` : '') + '</span>'
+      + `<span class="lg-progress">${bar}<span class="lg-sum">${h(p.text)}</span></span>`
+      + '<span class="lg-more"><span class="lg-show">Show articles</span><span class="lg-hide">Hide articles</span></span>'
+      + '</summary><div class="lg-body">'
+      + `<div class="lg-block"><h4>Article map</h4>${table}${uncheckedHtml(entry, rows)}</div>`
       + `<div class="lg-block"><h4>Main VAT act</h4>${citeHtml(entry.main)}</div>`
       + (rules ? `<div class="lg-block"><h4>Implementing rules</h4>${rules}</div>` : '')
       + `<div class="lg-block"><h4>Language and access</h4><p>${h((entry.lang || []).join(', ') || 'Not recorded')}. ${h(entry.access || '')}</p></div>`
       + am
-      + `<div class="lg-block"><h4>Article map</h4>${table}</div>`
-      + '</article>';
+      + '</div></details>';
   }
 
-  // Order: EU entries as given, then member states A to Z by English name (researched and pending together).
+  // Order: EU entries as given, then member states by code (AT, BE, BG, CY, ...), researched and pending together.
   function orderEntries(entries) {
     const eu = entries.filter((e) => e.level === 'eu');
-    const ms = entries.filter((e) => e.level !== 'eu').slice().sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    const ms = entries.filter((e) => e.level !== 'eu').slice().sort((a, b) => String(a.code).localeCompare(String(b.code), 'en'));
     return { eu, ms };
   }
 
+  // Chips read "DE Germany" on wide screens; below 720 px CSS hides the name and leaves "DE".
   function jumpChipsHtml(entries) {
     const { ms } = orderEntries(entries);
-    const chip = (href, id, label, name, pending) => `<a class="lg-chip${pending ? ' pending' : ''}" href="#${href}" data-go="${href}" data-legal="${h(id)}" title="${h(name)}${pending ? ', not yet researched' : ''}" aria-label="${h(name)}${pending ? ', not yet researched' : ''}">${pending ? icon('todo') : ''}<span>${h(label)}</span></a>`;
-    return chip('legal-eu', 'eu', 'EU', 'EU law', false) + ms.map((e) => chip(`legal-${e.id}`, e.id, e.code, e.name, !!e.pending)).join('');
+    const chip = (href, id, code, name, pending) => `<a class="lg-chip${pending ? ' pending' : ''}" href="#${href}" data-go="${href}" data-legal="${h(id)}" aria-label="${h(code)} ${h(name)}${pending ? ', not yet researched' : ''}">${pending ? icon('todo') : ''}<span class="lg-chip-code">${h(code)}</span> <span class="lg-chip-name">${h(name)}</span></a>`;
+    return chip('legal-eu', 'eu', 'EU', 'law', false) + ms.map((e) => chip(`legal-${e.id}`, e.id, e.code, e.name, !!e.pending)).join('');
   }
 
   // Filtering. Returns { cards: { id: { show, rows: { key: bool } } }, further: bool, shown, total }.
@@ -197,7 +222,46 @@ const LG = (function () {
       + (res.total > res.hits.length ? `<p class="lg-note">Showing ${res.hits.length} of ${res.total} matches. Narrow the search to see the rest.</p>` : '');
   }
 
-  return { lawCompare, searchArticles, compareHtml, hitsHtml, h, shortDate, safeUrl, rowList, citeHtml, rowHtml, cardHtml, orderEntries, jumpChipsHtml, filterLibrary, listHtml };
+  // ---- shareable law compare state: "lawcmp-<topic>-<id>[-<id>-<id>]" ----
+  // Pure. ids are member-state entry ids (1 to 3). Returns null when there is no member state to put in the link.
+  function encodeLawCmp(topic, ids) {
+    const list = (Array.isArray(ids) ? ids : []).filter(Boolean);
+    if (!topic || !list.length) return null;
+    return ['lawcmp', topic].concat(list).map((x) => String(x).toLowerCase()).join('-');
+  }
+  // Pure. Every part must be known: a topic key and 1 to 3 different member-state ids. Otherwise null. Never throws.
+  function decodeLawCmp(hash, data) {
+    try {
+      if (typeof hash !== 'string' || hash.length > 64 || !data || !Array.isArray(data.ENTRIES)) return null;
+      const m = /^#?lawcmp-([a-z0-9]+(?:-[a-z0-9]+)+)$/.exec(hash.toLowerCase());
+      if (!m) return null;
+      const [topic, ...ids] = m[1].split('-');
+      if (ids.length < 1 || ids.length > 3 || new Set(ids).size !== ids.length) return null;
+      if (!(data.TOPICS || []).some((t) => t.key === topic)) return null;
+      const ms = data.ENTRIES.filter((e) => e.level === 'ms' && !e.pending).map((e) => e.id);
+      if (!ids.every((id) => ms.includes(id))) return null;
+      return { topic, ids };
+    } catch (e) { return null; }
+  }
+
+  // Pure: what an empty search can offer. Topics with at least one checked row anywhere, and example queries
+  // (from `candidates`) that return checked articles today.
+  const HINT_QUERIES = ['reverse charge', 'simplified', 'UStG', 'Art. 222', 'retention', '13b'];
+  function lawHint(data, candidates) {
+    const entries = (data && data.ENTRIES) || [];
+    const has = new Set();
+    entries.forEach((e) => { if (!e.pending) checkedRows(e, data).forEach((r) => has.add(r.key)); });
+    const topics = ((data && data.TOPICS) || []).filter((t) => has.has(t.key)).map((t) => t.label);
+    const examples = (Array.isArray(candidates) ? candidates : HINT_QUERIES).filter((q) => searchArticles(data, q, 1).total > 0).slice(0, 3);
+    return { topics, examples };
+  }
+  function hintHtml(hint) {
+    if (!hint || !hint.topics.length) return '<p class="lg-note">No article has been checked yet, so there is nothing to search.</p>';
+    return `<p class="lc-hinttext">Checked articles exist for these topics: ${hint.topics.map(h).join(', ')}.</p>`
+      + (hint.examples.length ? `<p class="lc-hinttext">Try: ${hint.examples.map((q) => `<button type="button" class="link lc-try" data-q="${h(q)}">${h(q)}</button>`).join(', ')}</p>` : '');
+  }
+
+  return { lawCompare, searchArticles, compareHtml, hitsHtml, h, shortDate, safeUrl, rowList, citeHtml, rowHtml, uncheckedHtml, progressOf, cardHtml, orderEntries, jumpChipsHtml, filterLibrary, listHtml, encodeLawCmp, decodeLawCmp, lawHint, hintHtml };
 })();
 
 // opts: { data: { TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES } or null, openCountry(code), go(route) }
@@ -228,9 +292,9 @@ function initLegal(opts) {
       box.hidden = true;
       status(btn, 'Copied');
     } catch (e) {
-      // The clipboard is refused: show the text in a box and select it so Ctrl+C copies exactly the citation.
+      // The clipboard is refused: show the text in a box, select it and say how to copy it on this device.
       box.hidden = false; box.focus(); box.select();
-      status(btn, 'Press Ctrl+C to copy');
+      status(btn, typeof copyHintHere === 'function' ? copyHintHere() : 'Press Ctrl+C to copy');
     }
   };
   root.addEventListener('click', (e) => {
@@ -244,14 +308,25 @@ function initLegal(opts) {
     if (a) { e.preventDefault(); if (o.go) o.go(a.dataset.go); }
   });
 
+  // While a filter is active, matching cards open. With no filter, cards are closed except the deep-linked one.
+  let linked = null;
   function applyFilters() {
     const q = $$('lg-q').value, topic = $$('lg-topic').value;
+    const active = !!(q.trim() || topic);
     const f = LG.filterLibrary(data, q, topic);
     data.ENTRIES.forEach((e) => {
       const card = $$(`lg-${e.id}`), r = f.cards[e.id];
       if (!card) return;
       card.hidden = !r.show;
-      Object.keys(r.rows).forEach((k) => { const tr = $$(`lg-${e.id}-${k}`); if (tr) tr.hidden = !r.rows[k]; });
+      if (card.tagName === 'DETAILS') card.open = active ? r.show : e.id === linked;
+      Object.keys(r.rows).forEach((k) => {
+        const el = $$(`lg-${e.id}-${k}`);
+        if (!el) return;
+        if (el.tagName === 'TR') el.hidden = !r.rows[k];
+        else el.classList.toggle('lg-match', active && r.rows[k]);
+      });
+      const table = card.querySelector('.lg-map');
+      if (table) table.hidden = !table.querySelector('tbody tr:not([hidden])');
     });
     $$('lg-further').hidden = !f.further;
     ['eu', 'ms'].forEach((g) => { const sec = $$(`lg-${g}`); sec.hidden = !sec.querySelector('.lg-card:not([hidden]), details:not([hidden])'); });
@@ -274,6 +349,7 @@ function initLegal(opts) {
   window.addEventListener('resize', measure);
 
   let marked = null;
+  // Opens the card named by the hash, scrolls to it and focuses its heading, or the topic row (#legal-de-deadline).
   function goto(hash) {
     measure();
     if (marked) { marked.classList.remove('lg-hl'); marked = null; }
@@ -281,16 +357,22 @@ function initLegal(opts) {
     if (!t) { try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ } return; }
     const card = t.id === 'eu' ? $$('lg-eu-h') : $$(`lg-${t.id}`);
     if (!card) return;
-    if (card.closest('[hidden]') || card.hidden) { $$('lg-q').value = ''; $$('lg-topic').value = ''; applyFilters(); }
+    const prev = linked;
+    linked = t.id === 'eu' ? null : t.id;
+    const filtered = !!($$('lg-q').value.trim() || $$('lg-topic').value);
+    if (prev && prev !== linked && !filtered) { const old = $$(`lg-${prev}`); if (old && old.tagName === 'DETAILS') old.open = false; }
     const row = t.topic ? $$(`lg-${t.id}-${t.topic}`) : null;
-    if (row && row.hidden) { $$('lg-q').value = ''; $$('lg-topic').value = ''; applyFilters(); }
+    if (card.closest('[hidden]') || card.hidden || (row && row.hidden)) { $$('lg-q').value = ''; $$('lg-topic').value = ''; applyFilters(); }
+    if (card.tagName === 'DETAILS') card.open = true;
     const head = t.id === 'eu' ? card : card.querySelector('h3');
-    try { (t.id === 'eu' ? card : card).scrollIntoView({ block: 'start' }); } catch (e) { /* no scrolling here */ }
-    if (head) head.focus({ preventScroll: true });
     if (row) {
       row.classList.add('lg-hl'); marked = row;
       try { row.scrollIntoView({ block: 'center' }); } catch (e) { /* no scrolling here */ }
+      try { row.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      return;
     }
+    try { card.scrollIntoView({ block: 'start' }); } catch (e) { /* no scrolling here */ }
+    if (head) { try { head.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   }
   applyFilters();
   return { goto };
@@ -298,6 +380,7 @@ function initLegal(opts) {
 
 
 // EU law against national law: pick a topic and up to three member states, or search the checked articles.
+// The comparison is shareable: #lawcmp-deadline-de-nl restores the topic and the member states on load.
 function initLawCompare(opts) {
   const o = opts || {};
   const $$ = (id) => document.getElementById(id);
@@ -306,16 +389,47 @@ function initLawCompare(opts) {
   const data = o.data;
   if (!data || !Array.isArray(data.ENTRIES)) { out.innerHTML = '<p class="err">The legal library could not be loaded.</p>'; return; }
   const states = data.ENTRIES.filter((e) => e.level === 'ms');
+  const sel = ['lc-s1', 'lc-s2', 'lc-s3'];
   $$('lc-topic').innerHTML = data.TOPICS.map((t) => `<option value="${LG.h(t.key)}">${LG.h(t.label)}</option>`).join('');
-  ['lc-s1', 'lc-s2', 'lc-s3'].forEach((id, i) => { $$(id).innerHTML = `<option value="">${i === 0 ? 'Choose a member state' : 'None'}</option>${states.map((e) => `<option value="${LG.h(e.id)}">${LG.h(e.name)}</option>`).join('')}`; });
+  sel.forEach((id, i) => { $$(id).innerHTML = `<option value="">${i === 0 ? 'Choose a member state' : 'None'}</option>${states.map((e) => `<option value="${LG.h(e.id)}">${LG.h(e.name)}</option>`).join('')}`; });
   $$('lc-topic').value = 'deadline';
+  const chosen = () => sel.map((id) => $$(id).value).filter(Boolean);
+  const hashNow = () => LG.encodeLawCmp($$('lc-topic').value, [...new Set(chosen())]) || 'law-compare';
   const render = () => {
-    const codes = ['lc-s1', 'lc-s2', 'lc-s3'].map((id) => $$(id).value).filter(Boolean);
-    out.innerHTML = LG.compareHtml(LG.lawCompare(data, $$('lc-topic').value, codes));
+    out.innerHTML = LG.compareHtml(LG.lawCompare(data, $$('lc-topic').value, chosen()));
+    $$('lc-status').textContent = ''; $$('lc-url').hidden = true;
   };
-  const search = () => { const q = $$('lc-q').value; $$('lc-hits').innerHTML = LG.hitsHtml(LG.searchArticles(data, q, 40), q); };
-  ['lc-topic', 'lc-s1', 'lc-s2', 'lc-s3'].forEach((id) => $$(id).addEventListener('change', render));
+  // Keeps the address in step with the selects without adding a history entry for every change.
+  const remember = () => {
+    try { if (location.hash !== `#${hashNow()}` && history.replaceState) history.replaceState(null, '', `#${hashNow()}`); } catch (e) { /* address not settable here */ }
+  };
+  const fromHash = () => {
+    const d = LG.decodeLawCmp(location.hash, data);
+    if (!d) return;
+    $$('lc-topic').value = d.topic;
+    sel.forEach((id, i) => { $$(id).value = d.ids[i] || ''; });
+    render();
+  };
+  const hint = LG.hintHtml(LG.lawHint(data));
+  const search = () => {
+    const q = $$('lc-q').value;
+    $$('lc-hint').innerHTML = q.trim() ? '' : hint;
+    $$('lc-hits').innerHTML = LG.hitsHtml(LG.searchArticles(data, q, 40), q);
+  };
+  ['lc-topic', ...sel].forEach((id) => $$(id).addEventListener('change', () => { render(); remember(); }));
   $$('lc-q').addEventListener('input', search);
+  $$('lc-hint').addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.lc-try');
+    if (!b) return;
+    $$('lc-q').value = b.dataset.q;
+    search();
+    $$('lc-q').focus();
+  });
+  $$('lc-copy').addEventListener('click', () => {
+    const link = `${typeof shareBase === 'function' ? shareBase() : location.origin + location.pathname}#${hashNow()}`;
+    const status = (t) => { $$('lc-status').textContent = t; };
+    if (typeof copyText === 'function') copyText(link, $$('lc-url'), status);
+  });
   const go = (e) => { const a = e.target.closest && e.target.closest('a[data-go]'); if (a && o.go) { e.preventDefault(); o.go(a.dataset.go); } };
   out.addEventListener('click', go);
   $$('lc-hits').addEventListener('click', (e) => {
@@ -323,14 +437,17 @@ function initLawCompare(opts) {
     const b = e.target.closest && e.target.closest('.lc-use');
     if (!b) return;
     $$('lc-topic').value = b.dataset.topic;
-    if (b.dataset.state && !['lc-s1', 'lc-s2', 'lc-s3'].some((id) => $$(id).value === b.dataset.state)) {
-      const free = ['lc-s1', 'lc-s2', 'lc-s3'].find((id) => !$$(id).value);
+    if (b.dataset.state && !sel.some((id) => $$(id).value === b.dataset.state)) {
+      const free = sel.find((id) => !$$(id).value);
       if (free) $$(free).value = b.dataset.state;
     }
-    render();
+    render(); remember();
     try { out.scrollIntoView({ block: 'nearest' }); } catch (x) { /* no scrolling here */ }
   });
+  window.addEventListener('hashchange', fromHash);
   render();
+  search();
+  fromHash();
 }
 
 if (typeof module !== 'undefined') module.exports = Object.assign({}, LG, { legalTarget: (typeof legalTarget === 'function' ? legalTarget : require('./render.js').legalTarget) });

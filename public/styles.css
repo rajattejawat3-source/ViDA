@@ -653,3 +653,75 @@ body::before { background: var(--navy); }
   .ss-results { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; top: calc(100% + 60px); }
 }
 @media (max-width: 1180px) and (min-width: 961px) { .sitesearch { order: 3; margin-left: 12px; } .mainnav { order: 2; } }
+
+/* Builder A: legal library, compare, country guide */
+/* Country guide: the result heading takes focus after "Show requirements". */
+#result-h { scroll-margin-top: calc(var(--hdr-h, 56px) + 16px); }
+#result-h:focus { outline: none; }
+#result-h:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
+/* Sample invoice lines: a table on wide screens, stacked rows below 520 px (description, then qty x price, VAT and net). */
+.lines .ln-k { display: none; }
+@media (max-width: 520px) {
+  .invoice { padding: 16px; }
+  .lines, .lines thead, .lines tbody { display: block; width: 100%; }
+  .lines thead tr { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-bottom: 4px; border-bottom: 2px solid currentColor; }
+  .lines thead th { border: 0; padding: 0; }
+  .lines tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .lines tbody td { border: 0; padding: 0; text-align: left; }
+  .lines .ln-d { flex: 1 1 100%; font-weight: 600; }
+  .lines .ln-n { margin-left: auto; font-weight: 600; white-space: nowrap; }
+  .lines .ln-k { display: inline; }
+  .totals { min-width: 0; width: 100%; }
+  .totals th { padding-right: 10px; }
+}
+
+/* Compare: status in colour, share bar, one card per country on phones. */
+.cmp-pill { background: var(--mp); font-size: 13px; padding: 3px 10px; white-space: normal; }
+.cmpshare { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }
+.cmpshare .cmpurl, .lc-share .lc-url { flex: 1 1 100%; min-width: 0; width: 100%; font-size: 13px; }
+.cmpcards { display: none; }
+@media (max-width: 720px) {
+  .cmpwrap { display: none; }
+  .cmpcards { display: grid; gap: 12px; margin-top: 8px; }
+}
+.cmpcard { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; overflow-wrap: anywhere; }
+.cmpcard-h { margin: 0 0 6px; font-size: 17px; }
+.cmpcard-dl { margin: 0 0 10px; }
+.cmpcard-dl > div { display: grid; grid-template-columns: minmax(84px, 30%) minmax(0, 1fr); gap: 4px 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.cmpcard-dl dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.cmpcard-dl dd { margin: 0; font-size: 14px; min-width: 0; }
+
+/* Law compare: share bar and the hint shown while the search box is empty. */
+.lc-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }
+.lc-hint .lc-hinttext { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.lc-hint .lc-try { font: inherit; color: var(--brand); }
+
+/* Legal library: collapsed cards with a progress bar, unchecked topics on one line, chips by code. */
+details.lg-card > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+details.lg-card > summary::-webkit-details-marker { display: none; }
+details.lg-card > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
+.lg-headmain { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0; }
+.lg-maincite { font: 500 13px/1.4 var(--font-mono, ui-monospace, monospace); color: var(--muted); overflow-wrap: anywhere; }
+.lg-progress { display: inline-flex; align-items: center; gap: 8px; }
+.lg-progress .lg-sum { margin-left: 0; }
+.lg-prog { display: inline-block; width: 88px; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; flex: none; }
+.lg-bar { display: block; height: 100%; background: var(--ok); }
+.lg-w0 { width: 0; } .lg-w10 { width: 10%; } .lg-w20 { width: 20%; } .lg-w30 { width: 30%; } .lg-w40 { width: 40%; } .lg-w50 { width: 50%; }
+.lg-w60 { width: 60%; } .lg-w70 { width: 70%; } .lg-w80 { width: 80%; } .lg-w90 { width: 90%; } .lg-w100 { width: 100%; }
+.lg-more { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--brand); text-decoration: underline; }
+.lg-more::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .12s ease; }
+details.lg-card[open] .lg-more::after { transform: rotate(-135deg) translateY(-2px); }
+.lg-more .lg-hide, details.lg-card[open] .lg-more .lg-show { display: none; }
+details.lg-card[open] .lg-more .lg-hide { display: inline; }
+details.lg-card[open] > .lg-body { animation: lg-fade .12s ease-out; }
+@keyframes lg-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { details.lg-card[open] > .lg-body { animation: none; } .lg-more::after { transition: none; } }
+.lg-body { margin-top: 4px; }
+.lg-unchecked { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.lg-unlabel { font-weight: 700; }
+.lg-untopic.lg-match { color: var(--ink); font-weight: 600; }
+.lg-untopic.lg-hl { background: var(--hl); color: var(--ink); border-radius: 3px; padding: 0 3px; }
+.lg-untopic:focus, .lg-map tr:focus { outline: none; }
+.lg-untopic:focus-visible, .lg-map tr:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.lg-chip-name { font-weight: 500; }
+@media (max-width: 719px) { .lg-chip-name { display: none; } }

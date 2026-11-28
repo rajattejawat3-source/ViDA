@@ -155,7 +155,7 @@ test('review dates, language and UBL codes', () => {
   assert.ok(sel('AT', 'hospitality').xml.includes('unitCode="DAY"'));
   assert.ok(sel('AT', 'wholesale').xml.includes('unitCode="C62"'));
   const payment = assess({ state: 'NL', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b' }).requirements.find((q) => q.key === 'payment');
-  assert.ok(payment.note.includes('(IBAN or equivalent identifier)'));
+  assert.ok(!payment.note.includes('IBAN') && payment.note.includes('not yet checked'), 'Art. 226 point 17 is not cleared');
 });
 
 // ---- airlines ----

@@ -146,7 +146,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   if (structured) {
     add('spec', 'Specification identifier, invoice type code and currency code', 'EN 16931', 'BT-24, BT-3, BT-5', 'en16931', 'These identify the standard and profile the file follows; they have no place on a paper invoice.');
     add('totals', 'Document totals: net, VAT, gross and amount due', 'EN 16931', 'BT-109, BT-110, BT-112, BT-115', 'en16931');
-    add('payment', 'Payment instructions: payment means code and account', 'EN 16931', 'BT-81, BT-84', crossBorder ? 'vida2030' : 'en16931', crossBorder ? 'From 1 July 2030 ViDA adds the supplier’s bank account (IBAN or equivalent identifier) to the mandatory content of invoices for intra-EU supplies.' : 'Required when payment details are given.');
+    add('payment', 'Payment instructions: payment means code and account', 'EN 16931', 'BT-81, BT-84', 'en16931', crossBorder ? 'Required when payment details are given. Whether ViDA adds payment details to the mandatory invoice content from 1 July 2030 is not yet checked.' : 'Required when payment details are given.');
   }
   if (c.national) {
     for (const f of c.national) {

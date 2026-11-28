@@ -22,6 +22,48 @@ const REVIEW_NOTE = 'Review dates show when the content was last checked against
 const CHECK_KEY = 'vida-checks';
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const longDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]} ${MONTH_NAMES[+m[2] - 1]} ${m[1]}` : 'No set date'; };
+// Pure: one date style for the UI. "17 Nov 2026" in tables and facts, "17 November 2026" (long) in sentences.
+// Anything that is not an ISO date is returned unchanged, so free text such as "Initial draft" still shows.
+function fmtDate(iso, long) {
+  const s = iso == null ? '' : String(iso);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m || +m[2] < 1 || +m[2] > 12) return s;
+  const month = MONTH_NAMES[+m[2] - 1];
+  return `${+m[3]} ${long ? month : month.slice(0, 3)} ${m[1]}`;
+}
+
+// Pure: what to tell the reader when the clipboard is refused and the text is shown selected instead.
+// nav: { userAgent, platform, maxTouchPoints, userAgentData } (navigator, or a stand-in in tests).
+// iPadOS reports itself as a Mac, so a "Mac" with a touch screen counts as a tablet.
+function copyHint(nav) {
+  const n = nav || {};
+  const ua = String(n.userAgent || '');
+  const platform = String((n.userAgentData && n.userAgentData.platform) || n.platform || '');
+  const touchPoints = Number(n.maxTouchPoints) || 0;
+  const mobile = !!(n.userAgentData && n.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua);
+  const mac = /Mac/i.test(platform) || /Macintosh|Mac OS X/i.test(ua);
+  if (mobile || (mac && touchPoints > 1)) return 'Tap and hold the text, then choose Copy';
+  if (mac) return 'Press Cmd+C to copy';
+  return 'Press Ctrl+C to copy';
+}
+const copyHintHere = () => { try { return copyHint(typeof navigator !== 'undefined' ? navigator : {}); } catch (e) { return 'Press Ctrl+C to copy'; } };
+
+// The address "Copy link" buttons point at: the published page (static build) or this server.
+const shareBase = () => (typeof window !== 'undefined' && window.VIDA_BASE_URL) || (location.origin + location.pathname);
+
+// Copies text. If the clipboard is refused, shows the text in `box`, selects it and tells the reader how to copy it.
+async function copyText(text, box, status) {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+    await navigator.clipboard.writeText(text);
+    status('Copied');
+    return true;
+  } catch (e) {
+    if (box) { box.value = text; box.hidden = false; try { box.focus({ preventScroll: true }); } catch (x) { /* ignore */ } box.select(); }
+    status(copyHintHere());
+    return false;
+  }
+}
 function readChecks() {
   try { const o = JSON.parse(localStorage.getItem(CHECK_KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
 }
@@ -69,6 +111,14 @@ function bindChecklist(r) {
   };
 }
 
+// Pure: one sample invoice line. The labels in .ln-k are shown only below 520 px, where each line is
+// stacked as the description, then quantity x price, VAT and net (the column headers then sit above as a key).
+const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}</td>`
+  + `<td class="r ln-q">${esc(l.qty)} ${esc(l.unit)}</td>`
+  + `<td class="r ln-p"><span class="ln-k" aria-hidden="true">× </span>${esc(money(l.price, inv.currency))}</td>`
+  + `<td class="r ln-v"><span class="ln-k">VAT </span>${esc(inv.rate)}%</td>`
+  + `<td class="r ln-n"><span class="ln-k">Net </span>${esc(money(l.net, inv.currency))}</td></tr>`;
+
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
   const num = Object.fromEntries(r.requirements.map((q) => [q.key, q.n]));
@@ -80,12 +130,12 @@ function render(r, noScroll) {
   <section class="card verdict st-${esc(v.status)}">
     <div class="crumbs">${esc(s.state)} · ${esc(s.sector)} · supplied in ${esc(s.placeOfSupply)} · ${esc(s.customer)}</div>
     <span class="badge">${esc(STATUS[v.status])}</span>
-    <h2>${esc(v.headline)}</h2>
+    <h2 id="result-h" tabindex="-1">${esc(v.headline)}</h2>
     ${v.details.length ? `<ul>${v.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
     <dl class="facts">
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}</dd></div>` : ''}
       ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}</dd></div>` : ''}
-      <div><dt>Last reviewed</dt><dd>${esc(r.lastReviewed || 'Initial draft, not yet source-checked')}</dd></div>
+      <div><dt>Last reviewed</dt><dd>${esc(r.lastReviewed ? fmtDate(r.lastReviewed) : 'Initial draft, not yet source-checked')}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
     <p class="pm">${esc(REVIEW_NOTE)}</p>
@@ -120,9 +170,9 @@ function render(r, noScroll) {
         </div>
         <table class="inv-meta">
           <tr><th>Invoice no.</th><td>${esc(inv.number)} ${mk('number')}</td></tr>
-          <tr><th>Issue date</th><td>${esc(inv.issueDate)} ${mk('issueDate')}</td></tr>
-          <tr><th>Supply date</th><td>${esc(inv.supplyDate)} ${mk('supplyDate')}</td></tr>
-          <tr><th>Due date</th><td>${esc(inv.dueDate)}</td></tr>
+          <tr><th>Issue date</th><td>${esc(fmtDate(inv.issueDate))} ${mk('issueDate')}</td></tr>
+          <tr><th>Supply date</th><td>${esc(fmtDate(inv.supplyDate))} ${mk('supplyDate')}</td></tr>
+          <tr><th>Due date</th><td>${esc(fmtDate(inv.dueDate))}</td></tr>
           ${num.spec ? `<tr><th>Type / currency</th><td>380 / ${esc(inv.currency)} ${mk('spec')}</td></tr>` : ''}
         </table>
       </div>
@@ -140,7 +190,7 @@ function render(r, noScroll) {
       </div>
       <table class="lines">
         <thead><tr><th>Description ${mk('lines')}</th><th class="r">Qty</th><th class="r">Unit price ${mk('price')}</th><th class="r">VAT ${mk('rate')}</th><th class="r">Net</th></tr></thead>
-        <tbody>${inv.lines.map((l) => `<tr><td>${esc(l.desc)}</td><td class="r">${l.qty} ${esc(l.unit)}</td><td class="r">${money(l.price, inv.currency)}</td><td class="r">${inv.rate}%</td><td class="r">${money(l.net, inv.currency)}</td></tr>`).join('')}</tbody>
+        <tbody>${inv.lines.map(invoiceLineHtml(inv)).join('')}</tbody>
       </table>
       <table class="totals">
         <tr><th>Taxable amount at ${inv.rate}% ${mk('taxable')}</th><td>${money(inv.net, inv.currency)}</td></tr>
@@ -204,7 +254,15 @@ function render(r, noScroll) {
     };
   });
   $('print').onclick = () => window.print();
-  if (!noScroll) $('result').scrollIntoView({ behavior: 'smooth' });
+  // After "Show requirements": bring the result to the top of the window and move keyboard focus to its heading.
+  // preventScroll keeps the focus call from scrolling the heading past the share bar.
+  if (!noScroll) {
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* no media queries here */ }
+    try { $('result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* no scrolling here */ }
+    const head = $('result-h');
+    if (head) { try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); } }
+  }
 }
 
 // ---------- shareable scenario link (pure functions, no DOM access) ----------
@@ -240,7 +298,7 @@ function summaryText(r, url) {
   if (v.headline) lines.push(`Headline: ${v.headline}`);
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
-  lines.push(`Last reviewed: ${res.lastReviewed || 'Initial draft, not yet source-checked'}`);
+  lines.push(`Last reviewed: ${res.lastReviewed ? fmtDate(res.lastReviewed, true) : 'Initial draft, not yet source-checked'}`);
   lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
@@ -253,13 +311,14 @@ function initShare(opts) {
   const fields = { state: 'state', sector: 'sector', placeOfSupply: 'pos', customer: 'customer' };
   const keys = Object.keys(fields);
   const current = () => ({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value });
-  const base = () => (typeof window !== 'undefined' && window.VIDA_BASE_URL) || (location.origin + location.pathname);
-  const link = () => `${base()}#${encodeSel(current())}`;
+  const link = () => `${shareBase()}#${encodeSel(current())}`;
   const status = (t) => { $('sharestatus').textContent = t; };
   const apply = (d) => { for (const k of keys) if (d[k]) $(fields[k]).value = d[k]; };
   const same = (d) => { const c = current(); return keys.every((k) => String(d[k]) === String(c[k])); };
 
   const fromHash = (initial) => {
+    // Other views' hashes (cmp-..., lawcmp-..., legal-...) also split on hyphens: never read parts of them as a scenario.
+    if (routeFromHash(location.hash) !== 'einvoicing') return;
     const d = decodeSel(location.hash, opts.allowed);
     if (!keys.every((k) => d[k])) { apply(d); return; }
     if (!initial && lastResult && same(d)) return;
@@ -267,23 +326,11 @@ function initShare(opts) {
     opts.run(true);
   };
 
-  // If the clipboard is refused, show the text in a box and select it so Ctrl+C copies exactly what was asked for.
-  const copy = async (text, box) => {
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
-      await navigator.clipboard.writeText(text);
-      status('Copied');
-    } catch (e) {
-      box.hidden = false;
-      box.select();
-      status('Press Ctrl+C to copy');
-    }
-  };
-  $('copylink').onclick = () => { $('summarybox').hidden = true; $('shareurl').value = link(); copy($('shareurl').value, $('shareurl')); };
+  // If the clipboard is refused, the text is shown selected with a device-specific instruction (copyHint).
+  $('copylink').onclick = () => { $('summarybox').hidden = true; copyText(link(), $('shareurl'), status); };
   $('copysummary').onclick = () => {
     if (!lastResult) return;
-    $('summarybox').value = summaryText(lastResult, $('shareurl').value || link());
-    copy($('summarybox').value, $('summarybox'));
+    copyText(summaryText(lastResult, $('shareurl').value || link()), $('summarybox'), status);
   };
   window.addEventListener('hashchange', () => fromHash(false));
 
@@ -308,59 +355,136 @@ const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
 let openFullResult = () => {};
 const viewHooks = {};
 
-function renderCompare(result) {
+// Pure: the compare state as a hash, "cmp-<sector>-<customer>-<cc>[-<cc>...]" with 2 to 4 lower-case country codes.
+function encodeCmp(sel) {
+  const s = sel || {};
+  return ['cmp', s.sector, s.customer].concat(Array.isArray(s.codes) ? s.codes : []).map((x) => String(x == null ? '' : x).toLowerCase()).join('-');
+}
+
+// Pure: reads a compare hash. allowed: { sectors, customers, countries } (ids and codes). Every part must be allowed,
+// the codes must be 2 to 4 different member states; otherwise null. Never throws.
+function decodeCmp(hash, allowed) {
+  try {
+    if (typeof hash !== 'string' || hash.length > 64) return null;
+    const m = /^#?cmp-([a-z0-9]+(?:-[a-z0-9]+)+)$/.exec(hash.toLowerCase());
+    if (!m) return null;
+    const parts = m[1].split('-');
+    if (parts.length < 4 || parts.length > 6) return null;
+    const al = allowed || {};
+    const list = (a) => (Array.isArray(a) ? a.map((x) => String(x).toLowerCase()) : []);
+    const [sector, customer, ...cc] = parts;
+    if (!list(al.sectors).includes(sector) || !list(al.customers).includes(customer)) return null;
+    const countries = list(al.countries);
+    if (!cc.every((c) => /^[a-z]{2}$/.test(c) && countries.includes(c)) || new Set(cc).size !== cc.length) return null;
+    return { sector, customer, codes: cc.map((c) => c.toUpperCase()) };
+  } catch (e) { return null; }
+}
+
+// Pure: the compare result as a table (wide screens) and as one card per country (phones). Both carry the same rows;
+// CSS shows one of them. Status is a coloured pill with its label.
+const CMP_ROWS = [
+  ['Status', (r) => `<span class="hb-pill cmp-pill mp-${esc(STATUS[r.status] && r.status !== 'unknown' ? r.status : 'unknown')}">${esc(STATUS[r.status] || 'No data')}</span>`],
+  ['Headline', (r) => esc(r.headline)],
+  ['Format', (r) => (r.formats && r.formats.length ? r.formats.map(esc).join('<br>') : 'None')],
+  ['Channel', (r) => esc(r.channel || 'None')],
+  ['Next milestone', (r) => esc(r.nextText || 'No later dated step')],
+  ['Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile')],
+  ['Last reviewed', (r) => `${r.lastReviewed ? esc(fmtDate(r.lastReviewed)) : ''}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
+  ['Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`)],
+];
+function cmpMarkup(res, caption) {
+  const rows = (res && Array.isArray(res.rows)) ? res.rows : [];
+  const none = '<span class="pm">No data</span>';
+  const val = (r, fn) => (r.ok ? fn(r) : none);
+  const openBtn = (r) => `<button type="button" class="link" data-open="${esc(r.code)}">Open full result</button>`;
+  const table = `
+    <caption>${esc(caption || '')}</caption>
+    <thead><tr><td></td>${rows.map((r) => `<th scope="col"><div class="cn">${esc(r.name)}</div>${openBtn(r)}</th>`).join('')}</tr></thead>
+    <tbody>${CMP_ROWS.map(([label, fn]) => `<tr${label === 'Status' ? ' class="cmp-strow"' : ''}><th scope="row">${esc(label)}</th>${rows.map((r) => `<td>${val(r, fn)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const cards = rows.map((r) => `<article class="cmpcard"><h3 class="cmpcard-h">${esc(r.name)}</h3>`
+    + `<dl class="cmpcard-dl">${CMP_ROWS.map(([label, fn]) => `<div><dt>${esc(label)}</dt><dd>${val(r, fn)}</dd></div>`).join('')}</dl>`
+    + `${openBtn(r)}</article>`).join('');
+  return { table, cards };
+}
+
+// sel: { sector, customer, codes } of the comparison that produced `result`; "Open full result" carries it to the guide.
+let lastCmpSel = null;
+function renderCompare(result, sel) {
   const res = result || {};
   $('cmperr').textContent = res.error ? String(res.error) : '';
-  if (res.error || !Array.isArray(res.rows)) { $('cmptable').innerHTML = ''; $('cmplog').innerHTML = ''; return; }
-  const rows = res.rows;
-  const none = '<span class="pm">No data</span>';
-  const cell = (fn) => rows.map((r) => `<td>${r.ok ? fn(r) : none}</td>`).join('');
-  const line = (label, fn) => `<tr><th scope="row">${esc(label)}</th>${cell(fn)}</tr>`;
+  const bar = $('cmpshare');
+  if (res.error || !Array.isArray(res.rows)) {
+    $('cmptable').innerHTML = ''; $('cmplog').innerHTML = '';
+    if ($('cmpcards')) $('cmpcards').innerHTML = '';
+    if (bar) bar.hidden = true;
+    return;
+  }
+  lastCmpSel = sel || null;
   const sectorName = $('cmp-sector').selectedOptions[0] ? $('cmp-sector').selectedOptions[0].textContent : '';
   const customerName = $('cmp-customer').selectedOptions[0] ? $('cmp-customer').selectedOptions[0].textContent : '';
-  $('cmptable').innerHTML = `
-    <caption>${esc([sectorName, customerName].filter(Boolean).join(' · '))}</caption>
-    <thead><tr><td></td>${rows.map((r) => `<th scope="col"><div class="cn">${esc(r.name)}</div><button type="button" class="link" data-open="${esc(r.code)}">Open full result</button></th>`).join('')}</tr></thead>
-    <tbody>
-      ${line('Status', (r) => `<span class="badge st-${esc(r.status)}">${esc(STATUS[r.status] || 'No data')}</span>`)}
-      ${line('Headline', (r) => esc(r.headline))}
-      ${line('Format', (r) => (r.formats.length ? r.formats.map(esc).join('<br>') : 'None'))}
-      ${line('Channel', (r) => esc(r.channel || 'None'))}
-      ${line('Next milestone', (r) => esc(r.nextText || 'No later dated step'))}
-      ${line('Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile'))}
-      ${line('Last reviewed', (r) => `${r.lastReviewed ? esc(r.lastReviewed) : ''}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`)}
-      ${line('Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`))}
-    </tbody>`;
-  document.querySelectorAll('#cmptable [data-open]').forEach((b) => { b.onclick = () => openFullResult(b.dataset.open); });
+  const m = cmpMarkup(res, [sectorName, customerName].filter(Boolean).join(' · '));
+  $('cmptable').innerHTML = m.table;
+  if ($('cmpcards')) $('cmpcards').innerHTML = m.cards;
+  document.querySelectorAll('#cmptable [data-open], #cmpcards [data-open]').forEach((b) => { b.onclick = () => openFullResult(b.dataset.open); });
+  if (bar) { bar.hidden = false; $('cmpstatus').textContent = ''; $('cmpurl').hidden = true; }
   const log = res.log || [];
   $('cmplog').innerHTML = log.length
-    ? log.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    ? log.map((c) => `<li><span class="when">${esc(fmtDate(c.date))}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
     : '<li>No dated changes recorded for these countries.</li>';
 }
 
 // opts: { countries: [{code, name}], compare(sel, codes) -> result or promise, open(code) }
+// The compare state lives in the hash (#cmp-wholesale-b2b-de-nl-fr): opening such a link fills the selects and runs the comparison.
 function initCompare(opts) {
   const ids = ['cmp1', 'cmp2', 'cmp3', 'cmp4'];
   const all = opts.countries.map((c) => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('');
   ids.forEach((id, i) => { $(id).innerHTML = (i >= 2 ? '<option value="">None</option>' : '') + all; });
   $('cmp3').value = ''; $('cmp4').value = '';
-  openFullResult = (code) => opts.open(code);
+  // "Open full result" opens the country guide with the sector and customer that were compared.
+  openFullResult = (code) => {
+    if (lastCmpSel) { $('sector').value = lastCmpSel.sector; $('customer').value = lastCmpSel.customer; }
+    opts.open(code);
+  };
   // The compare view has its own sector and customer selects, preset from the e-invoicing ones each time it opens.
   $('cmp-sector').innerHTML = $('sector').innerHTML;
   $('cmp-customer').innerHTML = $('customer').innerHTML;
+  $('cmp-sector').value = 'wholesale'; $('cmp-customer').value = 'b2b';
+  const values = (id) => [...$(id).options].map((o) => o.value).filter(Boolean);
+  const allowed = () => ({ sectors: values('cmp-sector'), customers: values('cmp-customer'), countries: opts.countries.map((c) => c.code) });
+  let applied = null;
+
+  const run = async () => {
+    const codes = [...new Set(ids.map((id) => $(id).value).filter(Boolean))];
+    if (codes.length < 2) return renderCompare({ error: 'Choose at least two different member states.' });
+    const sel = { sector: $('cmp-sector').value, customer: $('cmp-customer').value, codes };
+    try {
+      renderCompare(await opts.compare({ state: codes[0], sector: sel.sector, customer: sel.customer, description: '' }, codes), sel);
+    } catch (e) { return renderCompare({ error: e.message || 'Something went wrong.' }); }
+    applied = encodeCmp(sel);
+    try { if (location.hash !== `#${applied}`) location.hash = applied; } catch (e) { /* hash not settable here */ }
+  };
+  // Returns true when the hash is a valid comparison (already shown or now being run).
+  const fromHash = () => {
+    const d = decodeCmp(location.hash, allowed());
+    if (!d) return false;
+    if (encodeCmp(d) === applied) return true;
+    applied = encodeCmp(d);
+    $('cmp-sector').value = d.sector; $('cmp-customer').value = d.customer;
+    ids.forEach((id, i) => { $(id).value = d.codes[i] || ''; });
+    run();
+    return true;
+  };
   viewHooks.compare = () => {
+    if (fromHash()) return;
     $('cmp-sector').value = $('sector').value;
     $('cmp-customer').value = $('customer').value;
     $('cmp1').value = $('state').value;
     if ($('cmp2').value === $('cmp1').value) $('cmp2').value = [...$('cmp2').options].find((o) => o.value && o.value !== $('cmp1').value).value;
   };
-  $('cmprun').onclick = async () => {
-    const codes = [...new Set(ids.map((id) => $(id).value).filter(Boolean))];
-    if (codes.length < 2) return renderCompare({ error: 'Choose at least two different member states.' });
-    try {
-      renderCompare(await opts.compare({ state: codes[0], sector: $('cmp-sector').value, customer: $('cmp-customer').value, description: '' }, codes));
-    } catch (e) { renderCompare({ error: e.message || 'Something went wrong.' }); }
-  };
+  window.addEventListener('hashchange', () => { if (routeFromHash(location.hash) === 'compare') fromHash(); });
+  $('cmprun').onclick = run;
+  const status = (t) => { $('cmpstatus').textContent = t; };
+  if ($('cmpcopy')) $('cmpcopy').onclick = () => { if (lastCmpSel) copyText(`${shareBase()}#${encodeCmp(lastCmpSel)}`, $('cmpurl'), status); };
 }
 
 // ---------- OSS and IOSS guide ----------
@@ -444,6 +568,10 @@ function routeFromHash(hash) {
     const h = hash.replace(/^#/, '').toLowerCase();
     if (h === 'country') return 'countries';
     if (ROUTES.includes(h)) return h;
+    // Shared states of compare (cmp-...) and law compare (lawcmp-...) come first: they also split on hyphens
+    // and would otherwise be read as a scenario. Their parts are checked by decodeCmp and LG.decodeLawCmp.
+    if (/^cmp-[a-z0-9-]+$/.test(h)) return 'compare';
+    if (/^lawcmp-[a-z0-9-]+$/.test(h)) return 'law-compare';
     if (h.startsWith('legal-')) return 'legal';
     if (/^country-[a-z]{2}$/.test(h)) return 'country';
     if (GLOSSARY_HASH.test(h)) return 'glossary';
@@ -672,4 +800,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, viewTitle };
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle };

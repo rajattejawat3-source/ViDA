@@ -107,17 +107,18 @@ test('a legal topic row without checked renders no article text', () => {
   const html = LG.cardHtml(nl, L);
   assert.ok(!html.includes('SECRETART') && !html.includes('99999') && !html.includes('example.org/secret'));
   const de = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'de'), L);
-  // The DE deadline row was cleared in growth-verification-2 (contradiction 3); the NL content row shows the unchecked state above.
-  assert.match(de, /id="lg-de-deadline"[^>]*><th scope="row">Invoice issue deadline<\/th><td class="lg-art"><span class="lg-sel">§ 14\(2\) UStG/);
-  assert.match(de, /id="lg-de-content"[^>]*class="unchecked"><th scope="row">Invoice content<\/th><td class="lg-art muted">Not yet checked/);
+  // DE deadline was cleared in growth-verification-2; unchecked topics are one line of names (each keeps its id for deep links).
+  assert.match(de, /id="lg-de-deadline"/);
+  assert.match(de, /<p class="lg-unchecked"><span class="lg-unlabel">Not yet checked:<\/span> [^]*id="lg-de-content"[^>]*>Invoice content<\/span>[^]*\(8\)<\/span><\/p>/);
   assert.ok(de.includes('3 of 11 topics checked'));
-  assert.strictEqual((de.match(/<tr id=/g) || []).length, 11);
+  assert.strictEqual((de.match(/<tr id=/g) || []).length, 3);
   // EU cards list only their own topics
   const eu = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'eu-vida-reg'), L);
   assert.strictEqual((eu.match(/<tr id=/g) || []).length, 1);
-  assert.ok(!eu.includes('Not yet checked</td>'));
-  // invoicing rows have a guide button, member state cards only
-  assert.strictEqual((de.match(/data-open="DE"/g) || []).length, 4);
+  assert.ok(!eu.includes('Not yet checked'));
+  // checked invoicing rows have a guide button, member state cards only (Germany: deadline; Netherlands: three)
+  assert.strictEqual((de.match(/data-open="DE"/g) || []).length, 1);
+  assert.strictEqual((LG.cardHtml(L.ENTRIES.find((e) => e.id === 'nl'), L).match(/data-open="NL"/g) || []).length, 3);
   assert.ok(!LG.cardHtml(L.ENTRIES[0], L).includes('data-open'));
   // pending cards show name and code only
   const pend = LG.cardHtml({ id: 'bg', code: 'BG', name: 'Bulgaria', level: 'ms', pending: true }, L);
@@ -136,11 +137,13 @@ test('legal rendering escapes hostile data', () => {
   assert.ok(!html.includes('<img') && !html.includes('javascript:'));
 });
 
-test('every member state has a jump chip, EU first, then A to Z; pending chips are marked', () => {
+test('every member state has a jump chip, EU first, then ordered by code; pending chips are marked', () => {
   const chips = LG.jumpChipsHtml(L.ENTRIES);
   for (const c of listCountries()) assert.ok(chips.includes(`href="#legal-${c.code.toLowerCase()}"`), c.code);
   assert.ok(chips.indexOf('legal-eu"') < chips.indexOf('legal-at"'));
   assert.ok(chips.indexOf('legal-at"') < chips.indexOf('legal-be"'));
+  // by code, not by English name: GR before HR (Croatia would sort before Greece), DE before DK, SE before SI
+  for (const [a, b] of [['gr', 'hr'], ['de', 'dk'], ['se', 'si'], ['es', 'fi']]) assert.ok(chips.indexOf(`legal-${a}"`) < chips.indexOf(`legal-${b}"`), `${a} < ${b}`);
   assert.strictEqual((chips.match(/class="lg-chip pending"/g) || []).length, 0);
   const withPending = LG.jumpChipsHtml(L.ENTRIES.concat([{ id: 'xx', code: 'XX', name: 'Testland', level: 'ms', pending: true }]));
   assert.ok(withPending.includes('Testland, not yet researched'));

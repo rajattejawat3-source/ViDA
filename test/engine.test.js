@@ -364,7 +364,9 @@ test('decodeSel drops invalid fields and handles odd input', () => {
 test('summaryText has the review date, disclaimer and no "undefined"', () => {
   const r = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' });
   const t = summaryText(r, 'https://example.org/#nl-retail-nl-b2c');
-  assert.ok(t.includes(r.lastReviewed));
+  // The review date is written out ("17 November 2026"), never as an ISO date.
+  assert.strictEqual(r.lastReviewed, '2026-11-17');
+  assert.ok(t.includes('Last reviewed: 17 November 2026') && !t.includes('2026-11-17'));
   assert.ok(t.includes('Working guidance for VAT professionals, not legal advice.'));
   assert.ok(t.includes('https://example.org/#nl-retail-nl-b2c'));
   assert.ok(!t.includes('undefined'));

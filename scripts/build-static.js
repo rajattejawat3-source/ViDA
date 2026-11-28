@@ -65,9 +65,9 @@ ${read('public/glossary.js')}
   $('pos').innerHTML = opts(g.countries, function (c) { return c.name; });
   $('sector').innerHTML = opts(g.meta.sectors, function (s) { return s.name; });
   $('customer').innerHTML = opts(g.meta.customerTypes, function (t) { return t.name; });
-  $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
+  // Default: a Dutch wholesaler selling to businesses (B2B). Changing the sector keeps the chosen customer.
+  $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'wholesale'; $('customer').value = 'b2b';
   $('state').onchange = function () { $('pos').value = $('state').value; };
-  $('sector').onchange = function () { $('customer').value = g.meta.sectors.find(function (s) { return s.id === $('sector').value; }).defaultCustomer; };
   var share, router;
   function show(noScroll) {
     var r = g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });

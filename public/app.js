@@ -79,9 +79,9 @@ async function showApp(user) {
     $('pos').innerHTML = opts(metaData.countries, (c) => c.name);
     $('sector').innerHTML = opts(metaData.sectors, (s) => s.name);
     $('customer').innerHTML = opts(metaData.customerTypes, (t) => t.name);
-    $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'retail'; $('customer').value = 'b2c';
+    // Default: a Dutch wholesaler selling to businesses (B2B). Changing the sector keeps the chosen customer.
+    $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'wholesale'; $('customer').value = 'b2b';
     $('state').onchange = () => { $('pos').value = $('state').value; };
-    $('sector').onchange = () => { $('customer').value = metaData.sectors.find((s) => s.id === $('sector').value).defaultCustomer; };
     share = initShare({
       allowed: { states: metaData.countries.map((c) => c.code), sectors: metaData.sectors.map((s) => s.id), customers: metaData.customerTypes.map((t) => t.id) },
       run: showResult,

@@ -78,7 +78,7 @@ const countryPage = (c) => {
 <p class="lead">${esc(b2b.headline || '')}${p.lastReviewed ? ` Last reviewed ${esc(p.lastReviewed)}.` : ''}</p>
 ${mode('Business to business (B2B)', p.b2b)}${mode('Business to consumer (B2C)', p.b2c)}${mode('Business to government (B2G)', p.b2g)}${tl}${src}
 <p><a class="cta" href="${siteUrl}#legal-${c.code.toLowerCase()}">VAT law citations for ${esc(c.name)}</a></p>
-<p><a href="${siteUrl}">Open the interactive guide</a> for the sample invoice and the numbered requirements.</p>`;
+<p><a href="${siteUrl}#country-${c.code.toLowerCase()}">Open ${esc(c.name)} in the interactive guide</a> for key dates, law citations, the sample invoice and the numbered requirements.</p>`;
   return shell(url, title, desc, body, jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ViDA Guide', url: siteUrl } }));
 };
 const indexPage = shell(`${siteUrl}country/`, 'E-invoicing requirements by EU member state | ViDA Guide', 'E-invoicing requirements for each of the 27 EU member states.',

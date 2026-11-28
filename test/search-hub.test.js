@@ -130,3 +130,43 @@ test('coming up: one card per date with every step, and calendar links that carr
   assert.ok(!TL.calHtml('<script>', '2027-01-01', '').includes('<script>'));
   assert.ok(TL.calHtml('x', '2028-12-31', '').includes('20281231%2F20290101'), 'next day crosses the year');
 });
+
+test("what's new: dated feed of changes and library checks, filters, new since last visit, escaping", () => {
+  const UP = require('../public/updates.js');
+  const items = UP.feedItems(hubAll(), L, LG.rowList);
+  assert.ok(items.length > 0 && items.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.date)));
+  for (let i = 1; i < items.length; i++) assert.ok(items[i - 1].date >= items[i].date, 'newest first');
+  assert.ok(items.some((x) => x.kind === 'change') && items.some((x) => x.kind === 'library'));
+  const pt = UP.feedHtml(items, { code: 'PT' }, null);
+  assert.ok(pt.shown >= 1 && pt.fresh === 0 && !pt.html.includes('up-new'));
+  const all = UP.feedHtml(items, {}, '2026-11-20');
+  assert.strictEqual(all.fresh, items.filter((x) => x.date > '2026-11-20').length);
+  assert.strictEqual(UP.feedHtml(items, {}, 'not-a-date').fresh, 0);
+  const evil = UP.feedHtml([{ kind: 'change', date: '2026-01-01', code: 'XX', name: '<b>x</b>', text: '<script>1</script>', route: 'country-xx' }], {}, null);
+  assert.ok(!evil.html.includes('<script>') && !evil.html.includes('<b>x'));
+  // unchecked library rows never appear
+  const d = JSON.parse(JSON.stringify(L));
+  d.ENTRIES.find((e) => e.id === 'de').topics.rates = { art: 'ZZHIDDENZZ' };
+  assert.ok(!JSON.stringify(UP.feedItems([], d, LG.rowList)).includes('ZZHIDDENZZ'));
+});
+
+test('country page: official sources first, honest flag when none, calendar dates parsed strictly', () => {
+  assert.strictEqual(HUB.isoFromShort('1 Jan 2027'), '2027-01-01');
+  assert.strictEqual(HUB.isoFromShort('31 Feb 2027'), null);
+  assert.strictEqual(HUB.isoFromShort('Q3 2027'), null);
+  const p = hubData('DE');
+  const entry = L.ENTRIES.find((e) => e.id === 'de');
+  const html = HUB.hubHtml(p, { law: { entry, rows: [] } });
+  const iOff = html.indexOf('>Official<'), iOther = html.indexOf('Professional firms, vendors and news');
+  assert.ok(iOff > 0 && (iOther === -1 || iOff < iOther));
+  assert.ok(HUB.hubHtml(p, {}).includes('No official source linked yet.'));
+  assert.ok(html.includes('data-hub="copy"') && html.includes('Open the B2B country guide'));
+});
+
+test('new views are routed and titled', () => {
+  const { viewTitle } = require('../public/render.js');
+  assert.strictEqual(routeFromHash('whats-new'), 'whats-new');
+  assert.strictEqual(routeFromHash('how-we-check'), 'how-we-check');
+  assert.strictEqual(viewTitle('how-we-check'), 'How we check · ViDA Guide');
+  assert.strictEqual(viewTitle('nope'), 'ViDA timeline · ViDA Guide');
+});

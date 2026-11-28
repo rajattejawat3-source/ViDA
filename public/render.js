@@ -429,9 +429,9 @@ function initOss(opts) {
 
 
 // ---------- views, routing and navigation ----------
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country'];
-const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country' };
-const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries' };
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method' };
+const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '' };
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
 // The legal family (legal, legal-eu, legal-nl, legal-nl-deadline, and any other legal-...) is tested before the

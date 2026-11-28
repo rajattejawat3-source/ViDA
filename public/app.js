@@ -105,6 +105,7 @@ async function showApp(user) {
     const legalUi = initLegal({ data: legal, openCountry, go });
     initLawCompare({ data: legal, go });
     const hubUi = initHub({ hub, timeline, legal, rowList: LG.rowList, openCountry, go, openStep });
+    initUpdates({ hub, legal, rowList: LG.rowList, go });
     initSearch({ go, openStep, getIndex: () => SR.buildIndex({ routes: ROUTES, countries: metaData.countries, hub, timeline, articles: SR.articlesFrom(legal, LG.rowList) }) });
     router = initRouter({ run: showResult, skipDefault: () => share.scenario(), legal: legalUi.goto, country: hubUi.goto });
     share.start();

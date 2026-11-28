@@ -11,6 +11,16 @@ const HUB = (function () {
   const STATUS_ORDER = ['mandatory', 'phased', 'planned', 'ondemand', 'voluntary'];
   const MODES = [['b2b', 'Business to business', 'B2B'], ['b2c', 'Business to consumer', 'B2C'], ['b2g', 'Business to government', 'B2G']];
   const pill = (status) => `<span class="hb-pill mp-${h(STATUS[status] ? status : 'unknown')}">${h(STATUS[status] || 'Not classified')}</span>`;
+  // Key dates in the profiles are written "1 Jan 2027"; this reads them back to ISO for calendar links (null if not a full date).
+  const MON_IDX = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  function isoFromShort(text) {
+    const m = /^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})$/.exec(String(text || '').trim());
+    if (!m || !MON_IDX[m[2].toLowerCase()]) return null;
+    const d = +m[1], mo = MON_IDX[m[2].toLowerCase()], y = +m[3];
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCDate() === d ? `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` : null;
+  }
+  const calFor = (title, iso, details) => (typeof TL !== 'undefined' && TL.calHtml ? TL.calHtml(title, iso, details) : '');
   const ext = (url, text) => { const u = safeUrl(url); return u ? `<a href="${h(u)}" target="_blank" rel="noopener noreferrer">${h(text)}</a>` : h(text); };
 
   // The member state code from a hash such as "#country-de". Returns the upper-case code if it is one of `codes`, else null.
@@ -38,14 +48,20 @@ const HUB = (function () {
     const facts = [`VAT number prefix <b>${h(p.vatPrefix)}</b>`, `Standard rate <b>${h(p.standardRate)}%</b>`, p.lastReviewed ? `Last reviewed <b>${h(shortDate(p.lastReviewed))}</b>` : 'Not yet reviewed'];
     const head = `<header class="hb-head"><p class="hb-eyebrow">Member state · ${code}</p><h1 class="hb-name" tabindex="-1">${h(p.name)}</h1>`
       + `<p class="hb-lead">${h((p.b2b && p.b2b.headline) || '')}</p><p class="hb-meta">${facts.join('<span aria-hidden="true"> · </span>')}</p>`
-      + `<div class="hb-actions"><button type="button" class="primary" data-hub="guide" data-code="${code}">Open the country guide</button>`
+      + `<div class="hb-actions"><button type="button" class="primary" data-hub="guide" data-code="${code}">Open the B2B country guide</button>`
+      + `<button type="button" class="secondary" data-hub="copy" data-code="${lower}">Copy link</button>`
       + `<a class="hb-link" href="#legal-${lower}" data-go="legal-${lower}">Law citations</a>`
       + `<a class="hb-link" href="#compare" data-go="compare">Compare countries</a>`
-      + `<a class="hb-link" href="#law-compare" data-go="law-compare">Compare EU and national law</a></div></header>`;
+      + `<a class="hb-link" href="#law-compare" data-go="law-compare">Compare EU and national law</a></div>`
+      + `<p class="hb-copied" role="status" aria-live="polite"></p><input class="hb-copybox" readonly hidden aria-label="Link to this page"></header>`;
     // The B2B headline already opens the page, so its card starts with the detail.
     const modes = `<div class="hb-modes">${MODES.map(([k, long, short]) => modeHtml(k, long, short, p[k], k === 'b2b' && !!(p.b2b && p.b2b.headline))).join('')}</div>`;
     const dates = (p.timeline || []).length
-      ? `<section class="hb-sec"><h2>Key dates</h2><ol class="hb-dates">${p.timeline.map((t) => `<li><span class="hb-date">${h(t.date)}</span><span>${h(t.text)}</span></li>`).join('')}</ol></section>` : '';
+      ? `<section class="hb-sec"><h2>Key dates</h2><ol class="hb-dates">${p.timeline.map((t) => {
+        const iso = isoFromShort(t.date), future = iso && (!c.today || iso >= c.today);
+        const cal = future ? calFor(`${p.name}: ${t.text}`.slice(0, 180), iso, `${t.text}\n\nFrom the ViDA Guide (${p.name}). Check the official sources before relying on this date.`) : '';
+        return `<li><span class="hb-date">${h(t.date)}</span><span>${h(t.text)}${cal ? `<br>${cal}` : ''}</span></li>`;
+      }).join('')}</ol></section>` : '';
     const steps = (c.steps || []).length
       ? `<section class="hb-sec"><h2>On the ViDA timeline</h2><ul class="hb-steps">${c.steps.map((n) => `<li><button type="button" class="hb-step st-${h(n.status)}" data-step="${h(n.id)}"><span class="hb-date">${h(shortDate(n.date))}</span><span class="hb-steptitle">${h(n.title)}</span><span class="hb-stepst">${h((c.statuses || {})[n.status] || n.status)}</span></button></li>`).join('')}</ul></section>` : '';
     let law = '';
@@ -57,8 +73,17 @@ const HUB = (function () {
     }
     const changes = (p.changes || []).length
       ? `<section class="hb-sec"><h2>Recent changes</h2><ul class="hb-changes">${p.changes.map((x) => `<li><span class="hb-date">${h(shortDate(x.date))}</span><span>${h(x.summary)}</span></li>`).join('')}</ul></section>` : '';
-    const sources = (p.sources || []).length
-      ? `<section class="hb-sec"><h2>Sources</h2><ul class="hb-sources">${p.sources.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul></section>` : '';
+    // Official sources first: the checked main act and implementing rules from the legal library; then everything else.
+    const official = [];
+    if (c.law && c.law.entry) {
+      const e = c.law.entry;
+      [e.main].concat(e.rules || []).forEach((r) => { if (r && r.checked && safeUrl(r.url)) official.push({ title: `${r.title}${r.cite ? ` (${r.cite})` : ''}`, url: r.url }); });
+    }
+    const others = (p.sources || []).filter((s) => !official.some((o) => o.url === s.url));
+    const sources = `<section class="hb-sec"><h2>Sources</h2>`
+      + `<h3 class="hb-srch">Official</h3>${official.length ? `<ul class="hb-sources">${official.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul>` : '<p class="hb-none">No official source linked yet.</p>'}`
+      + (others.length ? `<h3 class="hb-srch">Professional firms, vendors and news</h3><ul class="hb-sources">${others.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul>` : '')
+      + '</section>';
     const pager = (c.prev || c.next) ? `<nav class="hb-pager" aria-label="Other member states">${c.prev ? `<a href="#country-${h(c.prev.code.toLowerCase())}" data-go="country-${h(c.prev.code.toLowerCase())}"><span aria-hidden="true">←</span> ${h(c.prev.name)}</a>` : '<span></span>'}<a href="#countries" data-go="countries">All member states</a>${c.next ? `<a href="#country-${h(c.next.code.toLowerCase())}" data-go="country-${h(c.next.code.toLowerCase())}">${h(c.next.name)} <span aria-hidden="true">→</span></a>` : '<span></span>'}</nav>` : '';
     return `<article class="hb" data-code="${code}">${head}${modes}<div class="hb-cols"><div>${dates}${steps}</div><div>${law}${changes}</div></div>${sources}${pager}</article>`;
   }
@@ -82,7 +107,7 @@ const HUB = (function () {
       + STATUS_ORDER.map((s) => `<button type="button" class="hb-chip" data-status="${s}" aria-pressed="false"><span class="hb-dot mp-${s}" aria-hidden="true"></span>${h(STATUS[s])} <b>${n(s)}</b></button>`).join('');
   };
 
-  return { h, hubTarget, hubHtml, countriesHtml, statusChips, STATUS, STATUS_ORDER };
+  return { h, isoFromShort, hubTarget, hubHtml, countriesHtml, statusChips, STATUS, STATUS_ORDER };
 })();
 
 // o: { hub: [hubData] for all member states, timeline: { NODES, STATUSES }, legal: library data, rowList: LG.rowList,
@@ -100,10 +125,31 @@ function initHub(o) {
     const a = e.target.closest && e.target.closest('[data-go]');
     if (a && o.go) { e.preventDefault(); o.go(a.dataset.go); return; }
     const g = e.target.closest && e.target.closest('[data-hub="guide"]');
-    if (g && o.openCountry) { o.openCountry(g.dataset.code); return; }
+    if (g && o.openCountry) {
+      // Open the business-to-business scenario for that country, the case the page leads with.
+      const sec = $$('sector'), cus = $$('customer');
+      if (sec && sec.querySelector('option[value="wholesale"]')) sec.value = 'wholesale';
+      if (cus && cus.querySelector('option[value="b2b"]')) cus.value = 'b2b';
+      o.openCountry(g.dataset.code); return;
+    }
+    const cp = e.target.closest && e.target.closest('[data-hub="copy"]');
+    if (cp) { copyLink(cp); return; }
     const s = e.target.closest && e.target.closest('[data-step]');
     if (s && o.go) { o.go('home'); if (o.openStep) o.openStep(s.dataset.step); }
   };
+  async function copyLink(btn) {
+    const base = (typeof window !== 'undefined' && window.VIDA_BASE_URL) || `${location.origin}${location.pathname}`;
+    const url = `${base}#country-${btn.dataset.code}`;
+    const head = btn.closest('.hb-head'), note = head.querySelector('.hb-copied'), box = head.querySelector('.hb-copybox');
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+      await navigator.clipboard.writeText(url);
+      box.hidden = true; note.textContent = 'Link copied.';
+    } catch (err) {
+      box.value = url; box.hidden = false; box.focus(); box.select();
+      note.textContent = 'Copy the selected link.';
+    }
+  }
   if (out) out.addEventListener('click', click);
 
   // Member-state index
@@ -138,6 +184,7 @@ function initHub(o) {
     out.innerHTML = HUB.hubHtml(byCode[code], {
       steps: nodes.filter((n) => n.code === code).sort((a, b) => (a.date < b.date ? -1 : 1)),
       statuses: tl.STATUSES || {},
+      today: new Date().toISOString().slice(0, 10),
       law: entry ? { entry, rows } : null,
       prev: i > 0 ? byCode[codes[i - 1]] : null,
       next: i < codes.length - 1 ? byCode[codes[i + 1]] : null,

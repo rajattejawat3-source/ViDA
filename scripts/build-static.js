@@ -56,6 +56,7 @@ ${read('public/timeline.js')}
 ${read('public/legal.js')}
 ${read('public/search.js')}
 ${read('public/hub.js')}
+${read('public/updates.js')}
 (function () {
   var g = window.guide;
   var opts = function (list, label) { return list.map(function (o) { return '<option value="' + esc(o.code || o.id) + '">' + esc(label(o)) + '</option>'; }).join(''); };
@@ -96,6 +97,7 @@ ${read('public/hub.js')}
   var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: go });
   initLawCompare({ data: g.legal, go: go });
   var hubUi = initHub({ hub: g.hub, timeline: g.timeline, legal: g.legal, rowList: LG.rowList, openCountry: openCountry, go: go, openStep: openStep });
+  initUpdates({ hub: g.hub, legal: g.legal, rowList: LG.rowList, go: go });
   initSearch({ go: go, openStep: openStep, getIndex: function () { return SR.buildIndex({ routes: ROUTES, countries: g.countries, hub: g.hub, timeline: g.timeline, articles: SR.articlesFrom(g.legal, LG.rowList) }); } });
   router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto, country: hubUi.goto });
   // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,

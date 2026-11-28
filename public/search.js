@@ -29,6 +29,8 @@ const SR = (function () {
     { route: 'legal', title: 'Legal library', sub: 'Citations and official addresses by jurisdiction', kw: 'law citations articles directive regulation acts' },
     { route: 'law-compare', title: 'Compare EU and national law', sub: 'Search checked articles side by side', kw: 'articles compare directive national law' },
     { route: 'glossary', title: 'Glossary', sub: 'ViDA and e-invoicing terms in plain English', kw: 'terms definitions jargon abbreviations' },
+    { route: 'whats-new', title: "What's new", sub: 'Every dated change in the guide, newest first', kw: 'updates changes news recent latest feed' },
+    { route: 'how-we-check', title: 'How we check', sub: 'Sources, verification and what the labels mean', kw: 'method methodology sources verification trust checked labels' },
   ];
 
   const item = (type, title, sub, route, text, extra) => Object.assign({ type, title, sub: sub || '', route, titleF: fold(title), textF: fold(`${title} ${text || ''}`) }, extra || {});

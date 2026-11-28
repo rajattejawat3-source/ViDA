@@ -20,6 +20,12 @@
           </div>
         </li>
         <li class="navitem">
+          <button type="button" class="navbtn" data-section="countries" aria-haspopup="true" aria-expanded="false" aria-controls="menu-countries">Countries</button>
+          <div class="navmenu" id="menu-countries">
+            <a class="menuitem" href="#countries" data-route="countries"><span class="mt">All member states</span><span class="md">Status, key dates and law citations for each of the 27</span></a>
+          </div>
+        </li>
+        <li class="navitem">
           <button type="button" class="navbtn" data-section="einvoicing" aria-haspopup="true" aria-expanded="false" aria-controls="menu-einvoicing">E-invoicing</button>
           <div class="navmenu" id="menu-einvoicing">
             <a class="menuitem" href="#einvoicing" data-route="einvoicing"><span class="mt">Country guide</span><span class="md">Requirements by member state, sector and customer</span></a>
@@ -34,7 +40,7 @@
           </div>
         </li>
         <li class="navitem">
-          <button type="button" class="navbtn" data-section="platform" aria-haspopup="true" aria-expanded="false" aria-controls="menu-platform">Platform economy <span class="soonbadge">Soon</span></button>
+          <button type="button" class="navbtn" data-section="platform" aria-haspopup="true" aria-expanded="false" aria-controls="menu-platform">Platforms <span class="soonbadge">Soon</span></button>
           <div class="navmenu" id="menu-platform">
             <a class="menuitem" href="#platform-economy" data-route="platform-economy"><span class="mt">Overview</span><span class="md">Coming soon: platforms as deemed suppliers</span></a>
           </div>
@@ -49,6 +55,13 @@
         </li>
       </ul>
     </nav>
+    <div id="sitesearch" class="sitesearch" role="search" hidden>
+      <button type="button" id="ss-toggle" class="ss-toggle" aria-expanded="false" aria-controls="ss-q"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span class="sr">Search</span></button>
+      <label for="ss-q" class="sr">Search the guide</label>
+      <input id="ss-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ss-results" autocomplete="off" maxlength="80" placeholder="Search countries, dates, articles">
+      <kbd class="ss-kbd" aria-hidden="true">/</kbd>
+      <div id="ss-results" class="ss-results" role="listbox" aria-label="Search results" hidden></div>
+    </div>
     <!-- nav:end -->
     <div id="userbox" class="userbox" hidden>
       <span id="useremail"></span>
@@ -89,7 +102,8 @@
     <!-- views:start -->
     <div id="view-home" class="view" hidden>
       <section class="hero" aria-labelledby="hero-title">
-        <p class="hero-kicker">ViDA: VAT in the Digital Age</p>
+        <div class="hero-tex" aria-hidden="true">AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK</div>
+        <p class="hero-kicker">VAT in the Digital Age · Directive (EU) 2025/516</p>
         <h1 id="hero-title" class="hometitle">Every ViDA deadline, rule and law, in one place</h1>
         <p class="hero-lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and the legal texts behind them, built for VAT professionals.</p>
         <ul class="hero-stats" aria-label="At a glance">
@@ -101,21 +115,26 @@
         <h2 id="hero-next-h" class="hero-h">Coming up</h2>
         <div id="hero-next" class="hero-next" hidden></div>
         <nav class="hero-links" aria-label="Start here">
+          <a class="hero-card" href="#countries"><span class="hc-t">Member states</span><span class="hc-d">Status, key dates and law for each of the 27</span></a>
           <a class="hero-card" href="#einvoicing"><span class="hc-t">Country guide</span><span class="hc-d">Pick a country, sector and customer, get the sample invoice</span></a>
           <a class="hero-card" href="#oss"><span class="hc-t">OSS / IOSS</span><span class="hc-d">Which scheme applies to sales to consumers</span></a>
-          <a class="hero-card" href="#compare"><span class="hc-t">Compare countries</span><span class="hc-d">Side by side, with a change log</span></a>
           <a class="hero-card" href="#legal"><span class="hc-t">Legal library</span><span class="hc-d">Citations and official addresses by jurisdiction</span></a>
         </nav>
       </section>
+      <section class="homesec" aria-labelledby="pillars-h">
+        <div class="sechead"><h2 id="pillars-h">ViDA in three pillars</h2><p class="secnote">Directive (EU) 2025/516 · in force 14 Apr 2025</p></div>
+        <div id="pillars" class="pillarcards"></div>
+      </section>
       <section id="map" class="map" aria-labelledby="map-h">
-        <h2 id="map-h">Where B2B e-invoicing stands today</h2>
-        <p class="map-lead">One tile per member state, coloured by its domestic B2B e-invoicing status. Select a tile to open that country's guide.</p>
+        <div class="sechead"><h2 id="map-h">Where B2B e-invoicing stands today</h2><a class="seclink" href="#countries">All member states <span aria-hidden="true">→</span></a></div>
+        <p class="map-lead">One tile per member state, coloured by its domestic B2B e-invoicing status. Select a tile to open that member state's page.</p>
         <ul id="map-legend" class="mp-legend"></ul>
         <div id="map-grid" class="mp-grid"></div>
         <p id="map-caption" class="mp-caption" role="status" aria-live="polite">Hover or focus a tile to see the headline.</p>
       </section>
-      <p class="tl-legend">How to read this: time runs left to right and is not to scale. Solid lines are legal links, dashed lines follow in time. Select a step for details.</p>
-      <section id="timeline" class="tl" aria-label="ViDA timeline">
+      <section id="timeline" class="tl" aria-labelledby="tl-h">
+        <div class="sechead"><h2 id="tl-h">The ViDA timeline</h2><p class="secnote">2025 to 2035 · 5 lanes</p></div>
+        <p class="tl-legend">Time runs left to right and is not to scale. Solid lines are legal links, dashed lines follow in time. Select a step for details.</p>
         <div class="tl-controls">
           <div id="tl-lanes" class="tl-chips" role="group" aria-label="Show lane"></div>
           <fieldset id="tl-statuses" class="tl-statuses"><legend>Status</legend></fieldset>
@@ -128,18 +147,29 @@
           <aside id="tl-panel" class="tl-panel" aria-label="Step details" hidden></aside>
         </div>
       </section>
-      <div class="homegrid">
-        <button type="button" class="homecard" data-route="einvoicing"><span class="ct">E-invoicing</span><span class="cd">Requirements by member state, sector and customer, with a sample invoice and a readiness checklist.</span><span class="badge">27 member states</span></button>
-        <button type="button" class="homecard" data-route="oss"><span class="ct">OSS / IOSS</span><span class="cd">Which VAT scheme applies to sales to consumers in other EU countries.</span><span class="badge">Guide</span></button>
-        <button type="button" class="homecard soon" data-route="platform-economy"><span class="ct">Platform economy</span><span class="cd">ViDA Pillar 2: platforms as deemed suppliers.</span><span class="badge">Coming soon</span></button>
-      </div>
-      <section class="card" id="homechanges">
-        <h3>Recent changes</h3>
-        <ul id="homelog" class="timeline"></ul>
+      <section class="homesec" id="homechanges" aria-labelledby="changes-h">
+        <div class="sechead"><h2 id="changes-h">Recent changes</h2><p class="secnote">Newest first, across all member states</p></div>
+        <ul id="homelog" class="timeline changelog"></ul>
       </section>
       <p class="viewfoot"></p>
     </div>
+    <div id="view-countries" class="view" hidden>
+      <h1 class="hometitle">Member states</h1>
+      <p class="lead">Domestic e-invoicing status for each of the 27 member states. Open one to see its rules by customer type, key dates, law citations and sources.</p>
+      <div class="hb-filters">
+        <div id="hb-chips" class="hb-chips" role="group" aria-label="Filter by B2B e-invoicing status"></div>
+        <label class="hb-search">Filter by name or code <input type="search" id="hb-q" autocomplete="off" maxlength="40"></label>
+      </div>
+      <p id="hb-count" class="hb-countline" role="status" aria-live="polite"></p>
+      <ul id="hb-grid" class="hb-grid"></ul>
+      <p class="viewfoot"></p>
+    </div>
+    <div id="view-country" class="view" hidden>
+      <div id="hb-out"></div>
+      <p class="viewfoot"></p>
+    </div>
     <div id="view-lawcompare" class="view" hidden>
+      <p class="eyebrow">Legal library</p>
       <h1 class="hometitle">Compare EU and national law</h1>
       <p class="lead">Search the checked articles across the EU instruments and the member states, or choose a topic and compare the EU rule with up to three national laws. Only articles that have been checked against the official text appear here.</p>
       <section class="card" aria-labelledby="lc-search-h">
@@ -175,7 +205,8 @@
       <p class="viewfoot"></p>
     </div>
     <div id="view-einvoicing" class="view" hidden>
-      <p class="intro">Choose the member state of the business, its sector, the place of supply and the type of customer. The guide shows whether e-invoicing is mandatory and a sample invoice with every requirement marked.</p>
+      <header class="viewhead"><p class="eyebrow">E-invoicing</p><h1 class="hometitle">Country guide</h1>
+        <p class="lead">Choose the member state of the business, its sector, the place of supply and the type of customer. The guide shows whether e-invoicing is mandatory and a sample invoice with every requirement marked.</p></header>
       <form id="selector" class="card selector">
         <label>Member state of the business <select id="state"></select></label>
         <label>Business sector <select id="sector"></select></label>
@@ -194,8 +225,10 @@
       <div id="result"></div>
     </div>
     <div id="view-compare" class="view" hidden>
+      <header class="viewhead"><p class="eyebrow">E-invoicing</p><h1 class="hometitle">Compare countries</h1>
+        <p class="lead">Put two to four member states side by side for the same sector and customer, with each country's recent changes.</p></header>
       <section id="compare" class="card">
-        <h3>Compare member states</h3>
+        <h2 class="sr">Compare member states</h2>
         <div class="cmpsel2">
           <label>Business sector <select id="cmp-sector"></select></label>
           <label>Customer <select id="cmp-customer"></select></label>
@@ -215,9 +248,10 @@
       </section>
     </div>
     <div id="view-oss" class="view" hidden>
+      <header class="viewhead"><p class="eyebrow">OSS / IOSS</p><h1 class="hometitle">OSS and IOSS guide</h1>
+        <p class="lead">Find out which VAT scheme applies to sales to consumers in other EU countries. The guide covers the main cases only.</p></header>
       <section id="oss" class="card">
-        <h3>OSS and IOSS guide</h3>
-        <p class="cmpnote">Find out which VAT scheme applies to sales to consumers in other EU countries. The guide covers the main cases only.</p>
+        <h2 class="sr">Your sale</h2>
         <div class="osssel">
           <label>Where is the supplier established? <select id="oss-supplier"><option value="eu">In an EU member state</option><option value="non-eu">Outside the EU</option></select></label>
           <label>Member state where the supplier is established <select id="oss-home"></select></label>
@@ -232,7 +266,8 @@
       </section>
     </div>
     <div id="view-platform" class="view" hidden>
-      <h1 class="hometitle">Platform economy (ViDA Pillar 2) <span class="badge">Coming soon</span></h1>
+      <p class="eyebrow">ViDA Pillar 2</p>
+      <h1 class="hometitle">Platform economy <span class="badge">Coming soon</span></h1>
       <section class="card">
         <p>From 1 July 2028 the deemed-supplier measure applies to short-term accommodation rental and passenger transport platforms. Member states may delay it until 1 January 2030. The platform becomes responsible for collecting and remitting the VAT when the suppliers using it do not, for example because they are small businesses or individuals.</p>
         <p class="oss-src">Source: European Commission, VAT in the Digital Age.</p>
@@ -259,6 +294,8 @@
   <script src="render.js"></script>
   <script src="timeline.js"></script>
   <script src="legal.js"></script>
+  <script src="search.js"></script>
+  <script src="hub.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

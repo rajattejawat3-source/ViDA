@@ -1,0 +1,118 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { execFileSync } = require('node:child_process');
+const SR = require('../public/search.js');
+const HUB = require('../public/hub.js');
+const LG = require('../public/legal.js');
+const TL = require('../public/timeline.js');
+const T = require('../src/timeline');
+const L = require('../src/legal');
+const { listCountries, hubData, hubAll } = require('../src/countries');
+const { routeFromHash } = require('../public/render.js');
+
+const index = () => SR.buildIndex({ countries: listCountries(), hub: hubAll(), timeline: T, articles: SR.articlesFrom(L, LG.rowList) });
+
+test('hub data: one entry per member state, plain fields only, Greece uses the EL prefix', () => {
+  const all = hubAll();
+  assert.strictEqual(all.length, 27);
+  for (const p of all) {
+    assert.ok(p.code && p.name && p.b2b && p.b2c && p.b2g, p.code);
+    for (const k of ['b2b', 'b2c', 'b2g']) assert.ok(['mandatory', 'phased', 'planned', 'ondemand', 'voluntary'].includes(p[k].status), `${p.code} ${k}`);
+    assert.ok(!('rules' in p) && !('sample' in p), 'no rule or sample detail');
+  }
+  assert.strictEqual(hubData('GR').vatPrefix, 'EL');
+  assert.strictEqual(hubData('DE').vatPrefix, 'DE');
+  assert.strictEqual(hubData('XX'), null);
+});
+
+test('search: finds countries by name, own name, VAT prefix and national system names', () => {
+  const idx = index();
+  const first = (q) => SR.runSearch(idx, q).flat[0];
+  assert.strictEqual(first('deutschland').title, 'Germany');
+  assert.strictEqual(first('el').title, 'Greece');
+  assert.strictEqual(first('poland').route, 'country-pl');
+  assert.ok(SR.runSearch(idx, 'ksef').flat.some((x) => x.title === 'Poland'));
+  assert.strictEqual(first('platform').route, 'platform-economy');
+  assert.strictEqual(first('oss').route, 'oss');
+  assert.ok(SR.runSearch(idx, '2028').flat.slice(0, 3).every((x) => x.type === 'step' && x.date.startsWith('2028')));
+});
+
+test('search: short words only match whole codes and word starts; empty and hostile queries are safe', () => {
+  const idx = index();
+  assert.ok(!SR.runSearch(idx, 'oss').flat.some((x) => x.title === 'Glossary'), '"oss" must not match inside "Glossary"');
+  for (const q of ['', ' ', 'a', null, undefined, 5, {}]) assert.deepStrictEqual(SR.runSearch(idx, q), { groups: [], flat: [], total: 0 });
+  assert.ok(SR.runSearch(idx, 'vat', 6).flat.length <= 6);
+  assert.deepStrictEqual(SR.runSearch(null, 'germany'), { groups: [], flat: [], total: 0 });
+  const html = SR.resultsHtml(SR.runSearch(SR.buildIndex({ countries: [{ code: 'NL', name: '<img src=x onerror=alert(1)>' }] }), 'onerror'), 'onerror');
+  assert.ok(html.includes('&lt;img') && !html.includes('<img'));
+  assert.ok(SR.resultsHtml({ groups: [], flat: [], total: 0 }, '<b>zz</b>').includes('&lt;b&gt;'));
+});
+
+test('search: unchecked law articles are never indexed', () => {
+  const d = JSON.parse(JSON.stringify(L));
+  d.ENTRIES.find((e) => e.id === 'de').topics.retention = { art: 'ZZUNCHECKEDZZ' };
+  const idx = SR.buildIndex({ articles: SR.articlesFrom(d, LG.rowList) });
+  assert.strictEqual(SR.runSearch(idx, 'zzuncheckedzz').total, 0);
+  d.ENTRIES.find((e) => e.id === 'de').topics.retention = { art: 'ZZCHECKEDZZ', checked: '2026-11-18' };
+  assert.strictEqual(SR.runSearch(SR.buildIndex({ articles: SR.articlesFrom(d, LG.rowList) }), 'zzcheckedzz').total, 1);
+  assert.deepStrictEqual(SR.articlesFrom(null, LG.rowList), []);
+});
+
+test('search: pages are limited to routes that exist', () => {
+  const idx = SR.buildIndex({ routes: ['home', 'oss'] });
+  assert.deepStrictEqual(idx.map((x) => x.route).sort(), ['home', 'oss']);
+});
+
+test('country routes: hashes map to the member-state views; hostile input is safe', () => {
+  for (const [h, r] of [['country-de', 'country'], ['#COUNTRY-PL', 'country'], ['countries', 'countries'], ['country', 'countries'], ['country-xyz', 'home'], ['country-d', 'home'], ['country-<x>', 'home']]) assert.strictEqual(routeFromHash(h), r, h);
+  const codes = hubAll().map((p) => p.code);
+  assert.strictEqual(HUB.hubTarget('#country-de', codes), 'DE');
+  assert.strictEqual(HUB.hubTarget('country-gr', codes), 'GR');
+  for (const bad of ['#country-xx', '#country-', 'country-dee', '#country-de-x', null, 5, 'x'.repeat(100)]) assert.strictEqual(HUB.hubTarget(bad, codes), null, String(bad));
+});
+
+test('country page: all sections render, law shows only checked rows, everything is escaped', () => {
+  const p = hubData('DE');
+  const entry = L.ENTRIES.find((e) => e.id === 'de');
+  const rows = LG.rowList(entry, L).filter((r) => r.checked);
+  const html = HUB.hubHtml(p, { steps: T.NODES.filter((n) => n.code === 'DE'), statuses: T.STATUSES, law: { entry, rows }, prev: hubData('DK'), next: hubData('EE') });
+  for (const s of ['Germany', 'Business to business', 'Business to consumer', 'Business to government', 'Key dates', 'On the ViDA timeline', 'Law', 'Sources', 'country-dk', 'country-ee', 'legal-de']) assert.ok(html.includes(s), s);
+  assert.strictEqual((html.match(/class="hb-law"/g) || []).length, 1);
+  assert.strictEqual((html.match(/<li><a href="#legal-de-/g) || []).length, rows.length);
+  const evil = JSON.parse(JSON.stringify(p));
+  evil.name = '<script>x</script>';
+  evil.sources = [{ title: 'bad', url: 'javascript:alert(1)' }, { title: '<b>t</b>', url: 'https://example.org/"onmouseover="x' }];
+  evil.b2b.details = ['<img src=x onerror=1>'];
+  const e = HUB.hubHtml(evil, {});
+  assert.ok(!e.includes('<script>') && !e.includes('<img') && !e.includes('javascript:') && !e.includes('href="https://example.org/"onmouseover'));
+  assert.ok(HUB.hubHtml(null).includes('could not be found'));
+});
+
+test('member-state index: filters by status and text', () => {
+  const all = hubAll();
+  assert.strictEqual(HUB.countriesHtml(all, '', '').shown, 27);
+  const mandatory = all.filter((p) => p.b2b.status === 'mandatory').length;
+  assert.strictEqual(HUB.countriesHtml(all, 'mandatory', '').shown, mandatory);
+  assert.strictEqual(HUB.countriesHtml(all, '', 'germ').shown, 1);
+  assert.strictEqual(HUB.countriesHtml(all, '', 'zzz').shown, 0);
+  assert.ok(HUB.statusChips(all).includes('aria-pressed="true"'));
+});
+
+test('pillars: three cards from verified timeline steps only', () => {
+  const html = TL.pillarsHtml(T.NODES, T.LANES, T.STATUSES);
+  assert.strictEqual((html.match(/class="pl-card /g) || []).length, 3);
+  for (const s of ['1 Jul 2030', '1 Jul 2028', '1 Jan 2030', 'Single VAT registration', 'Platform economy']) assert.ok(html.includes(s), s);
+  const unchecked = T.NODES.map((n) => (n.id === 'svr-2028' ? { ...n, checked: null } : n));
+  assert.strictEqual((TL.pillarsHtml(unchecked, T.LANES, T.STATUSES).match(/class="pl-card /g) || []).length, 2);
+});
+
+test('static build carries search, member-state views and hub data', () => {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vida-hub-')), 'page.html');
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-static.js')], { env: { ...process.env, BUILD_OUT: out }, stdio: 'ignore' });
+  const html = fs.readFileSync(out, 'utf8');
+  for (const s of ['id="sitesearch"', 'id="ss-q"', 'id="view-countries"', 'id="view-country"', 'hub: require(\'countries\').hubAll()', 'initSearch(', 'initHub(', 'id="pillars"']) assert.ok(html.includes(s), s);
+  assert.ok(!/<div id="sitesearch"[^>]*hidden/.test(html) || html.includes('box.hidden = false'), 'search is shown by script');
+});

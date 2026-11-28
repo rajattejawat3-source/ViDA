@@ -114,6 +114,7 @@ app.delete('/api/invites/:id', admin, (req, res) => {
 // ---- guide ----
 app.get('/api/meta', auth, (req, res) => res.json({ countries: listCountries(), ...meta() }));
 app.get('/api/map', auth, (req, res) => res.json(require('./src/countries').b2bMap()));
+app.get('/api/hub', auth, (req, res) => res.json(require('./src/countries').hubAll()));
 app.get('/api/timeline', auth, (req, res) => res.json(require('./src/timeline')));
 app.get('/api/legal', auth, (req, res) => res.json(require('./src/legal')));
 app.get('/api/recent-changes', auth, (req, res) => res.json(recentChanges(5)));

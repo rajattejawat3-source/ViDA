@@ -49,11 +49,13 @@ window.VIDA_BASE_URL = ${base};
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
 ${mods}
-window.guide = { countries: require('countries').listCountries(), map: require('countries').b2bMap(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
+window.guide = { countries: require('countries').listCountries(), map: require('countries').b2bMap(), hub: require('countries').hubAll(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal') };
 })();
 ${read('public/render.js')}
 ${read('public/timeline.js')}
 ${read('public/legal.js')}
+${read('public/search.js')}
+${read('public/hub.js')}
 (function () {
   var g = window.guide;
   var opts = function (list, label) { return list.map(function (o) { return '<option value="' + esc(o.code || o.id) + '">' + esc(label(o)) + '</option>'; }).join(''); };
@@ -86,12 +88,16 @@ ${read('public/legal.js')}
     assess: function (sel) { return g.assessOss(sel); }
   });
   initHome({ recentChanges: g.recentChanges });
-  initMap({ data: g.map, openCountry: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); } });
+  var go = function (r) { router.go(r); };
+  initMap({ data: g.map, go: go, openCountry: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); } });
   var openCountry = function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); };
-  initTimeline({ data: g.timeline, libIds: g.legal.ENTRIES.map(function (e) { return e.id; }), countries: g.countries, openCountry: openCountry, go: function (r) { router.go(r); } });
-  var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: function (r) { router.go(r); } });
-  initLawCompare({ data: g.legal, go: function (r) { router.go(r); } });
-  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto });
+  var tlUi = initTimeline({ data: g.timeline, libIds: g.legal.ENTRIES.map(function (e) { return e.id; }), countries: g.countries, openCountry: openCountry, go: go });
+  var openStep = function (id) { if (tlUi && tlUi.open) tlUi.open(id); };
+  var legalUi = initLegal({ data: g.legal, openCountry: openCountry, go: go });
+  initLawCompare({ data: g.legal, go: go });
+  var hubUi = initHub({ hub: g.hub, timeline: g.timeline, legal: g.legal, rowList: LG.rowList, openCountry: openCountry, go: go, openStep: openStep });
+  initSearch({ go: go, openStep: openStep, getIndex: function () { return SR.buildIndex({ routes: ROUTES, countries: g.countries, hub: g.hub, timeline: g.timeline, articles: SR.articlesFrom(g.legal, LG.rowList) }); } });
+  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto, country: hubUi.goto });
   // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
   // until the e-invoicing view opens.
   share.start();
@@ -107,7 +113,7 @@ const disclaimer = index.slice(index.indexOf('<p class="disclaimer">'), index.in
 
 const html = `<title>ViDA E-Invoicing Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>${tokens}${css}</style>
 <header class="top">${navMarkup}</header>
 <main id="app">

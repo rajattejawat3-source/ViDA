@@ -429,9 +429,9 @@ function initOss(opts) {
 
 
 // ---------- views, routing and navigation ----------
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare'];
-const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare' };
-const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal' };
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country'];
+const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country' };
+const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries' };
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
 // The legal family (legal, legal-eu, legal-nl, legal-nl-deadline, and any other legal-...) is tested before the
@@ -440,8 +440,10 @@ function routeFromHash(hash) {
   try {
     if (typeof hash !== 'string' || hash.length > 64) return 'home';
     const h = hash.replace(/^#/, '').toLowerCase();
+    if (h === 'country') return 'countries';
     if (ROUTES.includes(h)) return h;
     if (h.startsWith('legal-')) return 'legal';
+    if (/^country-[a-z]{2}$/.test(h)) return 'country';
     if (/^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/.test(h)) return 'einvoicing';
   } catch (e) { /* fall through */ }
   return 'home';
@@ -497,7 +499,7 @@ function mapHtml(data) {
   const tiles = (data || []).filter((c) => MAP_POS[c.code]).map((c) => {
     const st = byId[c.status] || { id: 'unknown', label: 'Not classified', glyph: '?' };
     const [col, row] = MAP_POS[c.code];
-    return `<button type="button" class="mp-tile mp-c${col} mp-r${row} mp-${esc(st.id)}" data-code="${esc(c.code)}" aria-label="${esc(c.name)}, B2B e-invoicing: ${esc(st.label.toLowerCase())}. Open the country guide"><span class="mp-code">${esc(c.code)}</span><span class="mp-glyph" aria-hidden="true">${st.glyph}</span></button>`;
+    return `<button type="button" class="mp-tile mp-c${col} mp-r${row} mp-${esc(st.id)}" data-code="${esc(c.code)}" aria-label="${esc(c.name)}, B2B e-invoicing: ${esc(st.label.toLowerCase())}. Open the member state page"><span class="mp-code">${esc(c.code)}</span><span class="mp-glyph" aria-hidden="true">${st.glyph}</span></button>`;
   }).join('');
   const counts = {};
   (data || []).forEach((c) => { counts[c.status] = (counts[c.status] || 0) + 1; });
@@ -517,7 +519,12 @@ function initMap(opts) {
   const show = (code) => { const c = byCode[code]; if (c && cap) cap.textContent = c.headline ? `${c.name}: ${c.headline}` : c.name; };
   grid.addEventListener('mouseover', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
   grid.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
-  grid.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b && opts.openCountry) opts.openCountry(b.dataset.code); });
+  // A tile opens that member state's page when the page exists (opts.go), otherwise its country guide.
+  grid.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.mp-tile');
+    if (!b) return;
+    if (opts.go) opts.go(`country-${b.dataset.code.toLowerCase()}`); else if (opts.openCountry) opts.openCountry(b.dataset.code);
+  });
 }
 
 function initHome(opts) {
@@ -530,7 +537,7 @@ function initNav(go) {
   if (!nav) return;
   const items = [...nav.querySelectorAll('.navitem')];
   const toggle = $('navtoggle'), list = $('navlist');
-  const mq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
+  const mq = window.matchMedia ? window.matchMedia('(max-width: 960px)') : { matches: false };
   const btn = (li) => li.querySelector('.navbtn');
   const entries = (li) => [...li.querySelectorAll('.menuitem')];
   const timers = new Map();
@@ -626,9 +633,11 @@ function initRouter(opts) {
     }
     // The legal view reads the full hash each time (legal-nl, legal-nl-deadline), so it runs even when the view did not change.
     if (route === 'legal' && o.legal) o.legal(location.hash);
+    if (route === 'country' && o.country) o.country(location.hash);
   };
   const go = (route, focusId) => {
-    const view = ROUTES.includes(route) ? route : (/^legal-[a-z0-9]+(-[a-z0-9]+)*$/.test(String(route)) ? 'legal' : null);
+    const r = String(route);
+    const view = r === 'country' ? 'countries' : ROUTES.includes(r) ? r : /^legal-[a-z0-9]+(-[a-z0-9]+)*$/.test(r) ? 'legal' : /^country-[a-z]{2}$/.test(r) ? 'country' : null;
     if (!view) return;
     try { if (location.hash !== `#${route}`) location.hash = route; } catch (e) { /* hash not settable here */ }
     show(view);

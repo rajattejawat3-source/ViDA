@@ -234,7 +234,28 @@ const TL = (function () {
       .slice(0, Math.max(0, limit || 3));
   }
 
-  return { nextMilestones, h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
+  // The three ViDA pillars, each told through its own key step on the timeline (verified data only).
+  const PILLARS = [
+    { lane: 'p1', step: 'dr-start', route: 'einvoicing', cta: 'E-invoicing by country' },
+    { lane: 'p2', step: 'platform-rule-2028', also: 'platform-delay-ends', route: 'platform-economy', cta: 'Platform economy' },
+    { lane: 'p3', step: 'svr-2028', route: 'oss', cta: 'OSS and IOSS guide' },
+  ];
+  function pillarsHtml(nodes, lanes, statuses) {
+    const byId = Object.fromEntries((nodes || []).filter((n) => n && n.checked).map((n) => [n.id, n]));
+    return PILLARS.map((p, i) => {
+      const n = byId[p.step];
+      const lane = (lanes || []).find((l) => l.id === p.lane);
+      if (!n || !lane) return '';
+      const name = String(lane.name || '').split(':').slice(1).join(':').trim() || lane.name;
+      const also = p.also && byId[p.also] ? `<span class="pl-also">${h(byId[p.also].title)}: <b>${h(shortDate(byId[p.also].date))}</b></span>` : '';
+      return `<article class="pl-card lane-${h(p.lane)}"><p class="pl-no">Pillar ${i + 1}</p><h3>${h(name)}</h3>`
+        + `<p class="pl-step">${h(n.title)}</p><p class="pl-text">${h(n.text)}</p>`
+        + `<p class="pl-when"><span>${h(statuses && statuses[n.status] ? statuses[n.status] : '')}</span><b>${h(shortDate(n.date))}</b></p>${also}`
+        + `<p class="pl-actions"><a href="#${h(p.route)}" data-go="${h(p.route)}">${h(p.cta)} <span aria-hidden="true">→</span></a><button type="button" class="link" data-step="${h(n.id)}">Show on the timeline</button></p></article>`;
+    }).join('');
+  }
+
+  return { pillarsHtml, PILLARS, nextMilestones, h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
 })();
 
 // opts: { data: { LANES, STATUSES, NODES } or null, libIds: [legal entry ids], countries: [{code, name}],
@@ -413,6 +434,16 @@ function initTimeline(opts) {
   if (mq.addEventListener) mq.addEventListener('change', relayout);
 
   relayout();
+  const pillars = $$('pillars');
+  if (pillars) {
+    pillars.innerHTML = TL.pillarsHtml(nodes, lanes, statuses);
+    pillars.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-go]');
+      if (a && o.go) { e.preventDefault(); o.go(a.dataset.go); return; }
+      const b = e.target.closest('[data-step]');
+      if (b) { open(b.dataset.step); const t = $$('timeline'); if (t) { try { t.scrollIntoView({ block: 'start' }); } catch (x) { /* no scrolling here */ } } }
+    });
+  }
   const next = $$('hero-next');
   if (next) {
     const list = TL.nextMilestones(nodes, today, 3);

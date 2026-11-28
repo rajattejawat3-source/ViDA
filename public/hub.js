@@ -1,0 +1,151 @@
+// Member states: an index of all 27 (#countries) and one page per member state (#country-de) that gathers
+// everything the guide holds about it: e-invoicing status by customer type, key dates, ViDA timeline steps,
+// checked law citations, recent changes and sources. Pure markup helpers first (tested in Node), then initHub().
+const HUB = (function () {
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const shortDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : String(iso || ''); };
+  const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
+  const clip = (s, n) => { const t = String(s || ''); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
+  const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', ondemand: 'On request', voluntary: 'Voluntary' };
+  const STATUS_ORDER = ['mandatory', 'phased', 'planned', 'ondemand', 'voluntary'];
+  const MODES = [['b2b', 'Business to business', 'B2B'], ['b2c', 'Business to consumer', 'B2C'], ['b2g', 'Business to government', 'B2G']];
+  const pill = (status) => `<span class="hb-pill mp-${h(STATUS[status] ? status : 'unknown')}">${h(STATUS[status] || 'Not classified')}</span>`;
+  const ext = (url, text) => { const u = safeUrl(url); return u ? `<a href="${h(u)}" target="_blank" rel="noopener noreferrer">${h(text)}</a>` : h(text); };
+
+  // The member state code from a hash such as "#country-de". Returns the upper-case code if it is one of `codes`, else null.
+  function hubTarget(hash, codes) {
+    if (typeof hash !== 'string' || hash.length > 20 || !Array.isArray(codes)) return null;
+    const m = /^#?country-([a-z]{2})$/.exec(hash.toLowerCase());
+    if (!m) return null;
+    const code = m[1].toUpperCase();
+    return codes.includes(code) ? code : null;
+  }
+
+  function modeHtml(key, long, short, m, skipHead) {
+    if (!m) return '';
+    const details = (m.details || []).length ? `<ul class="hb-details">${m.details.map((d) => `<li>${h(d)}</li>`).join('')}</ul>` : '';
+    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}</dd></div>` : ''].join('');
+    return `<section class="hb-mode" aria-labelledby="hb-${key}-h"><header><span class="hb-modekey">${h(short)}</span>${pill(m.status)}</header>`
+      + `<h3 id="hb-${key}-h">${h(long)}</h3>${skipHead ? '' : `<p class="hb-modehead">${h(m.headline)}</p>`}${details}${facts ? `<dl class="hb-facts">${facts}</dl>` : ''}</section>`;
+  }
+
+  // p: hubData for one member state. ctx: { steps: timeline nodes for it, statuses, law: { entry, rows } or null, prev, next: { code, name } }
+  function hubHtml(p, ctx) {
+    if (!p) return '<p class="err">This member state could not be found.</p>';
+    const c = ctx || {};
+    const code = h(p.code), lower = h(String(p.code).toLowerCase());
+    const facts = [`VAT number prefix <b>${h(p.vatPrefix)}</b>`, `Standard rate <b>${h(p.standardRate)}%</b>`, p.lastReviewed ? `Last reviewed <b>${h(shortDate(p.lastReviewed))}</b>` : 'Not yet reviewed'];
+    const head = `<header class="hb-head"><p class="hb-eyebrow">Member state · ${code}</p><h1 class="hb-name" tabindex="-1">${h(p.name)}</h1>`
+      + `<p class="hb-lead">${h((p.b2b && p.b2b.headline) || '')}</p><p class="hb-meta">${facts.join('<span aria-hidden="true"> · </span>')}</p>`
+      + `<div class="hb-actions"><button type="button" class="primary" data-hub="guide" data-code="${code}">Open the country guide</button>`
+      + `<a class="hb-link" href="#legal-${lower}" data-go="legal-${lower}">Law citations</a>`
+      + `<a class="hb-link" href="#compare" data-go="compare">Compare countries</a>`
+      + `<a class="hb-link" href="#law-compare" data-go="law-compare">Compare EU and national law</a></div></header>`;
+    // The B2B headline already opens the page, so its card starts with the detail.
+    const modes = `<div class="hb-modes">${MODES.map(([k, long, short]) => modeHtml(k, long, short, p[k], k === 'b2b' && !!(p.b2b && p.b2b.headline))).join('')}</div>`;
+    const dates = (p.timeline || []).length
+      ? `<section class="hb-sec"><h2>Key dates</h2><ol class="hb-dates">${p.timeline.map((t) => `<li><span class="hb-date">${h(t.date)}</span><span>${h(t.text)}</span></li>`).join('')}</ol></section>` : '';
+    const steps = (c.steps || []).length
+      ? `<section class="hb-sec"><h2>On the ViDA timeline</h2><ul class="hb-steps">${c.steps.map((n) => `<li><button type="button" class="hb-step st-${h(n.status)}" data-step="${h(n.id)}"><span class="hb-date">${h(shortDate(n.date))}</span><span class="hb-steptitle">${h(n.title)}</span><span class="hb-stepst">${h((c.statuses || {})[n.status] || n.status)}</span></button></li>`).join('')}</ul></section>` : '';
+    let law = '';
+    if (c.law && c.law.entry) {
+      const e = c.law.entry, rows = c.law.rows || [];
+      const main = e.main && e.main.checked ? `<p class="hb-act"><b>${h(e.main.title)}</b> <span class="hb-cite">${h(e.main.cite || '')}</span> ${safeUrl(e.main.url) ? ext(e.main.url, 'Official text') : ''}</p>` : `<p class="hb-act">${h((e.main && e.main.title) || e.name)}</p>`;
+      const list = rows.length ? `<ul class="hb-law">${rows.map((r) => `<li><a href="#legal-${h(e.id)}-${h(r.key)}" data-go="legal-${h(e.id)}-${h(r.key)}">${h(r.label)}</a><span class="hb-cite">${h(r.art)}</span></li>`).join('')}</ul>` : '<p class="hb-none">No article has been checked yet for this member state.</p>';
+      law = `<section class="hb-sec"><h2>Law</h2>${main}<p class="hb-count">${rows.length} ${rows.length === 1 ? 'topic' : 'topics'} checked against the official text.</p>${list}</section>`;
+    }
+    const changes = (p.changes || []).length
+      ? `<section class="hb-sec"><h2>Recent changes</h2><ul class="hb-changes">${p.changes.map((x) => `<li><span class="hb-date">${h(shortDate(x.date))}</span><span>${h(x.summary)}</span></li>`).join('')}</ul></section>` : '';
+    const sources = (p.sources || []).length
+      ? `<section class="hb-sec"><h2>Sources</h2><ul class="hb-sources">${p.sources.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul></section>` : '';
+    const pager = (c.prev || c.next) ? `<nav class="hb-pager" aria-label="Other member states">${c.prev ? `<a href="#country-${h(c.prev.code.toLowerCase())}" data-go="country-${h(c.prev.code.toLowerCase())}"><span aria-hidden="true">←</span> ${h(c.prev.name)}</a>` : '<span></span>'}<a href="#countries" data-go="countries">All member states</a>${c.next ? `<a href="#country-${h(c.next.code.toLowerCase())}" data-go="country-${h(c.next.code.toLowerCase())}">${h(c.next.name)} <span aria-hidden="true">→</span></a>` : '<span></span>'}</nav>` : '';
+    return `<article class="hb" data-code="${code}">${head}${modes}<div class="hb-cols"><div>${dates}${steps}</div><div>${law}${changes}</div></div>${sources}${pager}</article>`;
+  }
+
+  // Cards for the member-state index, filtered by B2B status and text. Returns { html, shown }.
+  function countriesHtml(list, status, q) {
+    const text = String(q || '').trim().toLowerCase();
+    const rows = (list || []).filter(Boolean).filter((p) => (!status || (p.b2b && p.b2b.status === status))
+      && (!text || `${p.name} ${p.code} ${p.vatPrefix} ${(p.b2b && p.b2b.headline) || ''}`.toLowerCase().includes(text)));
+    const html = rows.map((p) => {
+      const lower = h(String(p.code).toLowerCase());
+      return `<li><a class="hb-card" href="#country-${lower}" data-go="country-${lower}"><span class="hb-cardtop"><span class="hb-cardname">${h(p.name)}</span><span class="hb-code">${h(p.code)}</span></span>`
+        + `${pill(p.b2b && p.b2b.status)}<span class="hb-cardhead">${h(clip(p.b2b && p.b2b.headline, 150))}</span></a></li>`;
+    }).join('');
+    return { html, shown: rows.length };
+  }
+
+  const statusChips = (list) => {
+    const n = (s) => (list || []).filter((p) => p && p.b2b && p.b2b.status === s).length;
+    return `<button type="button" class="hb-chip" data-status="" aria-pressed="true">All <b>${(list || []).length}</b></button>`
+      + STATUS_ORDER.map((s) => `<button type="button" class="hb-chip" data-status="${s}" aria-pressed="false"><span class="hb-dot mp-${s}" aria-hidden="true"></span>${h(STATUS[s])} <b>${n(s)}</b></button>`).join('');
+  };
+
+  return { h, hubTarget, hubHtml, countriesHtml, statusChips, STATUS, STATUS_ORDER };
+})();
+
+// o: { hub: [hubData] for all member states, timeline: { NODES, STATUSES }, legal: library data, rowList: LG.rowList,
+//      openCountry(code), go(route), openStep(id) }. Returns { goto(hash) } for the router.
+function initHub(o) {
+  const $$ = (id) => document.getElementById(id);
+  const out = $$('hb-out'), grid = $$('hb-grid');
+  const list = (o && Array.isArray(o.hub) ? o.hub : []).filter(Boolean);
+  const byCode = Object.fromEntries(list.map((p) => [p.code, p]));
+  const codes = list.map((p) => p.code);
+  const tl = (o && o.timeline) || {};
+  const nodes = (tl.NODES || []).filter((n) => n && n.checked && n.code);
+  const legal = o && o.legal;
+  const click = (e) => {
+    const a = e.target.closest && e.target.closest('[data-go]');
+    if (a && o.go) { e.preventDefault(); o.go(a.dataset.go); return; }
+    const g = e.target.closest && e.target.closest('[data-hub="guide"]');
+    if (g && o.openCountry) { o.openCountry(g.dataset.code); return; }
+    const s = e.target.closest && e.target.closest('[data-step]');
+    if (s && o.go) { o.go('home'); if (o.openStep) o.openStep(s.dataset.step); }
+  };
+  if (out) out.addEventListener('click', click);
+
+  // Member-state index
+  if (grid) {
+    const chips = $$('hb-chips'), q = $$('hb-q'), count = $$('hb-count');
+    let status = '';
+    chips.innerHTML = HUB.statusChips(list);
+    const draw = () => {
+      const r = HUB.countriesHtml(list, status, q.value);
+      grid.innerHTML = r.html;
+      count.textContent = r.shown === list.length ? `All ${list.length} member states.` : r.shown ? `Showing ${r.shown} of ${list.length} member states.` : 'No member state matches.';
+    };
+    chips.addEventListener('click', (e) => {
+      const b = e.target.closest('.hb-chip');
+      if (!b) return;
+      status = b.dataset.status;
+      chips.querySelectorAll('.hb-chip').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      draw();
+    });
+    q.addEventListener('input', draw);
+    grid.addEventListener('click', click);
+    draw();
+  }
+
+  function goto(hash) {
+    if (!out) return;
+    const code = HUB.hubTarget(hash, codes);
+    if (!code) { out.innerHTML = '<p class="err">This member state could not be found. <a href="#countries" data-go="countries">See all member states</a>.</p>'; return; }
+    const i = codes.indexOf(code);
+    const entry = legal && Array.isArray(legal.ENTRIES) ? legal.ENTRIES.find((e) => e.level === 'ms' && e.id === code.toLowerCase()) : null;
+    const rows = entry && o.rowList ? o.rowList(entry, legal).filter((r) => r.checked) : [];
+    out.innerHTML = HUB.hubHtml(byCode[code], {
+      steps: nodes.filter((n) => n.code === code).sort((a, b) => (a.date < b.date ? -1 : 1)),
+      statuses: tl.STATUSES || {},
+      law: entry ? { entry, rows } : null,
+      prev: i > 0 ? byCode[codes[i - 1]] : null,
+      next: i < codes.length - 1 ? byCode[codes[i + 1]] : null,
+    });
+    const head = out.querySelector('.hb-name');
+    if (head) { try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); } }
+  }
+  return { goto };
+}
+
+if (typeof module !== 'undefined') module.exports = HUB;

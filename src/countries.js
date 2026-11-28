@@ -53,6 +53,25 @@ function b2bMap() {
   });
 }
 
+// Everything the country page shows, for one member state, as plain data (no sample-invoice or rule detail).
+// The VAT number prefix differs from the country code only for Greece (EL).
+const MODE = (m) => (m && typeof m === 'object'
+  ? { status: m.status || 'unknown', headline: m.headline || '', details: Array.isArray(m.details) ? m.details.slice() : [], formats: Array.isArray(m.formats) ? m.formats.slice() : [], channel: m.channel || null }
+  : null);
+function hubData(code) {
+  const c = getCountry(code);
+  if (!c) return null;
+  return {
+    code: c.code, name: c.name, standardRate: c.standardRate, vatPrefix: c.code === 'GR' ? 'EL' : c.code, currency: c.currency || 'EUR',
+    simplified: typeof c.simplified === 'string' ? c.simplified : null, lastReviewed: c.lastReviewed || null,
+    b2b: MODE(c.b2b), b2c: MODE(c.b2c), b2g: MODE(c.b2g),
+    timeline: (c.timeline || []).map((t) => ({ date: String(t.date), text: String(t.text) })),
+    changes: (c.changes || []).filter((x) => x && x.date && x.summary).map((x) => ({ date: x.date, summary: x.summary, type: x.type || null })),
+    sources: (c.sources || []).filter((s) => s && s.url).map((s) => ({ title: s.title || s.url, url: s.url })),
+  };
+}
+const hubAll = () => listCountries().map((c) => hubData(c.code));
+
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, b2bMap, isLive, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, VIDA_TIMELINE };

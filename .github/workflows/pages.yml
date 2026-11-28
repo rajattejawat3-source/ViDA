@@ -1,7 +1,7 @@
 name: Deploy site
+# Manual only while the public launch is paused: run it from the Actions tab ("Run workflow").
+# To deploy on every change to main again, add back:  push: { branches: [main] }
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

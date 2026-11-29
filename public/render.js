@@ -299,6 +299,7 @@ function openReqSheet(n, marker, onShow) {
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-sheet]');
       if (!b) return;
+      e.stopPropagation(); // the content is redrawn, so the outside-click check below would no longer find the button
       if (b.dataset.sheet === 'close') closeReqSheet(true); else reqSheet.show(b.dataset.n, b.dataset.dir);
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.hidden) { e.preventDefault(); closeReqSheet(true); } });

@@ -51,6 +51,10 @@ ${bodyBits}
 // 2. one static page per member state, from the same verified profile data
 const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', voluntary: 'Voluntary', ondemand: 'On request', none: 'No requirement' };
 const countries = listCountries().map((c) => ({ ...c, slug: slug(c.name), p: getCountry(c.code) })).filter((c) => c.p);
+// Owner decision D3: a member state without a cleared official source (no source of type 'O', or official links that do not
+// address its headline) keeps its page but is left out of the sitemap and marked noindex until it is verified.
+const unverified = (p) => !(p.sources || []).some((s) => s && s.type === 'O') || p.officialSupport === 'not-addressed';
+const NOINDEX = '<meta name="robots" content="noindex">\n';
 const CSS = `:root{--bg:#f3f5f9;--card:#fff;--ink:#172036;--muted:#566179;--line:#dce1ea;--brand:#1d3c9e}
 @media(prefers-color-scheme:dark){:root{--bg:#10141c;--card:#19202c;--ink:#e6e9f0;--muted:#9ba6ba;--line:#2d3647;--brand:#86a0f7}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -83,7 +87,7 @@ const countryPage = (c) => {
 ${mode('Business to business (B2B)', p.b2b)}${mode('Business to consumer (B2C)', p.b2c)}${mode('Business to government (B2G)', p.b2g)}${tl}${src}
 <p><a class="cta" href="${siteUrl}#legal-${c.code.toLowerCase()}">VAT law citations for ${esc(c.name)}</a></p>
 <p><a href="${siteUrl}#country-${c.code.toLowerCase()}">Open ${esc(c.name)} in the interactive guide</a> for key dates, law citations, the sample invoice and the numbered requirements.</p>`;
-  return shell(url, title, desc, body, jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ViDA Guide', url: siteUrl } }));
+  return shell(url, title, desc, body, (unverified(p) ? NOINDEX : '') + jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ViDA Guide', url: siteUrl } }));
 };
 const indexPage = shell(`${siteUrl}country/`, 'E-invoicing requirements by EU member state | ViDA Guide', 'E-invoicing requirements for each of the 27 EU member states.',
   `<h1>E-invoicing by EU member state</h1><p class="lead">B2B, B2C and B2G requirements for all 27 member states, with key dates and official sources.</p><ul class="grid">${countries.map((c) => `<li><a href="${siteUrl}country/${c.slug}/">${esc(c.name)}</a></li>`).join('')}</ul>`);
@@ -96,7 +100,7 @@ write('country/index.html', indexPage);
 countries.forEach((c) => write(`country/${c.slug}/index.html`, countryPage(c)));
 write('404.html', shell(`${siteUrl}404.html`, 'Page not found | ViDA Guide', 'Page not found.', `<h1>Page not found</h1><p><a href="${siteUrl}">Go to the ViDA Guide</a></p>`));
 const day = new Date().toISOString().slice(0, 10);
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[siteUrl, `${siteUrl}country/`, ...countries.map((c) => `${siteUrl}country/${c.slug}/`)].map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[siteUrl, `${siteUrl}country/`, ...countries.filter((c) => !unverified(c.p)).map((c) => `${siteUrl}country/${c.slug}/`)].map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
 write('.nojekyll', '');
 fs.copyFileSync(path.join(root, 'public', 'og.png'), path.join(outDir, 'og.png'));

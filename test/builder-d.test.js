@@ -144,3 +144,18 @@ test('D-4: fonts are self-hosted; the built page and the site never ask Google f
   const files = [path.join(siteDir(), 'index.html'), ...fs.readdirSync(path.join(siteDir(), 'country')).filter((d) => d !== 'index.html').map((d) => path.join(siteDir(), 'country', d, 'index.html'))];
   for (const f of files) { const t = fs.readFileSync(f, 'utf8'); assert.ok(!t.includes('fonts.googleapis') && !t.includes('fonts.gstatic'), f); }
 });
+
+test('D-5: member states without a cleared official source stay out of the sitemap and are marked noindex', () => {
+  const slug = (name) => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const unverified = listCountries().filter((c) => { const p = getCountry(c.code); return !p.sources.some((s) => s.type === 'O') || p.officialSupport === 'not-addressed'; });
+  assert.ok(unverified.some((c) => c.code === 'CY'), 'Cyprus is not addressed by its official links (growth-verification-3 section 4)');
+  const map = fs.readFileSync(path.join(siteDir(), 'sitemap.xml'), 'utf8');
+  assert.strictEqual((map.match(/<loc>/g) || []).length, 2 + 27 - unverified.length);
+  for (const c of listCountries()) {
+    const out = unverified.some((u) => u.code === c.code);
+    const page = fs.readFileSync(path.join(siteDir(), 'country', slug(c.name), 'index.html'), 'utf8');
+    assert.strictEqual(map.includes(`/country/${slug(c.name)}/</loc>`), !out, c.code);
+    assert.strictEqual(page.includes('<meta name="robots" content="noindex">'), out, c.code);
+  }
+  assert.ok(!fs.readFileSync(path.join(siteDir(), 'index.html'), 'utf8').includes('noindex'));
+});

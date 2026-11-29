@@ -159,3 +159,10 @@ test('D-5: member states without a cleared official source stay out of the sitem
   }
   assert.ok(!fs.readFileSync(path.join(siteDir(), 'index.html'), 'utf8').includes('noindex'));
 });
+
+test('D-6: How we check says how checks were made so far', () => {
+  const html = read('public/index.html');
+  const v = html.slice(html.indexOf('id="view-method"'), html.indexOf('id="view-lawcompare"'));
+  const i = v.indexOf('<h2>How a fact gets in</h2>'), j = v.indexOf('<h2>What the labels mean</h2>');
+  assert.ok(v.slice(i, j).includes('<p>So far most checks were made against search-engine extracts of official pages, because several official sites block automated reading; a person is now opening each source to confirm the wording.</p>'));
+});

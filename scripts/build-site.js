@@ -22,7 +22,7 @@ execFileSync(process.execPath, [path.join(__dirname, 'build-static.js')], { env:
 const fragment = fs.readFileSync(tmp, 'utf8');
 const cut = fragment.indexOf('<header class="top">');
 if (cut < 0) throw new Error('unexpected app markup');
-const headBits = fragment.slice(0, cut).replace(/<title>[^<]*<\/title>\s*/, '').replace(/<meta name="claude:[^>]*>\s*/, '').replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>\s*/, ''); // no third-party font request: visitors' addresses stay private
+const headBits = fragment.slice(0, cut).replace(/<title>[^<]*<\/title>\s*/, '').replace(/<meta name="claude:[^>]*>\s*/, '').replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>\s*/, ''); // no third-party font request (fonts are inlined by build-static.js): visitors' addresses stay private
 const bodyBits = fragment.slice(cut);
 
 // The social-sharing image (public/og.png, 1200 x 630, rendered by scripts/og-image.js) is copied to the site root.

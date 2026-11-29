@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const { inlineFontCss } = require('./fonts');
 
 const tokens = `
 /* Layout: selector bar on top, verdict, then sample invoice beside its numbered requirements. */
@@ -25,6 +26,10 @@ const tokens = `
 
 let css = read('public/styles.css');
 css = css.slice(css.indexOf('* { box-sizing'));
+// The login version's @font-face rules point at fonts/ files this page does not have: drop them; the same faces are inlined below.
+const fontsStart = css.indexOf('/* fonts:start */'), fontsEnd = css.indexOf('/* fonts:end */');
+if (fontsStart < 0 || fontsEnd < fontsStart) throw new Error('font block markers missing in public/styles.css');
+css = css.slice(0, fontsStart) + css.slice(fontsEnd + '/* fonts:end */'.length);
 const map = { '#fff': 'var(--paper)', '#1a2233': 'var(--paper-ink)', '#5d6779': 'var(--paper-muted)', '#dfe3ea': 'var(--paper-line)', '#b9c0cc': 'var(--paper-line)',
   '#a45c00': 'var(--paper-warn)', '#1f3fa8': 'var(--mk)', '#d97706': 'var(--mk-hl)', '#fde68a': 'var(--mk-ring)', '#c0392b': 'var(--err)' };
 css = css.replace(/#[0-9a-fA-F]{3,6}\b/g, (h) => map[h] || h)
@@ -122,8 +127,8 @@ const disclaimer = index.slice(index.indexOf('<p class="disclaimer">'), index.in
 
 const html = `<title>ViDA E-Invoicing Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<style>${tokens}${css}</style>
+<style>${inlineFontCss()}
+${tokens}${css}</style>
 <header class="top">${navMarkup}</header>
 <main id="app">
 ${viewsMarkup}

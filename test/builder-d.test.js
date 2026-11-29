@@ -105,3 +105,42 @@ test('D-3: brand in footers and meta, the owner named only on the legal notice',
   const files = [rest, ...['public', 'scripts', 'src'].flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.(js|html|css)$/.test(f)).map((f) => (d === 'public' && f === 'index.html' ? '' : read(`${d}/${f}`))))];
   for (const f of files) assert.ok(!/Tejawat/.test(f));
 });
+
+// One static build and one site build shared by the tests below.
+let built = null, site = null;
+const builtPage = () => {
+  if (built === null) {
+    const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vida-d-')), 'page.html');
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'build-static.js')], { env: { ...process.env, BUILD_OUT: out }, stdio: 'ignore' });
+    built = fs.readFileSync(out, 'utf8');
+  }
+  return built;
+};
+const siteDir = () => {
+  if (site === null) {
+    site = fs.mkdtempSync(path.join(os.tmpdir(), 'vida-d-site-'));
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'build-site.js')], { env: { ...process.env, SITE_OUT: site, SITE_URL: 'https://example.org/guide' }, stdio: 'ignore' });
+  }
+  return site;
+};
+
+test('D-4: fonts are self-hosted; the built page and the site never ask Google for fonts', () => {
+  const F = require('../scripts/fonts');
+  assert.strictEqual(F.FONTS.length, 8);
+  const pkg = JSON.parse(read('package.json'));
+  for (const name of ['@fontsource/inter', '@fontsource/space-grotesk', '@fontsource/ibm-plex-mono']) assert.ok(/^\d+\.\d+\.\d+$/.test(pkg.dependencies[name]), `${name} pinned`);
+  const css = read('public/styles.css');
+  const block = css.slice(css.indexOf('/* fonts:start */'), css.indexOf('/* fonts:end */'));
+  for (const f of F.FONTS) {
+    // the login version's copy is the package file, byte for byte, and its rule points at it
+    assert.ok(fs.readFileSync(path.join(root, 'public', 'fonts', f.file)).equals(fs.readFileSync(F.packageFile(f))), f.file);
+    assert.ok(block.includes(F.fontFace(f, `fonts/${f.file}`)), f.file);
+  }
+  const html = builtPage();
+  assert.ok(!html.includes('fonts.googleapis') && !html.includes('fonts.gstatic'));
+  assert.strictEqual((html.match(/src: url\(data:font\/woff2;base64,/g) || []).length, 8);
+  assert.ok(!html.includes('url(fonts/') && !html.includes('fonts:start'), 'no rule asks for files the page does not have');
+  assert.ok((html.match(/font-display: swap/g) || []).length >= 8);
+  const files = [path.join(siteDir(), 'index.html'), ...fs.readdirSync(path.join(siteDir(), 'country')).filter((d) => d !== 'index.html').map((d) => path.join(siteDir(), 'country', d, 'index.html'))];
+  for (const f of files) { const t = fs.readFileSync(f, 'utf8'); assert.ok(!t.includes('fonts.googleapis') && !t.includes('fonts.gstatic'), f); }
+});

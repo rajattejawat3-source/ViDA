@@ -657,7 +657,8 @@ test('OSS: rate marker, sources, portals and upcoming', () => {
 
 test('OSS: banned wording is absent and the built page has the guide', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'oss.js'), 'utf8');
-  const html = builtPage();
+  // Inlined font files (base64 data: URIs) can contain any run of letters, so they are left out of the wording check.
+  const html = builtPage().replace(/url\(data:[^)]*\)/g, 'url()');
   for (const bad of ['two calendar years', 'lock-in', 'ECB', 'nil return', 'Art 219a', 'Article 219a', 'mini one stop']) {
     assert.ok(!src.toLowerCase().includes(bad.toLowerCase()), `src: ${bad}`);
     assert.ok(!html.toLowerCase().includes(bad.toLowerCase()), `page: ${bad}`);

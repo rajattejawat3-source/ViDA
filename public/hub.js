@@ -85,7 +85,7 @@ const HUB = (function () {
     const others = (p.sources || []).filter((s) => !official.some((o) => o.url === s.url));
     const sources = `<section class="hb-sec"><h2>Sources</h2>`
       + `<h3 class="hb-srch">Official</h3>${p.officialSupport === 'not-addressed' ? `<p class="hb-none">${h(NOT_ADDRESSED)}</p>` : ''}${official.length ? `<ul class="hb-sources">${official.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul>` : '<p class="hb-none">No official source linked yet.</p>'}`
-      + (others.length ? `<h3 class="hb-srch">Professional firms, vendors and news</h3><ul class="hb-sources">${others.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul>` : '')
+      + (others.length ? `<h3 class="hb-srch">Other sources (not yet verified as official)</h3><ul class="hb-sources">${others.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul>` : '')
       + '</section>';
     const pager = (c.prev || c.next) ? `<nav class="hb-pager" aria-label="Other member states">${c.prev ? `<a href="#country-${h(c.prev.code.toLowerCase())}" data-go="country-${h(c.prev.code.toLowerCase())}"><span aria-hidden="true">←</span> ${h(c.prev.name)}</a>` : '<span></span>'}<a href="#countries" data-go="countries">All member states</a>${c.next ? `<a href="#country-${h(c.next.code.toLowerCase())}" data-go="country-${h(c.next.code.toLowerCase())}">${h(c.next.name)} <span aria-hidden="true">→</span></a>` : '<span></span>'}</nav>` : '';
     return `<article class="hb" data-code="${code}">${head}${modes}<div class="hb-cols"><div>${dates}${steps}</div><div>${law}${changes}</div></div>${sources}${pager}</article>`;

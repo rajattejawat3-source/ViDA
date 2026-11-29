@@ -57,7 +57,7 @@ test('D-1: the member-state page lists profile official links first, then checke
   const iOff = html.indexOf('>Official<');
   const iFirst = html.indexOf('Fragen und Antworten zur Einführung der obligatorischen E-Rechnung (BMF)');
   const iAct = entry.main && entry.main.checked ? html.indexOf(entry.main.title, html.indexOf('hb-sources')) : -1;
-  const iOther = html.indexOf('Professional firms, vendors and news');
+  const iOther = html.indexOf('Other sources (not yet verified as official)');
   assert.ok(iOff > 0 && iFirst > iOff && iOther > iFirst, 'official before the rest');
   if (iAct > 0) assert.ok(iAct > iFirst && iAct < iOther, 'acts after the profile links');
   // Cyprus: cleared links do not address the headline, so the page says so.

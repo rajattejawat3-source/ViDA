@@ -911,6 +911,7 @@ function initRouter(opts) {
     // Several routes can share a view (the role pages), so each view is shown when it belongs to the route.
     new Set(Object.values(VIEW_IDS)).forEach((id) => { const v = $(id); if (v) v.hidden = id !== VIEW_IDS[route]; });
     try { document.title = viewTitle(route); } catch (e) { /* title not settable */ }
+    document.body.dataset.view = route; // lets the header hide its search box where the page has its own
     document.querySelectorAll('.navbtn').forEach((b) => {
       if (b.dataset.section === NAV_SECTION[route]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });

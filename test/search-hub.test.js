@@ -157,7 +157,7 @@ test('country page: official sources first, honest flag when none, calendar date
   const p = hubData('DE');
   const entry = L.ENTRIES.find((e) => e.id === 'de');
   const html = HUB.hubHtml(p, { law: { entry, rows: [] } });
-  const iOff = html.indexOf('>Official<'), iOther = html.indexOf('Professional firms, vendors and news');
+  const iOff = html.indexOf('>Official<'), iOther = html.indexOf('Other sources (not yet verified as official)');
   assert.ok(iOff > 0 && (iOther === -1 || iOff < iOther));
   // A profile with no official (type 'O') source and no checked act keeps the honest flag.
   const bare = { ...p, sources: p.sources.filter((s) => s.type !== 'O') };

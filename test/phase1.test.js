@@ -241,7 +241,7 @@ test('markup: hero search, role cards, toggle, ruler, OSS stepper, privacy page 
   const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf('</section>', html.indexOf('<section class="hero"')));
   for (const gone of ['hero-jobs', 'hero-job', 'hero-links', 'hero-card', 'data-jump']) assert.ok(!html.includes(gone), gone);
   for (const s of ['id="hero-search"', '<label for="hs-q" class="hs-label">Search the guide</label>', 'id="hs-q"', 'aria-controls="hs-results"', 'id="hs-results"',
-    'placeholder="Search a country, deadline, law article or term — e.g. Germany 2027, KSeF, reverse charge"', 'hero-kicker', 'id="hero-title"', 'hero-lead', 'hero-stats', 'id="hero-next"']) assert.ok(hero.includes(s), s);
+    'placeholder="A country, deadline, article or term, e.g. Germany 2027"', 'hero-kicker', 'id="hero-title"', 'hero-lead', 'hero-stats', 'id="hero-next"']) assert.ok(hero.includes(s), s);
   for (const s of ['id="ro-cards"', 'Start here by role', 'id="hb-view"', 'data-view="table"', 'id="hb-table"', 'id="tl-ruler"',
     'id="oss-steps"', 'id="oss-back"', 'id="oss-next"', 'id="oss-sum"', 'id="view-roles"', 'id="ro-out"', 'id="view-privacy"', '<a href="#how-we-check">How we check</a> · <a href="#privacy">Privacy</a>',
     '<script src="roles.js"></script>', '<script src="termpop.js"></script>']) assert.ok(html.includes(s), s);

@@ -182,3 +182,23 @@ test('D-7: the footer date is the latest checked date in the loaded data, from o
   assert.ok(read('public/app.js').includes('initRouter({ lastChecked: latestChecked({ timeline, legal, glossary, hub })'));
   assert.ok(read('scripts/build-static.js').includes('initRouter({ lastChecked: latestChecked({ timeline: g.timeline, legal: g.legal, glossary: g.glossary, hub: g.hub })'));
 });
+
+// D-8 (COO item 3 / C7): stored statuses and sentences go stale on their dates. This guard fails the run as soon as
+// one does, so the cut-over release cannot be forgotten. VIDA_TODAY=YYYY-MM-DD checks another day (for example 2027-01-01).
+const TODAY = /^\d{4}-\d{2}-\d{2}$/.test(process.env.VIDA_TODAY || '') ? process.env.VIDA_TODAY : new Date().toISOString().slice(0, 10);
+
+test('D-8: no timeline step dated before today is still "upcoming"', () => {
+  const stale = T.NODES.filter((n) => n.status === 'upcoming' && n.date < TODAY).map((n) => `${n.id} (${n.date})`);
+  assert.deepStrictEqual(stale, [], `update the status of: ${stale.join(', ')}`);
+});
+
+test('D-8: no profile still says "until 31 December 2026" after that date', () => {
+  if (TODAY <= '2026-12-31') return;
+  const stale = [];
+  for (const c of listCountries()) {
+    const p = getCountry(c.code);
+    (p.timeline || []).forEach((t) => { if (/until 31 December 2026/.test(t.text)) stale.push(`${c.code} timeline: ${t.text}`); });
+    (p.changes || []).forEach((x) => { if (/until 31 December 2026/.test(x.summary)) stale.push(`${c.code} change: ${x.summary}`); });
+  }
+  assert.deepStrictEqual(stale, []);
+});

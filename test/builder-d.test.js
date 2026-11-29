@@ -166,3 +166,19 @@ test('D-6: How we check says how checks were made so far', () => {
   const i = v.indexOf('<h2>How a fact gets in</h2>'), j = v.indexOf('<h2>What the labels mean</h2>');
   assert.ok(v.slice(i, j).includes('<p>So far most checks were made against search-engine extracts of official pages, because several official sites block automated reading; a person is now opening each source to confirm the wording.</p>'));
 });
+
+test('D-7: the footer date is the latest checked date in the loaded data, from one pure helper used by both versions', () => {
+  const R = require('../public/render.js');
+  const data = { timeline: T, legal: L, glossary: G, hub: hubAll() };
+  assert.strictEqual(R.latestChecked(data), '2026-11-29');
+  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 29 Nov 2026. Maintained by ViDA Guide.');
+  // pure and defensive
+  assert.strictEqual(R.latestChecked({ timeline: { NODES: [{ checked: '2026-11-18' }, { checked: null }, { checked: 'soon' }] }, hub: [{ lastReviewed: '2026-11-20' }], legal: { ENTRIES: [{ rows: { a: { checked: '2026-11-19' } } }] } }), '2026-11-20');
+  assert.strictEqual(R.latestChecked({ glossary: { TERMS: [{ checked: '2026-13-01' }] } }), null);
+  assert.strictEqual(R.latestChecked(null), null);
+  assert.strictEqual(R.footLine(null), 'Maintained by ViDA Guide.');
+  // no fixed date is left in the code, and both versions pass the computed date to the router
+  assert.ok(!read('public/render.js').includes('Content last checked on 17 November 2026'));
+  assert.ok(read('public/app.js').includes('initRouter({ lastChecked: latestChecked({ timeline, legal, glossary, hub })'));
+  assert.ok(read('scripts/build-static.js').includes('initRouter({ lastChecked: latestChecked({ timeline: g.timeline, legal: g.legal, glossary: g.glossary, hub: g.hub })'));
+});

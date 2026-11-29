@@ -111,7 +111,7 @@ async function showApp(user) {
     initTermPop({ data: glossary, go });
     const terms = GL.clean(glossary && glossary.TERMS).map((t) => ({ id: t.id, term: t.term, short: t.short, also: (t.also || []).join(' ') }));
     initSearch({ go, openStep, getIndex: () => SR.buildIndex({ routes: ROUTES, countries: metaData.countries, hub, timeline, articles: SR.articlesFrom(legal, LG.rowList), glossary: terms }) });
-    router = initRouter({ run: showResult, skipDefault: () => share.scenario(), legal: legalUi.goto, country: hubUi.goto, glossary: glossaryUi.goto });
+    router = initRouter({ lastChecked: latestChecked({ timeline, legal, glossary, hub }), run: showResult, skipDefault: () => share.scenario(), legal: legalUi.goto, country: hubUi.goto, glossary: glossaryUi.goto });
     share.start();
   }
   router.start();

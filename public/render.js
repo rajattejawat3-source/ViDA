@@ -32,6 +32,31 @@ function fmtDate(iso, long) {
   return `${+m[3]} ${long ? month : month.slice(0, 3)} ${m[1]}`;
 }
 
+// Pure: the latest review date found in the loaded data, as an ISO date, or null. data: { timeline, legal, glossary, hub }.
+// Every `checked` or `lastReviewed` value that is an ISO date counts (timeline steps, legal rows, glossary terms, profiles).
+function latestChecked(data) {
+  let best = null;
+  const seen = new Set();
+  const walk = (v, depth) => {
+    if (!v || typeof v !== 'object' || depth > 8 || seen.has(v)) return;
+    seen.add(v);
+    if (Array.isArray(v)) { v.forEach((x) => walk(x, depth + 1)); return; }
+    Object.keys(v).forEach((k) => {
+      const x = v[k];
+      if ((k === 'checked' || k === 'lastReviewed') && typeof x === 'string') {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x);
+        if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 && (!best || x > best)) best = x;
+      } else walk(x, depth + 1);
+    });
+  };
+  const d = data || {};
+  ['timeline', 'legal', 'glossary', 'hub'].forEach((k) => walk(d[k], 0));
+  return best;
+}
+// The view footer line, from latestChecked(); set once by initRouter and reused by the OSS result.
+let contentChecked = null;
+const footLine = (iso) => (iso ? `Content last checked on ${fmtDate(iso)}. Maintained by ${MAINTAINER}.` : `Maintained by ${MAINTAINER}.`);
+
 // Pure: what to tell the reader when the clipboard is refused and the text is shown selected instead.
 // nav: { userAgent, platform, maxTouchPoints, userAgentData } (navigator, or a stand-in in tests).
 // iPadOS reports itself as a Mac, so a "Mac" with a touch screen counts as a tablet.
@@ -585,7 +610,7 @@ function renderOss(result) {
   const upcoming = (res.upcoming || []).map((u) => `<li><div class="oss-when"><span class="oss-date">${esc(u.date)}</span> <span class="badge oss-st-${OSS_BADGE[u.status] || 'info'}">${esc(u.status)}</span></div><p>${esc(u.text)}</p><p class="oss-src">Source: ${esc(u.source)}</p></li>`).join('');
   $('oss-result').innerHTML = `${lead}${res.outcomes.map(ossOutcomeHtml).join('')}
     <section class="card oss-upcoming"><h3>Upcoming changes</h3><ul>${upcoming}</ul></section>
-    <p class="oss-foot">Content last checked on 17 November 2026. Maintained by ${esc(MAINTAINER)}. National deadlines for other cases, penalties, opt-in periods and reduced rates are not covered yet.</p>`;
+    <p class="oss-foot">${esc(footLine(contentChecked))} National deadlines for other cases, penalties, opt-in periods and reduced rates are not covered yet.</p>`;
 }
 
 // opts: { countries: [{code, name}], assess(input) -> result or promise }
@@ -871,13 +896,14 @@ const VIEW_TITLES = { home: 'ViDA timeline', einvoicing: 'Country guide', compar
   privacy: 'Privacy', 'legal-notice': 'Legal notice', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
 const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Guide`;
 
-// opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
+// opts: { lastChecked: ISO date for the view footers (latestChecked()), run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
 //         legal(hash): scrolls the legal view to the card named by the hash, glossary(hash): scrolls to the term named by the hash }
 // Returns { go, show, start }. Call start() after the selects are filled (and again after each sign-in).
 function initRouter(opts) {
   const o = opts || {};
   let current = null, started = false;
-  document.querySelectorAll('.viewfoot').forEach((el) => { el.textContent = `Content last checked on 17 November 2026. Maintained by ${MAINTAINER}.`; });
+  contentChecked = o.lastChecked || null;
+  document.querySelectorAll('.viewfoot').forEach((el) => { el.textContent = footLine(contentChecked); });
 
   const show = (route) => {
     const changed = route !== current;
@@ -934,4 +960,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+if (typeof module !== 'undefined') module.exports = { latestChecked, footLine, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };

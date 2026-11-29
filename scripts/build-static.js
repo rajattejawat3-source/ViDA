@@ -111,7 +111,7 @@ ${read('public/termpop.js')}
   initTermPop({ data: g.glossary, go: go });
   var terms = GL.clean(g.glossary.TERMS).map(function (t) { return { id: t.id, term: t.term, short: t.short, also: (t.also || []).join(' ') }; });
   initSearch({ go: go, openStep: openStep, getIndex: function () { return SR.buildIndex({ routes: ROUTES, countries: g.countries, hub: g.hub, timeline: g.timeline, articles: SR.articlesFrom(g.legal, LG.rowList), glossary: terms }); } });
-  router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto, country: hubUi.goto, glossary: glossaryUi.goto });
+  router = initRouter({ lastChecked: latestChecked({ timeline: g.timeline, legal: g.legal, glossary: g.glossary, hub: g.hub }), run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto, country: hubUi.goto, glossary: glossaryUi.goto });
   // A complete scenario hash is rendered by the share code. Nothing is rendered on load otherwise,
   // until the e-invoicing view opens.
   share.start();

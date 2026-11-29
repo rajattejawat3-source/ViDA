@@ -25,10 +25,14 @@ if (cut < 0) throw new Error('unexpected app markup');
 const headBits = fragment.slice(0, cut).replace(/<title>[^<]*<\/title>\s*/, '').replace(/<meta name="claude:[^>]*>\s*/, '').replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis[^>]*>\s*/, ''); // no third-party font request: visitors' addresses stay private
 const bodyBits = fragment.slice(cut);
 
+// The social-sharing image (public/og.png, 1200 x 630, rendered by scripts/og-image.js) is copied to the site root.
+const OG_IMAGE = `${siteUrl}og.png`;
+const OG_ALT = 'ViDA Guide: Every ViDA deadline, rule and law, in one place';
 const social = (url, title, desc) => `<meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ViDA Guide"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">
+<meta property="og:image" content="${esc(OG_IMAGE)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(OG_ALT)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(OG_IMAGE)}"><meta name="twitter:image:alt" content="${esc(OG_ALT)}">
 <link rel="icon" href="${ICON}">`;
 
 const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
@@ -95,4 +99,5 @@ const day = new Date().toISOString().slice(0, 10);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[siteUrl, `${siteUrl}country/`, ...countries.map((c) => `${siteUrl}country/${c.slug}/`)].map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
 write('.nojekyll', '');
+fs.copyFileSync(path.join(root, 'public', 'og.png'), path.join(outDir, 'og.png'));
 console.log('built site/', countries.length, 'country pages for', siteUrl);

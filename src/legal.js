@@ -64,7 +64,7 @@ const EU = [
     topics: { platforms: { art: 'Art. 9 (not applicable to payment-only, listing-only or redirect-only services, or to cost-sharing for road passenger transport); Art. 9c (VAT number given once)', checked: R6 } } },
   { id: 'eu-customs-reg', code: 'EU', level: 'eu', name: 'Low-value parcels Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
     main: { title: 'Council Regulation (EU) 2026/382 of 11 February 2026 (customs duty on low-value consignments)', cite: 'Regulation (EU) 2026/382, OJ 18 February 2026',
-      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item category in consignments up to EUR 150, from 1 July 2026 until 1 July 2028.', checked: CHECKED },
+      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item in consignments up to EUR 150, from 1 July 2026 until 1 July 2028.', checked: CHECKED },
     topics: { oss: { art: 'Flat customs duty of EUR 3 (customs, not VAT)', checked: CHECKED } } },
   { id: 'eu-en16931', code: 'EU', level: 'eu', name: 'EN 16931 reference', lang: ['all EU languages'], access: 'Free (EUR-Lex); the standard itself is a CEN standard, not law',
     main: { title: 'Commission Implementing Decision (EU) 2017/1870 of 16 October 2017 (reference of EN 16931-1:2017 and the syntax list)', cite: 'Decision (EU) 2017/1870, OJ L 266',
@@ -307,4 +307,25 @@ const ORDER = ['eu-vat-dir', 'eu-vida-dir', 'eu-sme-dir', 'eu-vida-reg', 'eu-vid
 const EU_SORTED = ORDER.map((id) => EU.find((e) => e.id === id));
 const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 
-module.exports = { CHECKED, TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES };
+// COO audit 1 (R3): these rows and main acts were marked checked on 18 November 2026 from national-law batches 2 and 3,
+// but no Growth verification record was saved for them. They are shown as "Not yet checked" (article numbers hidden;
+// each topic keeps its id, so deep links such as #legal-ee-deadline still open the card) until Growth files a record.
+// The citations stay in the data for that re-check. Keys: '<entry id>.main' or '<entry id>.<topic>'.
+const NO_RECORD = [
+  'bg.content', 'hr.content', 'hr.einvoice', 'cz.content', 'cz.deadline', 'cz.simplified', 'dk.main', 'dk.retention', 'dk.einvoice',
+  'ee.main', 'ee.content', 'ee.deadline', 'ee.simplified', 'ee.retention', 'fi.main', 'fi.content', 'gr.main', 'hu.main', 'hu.content',
+  'hu.deadline', 'ie.main', 'ie.content', 'ie.simplified', 'ie.retention', 'ie.einvoice', 'ro.content', 'ro.deadline', 'ro.einvoice',
+  'ro.reverse', 'pt.main', 'pt.deadline', 'pt.simplified', 'pt.einvoice', 'pt.smallbiz', 'sk.main', 'sk.content', 'sk.deadline',
+  'si.main', 'si.content', 'si.simplified', 'si.reverse', 'si.einvoice', 'se.main', 'se.content', 'se.simplified', 'se.retention',
+  'se.smallbiz', 'lv.main', 'lv.content', 'lv.deadline', 'lv.einvoice', 'lv.reporting', 'lt.content', 'lt.simplified', 'lu.main',
+  'lu.content', 'mt.main', 'mt.content', 'mt.deadline', 'mt.reverse',
+];
+NO_RECORD.forEach((key) => {
+  const [id, part] = key.split('.');
+  const e = ENTRIES.find((x) => x.id === id);
+  const item = e && (part === 'main' ? e.main : e.topics && e.topics[part]);
+  if (!item) throw new Error(`legal.js NO_RECORD: ${key} not found`);
+  item.checked = null;
+});
+
+module.exports = { CHECKED, TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES, NO_RECORD };

@@ -147,7 +147,7 @@ module.exports = {
   FI: std({
     vatIdExample: 'FI12345678', suffix: 'Oy', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €400 including VAT.',
-    b2b: { status: 'ondemand', headline: 'A business customer has had the right to demand an e-invoice since 1 April 2020. There is no general mandate and no firm date for one.', details: ['The right applies between businesses with turnover above €10,000. The e-invoice must follow EN 16931.', 'In practice most Finnish B2B invoicing is already electronic, sent through banks and e-invoice operators.', 'The State Treasury consulted in February and March 2026 on options including a general mandate; no bill has followed.'], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'Banks, e-invoice operators or Peppol' },
+    b2b: { status: 'ondemand', headline: 'A business customer has the right to demand an e-invoice. There is no general mandate and no firm date for one.', details: ['The right applies between businesses with turnover above €10,000. The e-invoice must follow EN 16931.', 'In practice most Finnish B2B invoicing is already electronic, sent through banks and e-invoice operators.', 'The State Treasury consulted in February and March 2026 on options including a general mandate; no bill has followed.'], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'Banks, e-invoice operators or Peppol' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'Central government accepts only e-invoices, and all public bodies must be able to receive them.', details: [], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'E-invoice operators or Peppol' },
     national: [peppolRef(['b2g'])],
@@ -336,7 +336,7 @@ module.exports = {
 
   RO: std({
     vatIdExample: 'RO12345678', currency: 'RON', suffix: 'S.R.L.', lastReviewed: '2026-11-17',
-    b2b: { status: 'mandatory', headline: 'E-invoicing through the national RO e-Factura system is mandatory for domestic B2B, and only an invoice that has passed through it is valid.', details: ['Mandatory since 1 January 2024; since 1 July 2024 the e-Factura invoice is the only legal invoice between established businesses.', 'The invoice must be uploaded within 5 working days of issue (the rule since 1 January 2026).', 'Enforcement for small taxpayers was relaxed until 1 July 2026.'], formats: ['RO_CIUS (UBL 2.1, EN 16931)'], channel: 'RO e-Factura, on the tax authority’s SPV portal' },
+    b2b: { status: 'mandatory', headline: 'E-invoicing through the national RO e-Factura system is mandatory for domestic B2B, and only an invoice that has passed through it is valid.', details: ['Mandatory since 1 January 2024; since 1 July 2024 the e-Factura invoice is the only legal invoice between established businesses.', 'The invoice must be uploaded within 5 working days of issue.', 'Enforcement for small taxpayers was relaxed until 1 July 2026.'], formats: ['RO_CIUS (UBL 2.1, EN 16931)'], channel: 'RO e-Factura, on the tax authority’s SPV portal' },
     b2c: { status: 'mandatory', headline: 'Invoices issued to consumers must also be sent to RO e-Factura, since 1 January 2025.', details: ['Law 88/2026, in force since 1 June 2026, made this optional again for individuals identified by personal number (CNP), farmers under the special scheme and foreign cultural institutes.', 'Retail sales documented only with a till receipt are not affected.'], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2022.', details: [], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     timeline: [{ date: '1 Jul 2022', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2024', text: 'B2B invoices must be sent to RO e-Factura.' }, { date: '1 Jul 2024', text: 'Only e-Factura invoices are valid for domestic B2B.' }, { date: '1 Jan 2025', text: 'B2C invoices in scope.' }, { date: '1 Jan 2026', text: 'Upload deadline changed to 5 working days.' }],
@@ -386,11 +386,11 @@ module.exports = {
   SE: std({
     vatIdExample: 'SE123456789001', currency: 'SEK', suffix: 'AB', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to SEK 4,000 including VAT.',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A government inquiry into e-invoicing and reporting was appointed on 5 February 2026.', details: ['The inquiry (Dir. 2026:9) reports by 30 November 2027.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: ['Peppol BIS Billing 3.0 (voluntary)'], channel: 'Peppol (voluntary)' },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A government inquiry into e-invoicing and reporting was appointed in February 2026.', details: ['The inquiry (Dir. 2026:9) reports by 30 November 2027.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: ['Peppol BIS Billing 3.0 (voluntary)'], channel: 'Peppol (voluntary)' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 April 2019.', details: ['Applies to all public procurement contracts entered into from that date.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: '5 Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
+    timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: 'Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
     sources: [
       { title: 'eInvoicing in Sweden (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108902/eInvoicing+in+Sweden', type: 'O' },
       { title: 'Information to providers: electronic orders and invoices (Skatteverket)', url: 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html', type: 'O' },

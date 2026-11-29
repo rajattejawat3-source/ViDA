@@ -500,7 +500,8 @@ test('text corrections are in place and the replaced wording is gone', () => {
   assert.ok(!allSrc.includes('net or less'));
   assert.strictEqual(rulesText('ES', 'Deadline').text, 'Issue the invoice at the time of supply. Where the customer is a business, it may be issued by the 15th day of the month after the month of supply.');
   assert.ok(rulesText('ES', 'Retention').text.endsWith(' Capital goods and investment gold need longer.'));
-  assert.ok(dataOf('ES').b2b.details.includes('Large businesses must attach a PDF to each e-invoice for 12 months (transitional provision 2 of Royal Decree 238/2026).'));
+  // COO audit 1 (R1): the unverified PDF-for-12-months rule of Royal Decree 238/2026 is removed.
+  assert.ok(!dataOf('ES').b2b.details.some((d) => d.includes('PDF to each e-invoice for 12 months')));
   assert.ok(rulesText('IT', 'Deadline').text.endsWith(' If the twelfth day is a holiday, the transmission to SdI moves to the next working day.'));
   assert.strictEqual(dataOf('IT').national.find((x) => x.label === 'Tender and project codes').note, 'The CIG is required unless Law 136/2010 exempts the contract. The CUP is required for public works.');
   assert.strictEqual(natBasis('FR', 'Supplier and customer SIREN'), 'Art. 242 nonies A, annex II CGI');
@@ -551,12 +552,16 @@ test('checklist: status and days to go', () => {
   assert.strictEqual(es1.daysTo, 323);
   assert.ok(!r.checklist.items.some((i) => i.id === 'es-6'));
   const g = assess({ state: 'ES', sector: 'services', customer: 'b2g', placeOfSupply: 'ES', today: '2026-11-17' });
+  // COO audit 1 (R8): es-6 and nl-2 have no saved record, so they carry no deadline or status ("date not yet checked").
   const es6 = g.checklist.items.find((i) => i.id === 'es-6');
-  assert.strictEqual(es6.status, 'In force');
+  assert.strictEqual(es6.status, null);
+  assert.strictEqual(es6.deadline, null);
+  assert.strictEqual(es6.dateVerified, false);
   assert.strictEqual(es6.daysTo, null);
+  assert.strictEqual(es1.dateVerified, true);
   const nl = assess({ state: 'NL', sector: 'services', customer: 'b2b', placeOfSupply: 'NL', today: '2026-11-17' });
   assert.strictEqual(nl.checklist.items[0].status, 'Planned');
-  assert.strictEqual(nl.checklist.items[1].status, 'In force');
+  assert.strictEqual(nl.checklist.items[1].status, null);
 });
 
 test('built page contains the checklist code', () => {
@@ -582,7 +587,7 @@ test('OSS: EU supplier above the limit uses the Union OSS', () => {
   assert.strictEqual(o.length, 1);
   assert.strictEqual(o[0].regime, 'Union OSS');
   assert.ok(o[0].ret.includes('30 April') && o[0].ret.includes('does not move'));
-  assert.ok(o[0].rate.startsWith('Destination standard rate: 19% (Germany).'));
+  assert.ok(o[0].rate.startsWith('Destination standard rate: 19% (Germany) (not yet checked).'));
   assert.ok(o[0].invoice.startsWith('Under the Union OSS, EU rules do not require an invoice'));
 });
 
@@ -611,7 +616,7 @@ test('OSS: non-Union OSS and IOSS', () => {
   const non = assessOss({ supplier: 'non-eu', what: 'import-le150', customer: 'consumer', dest: 'DK' }).outcomes[0];
   const note = non.notes.find((x) => x.includes('intermediary'));
   assert.ok(note.includes('Norway is an example') && note.includes('ships goods from China'));
-  assert.ok(non.rate.includes('(not source-checked)'));
+  assert.ok(non.rate.includes('(not yet checked)'));
   assert.ok(!non.portal);
   assert.ok(!allStrings(assessOss({ supplier: 'non-eu', what: 'import-le150', customer: 'consumer', dest: 'DK' })).some((x) => /only Norway/i.test(x)));
 });
@@ -634,8 +639,9 @@ test('OSS: invalid input returns an error and never throws', () => {
 });
 
 test('OSS: rate marker, sources, portals and upcoming', () => {
-  for (const d of ['DK', 'SK', 'RO']) assert.ok(oss({ dest: d }).outcomes[0].rate.includes('(not source-checked)'), d);
-  for (const d of ['NL', 'DE', 'ES', 'IT', 'FR']) assert.ok(!oss({ dest: d }).outcomes[0].rate.includes('not source-checked'), d);
+  // COO audit 1 (R4): no standard rate has a saved record, so every destination rate is marked, and every outcome is unverified.
+  for (const d of ['DK', 'SK', 'RO', 'NL', 'DE', 'ES', 'IT', 'FR']) assert.ok(oss({ dest: d }).outcomes[0].rate.includes('(not yet checked)'), d);
+  for (const d of ['DK', 'NL']) assert.strictEqual(oss({ dest: d }).outcomes[0].verified, false, d);
   const r = oss({ over10k: 'unsure' });
   for (const o of r.outcomes) {
     assert.ok(Array.isArray(o.sources) && o.sources.every((s) => typeof s === 'string' && !s.startsWith('http')));

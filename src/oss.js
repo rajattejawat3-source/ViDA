@@ -6,7 +6,9 @@ const SUPPLIERS = { eu: 1, 'non-eu': 1 };
 const WHAT = { 'goods-eu-stock': 1, 'import-le150': 1, 'import-gt150': 1, 'services-tbe': 1, 'services-other': 1, marketplace: 1 };
 const CUSTOMERS = { consumer: 1, business: 1 };
 const OVER10K = { yes: 1, no: 1, unsure: 1 };
-const RATE_UNCHECKED = ['DK', 'SK', 'RO'];
+// No standard rate has a saved record yet (COO audit 1, D26 to D52): every rate is marked. Remove a code only when Growth
+// files a record for that rate.
+const RATE_UNCHECKED = Object.keys({ AT: 1, BE: 1, BG: 1, HR: 1, CY: 1, CZ: 1, DK: 1, EE: 1, FI: 1, FR: 1, DE: 1, GR: 1, HU: 1, IE: 1, IT: 1, LV: 1, LT: 1, LU: 1, MT: 1, NL: 1, PL: 1, PT: 1, RO: 1, SK: 1, SI: 1, ES: 1, SE: 1 });
 const ERR = { error: 'Choose a value for every question.' };
 
 const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. A return cannot be filed before the quarter ends. Payment is due with the return.';
@@ -46,7 +48,7 @@ const PORTALS = {
 };
 
 const UPCOMING = [
-  { date: 'Since 1 July 2026', status: 'In force', text: 'A flat customs duty of €3 applies to each category of item (tariff subheading) in consignments of up to €150. It applies until 1 July 2028 or until the EU Customs Data Hub starts. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382' },
+  { date: 'Since 1 July 2026', status: 'In force', text: 'A flat customs duty of €3 applies per item in consignments of up to €150, until 1 July 2028. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382' },
   { date: 'Since 1 November 2026', status: 'In force', text: 'A Union handling fee of €2 per item applies to goods sold in distance sales and released for free circulation. This is a customs charge, not VAT.', source: 'Commission Delegated Regulation (EU) 2026/2152' },
   { date: '1 January 2027', status: 'Upcoming', text: 'ViDA clarifications to the OSS and IOSS rules take effect. Supplies of gas, electricity, heating and cooling to consumers are treated as intra-EU distance sales for the Union OSS until 30 June 2028. The Commission has revised its OSS Guide for that date.', source: 'Commission OSS Guide, July 2026' },
   { date: '30 June 2028 and 30 June 2029', status: 'Upcoming', text: 'Call-off stock: only goods dispatched on or before 30 June 2028 can be covered by a call-off stock arrangement, and the call-off stock rule ceases to apply on 30 June 2029.', source: 'Directive (EU) 2025/516' },
@@ -60,14 +62,16 @@ const countryOf = (v) => (typeof v === 'string' ? getCountry(v) : null);
 
 function rateText(label, code) {
   const c = getCountry(code);
-  return `${label}: ${c.standardRate}% (${c.name})${RATE_UNCHECKED.includes(code) ? ' (not source-checked)' : ''}. Reduced rates are not shown.`;
+  return `${label}: ${c.standardRate}% (${c.name})${RATE_UNCHECKED.includes(code) ? ' (not yet checked)' : ''}. Reduced rates are not shown.`;
 }
 const destRate = (code) => `${rateText('Destination standard rate', code)} Check the rate for your goods or services in the destination state.`;
 
 function make(fields, notes, extraSources) {
   const sources = [];
   for (const s of [...(extraSources || []), ...notes.map((n) => n.source)]) if (s && !sources.includes(s)) sources.push(s);
-  return { ...fields, notes: notes.map((n) => n.text), sources };
+  // verified: false on every outcome. The scheme verdicts, return dates, limits and periods rest on research that has no
+  // saved Growth record (COO audit 1, D164 to D168 and D198), and the portal addresses were never opened (D199).
+  return { ...fields, notes: notes.map((n) => n.text), sources, verified: false };
 }
 const na = 'Not applicable';
 

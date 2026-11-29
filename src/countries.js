@@ -23,6 +23,8 @@ const VIDA_TIMELINE = [
   { date: '1 Jan 2035', text: 'Domestic real-time reporting systems that pre-date ViDA must be aligned with the EU standard.' },
 ];
 
+const { isChecked, statusChecked } = require('./verified');
+
 const profiles = {
   NL: require('./nl'), DE: require('./de'), ES: require('./es'), IT: require('./it'),
   ...require('./others'),
@@ -49,26 +51,32 @@ function listCountries() {
 function b2bMap() {
   return listCountries().map(({ code, name }) => {
     const c = getCountry(code), b = (c && c.b2b) || {};
-    return { code, name, status: b.status || 'unknown', headline: b.headline || '' };
+    return { code, name, status: b.status || 'unknown', headline: b.headline || '', verified: isChecked(code, 'b2b.status') };
   });
 }
 
 // Everything the country page shows, for one member state, as plain data (no sample-invoice or rule detail).
 // The VAT number prefix differs from the country code only for Greece (EL).
-const MODE = (m) => (m && typeof m === 'object'
-  ? { status: m.status || 'unknown', headline: m.headline || '', details: Array.isArray(m.details) ? m.details.slice() : [], formats: Array.isArray(m.formats) ? m.formats.slice() : [], channel: m.channel || null }
+// verified: the status and headline have a saved Growth record; detailsVerified: the same, per detail (src/verified.js).
+// Formats and channels have no record yet. Anything not verified is shown "Not yet checked" (COO audit 1).
+const MODE = (code, key, m) => (m && typeof m === 'object'
+  ? { status: m.status || 'unknown', headline: m.headline || '', details: Array.isArray(m.details) ? m.details.slice() : [], formats: Array.isArray(m.formats) ? m.formats.slice() : [], channel: m.channel || null,
+    verified: isChecked(code, `${key}.status`), detailsVerified: (Array.isArray(m.details) ? m.details : []).map((d, i) => isChecked(code, `${key}.details[${i}]`)) }
   : null);
 function hubData(code) {
   const c = getCountry(code);
   if (!c) return null;
   return {
     code: c.code, name: c.name, standardRate: c.standardRate, vatPrefix: c.code === 'GR' ? 'EL' : c.code, currency: c.currency || 'EUR',
-    simplified: typeof c.simplified === 'string' ? c.simplified : null, lastReviewed: c.lastReviewed || null,
+    simplified: typeof c.simplified === 'string' ? c.simplified : null, simplifiedVerified: isChecked(code, 'simplified'),
+    // lastReviewed is the date the profile was drafted or last edited, not a check; statusChecked is the date of the Growth
+    // note that checked the B2B status (null: not yet checked). The standard rate has no record.
+    lastReviewed: c.lastReviewed || null, statusChecked: statusChecked(c.code), rateVerified: false,
     // 'not-addressed': the cleared official links do not address the B2B headline (growth-verification-3 section 4).
     officialSupport: c.officialSupport === 'not-addressed' ? 'not-addressed' : null,
-    b2b: MODE(c.b2b), b2c: MODE(c.b2c), b2g: MODE(c.b2g),
-    timeline: (c.timeline || []).map((t) => ({ date: String(t.date), text: String(t.text) })),
-    changes: (c.changes || []).filter((x) => x && x.date && x.summary).map((x) => ({ date: x.date, summary: x.summary, type: x.type || null })),
+    b2b: MODE(c.code, 'b2b', c.b2b), b2c: MODE(c.code, 'b2c', c.b2c), b2g: MODE(c.code, 'b2g', c.b2g),
+    timeline: (c.timeline || []).map((t, i) => ({ date: String(t.date), text: String(t.text), verified: isChecked(c.code, `timeline[${i}]`) })),
+    changes: (c.changes || []).map((x, i) => (x && x.date && x.summary ? { date: x.date, summary: x.summary, type: x.type || null, verified: isChecked(c.code, `changes[${i}]`) } : null)).filter(Boolean),
     sources: (c.sources || []).filter((s) => s && s.url).map((s) => ({ title: s.title || s.url, url: s.url, type: s.type || null })),
   };
 }
@@ -76,4 +84,4 @@ const hubAll = () => listCountries().map((c) => hubData(c.code));
 
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, VIDA_TIMELINE };

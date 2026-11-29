@@ -1,5 +1,6 @@
 // Product description lookup. Plain data plus one function: edit the tables, no code changes needed.
-// Only cells that have been source-checked appear in CELLS. Every other state shows "not yet source-checked".
+// CELLS holds the rates research found for NL, DE, ES and IT. None has a saved Growth record yet (COO audit 1, D200), so
+// every cell is returned with checked: false and shown "not yet checked". Every other state shows "not yet source-checked".
 // IMPORTANT: content is a working draft for professional review, not legal advice.
 
 const MAX_INPUT = 200;
@@ -22,7 +23,7 @@ const CATEGORIES = [
   { id: 'culture', name: 'Cultural admission', keywords: ['concert', 'theatre', 'theater', 'museum'] },
 ];
 
-// Cleared cells: CELLS[category][state] = { rate, basis, note, source }.
+// Researched cells (no saved check yet): CELLS[category][state] = { rate, basis, note, source }.
 const CELLS = {
   food: {
     NL: { rate: 9, basis: REDUCED },
@@ -90,7 +91,7 @@ function classify(description, stateCode, countryName) {
     }
     const src = SOURCES[`${cat.id}:${stateCode}`] || SOURCES[stateCode] || null;
     found.push({
-      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: true,
+      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: false,
       rateLabel: cell.rate == null ? 'see note' : `${cell.rate}%`,
     });
   }

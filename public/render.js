@@ -26,10 +26,11 @@ const ucTag = (label) => `<span class="uc">${esc(label || UC)}</span>`;
 const ucLine = (what) => `<p class="uc-line">${ucTag()} <span>${esc(what)}</span></p>`;
 const ucIf = (verified, label) => (verified === true ? '' : ` ${ucTag(label)}`);
 // Pure: what the profile date stands for. drafted: the profile's lastReviewed (the date it was drafted or last edited,
-// not a check); statusChecked: the date Growth checked the B2B status in a search extract, or null.
-function profileStamp(drafted, statusChecked, long) {
+// not a check); statusChecked: the date Growth checked the B2B status, or null; type: 'O' when Growth opened the official
+// page itself, otherwise the check rests on a search extract.
+function profileStamp(drafted, statusChecked, long, type) {
   const d = drafted ? `Profile drafted ${fmtDate(drafted, long)}` : 'Initial draft';
-  return `${d} · ${statusChecked ? `official B2B status checked ${fmtDate(statusChecked, long)} (search extract)` : 'official B2B status not yet checked'}`;
+  return `${d} · ${statusChecked ? `official B2B status checked ${fmtDate(statusChecked, long)}${type === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}`;
 }
 const CHECK_KEY = 'vida-checks';
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -176,7 +177,7 @@ function render(r, noScroll) {
     <dl class="facts">
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
       ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.formatsVerified)}</dd></div>` : ''}
-      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked))}</dd></div>
+      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType))}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
     <p class="pm">${esc(REVIEW_NOTE)}</p>
@@ -263,7 +264,7 @@ function render(r, noScroll) {
   ${r.xml ? `<section id="tab-xml" class="card xml" hidden>
     ${r.nativeFormat ? `<p class="note">${esc(r.nativeFormat)}</p>` : ''}
     <p>Illustrative EN 16931 invoice in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>
-    ${ucLine('The field codes in the comments and the VAT rate, against EN 16931 and an official source.')}
+    ${ucLine('The field codes in the comments, against EN 16931.')}
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
 
@@ -414,7 +415,7 @@ function summaryText(r, url) {
   if (v.headline) lines.push(`Headline: ${v.headline}`);
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
-  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true));
+  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true, res.statusType));
   lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
@@ -505,7 +506,7 @@ const CMP_ROWS = [
   ['Channel', (r) => esc(r.channel || 'None')],
   ['Next milestone', (r) => esc(r.nextText || 'No later dated step')],
   ['Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile')],
-  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
+  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
   ['Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`)],
 ];
 function cmpMarkup(res, caption) {
@@ -618,7 +619,7 @@ function ossOutcomeHtml(o) {
       ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code> ${ucTag()}</p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
       : `<p class="oss-portal">No official page address has been found yet for ${esc(o.portal.name)}.</p>`;
   }
-  const uc = o.verified === true ? '' : ucLine('The scheme, return dates, limits, periods and rate in this answer, against an official source.');
+  const uc = o.verified === true ? '' : ucLine('The scheme, return dates, limits and periods in this answer, against an official source.');
   return `<article class="oss-outcome">${uc}<dl class="oss-rows">${rows}</dl>${notes}${sources}${portal}</article>`;
 }
 

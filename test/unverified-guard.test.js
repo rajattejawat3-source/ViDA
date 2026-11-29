@@ -1,7 +1,9 @@
 // COO audit 1 (R9): nothing unverified may look checked. Every class D item of docs/coo-unverified-audit-1.json must be
 // shown with a "Not yet checked" marker, reworded to cleared text, or removed; the wordings the audit removed must not
 // come back. The list is read from the audit file, so a new audit file (or a new D row) is picked up without code
-// changes; only items whose text was changed on purpose are listed here, in REWORDED.
+// changes; only items whose text was changed on purpose are listed here, in REWORDED. An item may show without a marker
+// only when src/verified.js holds a record for it from a later Growth check (growth-verification-4 batch 1: an opened
+// page, type O, with its address and date).
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -16,6 +18,10 @@ const T = require('../src/timeline');
 const L = require('../src/legal');
 const HUB = require('../public/hub.js');
 const R = require('../public/render.js');
+const V = require('../src/verified');
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+// A later record that lets an audit D item show without a marker.
+const hasRecord = (cc, key) => { const x = V.record(cc, key); return !!x && x.type === 'O' && /^https:\/\//.test(x.url) && ISO.test(x.checked); };
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const UC = '<span class="uc">Not yet checked</span>';
@@ -30,6 +36,10 @@ const REWORDED = {
   'ES.b2b.details[1]': { gone: ['published in the BOE on 5 October 2026 and took effect'] },
   'ES.timeline[1]': { gone: ['Royal Decree 238/2026 on mandatory B2B e-invoicing in force'] },
   'FI.b2b.status': { gone: ['since 1 April 2020'] },
+  // growth-verification-4 batch 1 wordings (rows 33 and 42)
+  'NL.b2g.status': { gone: ['for contracts concluded from 1 January 2017'] },
+  'ES.b2g.status': { gone: ['has been mandatory since 15 January 2015 (Law 25/2013).'] },
+  'ES.b2g.details[0]': { gone: ['Each administration may exempt invoices of €5,000 or less'] },
   'RO.b2b.details[1]': { gone: ['(the rule since 1 January 2026)'] },
   'SE.timeline[1]': { gone: ['5 Feb 2026', '5 February 2026'] },
   'checklists.es-3': { gone: ['Attach a PDF to each e-invoice for 12 months', 'transitional provision 2'] },
@@ -37,8 +47,12 @@ const REWORDED = {
   'oss.js UPCOMING[0]': { gone: ['category of item', 'tariff subheading'] },
 };
 // Wordings removed by the audit that must not reappear in what the app shows (sources lists are titles, not claims).
-const GONE = ['Royal Decree 238/2026', 'RD 238/2026', 'PDF to each e-invoice for 12 months', 'since 1 April 2020', '5 February 2026',
-  'category of item', 'tariff subheading', 'per item category', 'the rule since 1 January 2026'];
+// Real Decreto 238/2026 may be cited again since growth-verification-4 batch 1 opened it on BOE.
+const GONE = ['PDF to each e-invoice for 12 months', 'since 1 April 2020', '5 February 2026',
+  'category of item', 'tariff subheading', 'per item category', 'the rule since 1 January 2026',
+  // growth-verification-4 batch 1, section 2: parts not found on the opened pages
+  'fully phased in by March 2024', 'phased in between 2023 and 2025', 'using KSeF for them is optional', 'no date has been announced',
+  'transposition bill has lapsed'];
 
 // Everything the app shows from the data, minus source titles and code comments.
 function shownText() {
@@ -62,12 +76,12 @@ function findProfileItem(it) {
   const cc = it.where.slice(0, 2), c = getCountry(cc), p = hubData(cc);
   if (it.area === 'profile-status') {
     const m = mode(it.where), hl = it.text.split(' — ').slice(1).join(' — ');
-    return c[m[2]].headline === hl ? { kind: 'status', verified: p[m[2]].verified, html: HUB.hubHtml(p, {}), text: hl, key: m[2] } : null;
+    return c[m[2]].headline === hl ? { kind: 'status', verified: p[m[2]].verified, html: HUB.hubHtml(p, {}), text: hl, key: `${m[2]}.status` } : null;
   }
   if (it.area === 'profile-detail') {
     for (const k of ['b2b', 'b2c', 'b2g']) {
       const i = p[k].details.indexOf(it.text);
-      if (i >= 0) return { kind: 'detail', verified: p[k].detailsVerified[i], html: HUB.hubHtml(p, {}), text: it.text };
+      if (i >= 0) return { kind: 'detail', verified: p[k].detailsVerified[i], html: HUB.hubHtml(p, {}), text: it.text, key: `${k}.details[${i}]` };
     }
     return null;
   }
@@ -95,7 +109,16 @@ test('R9: every class D profile item is marked "Not yet checked" where it is sho
       assert.ok(REWORDED[it.where], `${it.where}: text changed but not listed in REWORDED`);
       continue;
     }
-    if (f.verified !== undefined) assert.notStrictEqual(f.verified, true, `${it.where} must not count as checked`);
+    const cc = it.where.slice(0, 2);
+    if (f.verified === true) {
+      // Cleared later: only with a GV4 record, and then without a marker.
+      assert.ok(f.key && hasRecord(cc, f.key), `${it.where} shows as checked without a record`);
+      if (f.kind === 'status') {
+        const row = HUB.statusRows([hubData(cc)], [], '2026-11-29')[0];
+        assert.strictEqual(row[`${f.key.slice(0, 3)}Verified`], true, `${it.where}: no marker in the status table`);
+      }
+      continue;
+    }
     if (f.kind === 'detail' || f.kind === 'timeline' || f.kind === 'change') assert.ok(f.html.includes(`${esc(f.text)} ${UC}`), `${it.where}: marker on the member-state page`);
     if (f.kind === 'status') {
       const row = HUB.statusRows([hubData(it.where.slice(0, 2))], [], '2026-11-29')[0];
@@ -106,12 +129,14 @@ test('R9: every class D profile item is marked "Not yet checked" where it is sho
 });
 
 test('R9: guide, invoice and map carry the markers for statuses, rates, codes, national fields and notes', () => {
+  // Standard rates: all 27 checked against the TEDB (GV4-1 section 1.6), so no rate marker; product and airline rates keep it.
+  assert.ok(V.RATE_RECORD.type === 'O' && V.RATE_RECORD.source === 'TEDB' && ISO.test(V.RATE_RECORD.checked));
   for (const code of codes) {
     const p = hubData(code);
-    assert.strictEqual(p.rateVerified, false, code);
-    assert.ok(HUB.hubHtml(p, {}).includes(`Standard rate <b>${esc(p.standardRate)}%</b> ${UC}`), `${code}: rate marker`);
+    assert.strictEqual(p.rateVerified, true, code);
+    assert.ok(HUB.hubHtml(p, {}).includes(`Standard rate <b>${esc(p.standardRate)}%</b><span`), `${code}: no rate marker`);
     const r = assess({ state: code, sector: 'retail', placeOfSupply: code, customer: 'b2c' });
-    assert.strictEqual(r.invoice.rateVerified, false, code);
+    assert.strictEqual(r.invoice.rateVerified, true, code);
     assert.ok(r.requirements.every((q) => q.codeVerified === false), `${code}: EN 16931 codes`);
     assert.ok(r.requirements.filter((q) => q.scope === 'national').every((q) => q.verified === false), `${code}: national fields`);
     assert.strictEqual(r.notes.length, r.notesVerified.length);
@@ -125,9 +150,10 @@ test('R9: guide, invoice and map carry the markers for statuses, rates, codes, n
   const es = assess({ state: 'ES', sector: 'hospitality', placeOfSupply: 'ES', customer: 'b2c' });
   const i = es.notes.findIndex((n) => n.startsWith('The sample uses items taxed at 21%'));
   assert.ok(i >= 0 && es.notesVerified[i] === false);
-  // the map marks every unchecked B2B status, Cyprus included (R6)
+  assert.strictEqual(assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c', description: 'books' }).invoice.rateVerified, false, 'product cell');
+  assert.strictEqual(assess({ state: 'ES', sector: 'airlines', placeOfSupply: 'ES', customer: 'b2c' }).invoice.rateVerified, false, 'airline rate');
+  // the map marks every unchecked B2B status (R6)
   const map = b2bMap();
-  assert.strictEqual(map.find((c) => c.code === 'CY').verified, false);
   const tiles = R.mapHtml(map).tiles;
   for (const c of map.filter((x) => !x.verified)) assert.ok(new RegExp(`mp-uc" data-code="${c.code}"[^>]*not yet checked against an official source`).test(tiles), c.code);
   // renderers: the markers exist in the code paths for rules, invoice rate, codes, checklist dates and OSS answers
@@ -175,7 +201,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   for (const it of D.filter((x) => x.area === 'legal-further')) assert.ok(L.EU_FURTHER.includes(it.text), it.where);
   assert.ok(read('public/legal.js').includes('Further EU instruments (not yet checked)'));
   const o = assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: 'DE', dest: 'NL' });
-  assert.ok(o.outcomes.every((x) => x.verified === false && x.rate.includes('(not yet checked)')));
+  assert.ok(o.outcomes.every((x) => x.verified === false && !/not yet checked|not source-checked/.test(x.rate)));
   assert.ok(read('public/render.js').includes('<code>${esc(o.portal.url)}</code> ${ucTag()}'));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
     for (const m of classify(d, st).matches) assert.strictEqual(m.checked, false, `${d} ${st}`);
@@ -190,4 +216,25 @@ test('R9: removed wordings do not come back, and no "Last reviewed" stamp is lef
   for (const f of ['public/render.js', 'public/hub.js', 'scripts/build-site.js']) assert.ok(!/Last reviewed/.test(read(f)), f);
   assert.ok(R.profileStamp('2026-11-17', '2026-11-29').startsWith('Profile drafted 17 Nov 2026 · official B2B status checked 29 Nov 2026 (search extract)'));
   assert.ok(R.profileStamp('2026-11-17', null).endsWith('official B2B status not yet checked'));
+});
+
+test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () => {
+  const tl = (cc, date) => hubData(cc).timeline.find((t) => t.date === date);
+  for (const [cc, date] of [['BE', 'Mar 2024'], ['FI', '1 Apr 2020'], ['IT', '6 Jun 2014'], ['NL', '1 Jan 2017']]) {
+    const t = tl(cc, date);
+    assert.ok(t && t.verified === false, `${cc} ${date}`);
+  }
+  const detail = (cc, k, part) => { const m = hubData(cc)[k]; const i = m.details.findIndex((d) => d.includes(part)); return i >= 0 ? m.detailsVerified[i] : 'missing'; };
+  assert.strictEqual(detail('NL', 'b2g', '18 April 2019'), false);
+  assert.strictEqual(detail('PT', 'b2b', 'ATCUD code and a QR code'), false);
+  assert.strictEqual(detail('CY', 'b2b', 'No date has been found'), false);
+  assert.ok(!JSON.stringify(getCountry('LT')).includes('2028'), 'no Lithuanian 2028 target date');
+  assert.ok(!JSON.stringify(getCountry('GR').b2g).includes('2025'));
+  const pl = hubData('PL').b2c;
+  assert.ok(pl.verified && !pl.headline.includes('optional'));
+  // Spain: the derived dates are presented as "that is"
+  assert.ok(hubData('ES').b2b.details[0].includes('that is from 6 October 2027 and 6 October 2028'));
+  // stamps: an opened page drops "(search extract)"
+  assert.ok(HUB.stamp(hubData('ES')).endsWith('official B2B status checked 29 Nov 2026'));
+  assert.ok(HUB.stamp(hubData('DE')).endsWith('(search extract)'));
 });

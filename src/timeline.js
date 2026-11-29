@@ -194,8 +194,10 @@ const NODES = [
     who: ['Businesses established in Luxembourg'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
     source: { url: 'https://www.chd.lu/fr/dossier/8815', type: 'O', conf: 'high', label: 'Chamber of Deputies: bill 8815' }, checked: CHECKED },
   { id: 'es-2027', date: '2027-10-06', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'ES',
-    title: 'Spain: B2B e-invoicing above €8 million', text: 'Businesses with a volume of operations above €8 million must issue, send and receive B2B e-invoices from 6 October 2027; all other businesses from 6 October 2028. The dates run from the entry into force of Order HAC/1028/2026 on 6 October 2026.',
-    who: ['Businesses established in Spain'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'Agencia Tributaria: calendario de implantación', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/factura-electronica/calendario-implantacion.html', type: 'O', conf: 'high' }, checked: GV3 },
+    title: 'Spain: B2B e-invoicing above €8 million', text: 'Under Real Decreto 238/2026, businesses with a volume of operations above €8 million must issue B2B e-invoices from 6 October 2027 (12 months after Order HAC/1028/2026 took effect); all others from 6 October 2028.',
+    who: ['Businesses established in Spain'], legal: [{ cite: 'Real Decreto 238/2026, final provision 4.1 (BOE-A-2026-7295)' }, { cite: 'Orden HAC/1028/2026, in force 6 October 2026 (BOE-A-2026-20587)' }], actions: [], tools: ['einvoicing'], edges: [],
+    // growth-verification-4 batch 1, row 40: both BOE texts opened (type O).
+    source: { label: 'BOE: Real Decreto 238/2026', url: 'https://www.boe.es/buscar/doc.php?id=BOE-A-2026-7295', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'ie-2028', date: '2028-11-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'IE',
     title: 'Ireland: phase 1 of domestic B2B e-invoicing', text: 'About 2,400 large corporates issue e-invoices and report, and all businesses must be able to receive them. Phase 2 follows on 1 November 2029 and phase 3 on 1 July 2030.',
     who: ['Businesses established in Ireland'], legal: [], actions: [], tools: ['einvoicing'], edges: [],

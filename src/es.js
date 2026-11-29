@@ -1,7 +1,7 @@
 // Spain profile. Plain data: edit freely.
 // Working draft for professional review; check against the Reglamento de facturación (RD 1619/2012),
-// the B2B e-invoicing rules and RD 1007/2023 (VERI*FACTU). The Royal Decree on B2B e-invoicing is not named in the
-// profile text: it was not seen in growth-verification-3 (COO audit 1, R1).
+// Real Decreto 238/2026 (B2B e-invoicing, opened on BOE in growth-verification-4 batch 1) and RD 1007/2023 (VERI*FACTU).
+// The B2B dates are derived: 12 and 24 months after Order HAC/1028/2026 took effect on 6 October 2026.
 module.exports = {
   vatIdExample: 'ESB12345678', currency: 'EUR', lang: 'es', lastReviewed: '2026-11-17',
   simplified: 'A simplified invoice (factura simplificada) is allowed up to €400 including VAT, and up to €3,000 for retail sales, hospitality, passenger transport and certain other activities.',
@@ -18,9 +18,9 @@ module.exports = {
 
   b2b: {
     status: 'planned',
-    headline: 'B2B e-invoicing applies from 6 October 2027 or 6 October 2028.',
+    headline: 'B2B e-invoicing is enacted by Real Decreto 238/2026 (BOE no. 79, 31 March 2026).',
     details: [
-      'Businesses with a volume of operations above €8 million must issue, send and receive B2B e-invoices from 6 October 2027; all other businesses from 6 October 2028. The dates run from the entry into force of Order HAC/1028/2026 on 6 October 2026.',
+      'It applies 12 months after Order HAC/1028/2026 entered into force (6 October 2026) for businesses whose volume of operations exceeded €8 million in the previous calendar year, and 24 months after it for all others, that is from 6 October 2027 and 6 October 2028. For the first 12 months, e-invoices must be accompanied by a PDF.',
       'Invoices can be exchanged through private e-invoicing platforms or the free public solution run by the tax agency. Platforms must interconnect, and a copy of each invoice goes to the public solution.',
       'The recipient must report the invoice status, including acceptance or rejection and full payment with its date.',
       'Until then, a paper or PDF invoice meeting the Invoicing Regulation (RD 1619/2012) is valid; an e-invoice needs the recipient’s consent.',
@@ -30,18 +30,17 @@ module.exports = {
   },
   b2c: {
     status: 'voluntary',
-    headline: 'No e-invoicing mandate for sales to consumers.',
+    headline: 'No e-invoicing mandate for sales to consumers; RD 238/2026 covers only B2B.',
     details: [
       'Spain requires an invoice for sales to consumers too, but a simplified invoice (the till ticket) is normally enough. A consumer can ask for a full invoice.',
-      'Invoicing software must meet the VERI*FACTU requirements before 6 October 2028 (Real Decreto-ley 43/2026, BOE 25 November 2026, in force 26 November 2026), aligned with the last B2B e-invoicing phase.',
+      'Invoicing software must be adapted by the end of the second Real Decreto 238/2026 period, that is before 6 October 2028 (RDL 43/2026).',
     ],
     formats: [], channel: null,
   },
   b2g: {
     status: 'mandatory',
-    headline: 'E-invoicing to public administrations has been mandatory since 15 January 2015 (Law 25/2013).',
+    headline: 'Mandatory since 15 January 2015 (Law 25/2013, art. 4) for companies and other listed entities, through the general entry point (FACe); public administrations may exempt invoices up to €5,000.',
     details: [
-      'It applies to companies and other legal entities. Each administration may exempt invoices of €5,000 or less.',
       'The invoice must be in Facturae format with an electronic signature and is submitted through an entry point such as FACe.',
       'The invoice must carry the three DIR3 codes that identify the receiving administration.',
     ],
@@ -64,7 +63,7 @@ module.exports = {
   },
 
   national: [
-    { label: 'VERI*FACTU QR code and legend', value: 'QR + “Factura verificable en la sede electrónica de la AEAT” / “VERI*FACTU”', bt: '—', basis: 'RD 1007/2023', note: 'For invoices produced with invoicing software, which must meet the VERI*FACTU requirements before 6 October 2028 (Real Decreto-ley 43/2026). The legend appears when invoice records are sent to the tax agency in real time. Not required for taxpayers on SII or in the Basque Country and Navarre.', local: 'Código QR y leyenda VERI*FACTU' },
+    { label: 'VERI*FACTU QR code and legend', value: 'QR + “Factura verificable en la sede electrónica de la AEAT” / “VERI*FACTU”', bt: '—', basis: 'RD 1007/2023', note: 'For invoices produced with invoicing software, which must be adapted by the end of the second Real Decreto 238/2026 period, that is before 6 October 2028 (RDL 43/2026). The legend appears when invoice records are sent to the tax agency in real time. Not required for taxpayers on SII or in the Basque Country and Navarre.', local: 'Código QR y leyenda VERI*FACTU' },
     { label: 'DIR3 codes of the administration', value: 'Oficina contable L01280796 · Órgano gestor L01280796 · Unidad tramitadora L01280796', bt: 'Facturae AdministrativeCentres', basis: 'Law 25/2013; Facturae', note: 'Accounting office, managing body and processing unit. The administration provides them, usually in the contract.', structuredOnly: true, only: ['b2g'], local: 'Oficina contable, órgano gestor, unidad tramitadora' },
   ],
 
@@ -99,7 +98,7 @@ module.exports = {
     services: { b2b: ['Professionals invoicing Spanish businesses usually also show the income tax withholding (retención de IRPF), which is not part of the VAT invoice requirements.'] },
   },
 
-  changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 moves the VERI*FACTU software deadline to 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
+  changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 ties the VERI*FACTU software deadline to the end of the second Real Decreto 238/2026 period, that is before 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
   timeline: [
     { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
     { date: '6 Oct 2026', text: 'Order HAC/1028/2026 on the public e-invoicing solution in force.' },

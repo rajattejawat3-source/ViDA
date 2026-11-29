@@ -3,7 +3,8 @@
 // audit: seen in an official search extract). Everything else on a profile is shown "Not yet checked". Add a key only
 // when Growth files a record for it; remove it when the text changes.
 // Keys: "b2b.status" (status and headline), "b2b.details[0]", "simplified", "timeline[0]", "changes[0]". Formats,
-// channels, national fields, rules, sector notes, requirement notes, airline data and standard rates have no record yet.
+// channels, national fields, rules, sector notes, requirement notes and airline data have no record yet. Standard rates
+// and the GV4 statuses are recorded below (RATE_RECORD, RECORDS).
 // The R1 wordings from growth-verification-3 (ES headline and first B2B detail, FI headline, RO upload period, SE month)
 // are included: they repeat the cleared text.
 const ITEMS = {
@@ -35,13 +36,57 @@ const ITEMS = {
   SK: ['b2b.status', 'b2g.status', 'timeline[0]', 'timeline[1]'],
 };
 
-// The date of the Growth note that checked the B2B status shown in the profile headline (search extract; no page was
-// opened). null: the B2B status has no saved check (HR, LT, PT; CY is "not addressed").
+// growth-verification-4 batch 1 (docs/growth-verification-4-batch1.md): items checked on pages Growth opened itself
+// (type O), with the page and the check date. Keys as in ITEMS. Row numbers are the report's.
+const GV4_DATE = '2026-11-29';
+const EC = 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/';
+const rec = (url, row) => ({ type: 'O', url, checked: GV4_DATE, ref: `GV4-1 row ${row}` });
+const ec = (id, name, row) => rec(`${EC}${id}/eInvoicing+in+${name}`, row);
+const BOE_RD = 'https://www.boe.es/buscar/doc.php?id=BOE-A-2026-7295';
+const RECORDS = {
+  BE: { 'b2c.status': ec(467108877, 'Belgium', 1), 'b2g.status': ec(467108877, 'Belgium', 2) },
+  BG: { 'b2c.status': ec(467108878, 'Bulgaria', 3), 'b2g.status': ec(467108878, 'Bulgaria', 4) },
+  HR: { 'b2b.status': ec(467108879, 'Croatia', 5), 'b2c.status': ec(467108879, 'Croatia', 6), 'b2g.status': ec(467108879, 'Croatia', 7) },
+  CY: { 'b2b.status': rec('https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Cyprus', 8), 'b2c.status': rec('https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Cyprus', 9) },
+  CZ: { 'b2g.status': rec('https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/881983570/2025+Czechia+2025+eInvoicing+Country+Sheet', 10) },
+  DK: { 'b2c.status': ec(467108882, 'Denmark', 11) },
+  EE: { 'b2c.status': ec(467108883, 'Estonia', 12), 'b2g.status': ec(467108883, 'Estonia', 13) },
+  // Row 14: the status is type O; the date "1 April 2020" (FI timeline) is S only and stays not yet checked.
+  FI: { 'b2b.status': ec(467108884, 'Finland', 14) },
+  FR: { 'b2c.status': ec(467108885, 'France', 15), 'b2g.status': ec(467108885, 'France', 16) },
+  DE: { 'b2c.status': ec(467108886, 'Germany', 17), 'b2g.status': rec('https://www.gesetze-im-internet.de/erechv/BJNR355500017.html', 18) },
+  GR: { 'b2c.status': ec(467108887, 'Greece', 19), 'b2g.status': ec(467108887, 'Greece', 20) },
+  HU: { 'b2c.status': ec(467108888, 'Hungary', 21), 'b2g.status': ec(467108888, 'Hungary', 22) },
+  IE: { 'b2c.status': ec(467108889, 'Ireland', 23), 'b2g.status': ec(467108889, 'Ireland', 24) },
+  // Row 25: "since 2014" and 31 March 2015; the day "6 Jun 2014" (IT timeline) is not on the page and stays not yet checked.
+  IT: { 'b2g.status': ec(467108890, 'Italy', 25) },
+  LV: { 'b2c.status': ec(467108891, 'Latvia', 26) },
+  LT: { 'b2b.status': ec(467108892, 'Lithuania', 27), 'b2c.status': ec(467108892, 'Lithuania', 28), 'b2g.status': ec(467108892, 'Lithuania', 29) },
+  LU: { 'b2c.status': ec(467108893, 'Luxembourg', 30), 'b2g.status': ec(467108893, 'Luxembourg', 31) },
+  NL: { 'b2c.status': ec(467108895, 'The+Netherlands', 32), 'b2g.status': ec(467108895, 'The+Netherlands', 33) },
+  PL: { 'b2c.status': ec(467108896, 'Poland', 34), 'b2g.status': ec(467108896, 'Poland', 35) },
+  PT: { 'b2b.status': ec(467108897, 'Portugal', 36), 'b2c.status': ec(467108897, 'Portugal', 37) },
+  SK: { 'b2c.status': ec(467108899, 'Slovakia', 38) },
+  SI: { 'b2c.status': ec(467108900, 'Slovenia', 39) },
+  ES: {
+    'b2b.status': rec(BOE_RD, 40), 'b2b.details[0]': rec('https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20587', 40),
+    'b2c.status': rec(BOE_RD, 41), 'b2c.details[1]': rec('https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', '3.7'),
+    'b2g.status': rec('https://www.boe.es/buscar/act.php?id=BOE-A-2013-13722', 42),
+  },
+  SE: { 'b2c.status': ec(467108902, 'Sweden', 43), 'b2g.status': ec(467108902, 'Sweden', 44) },
+};
+
+// Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
+const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
+
+// The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
+// extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
+const STATUS_TYPE = { HR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
   BE: '2026-11-29',
   BG: '2026-11-28',
-  CY: null,
+  CY: '2026-11-29',
   CZ: '2026-11-29',
   DE: '2026-11-29',
   DK: '2026-11-29',
@@ -50,17 +95,17 @@ const STATUS_CHECKED = {
   FI: '2026-11-29',
   FR: '2026-11-29',
   GR: '2026-11-29',
-  HR: null,
+  HR: '2026-11-29',
   HU: '2026-11-29',
   IE: '2026-11-28',
   IT: '2026-11-29',
-  LT: null,
+  LT: '2026-11-29',
   LU: '2026-11-29',
   LV: '2026-11-29',
   MT: '2026-11-29',
   NL: '2026-11-29',
   PL: '2026-11-29',
-  PT: null,
+  PT: '2026-11-29',
   RO: '2026-11-29',
   SE: '2026-11-29',
   SI: '2026-11-29',
@@ -68,8 +113,12 @@ const STATUS_CHECKED = {
 };
 
 const has = (list, key) => Array.isArray(list) && list.includes(key);
+// The GV4 record for a profile item, or null.
+const record = (code, key) => (Object.hasOwn(RECORDS, code) && Object.hasOwn(RECORDS[code], key) ? RECORDS[code][key] : null);
 // True when the profile item has a saved check.
-function isChecked(code, key) { return Object.hasOwn(ITEMS, code) && has(ITEMS[code], key); }
+function isChecked(code, key) { return (Object.hasOwn(ITEMS, code) && has(ITEMS[code], key)) || !!record(code, key); }
 const statusChecked = (code) => (Object.hasOwn(STATUS_CHECKED, code) ? STATUS_CHECKED[code] : null);
+const statusType = (code) => (statusChecked(code) ? (Object.hasOwn(STATUS_TYPE, code) ? STATUS_TYPE[code] : 'S') : null);
+const rateRecord = () => ({ ...RATE_RECORD });
 
-module.exports = { ITEMS, STATUS_CHECKED, isChecked, statusChecked };
+module.exports = { ITEMS, RECORDS, RATE_RECORD, STATUS_CHECKED, STATUS_TYPE, isChecked, record, statusChecked, statusType, rateRecord };

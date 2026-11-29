@@ -6,9 +6,10 @@ const SUPPLIERS = { eu: 1, 'non-eu': 1 };
 const WHAT = { 'goods-eu-stock': 1, 'import-le150': 1, 'import-gt150': 1, 'services-tbe': 1, 'services-other': 1, marketplace: 1 };
 const CUSTOMERS = { consumer: 1, business: 1 };
 const OVER10K = { yes: 1, no: 1, unsure: 1 };
-// No standard rate has a saved record yet (COO audit 1, D26 to D52): every rate is marked. Remove a code only when Growth
-// files a record for that rate.
-const RATE_UNCHECKED = Object.keys({ AT: 1, BE: 1, BG: 1, HR: 1, CY: 1, CZ: 1, DK: 1, EE: 1, FI: 1, FR: 1, DE: 1, GR: 1, HU: 1, IE: 1, IT: 1, LV: 1, LT: 1, LU: 1, MT: 1, NL: 1, PL: 1, PT: 1, RO: 1, SK: 1, SI: 1, ES: 1, SE: 1 });
+// Standard rates without a saved check are marked. All 27 were checked against the Commission's TEDB on 29 November 2026
+// (growth-verification-4 batch 1), so none is marked now; add a code here if a rate changes before it is re-checked.
+const RATE_UNCHECKED = [];
+const RATE_SRC = 'Commission Taxes in Europe Database (TEDB), standard rates checked 29 November 2026';
 const ERR = { error: 'Choose a value for every question.' };
 
 const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. A return cannot be filed before the quarter ends. Payment is due with the return.';
@@ -154,6 +155,7 @@ function assessOss(input) {
       outcomes = [own(), union()];
     }
   }
+  outcomes.forEach((o) => { if (/\d%/.test(o.rate) && !o.sources.includes(RATE_SRC)) o.sources.push(RATE_SRC); });
   return { outcomes, upcoming: UPCOMING.map((u) => ({ ...u })), notes };
 }
 

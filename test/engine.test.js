@@ -121,7 +121,8 @@ test('Greece and Spain B2B headlines carry the corrected dates', () => {
   assert.ok(gr.verdict.headline.includes('2 November 2026'));
   assert.ok(gr.timeline.some((t) => t.date === '2 Nov 2026'));
   const es = assess({ state: 'ES', sector: 'wholesale', placeOfSupply: 'ES', customer: 'b2b' });
-  assert.ok(es.verdict.headline.includes('6 October 2027'));
+  // growth-verification-4 batch 1 (row 40): the headline names the decree; the derived dates follow in the first detail.
+  assert.ok(es.verdict.headline.includes('Real Decreto 238/2026') && es.verdict.details[0].includes('that is from 6 October 2027 and 6 October 2028'));
   assert.ok(es.timeline.some((t) => t.date === '6 Oct 2027'));
 });
 
@@ -588,7 +589,7 @@ test('OSS: EU supplier above the limit uses the Union OSS', () => {
   assert.strictEqual(o.length, 1);
   assert.strictEqual(o[0].regime, 'Union OSS');
   assert.ok(o[0].ret.includes('30 April') && o[0].ret.includes('does not move'));
-  assert.ok(o[0].rate.startsWith('Destination standard rate: 19% (Germany) (not yet checked).'));
+  assert.ok(o[0].rate.startsWith('Destination standard rate: 19% (Germany).'));
   assert.ok(o[0].invoice.startsWith('Under the Union OSS, EU rules do not require an invoice'));
 });
 
@@ -617,7 +618,7 @@ test('OSS: non-Union OSS and IOSS', () => {
   const non = assessOss({ supplier: 'non-eu', what: 'import-le150', customer: 'consumer', dest: 'DK' }).outcomes[0];
   const note = non.notes.find((x) => x.includes('intermediary'));
   assert.ok(note.includes('Norway is an example') && note.includes('ships goods from China'));
-  assert.ok(non.rate.includes('(not yet checked)'));
+  assert.ok(!non.rate.includes('not yet checked') && !non.rate.includes('not source-checked'));
   assert.ok(!non.portal);
   assert.ok(!allStrings(assessOss({ supplier: 'non-eu', what: 'import-le150', customer: 'consumer', dest: 'DK' })).some((x) => /only Norway/i.test(x)));
 });
@@ -640,8 +641,12 @@ test('OSS: invalid input returns an error and never throws', () => {
 });
 
 test('OSS: rate marker, sources, portals and upcoming', () => {
-  // COO audit 1 (R4): no standard rate has a saved record, so every destination rate is marked, and every outcome is unverified.
-  for (const d of ['DK', 'SK', 'RO', 'NL', 'DE', 'ES', 'IT', 'FR']) assert.ok(oss({ dest: d }).outcomes[0].rate.includes('(not yet checked)'), d);
+  // growth-verification-4 batch 1: all 27 standard rates were checked against the TEDB, so no rate is marked (DK, SK and RO
+  // lost their "not source-checked" label) and the TEDB is cited; the scheme verdicts are still unverified.
+  for (const d of ['DK', 'SK', 'RO', 'NL', 'DE', 'ES', 'IT', 'FR']) {
+    const o = oss({ dest: d }).outcomes[0];
+    assert.ok(!/not yet checked|not source-checked/.test(o.rate) && o.sources.some((x) => x.includes('TEDB')), d);
+  }
   for (const d of ['DK', 'NL']) assert.strictEqual(oss({ dest: d }).outcomes[0].verified, false, d);
   const r = oss({ over10k: 'unsure' });
   for (const o of r.outcomes) {

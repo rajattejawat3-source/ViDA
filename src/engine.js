@@ -1,6 +1,6 @@
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
-const { getCountry, isLive, listCountries, isChecked, statusChecked, VIDA_TIMELINE } = require('./countries');
+const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
 const CHECKLISTS = require('./checklists');
 
@@ -129,9 +129,9 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
       ? { name: 'J. Consumer', address: buyerAddress, vatId: null, country: placeOfSupply }
       : { name: customer === 'b2g' ? ((!crossBorder && c.sample && c.sample.publicBuyer) || 'Municipality of Town') : ((!crossBorder && c.sample && c.sample.businessBuyer) || 'Customer Trading Ltd'), address: buyerAddress, vatId: buyerVat, country: placeOfSupply },
     lines: invLines, rate, net, vat, gross: round2(net + vat),
-    // No rate has a saved record: standard rates, product cells and airline rates are all "not yet checked" (COO audit 1).
-    // A reverse-charge or exempt line shows 0% and states no national rate.
-    rateVerified: reverseCharge,
+    // Standard rates are checked against the Commission's TEDB (GV4-1); product cells and airline domestic rates have no
+    // record yet and stay "not yet checked". A reverse-charge or exempt line shows 0% and states no national rate.
+    rateVerified: reverseCharge || (productRate === null && !(isAirline && typeof airline.domesticRate === 'number')),
     vatCategory: reverseCharge ? (isService ? 'AE' : 'K') : 'S',
     exemptionText: reverseCharge
       ? (isService ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' : 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)')
@@ -209,7 +209,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     timeline: [...(c.timeline || []).map((t, i) => ({ ...t, scope: c.name, verified: isChecked(state, `timeline[${i}]`) })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)', verified: true }))],
     checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
-    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state),
+    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state), statusType: statusType(state),
     xml: structured ? toUbl(invoice, c, R) : null,
     nativeFormat: (!crossBorder && c.nativeFormat) || null,
   };
@@ -279,7 +279,7 @@ function compare(sel, codes, asOf) {
       code, name: c.name, ok: true, status: r.verdict.status, headline: r.verdict.headline, verified: r.verdict.verified === true,
       formats: r.verdict.formats || [], channel: r.verdict.channel || null,
       depth: c.depth === 'standard' ? 'standard' : 'full',
-      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null,
+      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null, statusType: r.statusType || null,
       nextDate: next ? next.full : null, nextText: next ? next.text : null,
       sourceCount: r.sources.length,
       flag: reviewFlag(r.lastReviewed, asOfDay),

@@ -10,7 +10,7 @@ const HUB = (function () {
   const UC = '<span class="uc">Not yet checked</span>';
   const ucIf = (verified) => (verified === true ? '' : ` ${UC}`);
   // What the profile date stands for: the drafting date, and the date the B2B status was checked (search extract).
-  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${p.statusChecked ? `official B2B status checked ${shortDate(p.statusChecked)} (search extract)` : 'official B2B status not yet checked'}`;
+  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${p.statusChecked ? `official B2B status checked ${shortDate(p.statusChecked)}${p.statusType === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}`;
   const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
   const clip = (s, n) => { const t = String(s || ''); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
   const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', ondemand: 'On request', voluntary: 'Voluntary' };

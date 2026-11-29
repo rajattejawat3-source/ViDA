@@ -60,8 +60,9 @@ test('D-1: the member-state page lists profile official links first, then checke
   const iOther = html.indexOf('Other sources (not yet verified as official)');
   assert.ok(iOff > 0 && iFirst > iOff && iOther > iFirst, 'official before the rest');
   if (iAct > 0) assert.ok(iAct > iFirst && iAct < iOther, 'acts after the profile links');
-  // Cyprus: cleared links do not address the headline, so the page says so.
-  assert.ok(HUB.hubHtml(hubData('CY'), {}).includes('B2B status not yet checked against an official source.'));
+  // Cyprus: growth-verification-4 batch 1 (row 8) opened the Commission page, so the "not addressed" label is gone.
+  assert.ok(!HUB.hubHtml(hubData('CY'), {}).includes('B2B status not yet checked against an official source.'));
+  assert.strictEqual(hubData('CY').b2b.verified, true);
   assert.ok(!HUB.hubHtml(hubData('AT'), {}).includes('not yet checked against an official source'));
 });
 
@@ -84,8 +85,9 @@ test('D-2: corrections cleared in growth-verification-3', () => {
     assert.strictEqual(n.checked, '2026-11-29', id);
   }
   const es = T.NODES.find((x) => x.id === 'es-2027');
-  assert.ok(!es.text.includes('238/2026') && es.text.includes('Order HAC/1028/2026'));
-  assert.ok(es.source.url.endsWith('/factura-electronica/calendario-implantacion.html'));
+  // growth-verification-4 batch 1 (row 40) opened Real Decreto 238/2026 on BOE, so the node cites it again.
+  assert.ok(es.text.startsWith('Under Real Decreto 238/2026') && es.text.includes('Order HAC/1028/2026'));
+  assert.ok(es.source.url.endsWith('id=BOE-A-2026-7295'));
   assert.ok(T.NODES.every((n) => n.source), 'no timeline node without a source');
 });
 
@@ -148,7 +150,8 @@ test('D-4: fonts are self-hosted; the built page and the site never ask Google f
 test('D-5: member states without a cleared official source stay out of the sitemap and are marked noindex', () => {
   const slug = (name) => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const unverified = listCountries().filter((c) => { const p = getCountry(c.code); return !p.sources.some((s) => s.type === 'O') || p.officialSupport === 'not-addressed'; });
-  assert.ok(unverified.some((c) => c.code === 'CY'), 'Cyprus is not addressed by its official links (growth-verification-3 section 4)');
+  // Cyprus left this list with growth-verification-4 batch 1 (row 8).
+  assert.ok(!unverified.some((c) => c.code === 'CY'));
   const map = fs.readFileSync(path.join(siteDir(), 'sitemap.xml'), 'utf8');
   assert.strictEqual((map.match(/<loc>/g) || []).length, 2 + 27 - unverified.length);
   for (const c of listCountries()) {

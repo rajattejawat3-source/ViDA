@@ -23,7 +23,7 @@ const VIDA_TIMELINE = [
   { date: '1 Jan 2035', text: 'Domestic real-time reporting systems that pre-date ViDA must be aligned with the EU standard.' },
 ];
 
-const { isChecked, statusChecked } = require('./verified');
+const { isChecked, statusChecked, statusType, rateRecord } = require('./verified');
 
 const profiles = {
   NL: require('./nl'), DE: require('./de'), ES: require('./es'), IT: require('./it'),
@@ -70,8 +70,9 @@ function hubData(code) {
     code: c.code, name: c.name, standardRate: c.standardRate, vatPrefix: c.code === 'GR' ? 'EL' : c.code, currency: c.currency || 'EUR',
     simplified: typeof c.simplified === 'string' ? c.simplified : null, simplifiedVerified: isChecked(code, 'simplified'),
     // lastReviewed is the date the profile was drafted or last edited, not a check; statusChecked is the date of the Growth
-    // note that checked the B2B status (null: not yet checked). The standard rate has no record.
-    lastReviewed: c.lastReviewed || null, statusChecked: statusChecked(c.code), rateVerified: false,
+    // note that checked the B2B status (null: not yet checked); statusType 'O' (page opened) or 'S' (search extract).
+    // The standard rate was checked against the Commission's TEDB (rateCheck).
+    lastReviewed: c.lastReviewed || null, statusChecked: statusChecked(c.code), statusType: statusType(c.code), rateVerified: true, rateCheck: rateRecord(),
     // 'not-addressed': the cleared official links do not address the B2B headline (growth-verification-3 section 4).
     officialSupport: c.officialSupport === 'not-addressed' ? 'not-addressed' : null,
     b2b: MODE(c.code, 'b2b', c.b2b), b2c: MODE(c.code, 'b2c', c.b2c), b2g: MODE(c.code, 'b2g', c.b2g),
@@ -84,4 +85,4 @@ const hubAll = () => listCountries().map((c) => hubData(c.code));
 
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, statusType, VIDA_TIMELINE };

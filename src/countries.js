@@ -64,10 +64,12 @@ function hubData(code) {
   return {
     code: c.code, name: c.name, standardRate: c.standardRate, vatPrefix: c.code === 'GR' ? 'EL' : c.code, currency: c.currency || 'EUR',
     simplified: typeof c.simplified === 'string' ? c.simplified : null, lastReviewed: c.lastReviewed || null,
+    // 'not-addressed': the cleared official links do not address the B2B headline (growth-verification-3 section 4).
+    officialSupport: c.officialSupport === 'not-addressed' ? 'not-addressed' : null,
     b2b: MODE(c.b2b), b2c: MODE(c.b2c), b2g: MODE(c.b2g),
     timeline: (c.timeline || []).map((t) => ({ date: String(t.date), text: String(t.text) })),
     changes: (c.changes || []).filter((x) => x && x.date && x.summary).map((x) => ({ date: x.date, summary: x.summary, type: x.type || null })),
-    sources: (c.sources || []).filter((s) => s && s.url).map((s) => ({ title: s.title || s.url, url: s.url })),
+    sources: (c.sources || []).filter((s) => s && s.url).map((s) => ({ title: s.title || s.url, url: s.url, type: s.type || null })),
   };
 }
 const hubAll = () => listCountries().map((c) => hubData(c.code));

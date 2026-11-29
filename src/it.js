@@ -1,7 +1,7 @@
 // Italy profile. Plain data: edit freely.
 // Working draft for professional review; check against DPR 633/1972 and the FatturaPA technical specifications.
 module.exports = {
-  vatIdExample: 'IT12345678901', currency: 'EUR', lang: 'it', lastReviewed: '2026-11-17',
+  vatIdExample: 'IT12345678901', currency: 'EUR', lang: 'it', lastReviewed: '2026-11-29',
   nativeFormat: 'Italy does not use this syntax. The legal invoice is a FatturaPA XML file, which carries the same information under different element names, plus the national fields listed with the sample invoice.',
   simplified: 'A simplified invoice (fattura semplificata) is allowed up to €400 including VAT. It is also an e-invoice and goes through SdI.',
 
@@ -22,7 +22,7 @@ module.exports = {
       'In force since 1 January 2019 for businesses resident or established in Italy, and since 1 January 2024 for all flat-rate (forfettario) taxpayers too.',
       'The invoice must be an XML file in FatturaPA format. SdI checks it and delivers it to the customer. An invoice that has not passed through SdI is treated as not issued.',
       'SdI returns a delivery receipt, a failed-delivery notice or a rejection. A rejected invoice must be corrected and resent within 5 days.',
-      'The current technical specifications are version 1.9.1, in use since 15 May 2026.',
+      'The current technical specifications are version 1.9.1, in use until 1.10 applies. Version 1.10 was published on 20 November 2026 and is usable from 11 January 2027.',
       'A PDF or paper copy can be given to the customer as a courtesy, but only the XML is the invoice.',
     ],
     formats: ['FatturaPA XML (format FPR12)'],
@@ -114,9 +114,15 @@ module.exports = {
     { date: '1 Jan 2019', text: 'E-invoicing through SdI mandatory for domestic B2B and B2C.' },
     { date: '1 Jul 2022', text: 'Cross-border transaction data reported through SdI; first group of flat-rate taxpayers brought in.' },
     { date: '1 Jan 2024', text: 'All flat-rate taxpayers brought in.' },
-    { date: '15 May 2026', text: 'FatturaPA technical specifications version 1.9.1 in use.' },
+    { date: '15 May 2026', text: 'FatturaPA technical specifications version 1.9.1 in use until 1.10 applies.' },
+    { date: '20 Nov 2026', text: 'FatturaPA technical specifications version 1.10 published, usable from 11 January 2027.' },
   ],
   sources: [
+    { title: "La fattura elettronica e i servizi gratuiti dell'Agenzia (guida, dicembre 2025)", url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/guida_fattura_elettronica_dicembre_2025', type: 'O' },
+    { title: 'Specifiche tecniche versione 1.10, utilizzabili dall’11 gennaio 2027 (Agenzia delle Entrate)', url: 'https://www.agenziaentrate.gov.it/portale/specifiche-tecniche-versione-1.10-utilizzabili-dall-11-gennaio-2027', type: 'O' },
+    { title: 'Allegato A: specifiche tecniche vers. 1.10', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10', type: 'O' },
+    { title: 'PEPPOL Authority: About us (AgID)', url: 'https://peppol.agid.gov.it/en/about-us/', type: 'O' },
+    { title: 'eInvoicing in Italy (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108890/eInvoicing+in+Italy', type: 'O' },
     { title: 'Fisco7: fattura elettronica, nuovo tracciato dal 15 maggio 2026', url: 'https://www.fisco7.it/2026/05/fattura-elettronica-nuovo-tracciato-dal-15-maggio-2026/' },
     { title: 'Informazione Fiscale: fattura elettronica 2026, cambiano le specifiche tecniche', url: 'https://www.informazionefiscale.it/fattura-elettronica-2026-novita-specifiche-tecniche' },
     { title: 'Marosa: e-invoicing in Europe', url: 'https://marosavat.com/e-invoicing-in-europe' },

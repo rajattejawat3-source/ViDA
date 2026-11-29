@@ -1,7 +1,7 @@
 // Netherlands profile. Plain data: edit freely.
 // Working draft for professional review; check against the Wet OB 1968 and the NLCIUS specification.
 module.exports = {
-  vatIdExample: 'NL123456789B01', currency: 'EUR', lang: 'nl', lastReviewed: '2026-11-17',
+  vatIdExample: 'NL123456789B01', currency: 'EUR', lang: 'nl', lastReviewed: '2026-11-29',
   simplified: 'A simplified invoice is allowed up to €100 including VAT. It needs only the issue date, the supplier’s identity, the nature of the goods or services, and the VAT amount.',
 
   sample: {
@@ -18,6 +18,7 @@ module.exports = {
     details: [
       'Today a paper or PDF invoice that meets the Dutch invoice requirements (Article 35a Wet OB 1968) is valid. Sending an e-invoice is voluntary and needs the buyer’s acceptance.',
       'An internet consultation on the draft bill runs from 18 November to 16 December 2026: e-invoicing from 1 July 2030 (also for domestic transactions, issued within 10 days of the taxable event) and domestic digital reporting from 1 July 2031. The cabinet aims to send the bill to the House before summer 2027.',
+      'Small businesses scheme (KOR): according to the cabinet decision of 11 September 2026, KOR businesses with turnover up to €20,000 a year are exempt from e-invoicing and reporting, also after July 2030.',
       'The mandate is expected to run over the Peppol network. If you e-invoice voluntarily now, use NLCIUS (SI-UBL 2.0) or Peppol BIS Billing 3.0.',
     ],
     formats: ['NLCIUS / SI-UBL 2.0 (voluntary)', 'Peppol BIS Billing 3.0 (voluntary)'],
@@ -102,7 +103,11 @@ module.exports = {
     { date: '1 Jul 2031 (planned)', text: 'Digital reporting of domestic B2B transactions.' },
   ],
   sources: [
-    { title: 'Internetconsultatie: wetsvoorstel e-facturatie', url: 'https://www.internetconsultatie.nl/efactuur/b1' },
+    { title: 'Kabinet kiest voor invoering e-facturatie en rapportage voor bedrijven (Rijksoverheid, 11 september 2026)', url: 'https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven', type: 'O' },
+    { title: 'Internetconsultatie e-facturatie en digitale btw-rapportage', url: 'https://www.internetconsultatie.nl/efactuur/b1', type: 'O' },
+    { title: 'E-factureren: hoe werkt het (Logius)', url: 'https://www.logius.nl/onze-dienstverlening/gegevensuitwisseling/e-factureren/hoe-werkt-het', type: 'O' },
+    { title: 'Peppol: wie doet wat (Logius, for the Nederlandse Peppol Autoriteit)', url: 'https://www.logius.nl/onze-dienstverlening/gegevensuitwisseling/peppol/wie-doet-wat-voor', type: 'O' },
+    { title: 'eInvoicing in The Netherlands (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108895/eInvoicing+in+The+Netherlands', type: 'O' },
     { title: 'Taxlive: kabinet kiest voor verplichte e-facturatie en digitale rapportage', url: 'https://www.taxlive.nl/nl/documenten/vn-vandaag/kabinet-kiest-voor-verplichte-e-facturatie-en-digitale-rapportage-bij-binnenlandse-b2b-transacties/' },
     { title: 'Grant Thornton: Nederland zet in op brede uitrol van e-facturatie', url: 'https://www.grantthornton.nl/insights/tax/btw/nederland-zet-in-op-brede-uitrol-van-e-facturatie-en-digitale-btw-rapportage/' },
     { title: 'Forum Standaardisatie: NLCIUS gebruiksinstructie voor de basisfactuur', url: 'https://forumstandaardisatie.nl/sites/default/files/Downloads/Bijlagen%20OS/NLCIUS/E-Factureren-Gebruiksinstructie-voor-de-basisfactuur-v1.0.2.pdf' },

@@ -21,7 +21,12 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing is mandatory for suppliers to federal government bodies since 1 January 2014.', details: ['Invoices are submitted through the federal e-invoicing portal (e-Rechnung.gv.at) or Peppol.', 'The order reference given by the authority must be quoted; an invoice without it is rejected.'], formats: ['ebInterface', 'Peppol BIS Billing 3.0'], channel: 'Federal portal (Unternehmensserviceportal) or Peppol' },
     national: [{ label: 'Order reference of the federal body', value: '4700012345', bt: 'BT-13', basis: 'Federal e-invoicing rules', note: 'Mandatory on invoices to federal bodies.', structuredOnly: true, only: ['b2g'] }],
     timeline: [{ date: '1 Jan 2014', text: 'B2G e-invoicing mandatory for federal suppliers.' }],
-    sources: [{ title: 'Eversheds Sutherland: the EU’s digital VAT reform (Austria)', url: 'https://www.eversheds-sutherland.com/de/austria/insights/the-e-us-digital-vat-reform' }],
+    sources: [
+      { title: 'e-Rechnung (Unternehmensserviceportal)', url: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/vorsteuerabzug-und-rechnung/e-rechnung.html', type: 'O' },
+      { title: 'e-Rechnung an die öffentliche Verwaltung (USP)', url: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/vorsteuerabzug-und-rechnung/e-rechnung-an-die-oeffentliche-verwaltung.html', type: 'O' },
+      { title: 'eInvoicing in Austria (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108876/eInvoicing+in+Austria', type: 'O' },
+      { title: 'Eversheds Sutherland: the EU’s digital VAT reform (Austria)', url: 'https://www.eversheds-sutherland.com/de/austria/insights/the-e-us-digital-vat-reform' },
+    ],
   }),
 
   BE: std({
@@ -36,7 +41,13 @@ module.exports = {
     ],
     timeline: [{ date: 'Mar 2024', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '1 Jan 2026', text: 'Domestic B2B e-invoicing mandatory.' }, { date: '2028 (planned)', text: 'Near real-time e-reporting.' }],
     changes: [{ date: '2026-10-27', summary: 'E-reporting bill filed in the Chamber (DOC 56 1846/001).', type: 'O', source: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' }],
-    sources: [{ title: 'Chamber of Representatives: bill DOC 56 1846/001', url: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' }, { title: 'Taxually: e-invoicing mandates by country 2026', url: 'https://www.taxually.com/blog/e-invoicing-mandates-by-country-2026' }],
+    sources: [
+      { title: 'Structured electronic invoices between companies are compulsory since 2026 (FPS Finance)', url: 'https://einvoice.belgium.be/en/article/structured-electronic-invoices-between-companies-are-compulsory-2026', type: 'O' },
+      { title: 'General questions on the B2B obligation (FPS Finance FAQ)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', type: 'O' },
+      { title: 'eInvoicing in Belgium (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108877/eInvoicing+in+Belgium', type: 'O' },
+      { title: 'Chamber of Representatives: bill DOC 56 1846/001', url: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' },
+      { title: 'Taxually: e-invoicing mandates by country 2026', url: 'https://www.taxually.com/blog/e-invoicing-mandates-by-country-2026' },
+    ],
   }),
 
   BG: std({
@@ -45,7 +56,12 @@ module.exports = {
     b2c: none(['Retail sales are recorded on fiscal cash registers connected to the revenue agency.']),
     b2g: receiveOnly(['The draft law of September 2026 would make e-invoicing to public bodies mandatory from 1 January 2028.']),
     timeline: [{ date: '2026–2029', text: 'SAF-T reporting phased in.' }, { date: '2028 (bill)', text: 'Mandatory B2B and B2G e-invoicing under the draft VAT Act amendment.' }],
-    sources: [{ title: 'National Assembly of Bulgaria: news', url: 'https://www.parliament.bg/bg/news/ID/6670' }, { title: 'vatcalc: EU e-invoicing tracker', url: 'https://vatcalc.com/?p=40963' }],
+    sources: [
+      { title: 'Фактуриране (Национална агенция за приходите)', url: 'https://new.nra.bg/wps/portal/nra/taxes/dds-v-balgariya/fakturirane/!ut/p/z0/nZNdU6MwFIZ_ixe9jElbrHDZcbe4a6voXmzlhjmQFCIxgSQw0l-_AXXHcYbK7t0BDu_7nC8c4z2OJbQ8B8uVBOGeH-NVEkXh-jr0Cbm--OaR-2hOboNft0s_nOOfOB5PCINFr7DQu6tdjuMKbIG4PCi8p7zllEnL--_8qa7jNY4zJS17sXgPOZNZNyOGWzYjFl6YmRFVKpkVYJlgElGQUKIWdNEgqgpF-Yz81fwQnua72ZAJ_o0RTe5E2-ZoLEjVcmhBskRC4jCaMmkbh5G8Ylg2UvHUvz8DLx8c8HYVeg93l4EXrSYAV9A9u-JdIMAUzpSdbsPV3WKCKmUCOkbP39TdRCqtjFZZwSQ_PwIF8eSieqT-keRPYEEUfndgge_92GzmxCP_B_ZeNzKCUeR8S5f8zGzJUaW5bPpOC6mQgZTrPk8CqppU8KyQHA14x560gy865y7gX-ah3W0JGNxUDqYbVuG0he-vvtqoelCZfEiUGtSiFEQO2lXoFhvehF55Pmx6PYFvUgvGrA9Q2kYPM8BVGafd8rhlv1GcXoh2e9hZ__3F4_rsD0UjJww!/', type: 'O' },
+      { title: 'eInvoicing in Bulgaria (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/wikis/display/DIGITAL/eInvoicing+in+Bulgaria', type: 'O' },
+      { title: 'National Assembly of Bulgaria: news', url: 'https://www.parliament.bg/bg/news/ID/6670' },
+      { title: 'vatcalc: EU e-invoicing tracker', url: 'https://vatcalc.com/?p=40963' },
+    ],
   }),
 
   HR: std({
@@ -55,16 +71,28 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2019.', details: [], formats: ['EN 16931 (HR CIUS)'], channel: 'Information intermediaries' },
     national: [{ label: 'Product classification code (KPD) on each line', value: 'KPD 31.01.12', bt: 'BT-158', basis: 'Fiscalization Act (NN 89/25)', note: 'Mandatory on every line of a Croatian e-invoice.', structuredOnly: true }],
     timeline: [{ date: '1 Jul 2019', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2026', text: 'B2B e-invoicing and reporting mandatory for VAT-registered businesses.' }, { date: '1 Jan 2027', text: 'Businesses not registered for VAT must also issue e-invoices.' }],
-    sources: [{ title: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun' }, { title: 'Fonoa: Croatia Fiscalization 2.0', url: 'https://www.fonoa.com/resources/blog/croatia-fiscalization-2-0-compliance' }, { title: 'VATupdate: Croatia to implement mandatory B2B e-invoicing by 2026', url: 'https://www.vatupdate.com/2025/06/25/croatia-to-implement-mandatory-b2b-e-invoicing-by-2026-under-fiscalization-2-0-reform' }],
+    sources: [
+      { title: 'eRačun (Porezna uprava)', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O' },
+      { title: 'PEPPOL: cross-border e-invoice exchange (Fina, state agency access point; not the Peppol Authority)', url: 'https://www.fina.hr/digitalizacija-poslovanja/e-racun/peppol-prekogranicna-razmjena-e-racuna', type: 'O' },
+      { title: 'eInvoicing in Croatia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108879/eInvoicing+in+Croatia', type: 'O' },
+      { title: 'Fonoa: Croatia Fiscalization 2.0', url: 'https://www.fonoa.com/resources/blog/croatia-fiscalization-2-0-compliance' },
+      { title: 'VATupdate: Croatia to implement mandatory B2B e-invoicing by 2026', url: 'https://www.vatupdate.com/2025/06/25/croatia-to-implement-mandatory-b2b-e-invoicing-by-2026-under-fiscalization-2-0-reform' },
+    ],
   }),
 
   CY: std({
     vatIdExample: 'CY12345678L', suffix: 'Ltd', lastReviewed: '2026-11-17',
+    // growth-verification-3 section 4: the cleared official links do not address the B2B headline (NOT ADDRESSED).
+    officialSupport: 'not-addressed',
     b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and no date has been announced before the EU rules of 1 July 2030.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: [], channel: null },
     b2c: none(),
     b2g: receiveOnly(),
     timeline: [],
-    sources: [{ title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' }],
+    sources: [
+      { title: 'eInvoicing in Cyprus (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Cyprus', type: 'O' },
+      { title: 'VAT Guide: Fill in your VAT Return (Tax Department, 2024)', url: 'https://www.mof.gov.cy/mof/tax/taxdep.nsf/All/EE922E632FCBE26EC2258B71002576D0/$file/ENG-%20%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82%20%CE%A6%CE%A0%CE%91.pdf?OpenElement=', type: 'O' },
+      { title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' },
+    ],
   }),
 
   CZ: std({
@@ -74,30 +102,46 @@ module.exports = {
     b2c: none(),
     b2g: receiveOnly(),
     timeline: [],
-    sources: [{ title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' }],
+    sources: [
+      { title: '2025 Czechia eInvoicing Country Sheet (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/881983570/2025+Czechia+2025+eInvoicing+Country+Sheet', type: 'O' },
+      { title: 'eInvoicing in Czech Republic (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/pages/viewpage.action?pageId=905219569', type: 'O' },
+      { title: 'Elektronická fakturace: základní informace (Ministerstvo financí)', url: 'https://mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace', type: 'O' },
+      { title: 'Informace GFŘ k fakturaci (2013 guidance)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF', type: 'O' },
+      { title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' },
+    ],
   }),
 
   DK: std({
-    vatIdExample: 'DK12345678', currency: 'DKK', suffix: 'ApS', lastReviewed: '2026-11-17',
+    vatIdExample: 'DK12345678', currency: 'DKK', suffix: 'ApS', lastReviewed: '2026-11-29',
     simplified: 'A simplified invoice is allowed up to DKK 3,000 for sales mainly to consumers.',
-    b2b: { status: 'voluntary', headline: 'No obligation to send B2B e-invoices, but the Bookkeeping Act requires a digital bookkeeping system that can send and receive them.', details: ['Businesses must use a registered digital bookkeeping system able to handle e-invoices in OIOUBL and Peppol BIS.', 'Order 811/2026 took effect on 29 September 2026. From 1 March 2027 bookkeeping-system providers must register their customers for e-invoicing on NemHandel unless the customer opts out.', 'OIOUBL 3.0 was cancelled in early 2026. A Peppol-based NemHandel BIS 4 is planned to become mandatory around November 2028.'], formats: ['OIOUBL 2.1 or Peppol BIS Billing 3.0 (voluntary)'], channel: 'NemHandel or Peppol' },
+    b2b: { status: 'voluntary', headline: 'No obligation to send B2B e-invoices, but the Bookkeeping Act requires a digital bookkeeping system that can send and receive them.', details: ['Businesses must use a registered digital bookkeeping system able to handle e-invoices in OIOUBL and Peppol BIS.', 'Order 811/2026 took effect on 29 September 2026. From 1 March 2027 bookkeeping-system providers must register their customers for e-invoicing on NemHandel unless the customer opts out.', 'OIOUBL 3.0 was cancelled in early 2026. 2028 to 2029 (planned): move from OIOUBL to Nemhandel BIS 4, expected complete mid-2029.'], formats: ['OIOUBL 2.1 or Peppol BIS Billing 3.0 (voluntary)'], channel: 'NemHandel or Peppol' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 2005.', details: ['The public buyer is identified by its EAN/GLN location number.'], formats: ['OIOUBL 2.1', 'Peppol BIS Billing 3.0'], channel: 'NemHandel or Peppol' },
     national: [{ label: 'Public buyer’s EAN/GLN number', value: '5798000012345', bt: 'BT-49', basis: 'NemHandel', note: 'Routes the invoice to the right public body.', structuredOnly: true, only: ['b2g'] }],
-    timeline: [{ date: '2005', text: 'B2G e-invoicing mandatory.' }, { date: '2024–2026', text: 'Digital bookkeeping requirements phased in.' }, { date: 'Nov 2028 (planned)', text: 'NemHandel BIS 4 mandatory in place of OIOUBL 2.1.' }],
+    timeline: [{ date: '2005', text: 'B2G e-invoicing mandatory.' }, { date: '2024–2026', text: 'Digital bookkeeping requirements phased in.' }, { date: '2028 to 2029 (planned)', text: 'Move from OIOUBL to Nemhandel BIS 4, expected complete mid-2029.' }],
     changes: [{ date: '2026-09-29', summary: 'Order 811/2026 took effect. From 1 March 2027 bookkeeping-system providers register their customers for e-invoicing on NemHandel unless the customer opts out.', type: 'P', source: null }],
-    sources: [{ title: 'Fiscal Requirements: Denmark moves forward with digital bookkeeping as OIOUBL 3.0 is cancelled', url: 'https://www.fiscal-requirements.com/news/4996-denmark-moves-forward-with-digital-bookkeeping-as-oioubl-30-is-cancelled' }, { title: 'TrueCommerce: e-invoicing in Denmark', url: 'https://www.truecommerce.com/blog/e-invoicing-in-denmark-current-requirements-and-future-changes/' }],
+    sources: [
+      { title: 'eInvoicing in Denmark (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108882/eInvoicing+in+Denmark', type: 'O' },
+      { title: 'E-fakturering bliver den nye fælles måde at fakturere (Erhvervsstyrelsen)', url: 'https://erhvervsstyrelsen.dk/e-fakturering-bliver-den-nye-faelles-maade-fakturere', type: 'O' },
+      { title: 'Strategi for dokumentstandard for e-faktura i Nemhandel (ERST, consultation note, March 2026)', url: 'https://nemhandel.dk/sites/default/files/2026-03/Dokumentstrategi_h%C3%B8ringsnotat_ERST_040326_alirodocs-a_WA.pdf', type: 'O' },
+      { title: 'Fiscal Requirements: Denmark moves forward with digital bookkeeping as OIOUBL 3.0 is cancelled', url: 'https://www.fiscal-requirements.com/news/4996-denmark-moves-forward-with-digital-bookkeeping-as-oioubl-30-is-cancelled' },
+      { title: 'TrueCommerce: e-invoicing in Denmark', url: 'https://www.truecommerce.com/blog/e-invoicing-in-denmark-current-requirements-and-future-changes/' },
+    ],
   }),
 
   EE: std({
-    vatIdExample: 'EE123456789', suffix: 'OÜ', lastReviewed: '2026-11-17',
+    vatIdExample: 'EE123456789', suffix: 'OÜ', lastReviewed: '2026-11-29',
     simplified: 'A simplified invoice is allowed up to €160 excluding VAT.',
-    b2b: { status: 'ondemand', headline: 'No B2B e-invoicing mandate yet. The government has announced plans for a general mandate; no law has been checked.', details: ['If the customer is entered in the business register as an e-invoice recipient, the supplier must send an EN 16931 e-invoice unless the parties agree otherwise.', 'The government is preparing legislation to make sending and receiving e-invoices mandatory for all VAT payers from 2027; this was not confirmed as law at the last review.'], formats: ['EN 16931 (UBL or CII)'], channel: 'E-invoice operators or Peppol' },
+    b2b: { status: 'ondemand', headline: 'No B2B e-invoicing mandate. Since July 2025 the buyer can require an e-invoice (the buyer’s choice principle).', details: ['If the customer is entered in the business register as an e-invoice recipient, the supplier must send an EN 16931 e-invoice unless the parties agree otherwise.', 'The 2027 plan is a real-time VAT reporting system, planned to go live in 2027. It is not a B2B e-invoicing mandate.'], formats: ['EN 16931 (UBL or CII)'], channel: 'E-invoice operators or Peppol' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2019.', details: [], formats: ['EN 16931', 'Estonian e-invoice standard'], channel: 'E-invoice operators or Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Jul 2019', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jul 2025', text: 'Registered business customers can require e-invoices.' }, { date: '2027 (planned)', text: 'General B2B mandate.' }],
-    sources: [{ title: 'Banqup: mandatory e-invoicing in the Baltics', url: 'https://www.banqup.com/resources/blog/how-mandatory-e-invoicing-in-the-baltics-will-affect-lithuanian-businesses' }],
+    timeline: [{ date: '1 Jul 2019', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jul 2025', text: 'Registered business customers can require e-invoices.' }, { date: '2027 (planned)', text: 'Real-time VAT reporting system planned to go live.' }],
+    sources: [
+      { title: 'Issuance of invoices (Estonian Tax and Customs Board)', url: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/vat-accounting-and-invoices/issuance-invoices', type: 'O' },
+      { title: 'eInvoicing in Estonia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108883/eInvoicing+in+Estonia', type: 'O' },
+      { title: 'Banqup: mandatory e-invoicing in the Baltics', url: 'https://www.banqup.com/resources/blog/how-mandatory-e-invoicing-in-the-baltics-will-affect-lithuanian-businesses' },
+    ],
   }),
 
   FI: std({
@@ -108,7 +152,12 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'Central government accepts only e-invoices, and all public bodies must be able to receive them.', details: [], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'E-invoice operators or Peppol' },
     national: [peppolRef(['b2g'])],
     timeline: [{ date: '1 Apr 2020', text: 'Business customers can demand an EN 16931 e-invoice.' }],
-    sources: [{ title: 'VATupdate: Nordic digital tax compliance newsletter, March 2026', url: 'https://www.vatupdate.com/?p=342181' }],
+    sources: [
+      { title: 'eInvoicing in Finland (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108884/eInvoicing+in+Finland', type: 'O' },
+      { title: 'Peppol Authority (State Treasury)', url: 'https://www.valtiokonttori.fi/en/services/public-administration-services/the-state-treasury-is-the-finnish-peppol-authority/', type: 'O' },
+      { title: 'Invoicing the state (State Treasury)', url: 'https://www.valtiokonttori.fi/en/services/government-e-invoices/invoicing-the-state/', type: 'O' },
+      { title: 'VATupdate: Nordic digital tax compliance newsletter, March 2026', url: 'https://www.vatupdate.com/?p=342181' },
+    ],
   }),
 
   FR: std({
@@ -122,7 +171,14 @@ module.exports = {
       { label: 'Nature of the transaction', value: 'Supply of goods', bt: 'BT-22 (note)', basis: 'Art. 242 nonies A, annex II CGI', note: 'Goods, services, or both.', only: ['b2b'] },
     ],
     timeline: [{ date: '2020', text: 'B2G e-invoicing through Chorus Pro mandatory for all suppliers.' }, { date: '1 Sep 2026', text: 'All businesses receive; large and mid-sized enterprises issue and e-report.' }, { date: '1 Sep 2027', text: 'SMEs and micro-enterprises issue and e-report.' }],
-    sources: [{ title: 'VATupdate: French e-invoicing mandate briefing', url: 'https://www.vatupdate.com/2026/06/30/french-e-invoicing-mandate-a-comprehensive-briefing/' }, { title: 'Avalara: French e-invoicing mandate readiness', url: 'https://www.avalara.com/blog/en/europe/2026/07/french-e-invoicing-mandate-readiness.html' }],
+    sources: [
+      { title: 'Je découvre la facturation électronique (impots.gouv.fr)', url: 'https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique', type: 'O' },
+      { title: 'Réforme de la facturation électronique: documents de référence (DGFiP)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/facturation-electronique_documentation-juridique.pdf', type: 'O' },
+      { title: 'Décret n° 2026-677 du 27 juillet 2026 relatif à la généralisation de la facturation électronique (Légifrance)', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054499487', type: 'O' },
+      { title: 'eInvoicing in France (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108885/eInvoicing+in+France', type: 'O' },
+      { title: 'VATupdate: French e-invoicing mandate briefing', url: 'https://www.vatupdate.com/2026/06/30/french-e-invoicing-mandate-a-comprehensive-briefing/' },
+      { title: 'Avalara: French e-invoicing mandate readiness', url: 'https://www.avalara.com/blog/en/europe/2026/07/french-e-invoicing-mandate-readiness.html' },
+    ],
   }),
 
   GR: std({
@@ -134,7 +190,14 @@ module.exports = {
     national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'myDATA (AADE)', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
     timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '2 Nov 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Jan 2027', text: 'End of the transition period.' }],
     changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 moved the start of the second phase from 1 October to 2 November 2026 and set a transition period to 31 January 2027.', type: 'O', source: null }],
-    sources: [{ title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' }, { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' }, { title: 'Taxheaven: decision A.1197/2026', url: 'https://www.taxheaven.gr/circulars/55463/a-1197-2026' }],
+    sources: [
+      { title: 'ΑΑΔΕ Δελτίο Τύπου 30/09/2026 (new deadlines for mandatory e-invoicing)', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', type: 'O' },
+      { title: 'Mandatory electronic invoicing: frequently asked questions (AADE)', url: 'https://www.aade.gr/en/mandatory-electronic-invoicing-digital-goods-movement-documents-frequently-asked-questions-answers', type: 'O' },
+      { title: 'eInvoicing in Greece (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108887/eInvoicing+in+Greece', type: 'O' },
+      { title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' },
+      { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' },
+      { title: 'Taxheaven: decision A.1197/2026', url: 'https://www.taxheaven.gr/circulars/55463/a-1197-2026' },
+    ],
   }),
 
   HU: std({
@@ -144,7 +207,13 @@ module.exports = {
     b2g: receiveOnly(),
     national: [{ label: 'Customer’s Hungarian tax number', value: '87654321-2-41', bt: 'BT-48', basis: 'Hungarian VAT Act', note: 'Mandatory on every invoice to a Hungarian business, whatever the amount.', only: ['b2b', 'b2g'] }],
     timeline: [{ date: '1 Jul 2018', text: 'Real-time invoice reporting starts.' }, { date: '4 Jan 2021', text: 'Reporting extended to all invoices, including B2C.' }, { date: 'Jul 2025', text: 'E-invoicing mandatory for energy supplies to business customers.' }],
-    sources: [{ title: 'Banqup: invoice data reporting and e-invoicing in Hungary', url: 'https://www.banqup.com/resources/blog/vida-hungary-e-invoicing-rtir-guide' }, { title: 'vatcalc: Hungary e-invoicing for electricity and natural gas', url: 'https://www.vatcalc.com/hungary/hungary-e-invoicing-electricity-natural-gas-wholesale/' }],
+    sources: [
+      { title: 'NAV Online Számla', url: 'https://onlineszamla.nav.gov.hu/', type: 'O' },
+      { title: 'Kérdések és válaszok a számlaadat-szolgáltatási kötelezettségről (NAV)', url: 'https://onlineszamla.nav.gov.hu/kerdesek_es_valaszok', type: 'O' },
+      { title: 'eInvoicing in Hungary (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108888/eInvoicing+in+Hungary', type: 'O' },
+      { title: 'Banqup: invoice data reporting and e-invoicing in Hungary', url: 'https://www.banqup.com/resources/blog/vida-hungary-e-invoicing-rtir-guide' },
+      { title: 'vatcalc: Hungary e-invoicing for electricity and natural gas', url: 'https://www.vatcalc.com/hungary/hungary-e-invoicing-electricity-natural-gas-wholesale/' },
+    ],
   }),
 
   IE: std({
@@ -154,7 +223,13 @@ module.exports = {
     b2c: none(),
     b2g: receiveOnly(),
     timeline: [{ date: 'Nov 2028 (planned)', text: 'Phase 1: large corporates issue; all businesses receive.' }, { date: 'Nov 2029 (planned)', text: 'Phase 2.' }],
-    sources: [{ title: 'Revenue: implementation of e-invoicing (2026)', url: 'https://www.revenue.ie/en/corporate/documents/consultations/einvoicing/implementation-einvoice-2026.pdf' }, { title: 'Revenue press release: Phase One of VAT modernisation', url: 'https://www.revenue.ie/en/corporate/press-office/press-releases/2026/pr-021026-phase-one-vat-modernisation.aspx' }],
+    sources: [
+      { title: 'VAT Modernisation: Implementation of eInvoicing in Ireland (Revenue, 2026)', url: 'https://www.revenue.ie/en/corporate/documents/consultations/einvoicing/implementation-einvoice-2026.pdf', type: 'O' },
+      { title: 'Peppol (Revenue): Revenue intends to become the Peppol Authority from 1 January 2027', url: 'https://www.revenue.ie/en/corporate/consultations-and-submissions/modernising-vat/einvoicing/peppol/index.aspx', type: 'O' },
+      { title: 'eInvoicing and public bodies (Office of Government Procurement, Peppol Authority until the handover)', url: 'https://ogp.gov.ie/einvoicing/einvoicing-and-public-bodies/', type: 'O' },
+      { title: 'eInvoicing in Ireland (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108889/eInvoicing+in+Ireland', type: 'O' },
+      { title: 'Revenue press release: Phase One of VAT modernisation', url: 'https://www.revenue.ie/en/corporate/press-office/press-releases/2026/pr-021026-phase-one-vat-modernisation.aspx' },
+    ],
   }),
 
   LV: std({
@@ -165,7 +240,13 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'Suppliers to budget institutions have been in scope of structured e-invoicing since 1 January 2026.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Official e-address or Peppol' },
     national: [peppolRef(['b2g'])],
     timeline: [{ date: '1 Jan 2026', text: 'Suppliers to budget institutions in scope of structured e-invoicing.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
-    sources: [{ title: 'Edicom: Latvia postpones B2B e-invoicing mandate to 2028', url: 'https://edicomgroup.com/blog/latvia-electronic-invoicing' }, { title: 'Marosa: e-invoicing mandate in Latvia 2028', url: 'https://marosavat.com/e-invoicing-mandate-latvia-2028/' }],
+    sources: [
+      { title: 'E-rēķini (Valsts ieņēmumu dienests)', url: 'https://www.vid.gov.lv/lv/e-rekini', type: 'O' },
+      { title: 'E-rēķinu noformēšanas vadlīnijas (VID, 30.09.2026)', url: 'https://www.vid.gov.lv/lv/media/35808/download', type: 'O' },
+      { title: 'eInvoicing in Latvia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108891/eInvoicing+in+Latvia', type: 'O' },
+      { title: 'Edicom: Latvia postpones B2B e-invoicing mandate to 2028', url: 'https://edicomgroup.com/blog/latvia-electronic-invoicing' },
+      { title: 'Marosa: e-invoicing mandate in Latvia 2028', url: 'https://marosavat.com/e-invoicing-mandate-latvia-2028/' },
+    ],
   }),
 
   LT: std({
@@ -175,7 +256,11 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2017; since 1 July 2024 it runs through the SABIS platform.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'SABIS or Peppol' },
     national: [peppolRef(['b2g'])],
     timeline: [{ date: '1 Jul 2017', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jul 2024', text: 'SABIS replaces the earlier eSąskaita platform for B2G.' }],
-    sources: [{ title: 'European Commission: eInvoicing in Lithuania', url: 'https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Lithuania' }, { title: 'Banqup: mandatory e-invoicing in the Baltics', url: 'https://www.banqup.com/resources/blog/how-mandatory-e-invoicing-in-the-baltics-will-affect-lithuanian-businesses' }],
+    sources: [
+      { title: 'eInvoicing in Lithuania (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108892/eInvoicing+in+Lithuania', type: 'O' },
+      { title: 'Elektroninės sąskaitos faktūros paslauga (VMI)', url: 'https://www.vmi.lt/evmi/elektronines-saskaitos-fakturos-paslauga', type: 'O' },
+      { title: 'Banqup: mandatory e-invoicing in the Baltics', url: 'https://www.banqup.com/resources/blog/how-mandatory-e-invoicing-in-the-baltics-will-affect-lithuanian-businesses' },
+    ],
   }),
 
   LU: std({
@@ -187,7 +272,13 @@ module.exports = {
     national: [peppolRef(['b2g'])],
     timeline: [{ date: '18 Mar 2023', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '30 Jul 2026', text: 'Bill 8815 on mandatory B2B e-invoicing filed.' }],
     changes: [{ date: '2026-07-30', summary: 'Bill 8815 on mandatory B2B e-invoicing filed in parliament. Not yet law.', type: 'O', source: null }],
-    sources: [{ title: 'KPMG Luxembourg: preparing for mandatory e-invoicing', url: 'https://kpmg.com/lu/en/insights/risk-and-regulation/hitting-send-time-preparing-mandatory-e-invoicing-requirements.html' }, { title: 'EY: Luxembourg bill on mandatory e-invoicing', url: 'https://taxnews.ey.com/news/2026-1657' }],
+    sources: [
+      { title: 'Submission of a draft law on e-invoicing between businesses (bill 8815, eFacturation)', url: 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html', type: 'O' },
+      { title: 'Dossier parlementaire 8815 (Chambre des Députés)', url: 'https://www.chd.lu/fr/dossier/8815', type: 'O' },
+      { title: 'eInvoicing in Luxembourg (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108893/eInvoicing+in+Luxembourg', type: 'O' },
+      { title: 'KPMG Luxembourg: preparing for mandatory e-invoicing', url: 'https://kpmg.com/lu/en/insights/risk-and-regulation/hitting-send-time-preparing-mandatory-e-invoicing-requirements.html' },
+      { title: 'EY: Luxembourg bill on mandatory e-invoicing', url: 'https://taxnews.ey.com/news/2026-1657' },
+    ],
   }),
 
   MT: std({
@@ -197,7 +288,11 @@ module.exports = {
     b2c: none(),
     b2g: receiveOnly(),
     timeline: [{ date: '10 Mar 2026', text: 'ViDA measures enacted, commencing 1 January 2027.' }],
-    sources: [{ title: 'Fiskaly: e-invoicing mandates in Europe 2026', url: 'https://www.fiskaly.com/blog/e-invoicing-mandates-in-europe-2026' }],
+    sources: [
+      { title: 'e-Invoicing (Ministry for Finance)', url: 'https://finance.gov.mt/resources/einvoicing/', type: 'O' },
+      { title: 'eInvoicing in Malta (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108894/eInvoicing+in+Malta', type: 'O' },
+      { title: 'Fiskaly: e-invoicing mandates in Europe 2026', url: 'https://www.fiskaly.com/blog/e-invoicing-mandates-in-europe-2026' },
+    ],
   }),
 
   PL: std({
@@ -213,7 +308,12 @@ module.exports = {
     ],
     timeline: [{ date: '1 Feb 2026', text: 'KSeF mandatory for large taxpayers.' }, { date: '1 Apr 2026', text: 'KSeF mandatory for most other taxpayers.' }, { date: '1 Jan 2027', text: 'KSeF mandatory for all remaining taxpayers.' }],
     changes: [{ date: '2026-11-06', summary: 'The Sejm passed the law deferring KSeF penalties until 31 December 2027. It goes to the Senate. Not yet law.', type: 'O', source: 'https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf' }, { date: '2026-09-16', summary: 'The Ministry of Finance announced a deferral of penalties for KSeF errors until 31 December 2027. Not yet law.', type: 'P', source: null }],
-    sources: [{ title: 'KPMG Poland: extension of the deferral of KSeF penalties until the end of 2027', url: 'https://kpmg.com/pl/en/insights/taxes/tax-alert-extension-of-the-deferral-of-penalties-for-errors-in-using-ksef-until-the-end-of-2027.html' }, { title: 'Taxually: e-invoicing deadlines 2027', url: 'https://www.taxually.com/blog/e-invoicing-deadlines-2027' }],
+    sources: [
+      { title: 'Podstawy prawne oraz kluczowe terminy (KSeF, Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O' },
+      { title: 'eInvoicing in Poland (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108896/eInvoicing+in+Poland', type: 'O' },
+      { title: 'KPMG Poland: extension of the deferral of KSeF penalties until the end of 2027', url: 'https://kpmg.com/pl/en/insights/taxes/tax-alert-extension-of-the-deferral-of-penalties-for-errors-in-using-ksef-until-the-end-of-2027.html' },
+      { title: 'Taxually: e-invoicing deadlines 2027', url: 'https://www.taxually.com/blog/e-invoicing-deadlines-2027' },
+    ],
   }),
 
   PT: std({
@@ -225,7 +325,13 @@ module.exports = {
     national: [{ label: 'ATCUD code and QR code', value: 'ATCUD: JFX2M8K9-1042', bt: '—', basis: 'Decree-Law 28/2019', note: 'Mandatory on every invoice, paper or electronic, since 2023.' }, { label: 'Software certification statement', value: 'Processado por programa certificado n.º 1234/AT', bt: '—', basis: 'Ordinance 363/2010', note: 'Shows the certified billing software and the document hash characters.' }],
     changes: [{ date: '2026-11-24', summary: 'Parliament approved the 2027 budget bill (Proposta de Lei 110/XVII) in the final global vote. The final text and its publication in the Diário da República have not been checked, so the PDF-invoice date of 31 December 2027 is not confirmed.', type: 'O', source: null }, { date: '2026-10-08', summary: 'The 2027 budget bill, delivered to parliament, would keep accepting PDF invoices until 31 December 2027.', type: 'O', source: null }],
     timeline: [{ date: '1 Jan 2021', text: 'B2G e-invoicing mandatory for large companies.' }, { date: '1 Jan 2023', text: 'ATCUD and QR code mandatory on all invoices.' }, { date: '1 Jan 2027', text: 'Qualified electronic signature required on PDF invoices (may be extended).' }],
-    sources: [{ title: 'Assembleia da República: Proposta de Lei 110/XVII/2.ª (2027 State Budget), final global vote 24 November 2026', url: 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352' }, { title: 'Fiscal Requirements: Portugal, no B2B clearance mandate but strict digital tax controls', url: 'https://www.fiscal-requirements.com/news/5503-portugal-e-invoicing-no-b2b-clearance-mandate-but-strict-digital-tax-controls' }, { title: 'Seres: e-invoicing in Portugal, developments for 2027', url: 'https://blog.groupseres.com/en/electronic-invoicing-portugal' }],
+    sources: [
+      { title: 'eSPap: SPFin Fatura Eletrónica', url: 'https://www.espap.gov.pt/spfin/Paginas/spfin.aspx', type: 'O' },
+      { title: 'eInvoicing in Portugal (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108897/eInvoicing+in+Portugal', type: 'O' },
+      { title: 'Assembleia da República: Proposta de Lei 110/XVII/2.ª (2027 State Budget), final global vote 24 November 2026', url: 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352' },
+      { title: 'Fiscal Requirements: Portugal, no B2B clearance mandate but strict digital tax controls', url: 'https://www.fiscal-requirements.com/news/5503-portugal-e-invoicing-no-b2b-clearance-mandate-but-strict-digital-tax-controls' },
+      { title: 'Seres: e-invoicing in Portugal, developments for 2027', url: 'https://blog.groupseres.com/en/electronic-invoicing-portugal' },
+    ],
   }),
 
   RO: std({
@@ -234,7 +340,15 @@ module.exports = {
     b2c: { status: 'mandatory', headline: 'Invoices issued to consumers must also be sent to RO e-Factura, since 1 January 2025.', details: ['Law 88/2026, in force since 1 June 2026, made this optional again for individuals identified by personal number (CNP), farmers under the special scheme and foreign cultural institutes.', 'Retail sales documented only with a till receipt are not affected.'], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2022.', details: [], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     timeline: [{ date: '1 Jul 2022', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2024', text: 'B2B invoices must be sent to RO e-Factura.' }, { date: '1 Jul 2024', text: 'Only e-Factura invoices are valid for domestic B2B.' }, { date: '1 Jan 2025', text: 'B2C invoices in scope.' }, { date: '1 Jan 2026', text: 'Upload deadline changed to 5 working days.' }],
-    sources: [{ title: 'Fiscal Requirements: Romania clarifies RO e-Factura rules from July 2026', url: 'https://www.fiscal-requirements.com/news/5740-romania-clarifies-ro-e-factura-rules-from-july-2026' }, { title: 'Sovos: Romania B2B and B2C e-invoicing clarifications for 2026', url: 'https://sovos.com/regulatory-updates/vat/romania-b2b-and-b2c-e-invoicing-clarifications-for-2026/' }, { title: 'vatcalc: Romania updates RO e-Factura 2026', url: 'https://vatcalc.com/romania/romania-updates-ro-e-factura-2026' }],
+    sources: [
+      { title: 'eInvoicing in Romania (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108898/eInvoicing+in+Romania', type: 'O' },
+      { title: 'Sistemul național privind factura electronică RO e-Factura (Ministerul Finanțelor)', url: 'https://mfinante.gov.ro/static/10/eFactura/PrezentareE-factura.pdf', type: 'O' },
+      { title: 'OUG nr. 120/2021 (RO e-Factura), original text (ANAF)', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_120_2021.pdf', type: 'O' },
+      { title: 'Codul fiscal (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/171282', type: 'O' },
+      { title: 'Fiscal Requirements: Romania clarifies RO e-Factura rules from July 2026', url: 'https://www.fiscal-requirements.com/news/5740-romania-clarifies-ro-e-factura-rules-from-july-2026' },
+      { title: 'Sovos: Romania B2B and B2C e-invoicing clarifications for 2026', url: 'https://sovos.com/regulatory-updates/vat/romania-b2b-and-b2c-e-invoicing-clarifications-for-2026/' },
+      { title: 'vatcalc: Romania updates RO e-Factura 2026', url: 'https://vatcalc.com/romania/romania-updates-ro-e-factura-2026' },
+    ],
   }),
 
   SK: std({
@@ -244,7 +358,13 @@ module.exports = {
     b2g: { status: 'planned', headline: 'Public bodies must be able to receive e-invoices; suppliers come under the general mandate from 1 January 2027.', details: [], formats: ['EN 16931'], channel: 'Certified delivery service providers (Peppol)' },
     national: [peppolRef(['b2b', 'b2g'])],
     timeline: [{ date: '1 Jan 2027', text: 'Domestic B2B e-invoicing and reporting mandatory.' }, { date: '1 Jul 2030', text: 'Cross-border e-invoicing mandatory.' }],
-    sources: [{ title: 'VATupdate: Slovakia revises e-invoicing rules ahead of 2027 launch', url: 'https://www.vatupdate.com/2026/10/04/slovakia-revises-e-invoicing-rules-ahead-of-2027-launch/' }, { title: 'KPMG: Slovakia VAT e-invoicing implementation 2027', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/05/slovakia-vat-e-invoicing-implementation-2027.html' }],
+    sources: [
+      { title: 'eFaktúra (Finančná správa)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/e-faktura', type: 'O' },
+      { title: 'Najčastejšie otázky a odpovede k eFaktúre (FAQ, 20.11.2026)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', type: 'O' },
+      { title: 'eInvoicing in Slovakia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108899/eInvoicing+in+Slovakia', type: 'O' },
+      { title: 'VATupdate: Slovakia revises e-invoicing rules ahead of 2027 launch', url: 'https://www.vatupdate.com/2026/10/04/slovakia-revises-e-invoicing-rules-ahead-of-2027-launch/' },
+      { title: 'KPMG: Slovakia VAT e-invoicing implementation 2027', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/05/slovakia-vat-e-invoicing-implementation-2027.html' },
+    ],
   }),
 
   SI: std({
@@ -254,7 +374,13 @@ module.exports = {
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2015.', details: [], formats: ['e-SLOG'], channel: 'The public payments administration’s platform (UJP eRačun)' },
     timeline: [{ date: '1 Jan 2015', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
-    sources: [{ title: 'KPMG: Slovenia, mandatory e-invoicing for B2B transactions', url: 'https://kpmg.com/us/en/taxnewsflash/news/2025/10/slovenia-mandatory-e-invoicing-b2b-transactions.html' }, { title: 'sharedserviceslink: Slovenia pushes back mandatory B2B e-invoicing to 2028', url: 'https://www.sharedserviceslink.com/news/slovenia-pushes-back-mandatory-b2b-e-invoicing-to-2028' }],
+    sources: [
+      { title: 'eInvoicing in Slovenia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108900/eInvoicing+in+Slovenia', type: 'O' },
+      { title: 'E-invoicing of budget users (gov.si, UJP)', url: 'https://www.gov.si/en/registries/services/e-invoicing-of-budget-users/', type: 'O' },
+      { title: 'Koristni napotki pri izmenjavi e-računov (UJP)', url: 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/teme-projekti/e-racun/koristni-napotki-pri-izmenjavi-eracunov.pdf', type: 'O' },
+      { title: 'KPMG: Slovenia, mandatory e-invoicing for B2B transactions', url: 'https://kpmg.com/us/en/taxnewsflash/news/2025/10/slovenia-mandatory-e-invoicing-b2b-transactions.html' },
+      { title: 'sharedserviceslink: Slovenia pushes back mandatory B2B e-invoicing to 2028', url: 'https://www.sharedserviceslink.com/news/slovenia-pushes-back-mandatory-b2b-e-invoicing-to-2028' },
+    ],
   }),
 
   SE: std({
@@ -265,6 +391,11 @@ module.exports = {
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 April 2019.', details: ['Applies to all public procurement contracts entered into from that date.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
     national: [peppolRef(['b2g'])],
     timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: '5 Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
-    sources: [{ title: 'Regeringen: kommittédirektiv Dir. 2026:9', url: 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269' }, { title: 'vatcalc: Sweden progresses mandatory e-invoicing', url: 'https://www.vatcalc.com/sweden/sweden-progresses-mandatory-e-invoicing/' }],
+    sources: [
+      { title: 'eInvoicing in Sweden (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108902/eInvoicing+in+Sweden', type: 'O' },
+      { title: 'Information to providers: electronic orders and invoices (Skatteverket)', url: 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html', type: 'O' },
+      { title: 'Regeringen: kommittédirektiv Dir. 2026:9', url: 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269' },
+      { title: 'vatcalc: Sweden progresses mandatory e-invoicing', url: 'https://www.vatcalc.com/sweden/sweden-progresses-mandatory-e-invoicing/' },
+    ],
   }),
 };

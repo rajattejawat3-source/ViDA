@@ -1,0 +1,90 @@
+// Builder D: cleared official links (growth-verification-3), corrections, brand and legal notice, self-hosted fonts,
+// sitemap exclusions, honest method text, data-driven review dates and the stale-date guard.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { execFileSync } = require('node:child_process');
+const { listCountries, getCountry, hubData, hubAll } = require('../src/countries');
+const T = require('../src/timeline');
+const L = require('../src/legal');
+const G = require('../src/glossary');
+const HUB = require('../public/hub.js');
+
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+
+// The paste-ready block of growth-verification-3 section 1, with the Bulgarian portal address taken from the report.
+function clearedLinks() {
+  const doc = read('docs/growth-verification-3.md');
+  const start = doc.indexOf('```js') + 5;
+  const block = doc.slice(start, doc.indexOf('```', start));
+  const bg = /\| BG \| tax \| Фактуриране \(НАП\) \| (\S+) \|/.exec(read('docs/research-round-7-official-links.md'))[1];
+  // eslint-disable-next-line no-eval
+  return eval(`({${block.replace("'<NRA URL exactly as in the report>'", JSON.stringify(bg))}})`);
+}
+
+test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
+  const cleared = clearedLinks();
+  assert.strictEqual(Object.keys(cleared).length, 27);
+  for (const [code, links] of Object.entries(cleared)) {
+    const src = getCountry(code).sources;
+    assert.ok(links[0].first, code);
+    links.forEach((l, i) => {
+      assert.strictEqual(src[i].title, l.title, `${code} ${i}`);
+      assert.strictEqual(src[i].url, l.url, `${code} ${i}`);
+      assert.strictEqual(src[i].type, 'O', `${code} ${i}`);
+    });
+    // Only the cleared links carry type O, and no link appears twice.
+    assert.strictEqual(src.filter((s) => s.type === 'O').length, links.length, code);
+    assert.strictEqual(new Set(src.map((s) => s.url)).size, src.length, code);
+    assert.deepStrictEqual(hubData(code).sources.slice(0, links.length).map((s) => s.type), links.map(() => 'O'));
+  }
+});
+
+test('D-1: no rejected link from growth-verification-3 section 2 is in the profiles', () => {
+  const all = JSON.stringify(listCountries().map((c) => getCountry(c.code).sources));
+  for (const bad of ['956171272', '20008167', 'LEGIARTI000048827413', 'TAIS.163423', 'e-invoicing-fast-and-safe', 'e-arved', 'zakres-obowiazkowego', 'Momslagens', 'digg.se', 'secteur-public', 'e-public-procurements', '/dir/2004/235']) {
+    assert.ok(!all.toLowerCase().includes(bad.toLowerCase()), bad);
+  }
+});
+
+test('D-1: the member-state page lists profile official links first, then checked acts, then other sources', () => {
+  const p = hubData('DE');
+  const entry = L.ENTRIES.find((e) => e.id === 'de');
+  const html = HUB.hubHtml(p, { law: { entry, rows: [] } });
+  const iOff = html.indexOf('>Official<');
+  const iFirst = html.indexOf('Fragen und Antworten zur Einführung der obligatorischen E-Rechnung (BMF)');
+  const iAct = entry.main && entry.main.checked ? html.indexOf(entry.main.title, html.indexOf('hb-sources')) : -1;
+  const iOther = html.indexOf('Professional firms, vendors and news');
+  assert.ok(iOff > 0 && iFirst > iOff && iOther > iFirst, 'official before the rest');
+  if (iAct > 0) assert.ok(iAct > iFirst && iAct < iOther, 'acts after the profile links');
+  // Cyprus: cleared links do not address the headline, so the page says so.
+  assert.ok(HUB.hubHtml(hubData('CY'), {}).includes('B2B status not yet checked against an official source.'));
+  assert.ok(!HUB.hubHtml(hubData('AT'), {}).includes('not yet checked against an official source'));
+});
+
+test('D-2: corrections cleared in growth-verification-3', () => {
+  const text = (code) => JSON.stringify(getCountry(code));
+  assert.ok(!text('DK').includes('Nov 2028') && !text('DK').includes('November 2028'));
+  assert.ok(getCountry('DK').timeline.some((t) => t.date === '2028 to 2029 (planned)' && t.text === 'Move from OIOUBL to Nemhandel BIS 4, expected complete mid-2029.'));
+  assert.ok(!text('EE').includes('General B2B mandate') && !/mandatory for all VAT payers from 2027/.test(text('EE')));
+  assert.ok(text('EE').includes('real-time VAT reporting system'));
+  const it = getCountry('IT');
+  assert.ok(it.timeline.some((t) => t.date === '20 Nov 2026' && t.text === 'FatturaPA technical specifications version 1.10 published, usable from 11 January 2027.'));
+  assert.ok(it.timeline.some((t) => t.text === 'FatturaPA technical specifications version 1.9.1 in use until 1.10 applies.'));
+  assert.ok(!text('IT').includes('RF21') && !text('IT').includes('10/2026'), 'held back until the PDF is opened');
+  assert.ok(getCountry('NL').b2b.details.some((d) => d.includes('KOR businesses with turnover up to €20,000 a year are exempt from e-invoicing and reporting, also after July 2030')));
+  for (const code of ['DK', 'EE', 'IT', 'NL']) assert.strictEqual(getCountry(code).lastReviewed, '2026-11-29', code);
+  // The six timeline nodes now cite a cleared official source.
+  for (const id of ['pl-2026', 'gr-2026', 'de-2027', 'de-2028', 'es-2027', 'nl-2030']) {
+    const n = T.NODES.find((x) => x.id === id);
+    assert.ok(n.source && n.source.type === 'O' && /^https:\/\//.test(n.source.url), id);
+    assert.strictEqual(n.checked, '2026-11-29', id);
+  }
+  const es = T.NODES.find((x) => x.id === 'es-2027');
+  assert.ok(!es.text.includes('238/2026') && es.text.includes('Order HAC/1028/2026'));
+  assert.ok(es.source.url.endsWith('/factura-electronica/calendario-implantacion.html'));
+  assert.ok(T.NODES.every((n) => n.source), 'no timeline node without a source');
+});

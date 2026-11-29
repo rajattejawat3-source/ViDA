@@ -6,6 +6,8 @@
 const CHECKED = '2026-11-18';
 // Entries added or changed after docs/growth-verification-2.md.
 const R6 = '2026-11-28';
+// Sources attached after docs/growth-verification-3.md section 5.
+const GV3 = '2026-11-29';
 
 const LANES = [
   { id: 'all', name: 'Whole package' },
@@ -156,17 +158,17 @@ const NODES = [
     source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6 },
   { id: 'pl-2026', date: '2026-02-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'PL',
     title: 'Poland: KSeF for large taxpayers', text: 'KSeF issuing started on 1 February 2026 for large taxpayers and on 1 April 2026 for others. The smallest taxpayers follow on 1 January 2027.',
-    who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+    who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'KSeF: podstawy prawne oraz kluczowe terminy (Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'gr-2026', date: '2026-03-02', lane: 'ms', kind: 'ms', status: 'in-force', code: 'GR',
     title: 'Greece: B2B e-invoicing for large businesses', text: 'Large businesses started on 2 March 2026. All other businesses started on 2 November 2026, with a transition period to 31 January 2027.',
-    who: ['Businesses established in Greece'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+    who: ['Businesses established in Greece'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'AADE press release, 30 September 2026', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'fr-2026', date: '2026-09-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'FR',
     title: 'France: receiving for all, issuing for large and mid-sized businesses', text: 'From 1 September 2026 every business must be able to receive e-invoices and large and mid-sized businesses must issue them. SMEs follow on 1 September 2027.',
     who: ['Businesses established in France'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
     source: { label: 'Ministère de l’Économie: tout savoir sur la facturation électronique', url: 'https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises', type: 'O', conf: 'high' }, checked: R6 },
   { id: 'de-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
     title: 'Germany: issuing for businesses above €800,000', text: 'Businesses whose 2026 turnover exceeded €800,000 must issue e-invoices from 1 January 2027.',
-    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'BMF: Fragen und Antworten zur E-Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'si-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SI',
     title: 'Slovenia: e-invoicing act applies', text: 'The act on the exchange of e-invoices (Uradni list RS 85/2025, adopted 23 October 2025) applies from 1 January 2028, except chapter 4, which applies from 1 April 2027.',
     who: ['Taxable persons established in Slovenia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -177,7 +179,7 @@ const NODES = [
     source: { url: 'https://www.financnasprava.sk/en/businesses/taxes-businesses/value-added-tax/e-invoicing', type: 'O', conf: 'medium', label: 'Slovak Financial Administration: e-invoicing' }, checked: CHECKED },
   { id: 'de-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
     title: 'Germany: issuing for all domestic B2B', text: 'All domestic B2B invoices must be e-invoices from 1 January 2028.',
-    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'BMF: Fragen und Antworten zur E-Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'lv-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'LV',
     title: 'Latvia: structured e-invoices for all companies', text: 'The Saeima adopted the Accounting Law amendments on 5 June 2025. Structured e-invoices apply to all Latvian companies from 1 January 2028. Suppliers that are budget institutions have been in scope since 1 January 2026.',
     who: ['Companies established in Latvia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -187,15 +189,15 @@ const NODES = [
     who: ['Businesses established in Luxembourg'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
     source: { url: 'https://www.chd.lu/fr/dossier/8815', type: 'O', conf: 'high', label: 'Chamber of Deputies: bill 8815' }, checked: CHECKED },
   { id: 'es-2027', date: '2027-10-06', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'ES',
-    title: 'Spain: B2B e-invoicing above €8 million', text: 'Under Royal Decree 238/2026, businesses with turnover above €8 million must issue B2B e-invoices from 6 October 2027. All other businesses follow on 6 October 2028.',
-    who: ['Businesses established in Spain'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+    title: 'Spain: B2B e-invoicing above €8 million', text: 'Businesses with a volume of operations above €8 million must issue, send and receive B2B e-invoices from 6 October 2027; all other businesses from 6 October 2028. The dates run from the entry into force of Order HAC/1028/2026 on 6 October 2026.',
+    who: ['Businesses established in Spain'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'Agencia Tributaria: calendario de implantación', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/factura-electronica/calendario-implantacion.html', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'ie-2028', date: '2028-11-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'IE',
     title: 'Ireland: phase 1 of domestic B2B e-invoicing', text: 'About 2,400 large corporates issue e-invoices and report, and all businesses must be able to receive them. Phase 2 follows on 1 November 2029 and phase 3 on 1 July 2030.',
     who: ['Businesses established in Ireland'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
     source: { url: 'https://www.revenue.ie/en/vat/vida-vat-modernisation/vat-modernisation-timeline.aspx', type: 'O', conf: 'high', label: 'Revenue: VAT modernisation timeline' }, checked: CHECKED },
   { id: 'nl-2030', date: '2030-07-01', lane: 'ms', kind: 'ms', status: 'proposed', code: 'NL',
     title: 'Netherlands: cabinet plan for B2B e-invoicing', text: 'On 11 September 2026 the cabinet announced that domestic and cross-border B2B e-invoicing would become mandatory from 1 July 2030, with domestic reporting from 1 July 2031. It is not law.',
-    who: ['Businesses established in the Netherlands'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: null, checked: CHECKED },
+    who: ['Businesses established in the Netherlands'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'Rijksoverheid: Kabinet kiest voor invoering e-facturatie en rapportage voor bedrijven (11 September 2026)', url: 'https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven', type: 'O', conf: 'high' }, checked: GV3 },
 ];
 
 module.exports = { CHECKED, LANES, STATUSES, NODES };

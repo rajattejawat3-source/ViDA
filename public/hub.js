@@ -5,6 +5,7 @@ const HUB = (function () {
   const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const shortDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : String(iso || ''); };
+  const NOT_ADDRESSED = 'B2B status not yet checked against an official source.';
   const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
   const clip = (s, n) => { const t = String(s || ''); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
   const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', ondemand: 'On request', voluntary: 'Voluntary' };
@@ -73,15 +74,17 @@ const HUB = (function () {
     }
     const changes = (p.changes || []).length
       ? `<section class="hb-sec"><h2>Recent changes</h2><ul class="hb-changes">${p.changes.map((x) => `<li><span class="hb-date">${h(shortDate(x.date))}</span><span>${h(x.summary)}</span></li>`).join('')}</ul></section>` : '';
-    // Official sources first: the checked main act and implementing rules from the legal library; then everything else.
+    // Official sources first: the profile's cleared official links (type 'O', the chosen first link first), then the checked
+    // main act and implementing rules from the legal library; then everything else.
     const official = [];
+    (p.sources || []).forEach((s) => { if (s && s.type === 'O' && safeUrl(s.url) && !official.some((o) => o.url === s.url)) official.push({ title: s.title, url: s.url }); });
     if (c.law && c.law.entry) {
       const e = c.law.entry;
-      [e.main].concat(e.rules || []).forEach((r) => { if (r && r.checked && safeUrl(r.url)) official.push({ title: `${r.title}${r.cite ? ` (${r.cite})` : ''}`, url: r.url }); });
+      [e.main].concat(e.rules || []).forEach((r) => { if (r && r.checked && safeUrl(r.url) && !official.some((o) => o.url === r.url)) official.push({ title: `${r.title}${r.cite ? ` (${r.cite})` : ''}`, url: r.url }); });
     }
     const others = (p.sources || []).filter((s) => !official.some((o) => o.url === s.url));
     const sources = `<section class="hb-sec"><h2>Sources</h2>`
-      + `<h3 class="hb-srch">Official</h3>${official.length ? `<ul class="hb-sources">${official.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul>` : '<p class="hb-none">No official source linked yet.</p>'}`
+      + `<h3 class="hb-srch">Official</h3>${p.officialSupport === 'not-addressed' ? `<p class="hb-none">${h(NOT_ADDRESSED)}</p>` : ''}${official.length ? `<ul class="hb-sources">${official.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul>` : '<p class="hb-none">No official source linked yet.</p>'}`
       + (others.length ? `<h3 class="hb-srch">Professional firms, vendors and news</h3><ul class="hb-sources">${others.map((s) => `<li>${ext(s.url, s.title)}</li>`).join('')}</ul>` : '')
       + '</section>';
     const pager = (c.prev || c.next) ? `<nav class="hb-pager" aria-label="Other member states">${c.prev ? `<a href="#country-${h(c.prev.code.toLowerCase())}" data-go="country-${h(c.prev.code.toLowerCase())}"><span aria-hidden="true">←</span> ${h(c.prev.name)}</a>` : '<span></span>'}<a href="#countries" data-go="countries">All member states</a>${c.next ? `<a href="#country-${h(c.next.code.toLowerCase())}" data-go="country-${h(c.next.code.toLowerCase())}">${h(c.next.name)} <span aria-hidden="true">→</span></a>` : '<span></span>'}</nav>` : '';

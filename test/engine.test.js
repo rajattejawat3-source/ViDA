@@ -143,8 +143,10 @@ test('cross-border wording for services', () => {
 
 test('review dates, language and UBL codes', () => {
   // Every profile has now been source-checked once; a profile that has not must carry null, not a date.
+  // DK, EE, IT and NL were corrected after growth-verification-3 (29 November 2026).
+  const UPDATED = ['DK', 'EE', 'IT', 'NL'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -364,9 +366,9 @@ test('decodeSel drops invalid fields and handles odd input', () => {
 test('summaryText has the review date, disclaimer and no "undefined"', () => {
   const r = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' });
   const t = summaryText(r, 'https://example.org/#nl-retail-nl-b2c');
-  // The review date is written out ("17 November 2026"), never as an ISO date.
-  assert.strictEqual(r.lastReviewed, '2026-11-17');
-  assert.ok(t.includes('Last reviewed: 17 November 2026') && !t.includes('2026-11-17'));
+  // The review date is written out ("29 November 2026"), never as an ISO date.
+  assert.strictEqual(r.lastReviewed, '2026-11-29');
+  assert.ok(t.includes('Last reviewed: 29 November 2026') && !t.includes('2026-11-29'));
   assert.ok(t.includes('Working guidance for VAT professionals, not legal advice.'));
   assert.ok(t.includes('https://example.org/#nl-retail-nl-b2c'));
   assert.ok(!t.includes('undefined'));

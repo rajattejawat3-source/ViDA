@@ -111,7 +111,11 @@ module.exports = {
     { date: '1 Jan 2028', text: 'Issuing mandatory for all domestic B2B supplies.' },
   ],
   sources: [
-    { title: 'Federal Ministry of Finance: letter of 15 October 2026 on mandatory e-invoicing', url: 'https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2026-10-15-obligatorische-elektronische-rechnung.pdf' },
+    { title: 'Fragen und Antworten zur Einführung der obligatorischen E-Rechnung (BMF)', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O' },
+    { title: 'BMF-Schreiben vom 15. Oktober 2026: obligatorische elektronische Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2026-10-15-obligatorische-elektronische-rechnung.pdf?__blob=publicationFile', type: 'O' },
+    { title: '§ 27 UStG, Allgemeine Übergangsvorschriften (gesetze-im-internet.de)', url: 'https://www.gesetze-im-internet.de/ustg_1980/__27.html', type: 'O' },
+    { title: 'Peppol Authority Deutschland: FAQ (KoSIT)', url: 'https://xeinkauf.de/peppol/faq/', type: 'O' },
+    { title: 'eInvoicing in Germany (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108886/eInvoicing+in+Germany', type: 'O' },
     { title: 'Gesetze im Internet: section 14 UStG', url: 'https://www.gesetze-im-internet.de/ustg_1980/__14.html' },
   ],
 };

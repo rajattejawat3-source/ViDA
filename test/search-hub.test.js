@@ -159,7 +159,10 @@ test('country page: official sources first, honest flag when none, calendar date
   const html = HUB.hubHtml(p, { law: { entry, rows: [] } });
   const iOff = html.indexOf('>Official<'), iOther = html.indexOf('Professional firms, vendors and news');
   assert.ok(iOff > 0 && (iOther === -1 || iOff < iOther));
-  assert.ok(HUB.hubHtml(p, {}).includes('No official source linked yet.'));
+  // A profile with no official (type 'O') source and no checked act keeps the honest flag.
+  const bare = { ...p, sources: p.sources.filter((s) => s.type !== 'O') };
+  assert.ok(HUB.hubHtml(bare, {}).includes('No official source linked yet.'));
+  assert.ok(!HUB.hubHtml(p, {}).includes('No official source linked yet.'));
   assert.ok(html.includes('data-hub="copy"') && html.includes('Open the B2B country guide'));
 });
 

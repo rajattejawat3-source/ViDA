@@ -13,7 +13,7 @@ const outDir = process.env.SITE_OUT ? path.resolve(process.env.SITE_OUT) : path.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = (name) => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const TITLE = 'ViDA Guide: e-invoicing, OSS and VAT law for all 27 EU member states';
-const DESC = 'VAT in the Digital Age (ViDA) timeline, e-invoicing requirements by EU member state, OSS and IOSS guide, and a library of VAT law citations. Maintained by Rajat Tejawat.';
+const DESC = 'VAT in the Digital Age (ViDA) timeline, e-invoicing requirements by EU member state, OSS and IOSS guide, and a library of VAT law citations. Maintained by ViDA Guide.';
 const ICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1d3c9e"/><text x="16" y="21.5" font-size="14" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">ViDA</text></svg>')}`;
 
 // 1. the app, built as a fragment with copy-link pointing at the site address
@@ -67,7 +67,7 @@ ${social(url, title, desc)}
 ${extra}<style>${CSS}</style></head><body>
 <header><a href="${siteUrl}">ViDA Guide</a> &nbsp;/&nbsp; <a href="${siteUrl}country/">Countries</a></header>
 <main>${bodyHtml}</main>
-<footer><p>${esc(DISCLAIMER)}</p><p>Maintained by Rajat Tejawat. Review dates reflect source checks, not a personal sign-off.</p></footer>
+<footer><p>${esc(DISCLAIMER)}</p><p>Maintained by ViDA Guide. Review dates reflect source checks, not a personal sign-off. <a href="${siteUrl}#legal-notice">Legal notice</a></p></footer>
 </body></html>
 `;
 const mode = (label, m) => (m && m.headline ? `<div class="card"><h2>${esc(label)}</h2><p><span class="badge">${esc(STATUS[m.status] || m.status)}</span></p><p>${esc(m.headline)}</p>${(m.details || []).length ? `<ul>${m.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}${(m.formats || []).length ? `<p><strong>Formats:</strong> ${esc(m.formats.join(', '))}</p>` : ''}${m.channel ? `<p><strong>Channel:</strong> ${esc(m.channel)}</p>` : ''}</div>` : '');

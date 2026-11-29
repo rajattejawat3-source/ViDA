@@ -88,3 +88,20 @@ test('D-2: corrections cleared in growth-verification-3', () => {
   assert.ok(es.source.url.endsWith('/factura-electronica/calendario-implantacion.html'));
   assert.ok(T.NODES.every((n) => n.source), 'no timeline node without a source');
 });
+
+test('D-3: brand in footers and meta, the owner named only on the legal notice', () => {
+  const R = require('../public/render.js');
+  assert.strictEqual(R.routeFromHash('#legal-notice'), 'legal-notice');
+  assert.strictEqual(R.VIEW_IDS['legal-notice'], 'view-legal-notice');
+  assert.strictEqual(R.viewTitle('legal-notice'), 'Legal notice · ViDA Guide');
+  assert.strictEqual(R.routeFromHash('#legal-nl'), 'legal', 'the legal library family still routes');
+  const html = read('public/index.html');
+  const v = html.slice(html.indexOf('id="view-legal-notice"'), html.indexOf('id="view-privacy"'));
+  const paras = v.match(/<p>[^<]*<\/p>/g);
+  assert.deepStrictEqual(paras, ['<p>Publisher: Rajat Tejawat.</p>', '<p>The ViDA Guide is working guidance for VAT professionals, not legal advice.</p>', "<p>Contact details will be added when the site's own domain is set up.</p>"]);
+  assert.ok(html.includes('<a href="#legal-notice">Legal notice</a>'));
+  // Nowhere else in the app, the scripts or the data.
+  const rest = html.replace(v, '');
+  const files = [rest, ...['public', 'scripts', 'src'].flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.(js|html|css)$/.test(f)).map((f) => (d === 'public' && f === 'index.html' ? '' : read(`${d}/${f}`))))];
+  for (const f of files) assert.ok(!/Tejawat/.test(f));
+});

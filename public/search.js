@@ -32,6 +32,7 @@ const SR = (function () {
     { route: 'whats-new', title: "What's new", sub: 'Every dated change in the guide, newest first', kw: 'updates changes news recent latest feed' },
     { route: 'how-we-check', title: 'How we check', sub: 'Sources, verification and what the labels mean', kw: 'method methodology sources verification trust checked labels' },
     { route: 'privacy', title: 'Privacy', sub: 'What the guide keeps about you, and where it goes', kw: 'privacy cookies analytics tracking data storage localstorage personal data gdpr login session email' },
+    { route: 'legal-notice', title: 'Legal notice', sub: 'Who publishes the guide', kw: 'publisher imprint impressum about legal notice' },
     { route: 'for-advisers', title: 'For tax advisers', sub: 'Start here: dates, country rules, comparisons and the law', kw: 'role adviser advisor consultant accountant firm practitioner clients start here' },
     { route: 'for-in-house', title: 'For in-house tax teams', sub: 'Start here: rules where you trade, dates and the law to check', kw: 'role in-house inhouse corporate tax team department finance compliance start here' },
     { route: 'for-software', title: 'For software vendors', sub: 'Start here: EN 16931, e-invoice formats and dates', kw: 'role software vendor developer erp provider integrator en 16931 ubl cii peppol xrechnung ksef formats start here' },

@@ -567,7 +567,7 @@ test('built page contains the checklist code', () => {
 test('maintainer label appears in the summary and the built page', () => {
   const { summaryText } = require('../public/render.js');
   const text = summaryText(assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' }), '');
-  assert.ok(text.includes('Maintained by Rajat Tejawat.'));
+  assert.ok(text.includes('Maintained by ViDA Guide.') && !text.includes('Rajat'));
   assert.ok(text.includes('Review dates show when the content was last checked against sources.'));
 });
 

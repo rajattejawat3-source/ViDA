@@ -971,6 +971,26 @@ th[aria-sort] .st-sort { color: var(--ink); }
 /* The home page has its own large search box, so the header one steps aside there */
 body[data-view="home"] #sitesearch { display: none; }
 
+/* Builder E: unverified labels */
+/* COO audit 1: one marker for anything shown without a saved check against an official source. Dashed, in the warning
+   colour, so it never reads as a status pill. On the always-white sample invoice it takes the paper ink colour. */
+.uc { display: inline-block; vertical-align: baseline; font-size: 12px; line-height: 1.35; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--warn); border: 1px dashed currentColor; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.uc-line { margin: 8px 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.uc-line .uc { margin-right: 2px; }
+.invoice .uc { color: inherit; }
+.hb-pillwrap { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.hb-card .uc { justify-self: start; }
+.st-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.st-table tbody td .st-cell { justify-self: start; align-self: start; min-width: 0; }
+.hb-steptitle .uc, .hb-meta .uc { font-family: var(--font-body); }
+.mp-tile { position: relative; }
+.mp-uc { outline: 2px dashed var(--warn); outline-offset: 2px; }
+.mp-ucmark { display: inline-flex; width: 14px; height: 14px; align-items: center; justify-content: center; border-radius: 99px; font-size: 10px; line-height: 1; font-weight: 700; color: var(--warn); background: var(--card); border: 1px dashed var(--warn); }
+.mp-tile .mp-ucmark { position: absolute; top: -6px; right: -6px; }
+.mp-ukey { color: var(--ink); }
+.tl-nuc { display: block; font-weight: 600; color: var(--warn); }
+@media (max-width: 480px) { .uc { white-space: normal; } }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -1089,6 +1109,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
     <div id="view-countries" class="view" hidden>
       <h1 class="hometitle">Member states</h1>
       <p class="lead">Domestic e-invoicing status for each of the 27 member states. Open one to see its rules by customer type, key dates, law citations and sources.</p>
+      <p class="uc-line"><span class="uc">Not yet checked</span> <span>marks a status with no saved check against an official source.</span></p>
       <div class="hb-filters">
         <div id="hb-chips" class="hb-chips" role="group" aria-label="Filter by B2B e-invoicing status"></div>
         <label class="hb-search">Filter by name or code <input type="search" id="hb-q" autocomplete="off" maxlength="40"></label>
@@ -1666,7 +1687,8 @@ module.exports = {
 M["es"] = function (module, exports, require) {
 // Spain profile. Plain data: edit freely.
 // Working draft for professional review; check against the Reglamento de facturación (RD 1619/2012),
-// RD 238/2026 (B2B e-invoicing) and RD 1007/2023 (VERI*FACTU).
+// the B2B e-invoicing rules and RD 1007/2023 (VERI*FACTU). The Royal Decree on B2B e-invoicing is not named in the
+// profile text: it was not seen in growth-verification-3 (COO audit 1, R1).
 module.exports = {
   vatIdExample: 'ESB12345678', currency: 'EUR', lang: 'es', lastReviewed: '2026-11-17',
   simplified: 'A simplified invoice (factura simplificada) is allowed up to €400 including VAT, and up to €3,000 for retail sales, hospitality, passenger transport and certain other activities.',
@@ -1683,11 +1705,9 @@ module.exports = {
 
   b2b: {
     status: 'planned',
-    headline: 'B2B e-invoicing is enacted (Royal Decree 238/2026) and applies from 6 October 2027 or 6 October 2028.',
+    headline: 'B2B e-invoicing applies from 6 October 2027 or 6 October 2028.',
     details: [
-      'Royal Decree 238/2026 has been in force since 20 April 2026. It covers invoices between businesses and professionals established in Spain.',
-      'Order HAC/1028/2026 was published in the BOE on 5 October 2026 and took effect on 6 October 2026. B2B e-invoicing is therefore mandatory from 6 October 2027 for businesses with turnover above €8 million in the previous year, and from 6 October 2028 for everyone else.',
-      'Large businesses must attach a PDF to each e-invoice for 12 months (transitional provision 2 of Royal Decree 238/2026).',
+      'Businesses with a volume of operations above €8 million must issue, send and receive B2B e-invoices from 6 October 2027; all other businesses from 6 October 2028. The dates run from the entry into force of Order HAC/1028/2026 on 6 October 2026.',
       'Invoices can be exchanged through private e-invoicing platforms or the free public solution run by the tax agency. Platforms must interconnect, and a copy of each invoice goes to the public solution.',
       'The recipient must report the invoice status, including acceptance or rejection and full payment with its date.',
       'Until then, a paper or PDF invoice meeting the Invoicing Regulation (RD 1619/2012) is valid; an e-invoice needs the recipient’s consent.',
@@ -1697,7 +1717,7 @@ module.exports = {
   },
   b2c: {
     status: 'voluntary',
-    headline: 'No e-invoicing mandate for sales to consumers; RD 238/2026 covers only B2B.',
+    headline: 'No e-invoicing mandate for sales to consumers.',
     details: [
       'Spain requires an invoice for sales to consumers too, but a simplified invoice (the till ticket) is normally enough. A consumer can ask for a full invoice.',
       'Invoicing software must meet the VERI*FACTU requirements before 6 October 2028 (Real Decreto-ley 43/2026, BOE 25 November 2026, in force 26 November 2026), aligned with the last B2B e-invoicing phase.',
@@ -1769,7 +1789,6 @@ module.exports = {
   changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 moves the VERI*FACTU software deadline to 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
   timeline: [
     { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
-    { date: '20 Apr 2026', text: 'Royal Decree 238/2026 on mandatory B2B e-invoicing in force.' },
     { date: '6 Oct 2026', text: 'Order HAC/1028/2026 on the public e-invoicing solution in force.' },
     { date: '6 Oct 2027', text: 'B2B e-invoicing mandatory for businesses with turnover above €8 million.' },
     { date: '6 Oct 2028', text: 'B2B e-invoicing mandatory for all other businesses.' },
@@ -2073,7 +2092,7 @@ module.exports = {
   FI: std({
     vatIdExample: 'FI12345678', suffix: 'Oy', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €400 including VAT.',
-    b2b: { status: 'ondemand', headline: 'A business customer has had the right to demand an e-invoice since 1 April 2020. There is no general mandate and no firm date for one.', details: ['The right applies between businesses with turnover above €10,000. The e-invoice must follow EN 16931.', 'In practice most Finnish B2B invoicing is already electronic, sent through banks and e-invoice operators.', 'The State Treasury consulted in February and March 2026 on options including a general mandate; no bill has followed.'], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'Banks, e-invoice operators or Peppol' },
+    b2b: { status: 'ondemand', headline: 'A business customer has the right to demand an e-invoice. There is no general mandate and no firm date for one.', details: ['The right applies between businesses with turnover above €10,000. The e-invoice must follow EN 16931.', 'In practice most Finnish B2B invoicing is already electronic, sent through banks and e-invoice operators.', 'The State Treasury consulted in February and March 2026 on options including a general mandate; no bill has followed.'], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'Banks, e-invoice operators or Peppol' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'Central government accepts only e-invoices, and all public bodies must be able to receive them.', details: [], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'E-invoice operators or Peppol' },
     national: [peppolRef(['b2g'])],
@@ -2262,7 +2281,7 @@ module.exports = {
 
   RO: std({
     vatIdExample: 'RO12345678', currency: 'RON', suffix: 'S.R.L.', lastReviewed: '2026-11-17',
-    b2b: { status: 'mandatory', headline: 'E-invoicing through the national RO e-Factura system is mandatory for domestic B2B, and only an invoice that has passed through it is valid.', details: ['Mandatory since 1 January 2024; since 1 July 2024 the e-Factura invoice is the only legal invoice between established businesses.', 'The invoice must be uploaded within 5 working days of issue (the rule since 1 January 2026).', 'Enforcement for small taxpayers was relaxed until 1 July 2026.'], formats: ['RO_CIUS (UBL 2.1, EN 16931)'], channel: 'RO e-Factura, on the tax authority’s SPV portal' },
+    b2b: { status: 'mandatory', headline: 'E-invoicing through the national RO e-Factura system is mandatory for domestic B2B, and only an invoice that has passed through it is valid.', details: ['Mandatory since 1 January 2024; since 1 July 2024 the e-Factura invoice is the only legal invoice between established businesses.', 'The invoice must be uploaded within 5 working days of issue.', 'Enforcement for small taxpayers was relaxed until 1 July 2026.'], formats: ['RO_CIUS (UBL 2.1, EN 16931)'], channel: 'RO e-Factura, on the tax authority’s SPV portal' },
     b2c: { status: 'mandatory', headline: 'Invoices issued to consumers must also be sent to RO e-Factura, since 1 January 2025.', details: ['Law 88/2026, in force since 1 June 2026, made this optional again for individuals identified by personal number (CNP), farmers under the special scheme and foreign cultural institutes.', 'Retail sales documented only with a till receipt are not affected.'], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2022.', details: [], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     timeline: [{ date: '1 Jul 2022', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2024', text: 'B2B invoices must be sent to RO e-Factura.' }, { date: '1 Jul 2024', text: 'Only e-Factura invoices are valid for domestic B2B.' }, { date: '1 Jan 2025', text: 'B2C invoices in scope.' }, { date: '1 Jan 2026', text: 'Upload deadline changed to 5 working days.' }],
@@ -2312,11 +2331,11 @@ module.exports = {
   SE: std({
     vatIdExample: 'SE123456789001', currency: 'SEK', suffix: 'AB', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to SEK 4,000 including VAT.',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A government inquiry into e-invoicing and reporting was appointed on 5 February 2026.', details: ['The inquiry (Dir. 2026:9) reports by 30 November 2027.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: ['Peppol BIS Billing 3.0 (voluntary)'], channel: 'Peppol (voluntary)' },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A government inquiry into e-invoicing and reporting was appointed in February 2026.', details: ['The inquiry (Dir. 2026:9) reports by 30 November 2027.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: ['Peppol BIS Billing 3.0 (voluntary)'], channel: 'Peppol (voluntary)' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 April 2019.', details: ['Applies to all public procurement contracts entered into from that date.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: '5 Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
+    timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: 'Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
     sources: [
       { title: 'eInvoicing in Sweden (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108902/eInvoicing+in+Sweden', type: 'O' },
       { title: 'Information to providers: electronic orders and invoices (Skatteverket)', url: 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html', type: 'O' },
@@ -2325,6 +2344,84 @@ module.exports = {
     ],
   }),
 };
+
+};
+M["verified"] = function (module, exports, require) {
+// Verification record per member-state profile (COO audit 1, docs/coo-unverified-audit-1.md and .json).
+// A profile item counts as checked only when a saved Growth verification note covers that exact fact (class B in the
+// audit: seen in an official search extract). Everything else on a profile is shown "Not yet checked". Add a key only
+// when Growth files a record for it; remove it when the text changes.
+// Keys: "b2b.status" (status and headline), "b2b.details[0]", "simplified", "timeline[0]", "changes[0]". Formats,
+// channels, national fields, rules, sector notes, requirement notes, airline data and standard rates have no record yet.
+// The R1 wordings from growth-verification-3 (ES headline and first B2B detail, FI headline, RO upload period, SE month)
+// are included: they repeat the cleared text.
+const ITEMS = {
+  AT: ['b2b.status', 'b2c.status', 'b2g.status', 'simplified', 'timeline[0]'],
+  BE: ['b2b.status', 'b2b.details[4]', 'timeline[1]', 'changes[0]'],
+  BG: ['b2b.status', 'b2b.details[0]'],
+  CY: ['b2g.status'],
+  CZ: ['b2b.status', 'b2c.status'],
+  DE: ['b2b.status', 'b2b.details[2]', 'b2b.details[3]', 'b2b.details[6]', 'timeline[1]', 'timeline[3]', 'timeline[4]'],
+  DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]'],
+  EE: ['b2b.status', 'timeline[1]', 'timeline[2]'],
+  ES: ['b2c.details[1]', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'timeline[4]', 'changes[0]', 'b2b.status', 'b2b.details[0]'],
+  FI: ['b2b.details[0]', 'b2c.status', 'b2g.status', 'b2b.status'],
+  FR: ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'timeline[1]', 'timeline[2]'],
+  GR: ['b2b.status', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'changes[0]'],
+  HR: ['b2b.details[3]', 'timeline[2]'],
+  HU: ['b2b.status'],
+  IE: ['b2b.status', 'b2b.details[0]', 'timeline[0]', 'timeline[1]'],
+  IT: ['b2b.status', 'b2b.details[3]', 'b2c.status', 'timeline[2]', 'timeline[4]', 'timeline[6]'],
+  LU: ['b2b.status', 'b2b.details[0]', 'timeline[1]', 'changes[0]'],
+  LV: ['b2b.status', 'b2g.status', 'timeline[0]', 'timeline[1]'],
+  MT: ['b2b.status', 'b2c.status', 'b2g.status'],
+  NL: ['b2b.status', 'b2b.details[1]', 'b2b.details[2]', 'simplified', 'timeline[2]', 'timeline[3]', 'timeline[5]', 'timeline[6]', 'changes[0]', 'changes[1]'],
+  PL: ['b2b.status', 'b2b.details[4]', 'b2b.details[5]', 'timeline[0]', 'timeline[1]', 'timeline[2]', 'changes[0]'],
+  PT: ['b2g.status'],
+  RO: ['b2b.status', 'b2b.details[0]', 'b2c.status', 'b2g.status', 'timeline[0]', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'b2b.details[1]'],
+  SE: ['b2b.status', 'timeline[1]'],
+  SI: ['b2b.status', 'b2g.status', 'timeline[1]'],
+  SK: ['b2b.status', 'b2g.status', 'timeline[0]', 'timeline[1]'],
+};
+
+// The date of the Growth note that checked the B2B status shown in the profile headline (search extract; no page was
+// opened). null: the B2B status has no saved check (HR, LT, PT; CY is "not addressed").
+const STATUS_CHECKED = {
+  AT: '2026-11-29',
+  BE: '2026-11-29',
+  BG: '2026-11-28',
+  CY: null,
+  CZ: '2026-11-29',
+  DE: '2026-11-29',
+  DK: '2026-11-29',
+  EE: '2026-11-29',
+  ES: '2026-11-29',
+  FI: '2026-11-29',
+  FR: '2026-11-29',
+  GR: '2026-11-29',
+  HR: null,
+  HU: '2026-11-29',
+  IE: '2026-11-28',
+  IT: '2026-11-29',
+  LT: null,
+  LU: '2026-11-29',
+  LV: '2026-11-29',
+  MT: '2026-11-29',
+  NL: '2026-11-29',
+  PL: '2026-11-29',
+  PT: null,
+  RO: '2026-11-29',
+  SE: '2026-11-29',
+  SI: '2026-11-29',
+  SK: '2026-11-29',
+};
+
+const has = (list, key) => Array.isArray(list) && list.includes(key);
+// True when the profile item has a saved check.
+function isChecked(code, key) { return Object.hasOwn(ITEMS, code) && has(ITEMS[code], key); }
+const statusChecked = (code) => (Object.hasOwn(STATUS_CHECKED, code) ? STATUS_CHECKED[code] : null);
+
+module.exports = { ITEMS, STATUS_CHECKED, isChecked, statusChecked };
 
 };
 M["countries"] = function (module, exports, require) {
@@ -2353,6 +2450,8 @@ const VIDA_TIMELINE = [
   { date: '1 Jan 2035', text: 'Domestic real-time reporting systems that pre-date ViDA must be aligned with the EU standard.' },
 ];
 
+const { isChecked, statusChecked } = require('./verified');
+
 const profiles = {
   NL: require('./nl'), DE: require('./de'), ES: require('./es'), IT: require('./it'),
   ...require('./others'),
@@ -2379,26 +2478,32 @@ function listCountries() {
 function b2bMap() {
   return listCountries().map(({ code, name }) => {
     const c = getCountry(code), b = (c && c.b2b) || {};
-    return { code, name, status: b.status || 'unknown', headline: b.headline || '' };
+    return { code, name, status: b.status || 'unknown', headline: b.headline || '', verified: isChecked(code, 'b2b.status') };
   });
 }
 
 // Everything the country page shows, for one member state, as plain data (no sample-invoice or rule detail).
 // The VAT number prefix differs from the country code only for Greece (EL).
-const MODE = (m) => (m && typeof m === 'object'
-  ? { status: m.status || 'unknown', headline: m.headline || '', details: Array.isArray(m.details) ? m.details.slice() : [], formats: Array.isArray(m.formats) ? m.formats.slice() : [], channel: m.channel || null }
+// verified: the status and headline have a saved Growth record; detailsVerified: the same, per detail (src/verified.js).
+// Formats and channels have no record yet. Anything not verified is shown "Not yet checked" (COO audit 1).
+const MODE = (code, key, m) => (m && typeof m === 'object'
+  ? { status: m.status || 'unknown', headline: m.headline || '', details: Array.isArray(m.details) ? m.details.slice() : [], formats: Array.isArray(m.formats) ? m.formats.slice() : [], channel: m.channel || null,
+    verified: isChecked(code, `${key}.status`), detailsVerified: (Array.isArray(m.details) ? m.details : []).map((d, i) => isChecked(code, `${key}.details[${i}]`)) }
   : null);
 function hubData(code) {
   const c = getCountry(code);
   if (!c) return null;
   return {
     code: c.code, name: c.name, standardRate: c.standardRate, vatPrefix: c.code === 'GR' ? 'EL' : c.code, currency: c.currency || 'EUR',
-    simplified: typeof c.simplified === 'string' ? c.simplified : null, lastReviewed: c.lastReviewed || null,
+    simplified: typeof c.simplified === 'string' ? c.simplified : null, simplifiedVerified: isChecked(code, 'simplified'),
+    // lastReviewed is the date the profile was drafted or last edited, not a check; statusChecked is the date of the Growth
+    // note that checked the B2B status (null: not yet checked). The standard rate has no record.
+    lastReviewed: c.lastReviewed || null, statusChecked: statusChecked(c.code), rateVerified: false,
     // 'not-addressed': the cleared official links do not address the B2B headline (growth-verification-3 section 4).
     officialSupport: c.officialSupport === 'not-addressed' ? 'not-addressed' : null,
-    b2b: MODE(c.b2b), b2c: MODE(c.b2c), b2g: MODE(c.b2g),
-    timeline: (c.timeline || []).map((t) => ({ date: String(t.date), text: String(t.text) })),
-    changes: (c.changes || []).filter((x) => x && x.date && x.summary).map((x) => ({ date: x.date, summary: x.summary, type: x.type || null })),
+    b2b: MODE(c.code, 'b2b', c.b2b), b2c: MODE(c.code, 'b2c', c.b2c), b2g: MODE(c.code, 'b2g', c.b2g),
+    timeline: (c.timeline || []).map((t, i) => ({ date: String(t.date), text: String(t.text), verified: isChecked(c.code, `timeline[${i}]`) })),
+    changes: (c.changes || []).map((x, i) => (x && x.date && x.summary ? { date: x.date, summary: x.summary, type: x.type || null, verified: isChecked(c.code, `changes[${i}]`) } : null)).filter(Boolean),
     sources: (c.sources || []).filter((s) => s && s.url).map((s) => ({ title: s.title || s.url, url: s.url, type: s.type || null })),
   };
 }
@@ -2406,12 +2511,13 @@ const hubAll = () => listCountries().map((c) => hubData(c.code));
 
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, VIDA_TIMELINE };
 
 };
 M["products"] = function (module, exports, require) {
 // Product description lookup. Plain data plus one function: edit the tables, no code changes needed.
-// Only cells that have been source-checked appear in CELLS. Every other state shows "not yet source-checked".
+// CELLS holds the rates research found for NL, DE, ES and IT. None has a saved Growth record yet (COO audit 1, D200), so
+// every cell is returned with checked: false and shown "not yet checked". Every other state shows "not yet source-checked".
 // IMPORTANT: content is a working draft for professional review, not legal advice.
 
 const MAX_INPUT = 200;
@@ -2434,7 +2540,7 @@ const CATEGORIES = [
   { id: 'culture', name: 'Cultural admission', keywords: ['concert', 'theatre', 'theater', 'museum'] },
 ];
 
-// Cleared cells: CELLS[category][state] = { rate, basis, note, source }.
+// Researched cells (no saved check yet): CELLS[category][state] = { rate, basis, note, source }.
 const CELLS = {
   food: {
     NL: { rate: 9, basis: REDUCED },
@@ -2502,7 +2608,7 @@ function classify(description, stateCode, countryName) {
     }
     const src = SOURCES[`${cat.id}:${stateCode}`] || SOURCES[stateCode] || null;
     found.push({
-      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: true,
+      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: false,
       rateLabel: cell.rate == null ? 'see note' : `${cell.rate}%`,
     });
   }
@@ -2516,52 +2622,54 @@ M["checklists"] = function (module, exports, require) {
 // Readiness checklist items per member state. Plain data, used by assess() and the browser build.
 // scope: 'b2b' | 'b2g' | 'all'. deadline: ISO date or null. planned: true only where the law is not yet enacted.
 // source: plain-text citation, never a URL.
+// checked: true only where a saved Growth record covers the item and its date (COO audit 1). Items without it show
+// "date not yet checked" and carry no deadline (R8); their earlier dates were removed: nl-2, de-4, de-5, es-6, it-1 to
+// it-4, fr-5, pl-5, ro-1, gr-3. es-3 (PDF for 12 months under the Royal Decree) was removed with R1.
 module.exports = {
   NL: [
-    { id: 'nl-1', text: 'Plan for mandatory e-invoicing from 1 July 2030. It is a cabinet decision and not yet law.', who: 'All businesses', scope: 'b2b', deadline: '2030-07-01', planned: true, source: 'Cabinet letter of 11 September 2026' },
+    { id: 'nl-1', text: 'Plan for mandatory e-invoicing from 1 July 2030. It is a cabinet decision and not yet law.', who: 'All businesses', scope: 'b2b', deadline: '2030-07-01', planned: true, checked: true, source: 'Cabinet letter of 11 September 2026' },
     { id: 'nl-2', text: 'Keep invoices for 7 years.', who: 'All businesses', scope: 'all', deadline: null, source: 'Art. 52 General Tax Act (AWR)' },
   ],
   DE: [
-    { id: 'de-1', text: 'Be able to receive structured e-invoices (XRechnung or ZUGFeRD).', who: 'All businesses', scope: 'b2b', deadline: '2025-01-01', source: 'Federal Ministry of Finance e-invoicing FAQ' },
-    { id: 'de-2', text: 'Issue e-invoices for domestic B2B if your total turnover in 2026 was above €800,000.', who: 'Larger businesses', scope: 'b2b', deadline: '2027-01-01', source: 'Section 27(38) UStG' },
-    { id: 'de-3', text: 'Issue e-invoices for all domestic B2B supplies.', who: 'All other businesses', scope: 'b2b', deadline: '2028-01-01', source: 'Section 27(38) UStG' },
+    { id: 'de-1', text: 'Be able to receive structured e-invoices (XRechnung or ZUGFeRD).', who: 'All businesses', scope: 'b2b', deadline: '2025-01-01', checked: true, source: 'Federal Ministry of Finance e-invoicing FAQ' },
+    { id: 'de-2', text: 'Issue e-invoices for domestic B2B if your total turnover in 2026 was above €800,000.', who: 'Larger businesses', scope: 'b2b', deadline: '2027-01-01', checked: true, source: 'Section 27(38) UStG' },
+    { id: 'de-3', text: 'Issue e-invoices for all domestic B2B supplies.', who: 'All other businesses', scope: 'b2b', deadline: '2028-01-01', checked: true, source: 'Section 27(38) UStG' },
     { id: 'de-4', text: 'Keep invoices for 8 years.', who: 'All businesses', scope: 'all', deadline: null, source: 'Section 14b UStG' },
-    { id: 'de-5', text: 'Get the Leitweg-ID from the public buyer and send XRechnung.', who: 'Suppliers to federal bodies', scope: 'b2g', deadline: '2020-11-27', source: 'ERechV sections 4 and 5; e-rechnung-bund.de' },
+    { id: 'de-5', text: 'Get the Leitweg-ID from the public buyer and send XRechnung.', who: 'Suppliers to federal bodies', scope: 'b2g', deadline: null, source: 'ERechV sections 4 and 5; e-rechnung-bund.de' },
   ],
   ES: [
-    { id: 'es-1', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', source: 'Royal Decree 238/2026; AEAT implementation calendar' },
-    { id: 'es-2', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'All other businesses', scope: 'b2b', deadline: '2028-10-06', source: 'Royal Decree 238/2026; AEAT implementation calendar' },
-    { id: 'es-3', text: 'Attach a PDF to each e-invoice for 12 months.', who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', source: 'Royal Decree 238/2026, transitional provision 2' },
-    { id: 'es-4', text: 'Adapt invoicing software to VERI*FACTU.', who: 'Businesses and professionals using invoicing software', scope: 'all', deadline: '2028-10-06', source: 'Real Decreto-ley 43/2026' },
-    { id: 'es-6', text: 'Send signed Facturae invoices through FACe.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-01-15', source: 'Law 25/2013, article 4' },
+    { id: 'es-1', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', checked: true, source: 'AEAT implementation calendar' },
+    { id: 'es-2', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'All other businesses', scope: 'b2b', deadline: '2028-10-06', checked: true, source: 'AEAT implementation calendar' },
+    { id: 'es-4', text: 'Adapt invoicing software to VERI*FACTU.', who: 'Businesses and professionals using invoicing software', scope: 'all', deadline: '2028-10-06', checked: true, source: 'Real Decreto-ley 43/2026' },
+    { id: 'es-6', text: 'Send signed Facturae invoices through FACe.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: null, source: 'Law 25/2013, article 4' },
   ],
   IT: [
-    { id: 'it-1', text: 'Send every domestic B2B and B2C invoice as a FatturaPA XML file through SdI.', who: 'All businesses, including flat-rate', scope: 'all', deadline: '2024-01-01', source: 'Art. 21 DPR 633/1972; Revenue Agency' },
+    { id: 'it-1', text: 'Send every domestic B2B and B2C invoice as a FatturaPA XML file through SdI.', who: 'All businesses, including flat-rate', scope: 'all', deadline: null, source: 'Art. 21 DPR 633/1972; Revenue Agency' },
     { id: 'it-2', text: 'Send an immediate invoice to SdI within 12 days of the supply.', who: 'All businesses', scope: 'all', deadline: null, source: 'Art. 21(4) DPR 633/1972' },
     { id: 'it-3', text: 'Flag the €2 stamp duty in the file on invoices above €77.47 that are not subject to VAT.', who: 'All businesses', scope: 'all', deadline: null, source: 'DPR 642/1972' },
-    { id: 'it-4', text: 'Quote the office code, the CIG and CUP codes where they apply, and apply split payment.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-03-31', source: 'Law 136/2010; art. 17-ter DPR 633/1972' },
+    { id: 'it-4', text: 'Quote the office code, the CIG and CUP codes where they apply, and apply split payment.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: null, source: 'Law 136/2010; art. 17-ter DPR 633/1972' },
   ],
   FR: [
-    { id: 'fr-1', text: 'Be able to receive e-invoices.', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', source: 'Ministry of Economy and Finance' },
-    { id: 'fr-2', text: 'Choose an approved platform (Plateforme Agréée).', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', source: 'Art. 289 bis CGI' },
-    { id: 'fr-3', text: 'Issue e-invoices and report transaction data.', who: 'Large and mid-sized enterprises', scope: 'b2b', deadline: '2026-09-01', source: 'Ministry of Economy and Finance' },
-    { id: 'fr-4', text: 'Issue e-invoices and report transaction data.', who: 'SMEs and micro-enterprises', scope: 'b2b', deadline: '2027-09-01', source: 'Ministry of Economy and Finance' },
-    { id: 'fr-5', text: "Add the customer's SIREN, the operation category and the VAT-on-debits option to your invoice data.", who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', source: 'Art. 242 nonies A, annex II CGI' },
+    { id: 'fr-1', text: 'Be able to receive e-invoices.', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Ministry of Economy and Finance' },
+    { id: 'fr-2', text: 'Choose an approved platform (Plateforme Agréée).', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Art. 289 bis CGI' },
+    { id: 'fr-3', text: 'Issue e-invoices and report transaction data.', who: 'Large and mid-sized enterprises', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Ministry of Economy and Finance' },
+    { id: 'fr-4', text: 'Issue e-invoices and report transaction data.', who: 'SMEs and micro-enterprises', scope: 'b2b', deadline: '2027-09-01', checked: true, source: 'Ministry of Economy and Finance' },
+    { id: 'fr-5', text: "Add the customer's SIREN, the operation category and the VAT-on-debits option to your invoice data.", who: 'All businesses', scope: 'b2b', deadline: null, source: 'Art. 242 nonies A, annex II CGI' },
   ],
   PL: [
-    { id: 'pl-1', text: 'Be able to receive invoices in KSeF.', who: 'All taxpayers', scope: 'b2b', deadline: '2026-02-01', source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-2', text: 'Issue invoices in KSeF.', who: 'Taxpayers with 2024 sales above PLN 200 million', scope: 'b2b', deadline: '2026-02-01', source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-3', text: 'Issue invoices in KSeF.', who: 'Other taxpayers', scope: 'b2b', deadline: '2026-04-01', source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-4', text: 'Issue invoices in KSeF.', who: 'Taxpayers with monthly invoiced sales of PLN 10,000 gross or less', scope: 'b2b', deadline: '2027-01-01', source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-5', text: 'Check invoices before sending them. Penalties for KSeF errors apply from 1 January 2027.', who: 'All taxpayers', scope: 'b2b', deadline: '2027-01-01', source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-1', text: 'Be able to receive invoices in KSeF.', who: 'All taxpayers', scope: 'b2b', deadline: '2026-02-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-2', text: 'Issue invoices in KSeF.', who: 'Taxpayers with 2024 sales above PLN 200 million', scope: 'b2b', deadline: '2026-02-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-3', text: 'Issue invoices in KSeF.', who: 'Other taxpayers', scope: 'b2b', deadline: '2026-04-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-4', text: 'Issue invoices in KSeF.', who: 'Taxpayers with monthly invoiced sales of PLN 10,000 gross or less', scope: 'b2b', deadline: '2027-01-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-5', text: 'Check invoices before sending them. Penalties for KSeF errors apply from 1 January 2027.', who: 'All taxpayers', scope: 'b2b', deadline: null, source: 'KSeF official guidance (Ministry of Finance)' },
   ],
   RO: [
-    { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: '2026-01-01', source: 'Emergency Ordinance 89/2025' },
+    { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: null, source: 'Emergency Ordinance 89/2025' },
   ],
   GR: [
-    { id: 'gr-1', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'Businesses with revenue above €1 million in 2023', scope: 'b2b', deadline: '2026-03-02', source: 'AADE decision A.1128/2025' },
-    { id: 'gr-2', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'All other businesses', scope: 'b2b', deadline: '2026-11-02', source: 'AADE decision A.1197/2026' },
-    { id: 'gr-3', text: 'From 1 February 2027, use only a certified provider or the AADE applications.', who: 'All businesses', scope: 'b2b', deadline: '2027-02-01', source: 'AADE decision A.1197/2026' },
+    { id: 'gr-1', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'Businesses with revenue above €1 million in 2023', scope: 'b2b', deadline: '2026-03-02', checked: true, source: 'AADE decision A.1128/2025' },
+    { id: 'gr-2', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'All other businesses', scope: 'b2b', deadline: '2026-11-02', checked: true, source: 'AADE decision A.1197/2026' },
+    { id: 'gr-3', text: 'From 1 February 2027, use only a certified provider or the AADE applications.', who: 'All businesses', scope: 'b2b', deadline: null, source: 'AADE decision A.1197/2026' },
   ],
 };
 
@@ -2569,7 +2677,7 @@ module.exports = {
 M["engine"] = function (module, exports, require) {
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
-const { getCountry, isLive, listCountries, VIDA_TIMELINE } = require('./countries');
+const { getCountry, isLive, listCountries, isChecked, statusChecked, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
 const CHECKLISTS = require('./checklists');
 
@@ -2600,15 +2708,18 @@ const DAY_MS = 86400000;
 const utcDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN;
 
 // Readiness checklist for a domestic supply: items matching the customer type, with status and days to go.
+// Only items with a saved record (checked: true) keep their deadline and status; the others show "date not yet checked".
 function buildChecklist(state, crossBorder, customer, todayIso) {
   const list = Object.hasOwn(CHECKLISTS, state) ? CHECKLISTS[state] : null;
   if (!list || crossBorder) return null;
   let today = utcDay(todayIso);
   if (Number.isNaN(today)) today = utcDay(new Date().toISOString().slice(0, 10));
   const items = list.filter((i) => i.scope === 'all' || i.scope === customer).map((i) => {
+    const dateVerified = i.checked === true;
+    if (!dateVerified) return { ...i, deadline: null, status: null, daysTo: null, dateVerified };
     const due = i.deadline ? utcDay(i.deadline) : NaN;
     const future = !Number.isNaN(due) && due > today;
-    return { ...i, status: i.planned ? 'Planned' : future ? 'Upcoming' : 'In force', daysTo: future ? Math.round((due - today) / DAY_MS) : null };
+    return { ...i, status: i.planned ? 'Planned' : future ? 'Upcoming' : 'In force', daysTo: future ? Math.round((due - today) / DAY_MS) : null, dateVerified };
   });
   return items.length ? { items } : null;
 }
@@ -2630,38 +2741,45 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   const productRate = !crossBorder && single && typeof single.rate === 'number' ? single.rate : null;
 
   // ---- verdict ----
+  // Every verdict line carries whether a saved Growth record covers it (verified). Engine lines the COO audit found
+  // without a record (Art. 48 and 148, the EUR 10,000 rule, the IT/PL/FR cross-border notes, airline data) are false.
+  const lines = (pairs) => ({ details: pairs.map((p) => p[0]), detailsVerified: pairs.map((p) => p[1]) });
+  const airlinePairs = [[ART48, false], ...(airline.international ? [[airline.international, false]] : []), [SAMPLE_DOMESTIC, true]];
   let verdict;
   if (crossBorder && customer !== 'b2c') {
     verdict = {
       status: 'planned',
       headline: `No EU-wide e-invoicing mandate yet for this cross-border supply; it becomes mandatory on 1 July 2030 under ViDA.`,
-      details: [
-        ...(isAirline ? airlineIntl : []),
-        `The invoice follows the rules of ${c.name}, the supplier’s member state. Domestic e-invoicing mandates generally cover only supplies between locally established businesses.`,
-        ...(isAirline ? [] : [isService
+      verified: true,
+      ...lines([
+        ...(isAirline ? airlinePairs : []),
+        [`The invoice follows the rules of ${c.name}, the supplier’s member state. Domestic e-invoicing mandates generally cover only supplies between locally established businesses.`, true],
+        ...(isAirline ? [] : [[isService
           ? `${customer === 'b2g' ? `For a service taxable in ${pos.name} and supplied to a public body that is a taxable person` : `For a B2B service taxable in ${pos.name}`}, the customer accounts for the VAT and the invoice must say “Reverse charge”.`
-          : `For goods dispatched to a business in ${pos.name}, the intra-Community supply is exempt, provided the customer’s VAT ID is valid and the goods leave ${c.name}.`]),
-        'From 1 July 2030 the invoice must be a structured EN 16931 e-invoice, issued no later than 10 days after the chargeable event, and its data reported digitally.',
-        ...(state === 'IT' ? ['Italy already requires the data of this invoice to be sent to SdI. In practice the supplier issues it in FatturaPA format with recipient code XXXXXXX and gives the foreign customer a copy by other means.'] : []),
-        ...(state === 'PL' ? ['Poland: invoices issued under Polish rules, including intra-EU supplies, go through KSeF.'] : []),
-        ...(state === 'FR' ? ['France: cross-border B2B transactions fall under e-reporting rather than e-invoicing.'] : []),
-      ],
-      formats: ['EN 16931 (from 1 July 2030)'], channel: null,
+          : `For goods dispatched to a business in ${pos.name}, the intra-Community supply is exempt, provided the customer’s VAT ID is valid and the goods leave ${c.name}.`, true]]),
+        ['From 1 July 2030 the invoice must be a structured EN 16931 e-invoice, issued no later than 10 days after the chargeable event, and its data reported digitally.', true],
+        ...(state === 'IT' ? [['Italy already requires the data of this invoice to be sent to SdI. In practice the supplier issues it in FatturaPA format with recipient code XXXXXXX and gives the foreign customer a copy by other means.', false]] : []),
+        ...(state === 'PL' ? [['Poland: invoices issued under Polish rules, including intra-EU supplies, go through KSeF.', false]] : []),
+        ...(state === 'FR' ? [['France: cross-border B2B transactions fall under e-reporting rather than e-invoicing.', false]] : []),
+      ]),
+      formats: ['EN 16931 (from 1 July 2030)'], channel: null, formatsVerified: true,
     };
   } else if (crossBorder) {
     verdict = {
       status: 'voluntary',
       headline: 'No e-invoicing mandate for cross-border sales to consumers.',
-      details: [
-        ...(isAirline ? airlineIntl : [isService
-          ? 'B2C services are normally taxed where the supplier is established, with exceptions such as services connected with immovable property, which are taxed where the property is. No e-invoicing mandate applies.'
-          : `VAT is due in ${pos.name} once combined EU cross-border B2C sales of goods and of telecommunications, broadcasting and electronic services exceed €10,000 in the current or previous year. Below that, the supplier's own VAT may be charged. Under the Union OSS, EU rules do not require an invoice for distance sales of goods to consumers. If you issue one, the invoicing rules of your member state of identification apply.`]),
-        'ViDA does not extend mandatory e-invoicing to B2C supplies.',
-      ],
-      formats: [], channel: null,
+      verified: true,
+      ...lines([
+        ...(isAirline ? airlinePairs : [isService
+          ? ['B2C services are normally taxed where the supplier is established, with exceptions such as services connected with immovable property, which are taxed where the property is. No e-invoicing mandate applies.', false]
+          : [`VAT is due in ${pos.name} once combined EU cross-border B2C sales of goods and of telecommunications, broadcasting and electronic services exceed €10,000 in the current or previous year. Below that, the supplier's own VAT may be charged. Under the Union OSS, EU rules do not require an invoice for distance sales of goods to consumers. If you issue one, the invoicing rules of your member state of identification apply.`, false]]),
+        ['ViDA does not extend mandatory e-invoicing to B2C supplies.', true],
+      ]),
+      formats: [], channel: null, formatsVerified: true,
     };
   } else {
-    verdict = c[customer];
+    const m = c[customer];
+    verdict = { ...m, verified: isChecked(state, `${customer}.status`), detailsVerified: (m.details || []).map((d, i) => isChecked(state, `${customer}.details[${i}]`)), formatsVerified: false };
   }
 
   // structured = an EN 16931 e-invoice is mandatory or the normal route for this case
@@ -2674,8 +2792,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     : isAirline ? airlineRate
       : reverseCharge ? 0 : (crossBorder && !(isService && customer === 'b2c') ? pos.standardRate : c.standardRate);
   const sectorLines = (c.sectorLines && c.sectorLines[sector]) || sec.lines;
-  const lines = (productRate !== null ? [[product.input, 1, 'item', 100.0]] : sectorLines).map(([desc, qty, unit, price], i) => ({ id: i + 1, desc, qty, unit, price, net: round2(qty * price) }));
-  const net = round2(lines.reduce((s, l) => s + l.net, 0));
+  const invLines = (productRate !== null ? [[product.input, 1, 'item', 100.0]] : sectorLines).map(([desc, qty, unit, price], i) => ({ id: i + 1, desc, qty, unit, price, net: round2(qty * price) }));
+  const net = round2(invLines.reduce((s, l) => s + l.net, 0));
   const vat = round2(net * rate / 100);
   const buyerVat = pos.vatIdExample.replace(/1/, '9');
   const buyerAddress = (!crossBorder && c.sample && c.sample.buyerAddress) || `25 Market Road, 2000 BB Town, ${pos.name}`;
@@ -2687,7 +2805,10 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     buyer: customer === 'b2c'
       ? { name: 'J. Consumer', address: buyerAddress, vatId: null, country: placeOfSupply }
       : { name: customer === 'b2g' ? ((!crossBorder && c.sample && c.sample.publicBuyer) || 'Municipality of Town') : ((!crossBorder && c.sample && c.sample.businessBuyer) || 'Customer Trading Ltd'), address: buyerAddress, vatId: buyerVat, country: placeOfSupply },
-    lines, rate, net, vat, gross: round2(net + vat),
+    lines: invLines, rate, net, vat, gross: round2(net + vat),
+    // No rate has a saved record: standard rates, product cells and airline rates are all "not yet checked" (COO audit 1).
+    // A reverse-charge or exempt line shows 0% and states no national rate.
+    rateVerified: reverseCharge,
     vatCategory: reverseCharge ? (isService ? 'AE' : 'K') : 'S',
     exemptionText: reverseCharge
       ? (isService ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' : 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)')
@@ -2698,7 +2819,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
 
   // ---- requirements (n matches the marker on the sample invoice) ----
   const R = [];
-  const add = (key, label, basis, bt, scope, note) => R.push({ n: R.length + 1, key, label, basis, bt, scope, note: note || null });
+  // codeVerified: the EN 16931 field codes have no saved record yet (COO audit 1, D201), so every code is shown "not yet checked".
+  const add = (key, label, basis, bt, scope, note) => R.push({ n: R.length + 1, key, label, basis, bt, scope, note: note || null, verified: true, codeVerified: false, noteVerified: true });
   add('number', 'Sequential invoice number', 'Art. 226 VAT Directive', 'BT-1', 'vat');
   add('issueDate', 'Date of issue', 'Art. 226 VAT Directive', 'BT-2', 'vat');
   add('supplyDate', 'Date of supply, if different from the issue date', 'Art. 226 VAT Directive', 'BT-72', 'vat');
@@ -2722,45 +2844,49 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
       if (crossBorder && !f.crossBorder) continue;
       if (f.structuredOnly && !structured) continue;
       if (f.only && !f.only.includes(customer)) continue;
-      R.push({ n: R.length + 1, key: `nat${R.length}`, label: f.label, basis: f.basis, bt: f.bt, scope: 'national', note: f.note, value: f.value, local: f.local || null });
+      // National fields have no saved record: the whole field is "not yet checked".
+      R.push({ n: R.length + 1, key: `nat${R.length}`, label: f.label, basis: f.basis, bt: f.bt, scope: 'national', note: f.note, value: f.value, local: f.local || null, verified: false, codeVerified: false, noteVerified: false });
     }
   }
 
   if (c.terms) for (const q of R) if (c.terms[q.key]) q.local = c.terms[q.key];
-  if (c.reqNotes && !crossBorder) for (const q of R) if (c.reqNotes[q.key]) q.note = q.note ? `${q.note} ${c.reqNotes[q.key]}` : c.reqNotes[q.key];
+  if (c.reqNotes && !crossBorder) for (const q of R) if (c.reqNotes[q.key]) { q.note = q.note ? `${q.note} ${c.reqNotes[q.key]}` : c.reqNotes[q.key]; q.noteVerified = false; }
 
-  const notes = [];
+  // notesVerified[i] is false where the note has no saved record (sector notes, Art. 48 and 148, the EUR 10,000 rule,
+  // simplified-invoice limits without a record).
+  const notes = [], notesVerified = [];
+  const note = (text, verified) => { notes.push(text); notesVerified.push(verified !== false); };
   const sn = !crossBorder && c.sectorNotes && c.sectorNotes[sector];
-  if (sn) notes.push(...[...(sn.all || []), ...(sn[customer] || [])].filter((n) => productRate === null || !n.startsWith('The sample uses items taxed')));
+  if (sn) [...(sn.all || []), ...(sn[customer] || [])].filter((n) => productRate === null || !n.startsWith('The sample uses items taxed')).forEach((n) => note(n, false));
   if (isAirline) {
-    if (!crossBorder) notes.push(ART48);
-    notes.push(ART148);
-    if (typeof airline.domesticRate !== 'number' && productRate === null) notes.push(`The domestic rate for passenger air transport in ${c.name} has not been source-checked yet; the sample invoice uses the standard rate.`);
+    if (!crossBorder) note(ART48, false);
+    note(ART148, false);
+    if (typeof airline.domesticRate !== 'number' && productRate === null) note(`The domestic rate for passenger air transport in ${c.name} has not been source-checked yet; the sample invoice uses the standard rate.`);
   }
-  if (productRate !== null) notes.push(PRODUCT_NOTE);
+  if (productRate !== null) note(PRODUCT_NOTE);
   // Cross-border B2C goods: the sample uses the destination rate, which applies only above the EUR 10,000 EU-wide limit.
   if (crossBorder && customer === 'b2c' && !isService && sector !== 'airlines' && productRate === null) {
-    notes.push(`The sample invoice assumes EU-wide cross-border sales to consumers above €10,000, so it uses the ${pos.name} rate. Below the limit, the ${c.name} rate may be charged instead.`);
+    note(`The sample invoice assumes EU-wide cross-border sales to consumers above €10,000, so it uses the ${pos.name} rate. Below the limit, the ${c.name} rate may be charged instead.`, false);
   }
-  if (customer === 'b2c' && c.simplified && !crossBorder) notes.push(c.simplified);
+  if (customer === 'b2c' && c.simplified && !crossBorder) note(c.simplified, isChecked(state, 'simplified'));
   const eTags = 'The requirements tagged “E-invoice standard”, and national fields that cite an e-invoice format, apply only if you send a structured e-invoice; they are not needed on a paper or PDF invoice.';
-  if (structured && verdict.status === 'phased') notes.push(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);
-  else if (structured && verdict.status !== 'mandatory' && !(crossBorder && (state === 'IT' || state === 'PL'))) notes.push(`E-invoicing is not mandatory for this supply today. ${eTags}`);
-  if (reverseCharge && (sector === 'construction' || sector === 'hospitality')) notes.push('Services connected with immovable property are taxed where the property is located, and the local rules of that member state decide who accounts for the VAT. The sample shows the general reverse-charge treatment.');
-  if (sector === 'retail' && customer === 'b2c') notes.push('The sample shows a full VAT invoice so that every requirement is visible; in practice a retailer usually issues a receipt or simplified invoice to consumers.');
-  if (sector === 'construction' && !crossBorder && customer === 'b2b' && !sn) notes.push('Many member states apply a domestic reverse charge to construction and subcontracting. If it applies, no VAT is charged and the invoice must say “Reverse charge”.');
+  if (structured && verdict.status === 'phased') note(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);
+  else if (structured && verdict.status !== 'mandatory' && !(crossBorder && (state === 'IT' || state === 'PL'))) note(`E-invoicing is not mandatory for this supply today. ${eTags}`);
+  if (reverseCharge && (sector === 'construction' || sector === 'hospitality')) note('Services connected with immovable property are taxed where the property is located, and the local rules of that member state decide who accounts for the VAT. The sample shows the general reverse-charge treatment.');
+  if (sector === 'retail' && customer === 'b2c') note('The sample shows a full VAT invoice so that every requirement is visible; in practice a retailer usually issues a receipt or simplified invoice to consumers.');
+  if (sector === 'construction' && !crossBorder && customer === 'b2b' && !sn) note('Many member states apply a domestic reverse charge to construction and subcontracting. If it applies, no VAT is charged and the invoice must say “Reverse charge”.');
   if (c.depth === 'standard') {
-    notes.push(`${c.name} has a standard profile: it covers the e-invoicing status, formats and key dates. Local terms, sector notes and detailed invoicing rules have not been added yet.`);
-    if (sector === 'hospitality' && !crossBorder) notes.push('The sample uses items taxed at the standard rate. Accommodation and restaurant services are often taxed at a reduced rate.');
+    note(`${c.name} has a standard profile: it covers the e-invoicing status, formats and key dates. Local terms, sector notes and detailed invoicing rules have not been added yet.`);
+    if (sector === 'hospitality' && !crossBorder) note('The sample uses items taxed at the standard rate. Accommodation and restaurant services are often taxed at a reduced rate.');
   }
 
   return {
     selection: { state: c.name, stateCode: state, sector: sec.name, placeOfSupply: pos.name, customer: CUSTOMER_TYPES[customer], crossBorder },
-    product, verdict, structured, invoice, requirements: R, notes,
-    timeline: [...(c.timeline || []).map((t) => ({ ...t, scope: c.name })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)' }))],
+    product, verdict, structured, invoice, requirements: R, notes, notesVerified,
+    timeline: [...(c.timeline || []).map((t, i) => ({ ...t, scope: c.name, verified: isChecked(state, `timeline[${i}]`) })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)', verified: true }))],
     checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
-    sources: c.sources || [], lastReviewed: c.lastReviewed,
+    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state),
     xml: structured ? toUbl(invoice, c, R) : null,
     nativeFormat: (!crossBorder && c.nativeFormat) || null,
   };
@@ -2818,7 +2944,7 @@ function compare(sel, codes, asOf) {
   const rows = distinct.map((code) => {
     const c = getCountry(code);
     const r = c ? assess({ state: code, sector: s.sector, placeOfSupply: code, customer: s.customer, description: s.description }) : null;
-    if (!r) return { code, name: c ? c.name : code, ok: false, status: null, headline: 'No data', formats: [], channel: null, depth: 'full', lastReviewed: null, nextDate: null, nextText: null, sourceCount: 0, flag: null };
+    if (!r) return { code, name: c ? c.name : code, ok: false, status: null, headline: 'No data', formats: [], channel: null, depth: 'full', lastReviewed: null, statusChecked: null, verified: false, nextDate: null, nextText: null, sourceCount: 0, flag: null };
     let next = null;
     for (const t of c.timeline || []) {
       const iso = timelineIso(t.date);
@@ -2827,10 +2953,10 @@ function compare(sel, codes, asOf) {
       if (full > asOfDay && (!next || full < next.full)) next = { full, text: t.date };
     }
     return {
-      code, name: c.name, ok: true, status: r.verdict.status, headline: r.verdict.headline,
+      code, name: c.name, ok: true, status: r.verdict.status, headline: r.verdict.headline, verified: r.verdict.verified === true,
       formats: r.verdict.formats || [], channel: r.verdict.channel || null,
       depth: c.depth === 'standard' ? 'standard' : 'full',
-      lastReviewed: r.lastReviewed || null,
+      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null,
       nextDate: next ? next.full : null, nextText: next ? next.text : null,
       sourceCount: r.sources.length,
       flag: reviewFlag(r.lastReviewed, asOfDay),
@@ -2840,7 +2966,7 @@ function compare(sel, codes, asOf) {
   const log = [];
   for (const code of valid) {
     const c = getCountry(code);
-    for (const ch of c.changes || []) log.push({ ...ch, code, country: c.name });
+    (c.changes || []).forEach((ch, i) => log.push({ ...ch, code, country: c.name, verified: isChecked(code, `changes[${i}]`) }));
   }
   log.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   return { rows, log: log.slice(0, 10) };
@@ -2852,9 +2978,9 @@ function recentChanges(limit) {
   const log = [];
   for (const { code } of listCountries()) {
     const c = getCountry(code);
-    for (const ch of (c && c.changes) || []) {
-      if (ch && typeof ch.date === 'string' && ch.summary) log.push({ date: ch.date, code, country: c.name, summary: ch.summary, type: ch.type });
-    }
+    ((c && c.changes) || []).forEach((ch, i) => {
+      if (ch && typeof ch.date === 'string' && ch.summary) log.push({ date: ch.date, code, country: c.name, summary: ch.summary, type: ch.type, verified: isChecked(code, `changes[${i}]`) });
+    });
   }
   log.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.country.localeCompare(b.country)));
   return log.slice(0, n);
@@ -2958,7 +3084,9 @@ const SUPPLIERS = { eu: 1, 'non-eu': 1 };
 const WHAT = { 'goods-eu-stock': 1, 'import-le150': 1, 'import-gt150': 1, 'services-tbe': 1, 'services-other': 1, marketplace: 1 };
 const CUSTOMERS = { consumer: 1, business: 1 };
 const OVER10K = { yes: 1, no: 1, unsure: 1 };
-const RATE_UNCHECKED = ['DK', 'SK', 'RO'];
+// No standard rate has a saved record yet (COO audit 1, D26 to D52): every rate is marked. Remove a code only when Growth
+// files a record for that rate.
+const RATE_UNCHECKED = Object.keys({ AT: 1, BE: 1, BG: 1, HR: 1, CY: 1, CZ: 1, DK: 1, EE: 1, FI: 1, FR: 1, DE: 1, GR: 1, HU: 1, IE: 1, IT: 1, LV: 1, LT: 1, LU: 1, MT: 1, NL: 1, PL: 1, PT: 1, RO: 1, SK: 1, SI: 1, ES: 1, SE: 1 });
 const ERR = { error: 'Choose a value for every question.' };
 
 const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. A return cannot be filed before the quarter ends. Payment is due with the return.';
@@ -2998,7 +3126,7 @@ const PORTALS = {
 };
 
 const UPCOMING = [
-  { date: 'Since 1 July 2026', status: 'In force', text: 'A flat customs duty of €3 applies to each category of item (tariff subheading) in consignments of up to €150. It applies until 1 July 2028 or until the EU Customs Data Hub starts. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382' },
+  { date: 'Since 1 July 2026', status: 'In force', text: 'A flat customs duty of €3 applies per item in consignments of up to €150, until 1 July 2028. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382' },
   { date: 'Since 1 November 2026', status: 'In force', text: 'A Union handling fee of €2 per item applies to goods sold in distance sales and released for free circulation. This is a customs charge, not VAT.', source: 'Commission Delegated Regulation (EU) 2026/2152' },
   { date: '1 January 2027', status: 'Upcoming', text: 'ViDA clarifications to the OSS and IOSS rules take effect. Supplies of gas, electricity, heating and cooling to consumers are treated as intra-EU distance sales for the Union OSS until 30 June 2028. The Commission has revised its OSS Guide for that date.', source: 'Commission OSS Guide, July 2026' },
   { date: '30 June 2028 and 30 June 2029', status: 'Upcoming', text: 'Call-off stock: only goods dispatched on or before 30 June 2028 can be covered by a call-off stock arrangement, and the call-off stock rule ceases to apply on 30 June 2029.', source: 'Directive (EU) 2025/516' },
@@ -3012,14 +3140,16 @@ const countryOf = (v) => (typeof v === 'string' ? getCountry(v) : null);
 
 function rateText(label, code) {
   const c = getCountry(code);
-  return `${label}: ${c.standardRate}% (${c.name})${RATE_UNCHECKED.includes(code) ? ' (not source-checked)' : ''}. Reduced rates are not shown.`;
+  return `${label}: ${c.standardRate}% (${c.name})${RATE_UNCHECKED.includes(code) ? ' (not yet checked)' : ''}. Reduced rates are not shown.`;
 }
 const destRate = (code) => `${rateText('Destination standard rate', code)} Check the rate for your goods or services in the destination state.`;
 
 function make(fields, notes, extraSources) {
   const sources = [];
   for (const s of [...(extraSources || []), ...notes.map((n) => n.source)]) if (s && !sources.includes(s)) sources.push(s);
-  return { ...fields, notes: notes.map((n) => n.text), sources };
+  // verified: false on every outcome. The scheme verdicts, return dates, limits and periods rest on research that has no
+  // saved Growth record (COO audit 1, D164 to D168 and D198), and the portal addresses were never opened (D199).
+  return { ...fields, notes: notes.map((n) => n.text), sources, verified: false };
 }
 const na = 'Not applicable';
 
@@ -3111,6 +3241,7 @@ module.exports = { assessOss, needs, PORTALS, RATE_UNCHECKED };
 M["timeline"] = function (module, exports, require) {
 // ViDA timeline: plain data for the landing page flow chart.
 // Only entries that passed independent verification on 18 November 2026 are included (checked: CHECKED).
+// `unverified` names the part of a step that has no saved check; it is shown as "Not yet checked" (COO audit 1, R7).
 // Not included on purpose: the buyer's-consent change before 2030, the 2027 Commission platform report, central VIES dates,
 // the Art 222 version that applies from 1 July 2028, and the BG, DK, EE and SI national points. Call-off stock dates and
 // the 2030 Art 222 rule were cleared on 28 November 2026 (docs/growth-verification-2.md).
@@ -3163,7 +3294,7 @@ const NODES = [
     source: DIR, checked: R6 },
   { id: 'customs-flat-duty', date: '2026-07-01', lane: 'all', kind: 'eu', status: 'in-force',
     title: 'EUR 3 customs duty on low-value parcels',
-    text: 'A flat customs duty of €3 applies to each category of item (tariff subheading) in consignments of up to €150, until 1 July 2028. The Commission must assess readiness by 1 December 2027. This is customs duty, not VAT.',
+    text: 'A flat customs duty of €3 applies per item in consignments of up to €150, until 1 July 2028. The Commission must assess readiness by 1 December 2027. This is customs duty, not VAT.',
     who: ['Importers and online shoppers'], legal: [{ cite: 'Regulation (EU) 2026/382', lib: 'eu-customs-reg' }],
     actions: [], tools: ['oss'], edges: [{ to: 'ioss-150-proposal', kind: 'chronological' }],
     source: { url: EUR + 'reg/2026/382/oj', type: 'O', conf: 'high', label: 'EUR-Lex: Regulation (EU) 2026/382' }, checked: CHECKED },
@@ -3266,7 +3397,9 @@ const NODES = [
   { id: 'hr-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'HR',
     title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses on 1 January 2026. Other businesses follow on 1 January 2027.',
     who: ['Businesses established in Croatia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6 },
+    source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6,
+    // COO audit 1 (R7): the source cleared the 1 January 2027 extension only.
+    unverified: 'the 1 January 2026 start for VAT-registered businesses' },
   { id: 'pl-2026', date: '2026-02-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'PL',
     title: 'Poland: KSeF for large taxpayers', text: 'KSeF issuing started on 1 February 2026 for large taxpayers and on 1 April 2026 for others. The smallest taxpayers follow on 1 January 2027.',
     who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'KSeF: podstawy prawne oraz kluczowe terminy (Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O', conf: 'high' }, checked: GV3 },
@@ -3283,7 +3416,9 @@ const NODES = [
   { id: 'si-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SI',
     title: 'Slovenia: e-invoicing act applies', text: 'The act on the exchange of e-invoices (Uradni list RS 85/2025, adopted 23 October 2025) applies from 1 January 2028, except chapter 4, which applies from 1 April 2027.',
     who: ['Taxable persons established in Slovenia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', type: 'O', conf: 'high', label: 'PISRS: ZIERDED' }, checked: CHECKED },
+    source: { url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', type: 'O', conf: 'high', label: 'PISRS: ZIERDED' }, checked: CHECKED,
+    // COO audit 1 (R7): 1 January 2028 is checked; the rest rests on secondary sources.
+    unverified: 'chapter 4 from 1 April 2027, and the adoption and publication details' },
   { id: 'sk-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SK',
     title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies. All taxable persons must be able to receive e-invoices from 1 January 2027.',
     who: ['Taxable persons established in Slovakia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -3381,7 +3516,7 @@ const EU = [
     topics: { platforms: { art: 'Art. 9 (not applicable to payment-only, listing-only or redirect-only services, or to cost-sharing for road passenger transport); Art. 9c (VAT number given once)', checked: R6 } } },
   { id: 'eu-customs-reg', code: 'EU', level: 'eu', name: 'Low-value parcels Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
     main: { title: 'Council Regulation (EU) 2026/382 of 11 February 2026 (customs duty on low-value consignments)', cite: 'Regulation (EU) 2026/382, OJ 18 February 2026',
-      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item category in consignments up to EUR 150, from 1 July 2026 until 1 July 2028.', checked: CHECKED },
+      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item in consignments up to EUR 150, from 1 July 2026 until 1 July 2028.', checked: CHECKED },
     topics: { oss: { art: 'Flat customs duty of EUR 3 (customs, not VAT)', checked: CHECKED } } },
   { id: 'eu-en16931', code: 'EU', level: 'eu', name: 'EN 16931 reference', lang: ['all EU languages'], access: 'Free (EUR-Lex); the standard itself is a CEN standard, not law',
     main: { title: 'Commission Implementing Decision (EU) 2017/1870 of 16 October 2017 (reference of EN 16931-1:2017 and the syntax list)', cite: 'Decision (EU) 2017/1870, OJ L 266',
@@ -3624,7 +3759,28 @@ const ORDER = ['eu-vat-dir', 'eu-vida-dir', 'eu-sme-dir', 'eu-vida-reg', 'eu-vid
 const EU_SORTED = ORDER.map((id) => EU.find((e) => e.id === id));
 const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 
-module.exports = { CHECKED, TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES };
+// COO audit 1 (R3): these rows and main acts were marked checked on 18 November 2026 from national-law batches 2 and 3,
+// but no Growth verification record was saved for them. They are shown as "Not yet checked" (article numbers hidden;
+// each topic keeps its id, so deep links such as #legal-ee-deadline still open the card) until Growth files a record.
+// The citations stay in the data for that re-check. Keys: '<entry id>.main' or '<entry id>.<topic>'.
+const NO_RECORD = [
+  'bg.content', 'hr.content', 'hr.einvoice', 'cz.content', 'cz.deadline', 'cz.simplified', 'dk.main', 'dk.retention', 'dk.einvoice',
+  'ee.main', 'ee.content', 'ee.deadline', 'ee.simplified', 'ee.retention', 'fi.main', 'fi.content', 'gr.main', 'hu.main', 'hu.content',
+  'hu.deadline', 'ie.main', 'ie.content', 'ie.simplified', 'ie.retention', 'ie.einvoice', 'ro.content', 'ro.deadline', 'ro.einvoice',
+  'ro.reverse', 'pt.main', 'pt.deadline', 'pt.simplified', 'pt.einvoice', 'pt.smallbiz', 'sk.main', 'sk.content', 'sk.deadline',
+  'si.main', 'si.content', 'si.simplified', 'si.reverse', 'si.einvoice', 'se.main', 'se.content', 'se.simplified', 'se.retention',
+  'se.smallbiz', 'lv.main', 'lv.content', 'lv.deadline', 'lv.einvoice', 'lv.reporting', 'lt.content', 'lt.simplified', 'lu.main',
+  'lu.content', 'mt.main', 'mt.content', 'mt.deadline', 'mt.reverse',
+];
+NO_RECORD.forEach((key) => {
+  const [id, part] = key.split('.');
+  const e = ENTRIES.find((x) => x.id === id);
+  const item = e && (part === 'main' ? e.main : e.topics && e.topics[part]);
+  if (!item) throw new Error(`legal.js NO_RECORD: ${key} not found`);
+  item.checked = null;
+});
+
+module.exports = { CHECKED, TOPICS, MS_TOPICS, EU_FURTHER, ENTRIES, NO_RECORD };
 
 };
 M["glossary"] = function (module, exports, require) {
@@ -3761,7 +3917,19 @@ function setResult(html, showBar) {
 
 // ---------- readiness checklist (ticks are kept in this browser only; storage may be unavailable) ----------
 const MAINTAINER = 'ViDA Guide';
-const REVIEW_NOTE = 'Review dates show when the content was last checked against sources.';
+const REVIEW_NOTE = 'Anything marked "Not yet checked" has no saved check against an official source yet. Checks so far rest on search extracts of official pages.';
+// COO audit 1: one marker for anything shown without a saved check against an official source.
+const UC = 'Not yet checked';
+const ucTag = (label) => `<span class="uc">${esc(label || UC)}</span>`;
+// "<marker> <what>": a line naming what is not yet checked.
+const ucLine = (what) => `<p class="uc-line">${ucTag()} <span>${esc(what)}</span></p>`;
+const ucIf = (verified, label) => (verified === true ? '' : ` ${ucTag(label)}`);
+// Pure: what the profile date stands for. drafted: the profile's lastReviewed (the date it was drafted or last edited,
+// not a check); statusChecked: the date Growth checked the B2B status in a search extract, or null.
+function profileStamp(drafted, statusChecked, long) {
+  const d = drafted ? `Profile drafted ${fmtDate(drafted, long)}` : 'Initial draft';
+  return `${d} · ${statusChecked ? `official B2B status checked ${fmtDate(statusChecked, long)} (search extract)` : 'official B2B status not yet checked'}`;
+}
 const CHECK_KEY = 'vida-checks';
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const longDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]} ${MONTH_NAMES[+m[2] - 1]} ${m[1]}` : 'No set date'; };
@@ -3776,7 +3944,8 @@ function fmtDate(iso, long) {
 }
 
 // Pure: the latest review date found in the loaded data, as an ISO date, or null. data: { timeline, legal, glossary, hub }.
-// Every `checked` or `lastReviewed` value that is an ISO date counts (timeline steps, legal rows, glossary terms, profiles).
+// Every `checked` or `statusChecked` value that is an ISO date counts (timeline steps, legal rows, glossary terms, profile
+// status checks). A profile's lastReviewed is the date it was drafted, not a check, so it does not count (COO audit 1).
 function latestChecked(data) {
   let best = null;
   const seen = new Set();
@@ -3786,7 +3955,7 @@ function latestChecked(data) {
     if (Array.isArray(v)) { v.forEach((x) => walk(x, depth + 1)); return; }
     Object.keys(v).forEach((k) => {
       const x = v[k];
-      if ((k === 'checked' || k === 'lastReviewed') && typeof x === 'string') {
+      if ((k === 'checked' || k === 'statusChecked') && typeof x === 'string') {
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x);
         if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 && (!best || x > best)) best = x;
       } else walk(x, depth + 1);
@@ -3848,7 +4017,9 @@ function checklistHtml(r) {
       <input type="checkbox" id="chk-${esc(i.id)}" data-id="${esc(i.id)}"${ticks[i.id] === true ? ' checked' : ''}>
       <label for="chk-${esc(i.id)}">
         <span class="ctext">${esc(i.text)}</span>
-        <span class="cmeta">${esc(i.who)} · ${esc(longDate(i.deadline))} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}</span>
+        <span class="cmeta">${i.dateVerified === true
+    ? `${esc(i.who)} · ${esc(longDate(i.deadline))} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}`
+    : `${esc(i.who)} · ${ucTag('Date not yet checked')}`}</span>
         <span class="cmeta">Source: ${esc(i.source)}</span>
       </label>
     </li>`).join('')}</ul>
@@ -3899,15 +4070,16 @@ function render(r, noScroll) {
     <div class="crumbs">${esc(s.state)} · ${esc(s.sector)} · supplied in ${esc(s.placeOfSupply)} · ${esc(s.customer)}</div>
     <span class="badge">${esc(STATUS[v.status])}</span>
     <h2 id="result-h" tabindex="-1">${esc(v.headline)}</h2>
-    ${v.details.length ? `<ul>${v.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+    ${v.verified === true ? '' : ucLine('This status and headline, against an official source.')}
+    ${v.details.length ? `<ul>${v.details.map((d, i) => `<li>${esc(d)}${ucIf((v.detailsVerified || [])[i])}</li>`).join('')}</ul>` : ''}
     <dl class="facts">
-      ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}</dd></div>` : ''}
-      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}</dd></div>` : ''}
-      <div><dt>Last reviewed</dt><dd>${esc(r.lastReviewed ? fmtDate(r.lastReviewed) : 'Initial draft, not yet source-checked')}</dd></div>
+      ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
+      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.formatsVerified)}</dd></div>` : ''}
+      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked))}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
     <p class="pm">${esc(REVIEW_NOTE)}</p>
-    ${r.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
+    ${r.notes.map((n, i) => `<p class="note">${esc(n)}${ucIf((r.notesVerified || [])[i])}</p>`).join('')}
   </section>
 
   ${checklistHtml(r)}
@@ -3916,7 +4088,7 @@ function render(r, noScroll) {
     <h3>Product treatment</h3>
     <p class="pm">Description entered: ${esc(r.product.input)}</p>
     ${r.product.matches.length ? `<ul>${r.product.matches.map((m) => `<li>
-      <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}</span>
+      <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}${m.checked === true || /not yet/i.test(m.rateLabel) ? '' : ` ${ucTag()}`}</span>
       ${m.basis ? `<div class="pm">${esc(m.basis)}</div>` : ''}
       ${m.note ? `<div class="pm">${esc(m.note)}</div>` : ''}
       ${m.source ? `<div class="pm"><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc(m.source.title)}</a></div>` : ''}
@@ -3965,6 +4137,7 @@ function render(r, noScroll) {
         <tr><th>VAT ${mk('vatAmount')}</th><td>${money(inv.vat, inv.currency)}</td></tr>
         <tr class="grand"><th>Total due ${mk('totals')}</th><td>${money(inv.gross, inv.currency)}</td></tr>
       </table>
+      ${inv.rateVerified === true ? '' : `<p class="inv-note inv-uc">VAT rate ${esc(inv.rate)}%: ${ucTag()}</p>`}
       ${inv.exemptionText ? `<p class="inv-note">${esc(inv.exemptionText)} ${mk('exemption')}</p>` : ''}
       <p class="inv-note">Payment by credit transfer to IBAN ${esc(inv.iban)}, reference ${esc(inv.payRef)} ${mk('payment')}</p>
       ${national.length ? `<div class="inv-national"><h4>National fields</h4>${national.map((q) => `<p>${esc(q.label)}: <strong>${esc(q.value)}</strong> ${mk(q.key)}</p>`).join('')}</div>` : ''}
@@ -3976,30 +4149,32 @@ function render(r, noScroll) {
         <li id="req-${q.n}" data-n="${q.n}">
           <span class="n">${q.n}</span>
           <div>
-            <div class="rl">${esc(q.label)}</div>
+            <div class="rl">${esc(q.label)}${q.verified === false ? ` ${ucTag()}` : ''}</div>
             ${q.local ? `<div class="loc" lang="${esc(r.lang)}">${esc(q.local)}</div>` : ''}
-            <div class="rm"><span class="tag t-${esc(q.scope)}">${esc(SCOPE[q.scope])}</span> ${esc(q.basis)} · <code>${esc(q.bt)}</code></div>
-            ${q.note ? `<div class="rn">${esc(q.note)}</div>` : ''}
+            <div class="rm"><span class="tag t-${esc(q.scope)}">${esc(SCOPE[q.scope])}</span> ${esc(q.basis)} · <code>${esc(q.bt)}</code>${q.verified !== false && q.codeVerified !== true ? ` ${ucTag('Code not yet checked')}` : ''}</div>
+            ${q.note ? `<div class="rn">${esc(q.note)}${q.verified !== false && q.noteVerified === false ? ` ${ucTag()}` : ''}</div>` : ''}
           </div>
         </li>`).join('')}</ol>
-      <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard.</p>
+      <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard. The codes shown here are not yet checked against the standard.</p>
     </section>
   </div>
 
   ${r.xml ? `<section id="tab-xml" class="card xml" hidden>
     ${r.nativeFormat ? `<p class="note">${esc(r.nativeFormat)}</p>` : ''}
     <p>Illustrative EN 16931 invoice in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>
+    ${ucLine('The field codes in the comments and the VAT rate, against EN 16931 and an official source.')}
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
 
   ${r.rules.length ? `<section class="card">
     <h3>${esc(r.rulesTitle)}</h3>
+    ${ucLine('These rules, rates and legal bases, against an official source.')}
     <dl class="rules">${r.rules.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.text)}${x.law ? `<span class="law">Basis: ${esc(x.law)}</span>` : ''}</dd></div>`).join('')}</dl>
   </section>` : ''}
 
   <section class="card">
     <h3>Timeline</h3>
-    <ul class="timeline">${r.timeline.map((t) => `<li><span class="when">${esc(t.date)}</span><span class="who">${esc(t.scope)}</span><span>${esc(t.text)}</span></li>`).join('')}</ul>
+    <ul class="timeline">${r.timeline.map((t) => `<li><span class="when">${esc(t.date)}</span><span class="who">${esc(t.scope)}</span><span>${esc(t.text)}${ucIf(t.verified)}</span></li>`).join('')}</ul>
     ${r.sources.length ? `<h3>Sources</h3><ul class="sources">${r.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
   </section>`, true);
   lastResult = r;
@@ -4134,11 +4309,11 @@ function summaryText(r, url) {
   const res = r || {}, s = res.selection || {}, v = res.verdict || {};
   const lines = [];
   lines.push([s.state, s.sector, s.placeOfSupply ? `supplied in ${s.placeOfSupply}` : '', s.customer].filter(Boolean).join(' · '));
-  if (STATUS[v.status]) lines.push(`Status: ${STATUS[v.status]}`);
+  if (STATUS[v.status]) lines.push(`Status: ${STATUS[v.status]}${v.verified === true ? '' : ' (not yet checked)'}`);
   if (v.headline) lines.push(`Headline: ${v.headline}`);
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
-  lines.push(`Last reviewed: ${res.lastReviewed ? fmtDate(res.lastReviewed, true) : 'Initial draft, not yet source-checked'}`);
+  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true));
   lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
@@ -4190,7 +4365,7 @@ function initShare(opts) {
 }
 
 // ---------- compare member states ----------
-const FLAG = { old: 'Review older than 90 days', unreviewed: 'Initial draft, not yet source-checked' };
+const FLAG = { old: 'Drafted more than 90 days ago', unreviewed: 'Initial draft, not yet source-checked' };
 const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
 let openFullResult = () => {};
 const viewHooks = {};
@@ -4223,13 +4398,13 @@ function decodeCmp(hash, allowed) {
 // Pure: the compare result as a table (wide screens) and as one card per country (phones). Both carry the same rows;
 // CSS shows one of them. Status is a coloured pill with its label.
 const CMP_ROWS = [
-  ['Status', (r) => `<span class="hb-pill cmp-pill mp-${esc(STATUS[r.status] && r.status !== 'unknown' ? r.status : 'unknown')}">${esc(STATUS[r.status] || 'No data')}</span>`],
+  ['Status', (r) => `<span class="hb-pill cmp-pill mp-${esc(STATUS[r.status] && r.status !== 'unknown' ? r.status : 'unknown')}">${esc(STATUS[r.status] || 'No data')}</span>${ucIf(r.verified)}`],
   ['Headline', (r) => esc(r.headline)],
   ['Format', (r) => (r.formats && r.formats.length ? r.formats.map(esc).join('<br>') : 'None')],
   ['Channel', (r) => esc(r.channel || 'None')],
   ['Next milestone', (r) => esc(r.nextText || 'No later dated step')],
   ['Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile')],
-  ['Last reviewed', (r) => `${r.lastReviewed ? esc(fmtDate(r.lastReviewed)) : ''}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
+  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
   ['Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`)],
 ];
 function cmpMarkup(res, caption) {
@@ -4269,7 +4444,7 @@ function renderCompare(result, sel) {
   if (bar) { bar.hidden = false; $('cmpstatus').textContent = ''; $('cmpurl').hidden = true; }
   const log = res.log || [];
   $('cmplog').innerHTML = log.length
-    ? log.map((c) => `<li><span class="when">${esc(fmtDate(c.date))}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    ? log.map((c) => `<li><span class="when">${esc(fmtDate(c.date))}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span>${ucIf(c.verified)}</span></li>`).join('')
     : '<li>No dated changes recorded for these countries.</li>';
 }
 
@@ -4339,10 +4514,11 @@ function ossOutcomeHtml(o) {
   let portal = '';
   if (o.portal) {
     portal = o.portal.url
-      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code></p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
+      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code> ${ucTag()}</p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
       : `<p class="oss-portal">No official page address has been found yet for ${esc(o.portal.name)}.</p>`;
   }
-  return `<article class="oss-outcome"><dl class="oss-rows">${rows}</dl>${notes}${sources}${portal}</article>`;
+  const uc = o.verified === true ? '' : ucLine('The scheme, return dates, limits, periods and rate in this answer, against an official source.');
+  return `<article class="oss-outcome">${uc}<dl class="oss-rows">${rows}</dl>${notes}${sources}${portal}</article>`;
 }
 
 function renderOss(result) {
@@ -4498,7 +4674,7 @@ function renderRecent(list) {
   if (!el) return;
   const items = Array.isArray(list) ? list : [];
   el.innerHTML = items.length
-    ? items.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    ? items.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span>${ucIf(c.verified)}</span></li>`).join('')
     : '<li>No dated changes recorded.</li>';
 }
 
@@ -4518,11 +4694,15 @@ function mapHtml(data) {
   const tiles = (data || []).filter((c) => MAP_POS[c.code]).map((c) => {
     const st = byId[c.status] || { id: 'unknown', label: 'Not classified', glyph: '?' };
     const [col, row] = MAP_POS[c.code];
-    return `<button type="button" class="mp-tile mp-c${col} mp-r${row} mp-${esc(st.id)}" data-code="${esc(c.code)}" aria-label="${esc(c.name)}, B2B e-invoicing: ${esc(st.label.toLowerCase())}. Open the member state page"><span class="mp-code">${esc(c.code)}</span><span class="mp-glyph" aria-hidden="true">${st.glyph}</span></button>`;
+    // A status without a saved check carries a dotted ring and says so (COO audit 1, R6).
+    const uc = c.verified === false;
+    return `<button type="button" class="mp-tile mp-c${col} mp-r${row} mp-${esc(st.id)}${uc ? ' mp-uc' : ''}" data-code="${esc(c.code)}" aria-label="${esc(c.name)}, B2B e-invoicing: ${esc(st.label.toLowerCase())}${uc ? ', not yet checked against an official source' : ''}. Open the member state page"><span class="mp-code">${esc(c.code)}</span><span class="mp-glyph" aria-hidden="true">${st.glyph}</span>${uc ? '<span class="mp-ucmark" aria-hidden="true">?</span>' : ''}</button>`;
   }).join('');
+  const unchecked = (data || []).filter((c) => MAP_POS[c.code] && c.verified === false).length;
   const counts = {};
   (data || []).forEach((c) => { counts[c.status] = (counts[c.status] || 0) + 1; });
-  const legend = MAP_STATUS.map((m) => `<li class="mp-key mp-${m.id}"><span class="mp-swatch" aria-hidden="true">${m.glyph}</span>${esc(m.label)} <strong>${counts[m.id] || 0}</strong></li>`).join('');
+  const legend = MAP_STATUS.map((m) => `<li class="mp-key mp-${m.id}"><span class="mp-swatch" aria-hidden="true">${m.glyph}</span>${esc(m.label)} <strong>${counts[m.id] || 0}</strong></li>`).join('')
+    + (unchecked ? `<li class="mp-key mp-ukey"><span class="mp-ucmark" aria-hidden="true">?</span>Status not yet checked against an official source <strong>${unchecked}</strong></li>` : '');
   return { tiles, legend };
 }
 function initMap(opts) {
@@ -4535,7 +4715,7 @@ function initMap(opts) {
   grid.innerHTML = m.tiles;
   $('map-legend').innerHTML = m.legend;
   const cap = $('map-caption'), byCode = Object.fromEntries(data.map((c) => [c.code, c]));
-  const show = (code) => { const c = byCode[code]; if (c && cap) cap.textContent = c.headline ? `${c.name}: ${c.headline}` : c.name; };
+  const show = (code) => { const c = byCode[code]; if (c && cap) cap.textContent = `${c.headline ? `${c.name}: ${c.headline}` : c.name}${c.verified === false ? ' (B2B status not yet checked against an official source)' : ''}`; };
   grid.addEventListener('mouseover', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
   grid.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
   // A tile opens that member state's page when the page exists (opts.go), otherwise its country guide.
@@ -4692,7 +4872,7 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { latestChecked, footLine, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+if (typeof module !== 'undefined') module.exports = { latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
 
 // ViDA timeline: the landing page flow chart. Pure helpers (layout, today marker, edges, markup) come first,
 // then initTimeline() wires them to the page. Data comes from src/timeline.js and src/legal.js.
@@ -4836,11 +5016,11 @@ const TL = (function () {
     return out;
   }
 
-  const nodeLabel = (n, statuses, lane) => `${shortDate(n.date)}, ${n.title}, ${String(statuses[n.status] || n.status).toLowerCase()}, ${laneShort(lane)}`;
+  const nodeLabel = (n, statuses, lane) => `${shortDate(n.date)}, ${n.title}, ${String(statuses[n.status] || n.status).toLowerCase()}, ${laneShort(lane)}${n.unverified ? ', partly not yet checked' : ''}`;
 
   function nodeHtml(n, statuses, lane) {
     return `<button type="button" class="tl-node lane-${h(n.lane)} st-${h(n.status)}" data-id="${h(n.id)}" data-lane="${h(n.lane)}" aria-expanded="false" aria-controls="tl-panel" aria-label="${h(nodeLabel(n, statuses, lane))}">`
-      + `<span class="tl-ndate">${h(shortDate(n.date))}</span>`
+      + `<span class="tl-ndate">${h(shortDate(n.date))}${n.unverified ? ' <span class="tl-nuc" aria-hidden="true">Partly not yet checked</span>' : ''}</span>`
       + `<span class="tl-ntitle">${h(n.title)}</span>`
       + `<span class="tl-nlane">${h(laneShort(lane))}</span>`
       + `<span class="tl-badge st-${h(n.status)}">${icon(n.status)}<span>${h(BADGE[n.status] || n.status)}</span></span>`
@@ -4875,6 +5055,8 @@ const TL = (function () {
       + `<h3 id="tl-ptitle" tabindex="-1">${h(n.title)}</h3>`
       + `<p class="tl-pmeta"><span class="tl-badge st-${h(n.status)}">${icon(n.status)}<span>${h(statuses[n.status] || n.status)}</span></span> <span class="tl-pillar">${h(lane ? lane.name : '')}</span></p>`
       + `<p>${h(n.text)}</p>`
+      // COO audit 1 (R7): the part of the step that has no saved check.
+      + (n.unverified ? `<p class="uc-line"><span class="uc">Not yet checked</span> <span>against an official source: ${h(n.unverified)}.</span></p>` : '')
       + (who ? `<h4>Who is affected</h4><ul>${who}</ul>` : '')
       + `<h4>Status</h4><p>${h(statuses[n.status] || n.status)}</p>`
       + `<h4>Legal basis</h4>${legal ? `<ul class="tl-legal">${legal}</ul>` : '<p>None listed.</p>'}`
@@ -6104,6 +6286,11 @@ const HUB = (function () {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const shortDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : String(iso || ''); };
   const NOT_ADDRESSED = 'B2B status not yet checked against an official source.';
+  // COO audit 1: the marker for anything shown without a saved check (verified !== true), as in the country guide.
+  const UC = '<span class="uc">Not yet checked</span>';
+  const ucIf = (verified) => (verified === true ? '' : ` ${UC}`);
+  // What the profile date stands for: the drafting date, and the date the B2B status was checked (search extract).
+  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${p.statusChecked ? `official B2B status checked ${shortDate(p.statusChecked)} (search extract)` : 'official B2B status not yet checked'}`;
   const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
   const clip = (s, n) => { const t = String(s || ''); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
   const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', ondemand: 'On request', voluntary: 'Voluntary' };
@@ -6133,9 +6320,10 @@ const HUB = (function () {
 
   function modeHtml(key, long, short, m, skipHead) {
     if (!m) return '';
-    const details = (m.details || []).length ? `<ul class="hb-details">${m.details.map((d) => `<li>${h(d)}</li>`).join('')}</ul>` : '';
-    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}</dd></div>` : ''].join('');
-    return `<section class="hb-mode" aria-labelledby="hb-${key}-h"><header><span class="hb-modekey">${h(short)}</span>${pill(m.status)}</header>`
+    // Formats and channels have no saved check yet; statuses and details carry their own flags.
+    const details = (m.details || []).length ? `<ul class="hb-details">${m.details.map((d, i) => `<li>${h(d)}${ucIf((m.detailsVerified || [])[i])}</li>`).join('')}</ul>` : '';
+    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}${ucIf(false)}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}${ucIf(false)}</dd></div>` : ''].join('');
+    return `<section class="hb-mode" aria-labelledby="hb-${key}-h"><header><span class="hb-modekey">${h(short)}</span><span class="hb-pillwrap">${pill(m.status)}${ucIf(m.verified)}</span></header>`
       + `<h3 id="hb-${key}-h">${h(long)}</h3>${skipHead ? '' : `<p class="hb-modehead">${h(m.headline)}</p>`}${details}${facts ? `<dl class="hb-facts">${facts}</dl>` : ''}</section>`;
   }
 
@@ -6144,9 +6332,9 @@ const HUB = (function () {
     if (!p) return '<p class="err">This member state could not be found.</p>';
     const c = ctx || {};
     const code = h(p.code), lower = h(String(p.code).toLowerCase());
-    const facts = [`VAT number prefix <b>${h(p.vatPrefix)}</b>`, `Standard rate <b>${h(p.standardRate)}%</b>`, p.lastReviewed ? `Last reviewed <b>${h(shortDate(p.lastReviewed))}</b>` : 'Not yet reviewed'];
+    const facts = [`VAT number prefix <b>${h(p.vatPrefix)}</b>`, `Standard rate <b>${h(p.standardRate)}%</b>${ucIf(p.rateVerified)}`, h(stamp(p))];
     const head = `<header class="hb-head"><p class="hb-eyebrow">Member state · ${code}</p><h1 class="hb-name" tabindex="-1">${h(p.name)}</h1>`
-      + `<p class="hb-lead">${h((p.b2b && p.b2b.headline) || '')}</p><p class="hb-meta">${facts.join('<span aria-hidden="true"> · </span>')}</p>`
+      + `<p class="hb-lead">${h((p.b2b && p.b2b.headline) || '')}${p.b2b ? ucIf(p.b2b.verified) : ''}</p><p class="hb-meta">${facts.join('<span aria-hidden="true"> · </span>')}</p>`
       + `<div class="hb-actions"><button type="button" class="primary" data-hub="guide" data-code="${code}">Open the B2B country guide</button>`
       + `<button type="button" class="secondary" data-hub="copy" data-code="${lower}">Copy link</button>`
       + `<a class="hb-link" href="#legal-${lower}" data-go="legal-${lower}">Law citations</a>`
@@ -6157,12 +6345,13 @@ const HUB = (function () {
     const modes = `<div class="hb-modes">${MODES.map(([k, long, short]) => modeHtml(k, long, short, p[k], k === 'b2b' && !!(p.b2b && p.b2b.headline))).join('')}</div>`;
     const dates = (p.timeline || []).length
       ? `<section class="hb-sec"><h2>Key dates</h2><ol class="hb-dates">${p.timeline.map((t) => {
-        const iso = isoFromShort(t.date), future = iso && (!c.today || iso >= c.today);
+        // A date without a saved check gets no calendar link (COO audit 1, R8).
+        const iso = isoFromShort(t.date), future = iso && (!c.today || iso >= c.today) && t.verified === true;
         const cal = future ? calFor(`${p.name}: ${t.text}`.slice(0, 180), iso, `${t.text}\n\nFrom the ViDA Guide (${p.name}). Check the official sources before relying on this date.`) : '';
-        return `<li><span class="hb-date">${h(t.date)}</span><span>${h(t.text)}${cal ? `<br>${cal}` : ''}</span></li>`;
+        return `<li><span class="hb-date">${h(t.date)}</span><span>${h(t.text)}${ucIf(t.verified)}${cal ? `<br>${cal}` : ''}</span></li>`;
       }).join('')}</ol></section>` : '';
     const steps = (c.steps || []).length
-      ? `<section class="hb-sec"><h2>On the ViDA timeline</h2><ul class="hb-steps">${c.steps.map((n) => `<li><button type="button" class="hb-step st-${h(n.status)}" data-step="${h(n.id)}"><span class="hb-date">${h(shortDate(n.date))}</span><span class="hb-steptitle">${h(n.title)}</span><span class="hb-stepst">${h((c.statuses || {})[n.status] || n.status)}</span></button></li>`).join('')}</ul></section>` : '';
+      ? `<section class="hb-sec"><h2>On the ViDA timeline</h2><ul class="hb-steps">${c.steps.map((n) => `<li><button type="button" class="hb-step st-${h(n.status)}" data-step="${h(n.id)}"><span class="hb-date">${h(shortDate(n.date))}</span><span class="hb-steptitle">${h(n.title)}${n.unverified ? ' <span class="uc">Partly not yet checked</span>' : ''}</span><span class="hb-stepst">${h((c.statuses || {})[n.status] || n.status)}</span></button></li>`).join('')}</ul></section>` : '';
     let law = '';
     if (c.law && c.law.entry) {
       const e = c.law.entry, rows = c.law.rows || [];
@@ -6171,7 +6360,7 @@ const HUB = (function () {
       law = `<section class="hb-sec"><h2>Law</h2>${main}<p class="hb-count">${rows.length} ${rows.length === 1 ? 'topic' : 'topics'} checked against the official text.</p>${list}</section>`;
     }
     const changes = (p.changes || []).length
-      ? `<section class="hb-sec"><h2>Recent changes</h2><ul class="hb-changes">${p.changes.map((x) => `<li><span class="hb-date">${h(shortDate(x.date))}</span><span>${h(x.summary)}</span></li>`).join('')}</ul></section>` : '';
+      ? `<section class="hb-sec"><h2>Recent changes</h2><ul class="hb-changes">${p.changes.map((x) => `<li><span class="hb-date">${h(shortDate(x.date))}</span><span>${h(x.summary)}${ucIf(x.verified)}</span></li>`).join('')}</ul></section>` : '';
     // Official sources first: the profile's cleared official links (type 'O', the chosen first link first), then the checked
     // main act and implementing rules from the legal library; then everything else.
     const official = [];
@@ -6202,7 +6391,7 @@ const HUB = (function () {
     const html = rows.map((p) => {
       const lower = h(String(p.code).toLowerCase());
       return `<li><a class="hb-card" href="#country-${lower}" data-go="country-${lower}"><span class="hb-cardtop"><span class="hb-cardname">${h(p.name)}</span><span class="hb-code">${h(p.code)}</span></span>`
-        + `${pill(p.b2b && p.b2b.status)}<span class="hb-cardhead">${h(clip(p.b2b && p.b2b.headline, 150))}</span></a></li>`;
+        + `${pill(p.b2b && p.b2b.status)}${p.b2b && p.b2b.verified !== true ? UC : ''}<span class="hb-cardhead">${h(clip(p.b2b && p.b2b.headline, 150))}</span></a></li>`;
     }).join('');
     return { html, shown: rows.length };
   }
@@ -6223,8 +6412,10 @@ const HUB = (function () {
       .slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1));
     return (list || []).filter(Boolean).map((p) => {
       const n = steps.find((x) => x.code === p.code);
+      // b2bVerified etc.: the status has a saved check; otherwise the table marks it "Not yet checked" (COO audit 1, R6).
       return { code: p.code, name: p.name, b2b: (p.b2b && p.b2b.status) || '', b2c: (p.b2c && p.b2c.status) || '', b2g: (p.b2g && p.b2g.status) || '',
-        next: n ? { id: n.id, title: n.title, date: n.date, status: n.status } : null };
+        b2bVerified: !!(p.b2b && p.b2b.verified === true), b2cVerified: !!(p.b2c && p.b2c.verified === true), b2gVerified: !!(p.b2g && p.b2g.verified === true),
+        next: n ? { id: n.id, title: n.title, date: n.date, status: n.status, unverified: n.unverified || null } : null };
     });
   }
   const SORT_KEYS = ['name', 'b2b', 'b2c', 'b2g', 'next'];
@@ -6246,6 +6437,8 @@ const HUB = (function () {
   }
   // Pure: the table. sort: { key, dir }; statuses: the timeline's status labels. Column headings are buttons; the sorted
   // column carries aria-sort.
+  // A status cell: the pill, and "Not yet checked" beside it when the status has no saved check.
+  const cell = (status, verified) => `<span class="st-cell">${pill(status)}${ucIf(verified)}</span>`;
   function statusTableHtml(rows, sort, statuses) {
     const s = sort && SORT_KEYS.includes(sort.key) ? sort : { key: 'name', dir: 'ascending' };
     const down = s.dir === 'descending';
@@ -6257,16 +6450,16 @@ const HUB = (function () {
     const body = (rows || []).map((r) => {
       const lower = h(String(r.code).toLowerCase());
       const next = r.next
-        ? `<a href="#home" class="st-step" data-step="${h(r.next.id)}"><span class="hb-date">${h(shortDate(r.next.date))}</span> <span class="st-steptitle">${h(r.next.title)}</span></a>${statuses && statuses[r.next.status] ? ` <span class="hb-stepst">${h(statuses[r.next.status])}</span>` : ''}`
+        ? `<a href="#home" class="st-step" data-step="${h(r.next.id)}"><span class="hb-date">${h(shortDate(r.next.date))}</span> <span class="st-steptitle">${h(r.next.title)}</span></a>${statuses && statuses[r.next.status] ? ` <span class="hb-stepst">${h(statuses[r.next.status])}</span>` : ''}${r.next.unverified ? ' <span class="uc">Partly not yet checked</span>' : ''}`
         : '<span class="hb-none">None on the timeline</span>';
       return `<tr><th scope="row"><a href="#country-${lower}" data-go="country-${lower}">${h(r.name)}</a> <span class="hb-code">${h(r.code)}</span></th>`
-        + `<td data-label="B2B">${pill(r.b2b)}</td><td data-label="B2C">${pill(r.b2c)}</td><td data-label="B2G">${pill(r.b2g)}</td><td data-label="Next dated step">${next}</td></tr>`;
+        + `<td data-label="B2B">${cell(r.b2b, r.b2bVerified)}</td><td data-label="B2C">${cell(r.b2c, r.b2cVerified)}</td><td data-label="B2G">${cell(r.b2g, r.b2gVerified)}</td><td data-label="Next dated step">${next}</td></tr>`;
     }).join('');
-    return '<table class="st-table"><caption class="sr">E-invoicing status of the member states by customer type, with the next dated step on the ViDA timeline. Select a column heading to sort.</caption>'
+    return '<table class="st-table"><caption class="sr">E-invoicing status of the member states by customer type, with the next dated step on the ViDA timeline. "Not yet checked" marks a status with no saved check against an official source. Select a column heading to sort.</caption>'
       + `<thead><tr>${head}</tr></thead><tbody>${body || '<tr><td colspan="5">No member state matches.</td></tr>'}</tbody></table>`;
   }
 
-  return { h, isoFromShort, hubTarget, hubHtml, countriesHtml, filterList, statusChips, statusRows, sortStatusRows, statusTableHtml, STATUS, STATUS_ORDER };
+  return { h, UC, stamp, isoFromShort, hubTarget, hubHtml, countriesHtml, filterList, statusChips, statusRows, sortStatusRows, statusTableHtml, STATUS, STATUS_ORDER };
 })();
 
 // o: { hub: [hubData] for all member states, timeline: { NODES, STATUSES }, legal: library data, rowList: LG.rowList,
@@ -6409,7 +6602,7 @@ const UP = (function () {
   function feedItems(hub, legal, rowList) {
     const out = [];
     (hub || []).filter(Boolean).forEach((p) => (p.changes || []).forEach((c) => {
-      if (iso(c.date)) out.push({ kind: 'change', date: c.date, code: p.code, name: p.name, text: c.summary, route: `country-${p.code.toLowerCase()}`, src: SRC[c.type] || null });
+      if (iso(c.date)) out.push({ kind: 'change', date: c.date, code: p.code, name: p.name, text: c.summary, route: `country-${p.code.toLowerCase()}`, src: SRC[c.type] || null, verified: c.verified === true });
     }));
     if (legal && Array.isArray(legal.ENTRIES) && typeof rowList === 'function') {
       legal.ENTRIES.forEach((e) => {
@@ -6437,7 +6630,7 @@ const UP = (function () {
       if (isNew) fresh++;
       return `<li class="up-item up-${h(x.kind)}"><span class="up-date">${h(shortDate(x.date))}</span><div class="up-body">`
         + `<p class="up-meta"><span class="up-code">${h(x.code)}</span> ${h(x.name)} · ${h(KINDS[x.kind])}${x.src ? ` · ${h(x.src)}` : ''}${isNew ? ' <span class="up-new">New</span>' : ''}</p>`
-        + `<p class="up-text">${h(x.text)}</p><a class="up-link" href="#${h(x.route)}" data-go="${h(x.route)}">${x.kind === 'library' ? 'Open in the library' : `Open ${h(x.name)}`} <span aria-hidden="true">→</span></a></div></li>`;
+        + `<p class="up-text">${h(x.text)}${x.kind === 'change' && x.verified !== true ? ' <span class="uc">Not yet checked</span>' : ''}</p><a class="up-link" href="#${h(x.route)}" data-go="${h(x.route)}">${x.kind === 'library' ? 'Open in the library' : `Open ${h(x.name)}`} <span aria-hidden="true">→</span></a></div></li>`;
     }).join('');
     return { html, shown: rows.length, fresh };
   }

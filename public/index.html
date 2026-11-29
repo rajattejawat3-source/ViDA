@@ -96,12 +96,14 @@
         <p class="hero-kicker">VAT in the Digital Age · Directive (EU) 2025/516</p>
         <h1 id="hero-title" class="hometitle">Every ViDA deadline, rule and law, in one place</h1>
         <p class="hero-lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and the legal texts behind them, built for VAT professionals.</p>
-        <nav class="hero-jobs" aria-label="What do you need?">
-          <a class="hero-job" href="#countries" data-route="countries">Find a country's rules</a>
-          <a class="hero-job" href="#home" data-jump="timeline">Find a deadline</a>
-          <a class="hero-job" href="#law-compare" data-route="law-compare">Find a law article</a>
-          <a class="hero-job" href="#compare" data-route="compare">Compare countries</a>
-        </nav>
+        <div id="hero-search" class="hero-search" role="search" hidden>
+          <label for="hs-q" class="hs-label">Search the guide</label>
+          <div class="hs-field">
+            <svg class="hs-icon" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+            <input id="hs-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hs-results" autocomplete="off" maxlength="80" placeholder="Search a country, deadline, law article or term — e.g. Germany 2027, KSeF, reverse charge">
+            <div id="hs-results" class="ss-results hs-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
         <ul class="hero-stats" aria-label="At a glance">
           <li><strong data-n="27">27</strong><span>member states</span></li>
           <li><strong>3</strong><span>pillars</span></li>
@@ -110,12 +112,6 @@
         </ul>
         <h2 id="hero-next-h" class="hero-h">Coming up</h2>
         <div id="hero-next" class="hero-next" hidden></div>
-        <nav class="hero-links" aria-label="Start here">
-          <a class="hero-card" href="#countries"><span class="hc-t">Member states</span><span class="hc-d">Status, key dates and law for each of the 27</span></a>
-          <a class="hero-card" href="#einvoicing"><span class="hc-t">Country guide</span><span class="hc-d">Pick a country, sector and customer, get the sample invoice</span></a>
-          <a class="hero-card" href="#oss"><span class="hc-t">OSS / IOSS</span><span class="hc-d">Which scheme applies to sales to consumers</span></a>
-          <a class="hero-card" href="#legal"><span class="hc-t">Legal library</span><span class="hc-d">Citations and official addresses by jurisdiction</span></a>
-        </nav>
       </section>
       <section class="homesec" aria-labelledby="roles-h">
         <div class="sechead"><h2 id="roles-h">Start here by role</h2></div>

@@ -937,18 +937,6 @@ function initRouter(opts) {
     el.addEventListener('click', (e) => { e.preventDefault(); go(el.dataset.route, el.dataset.focus); });
   });
   initNav(go);
-  // "Find a deadline" and similar shortcuts open a view and bring one of its sections into view, focusing its heading.
-  document.querySelectorAll('[data-jump]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      go('home');
-      const sec = $(el.dataset.jump);
-      if (!sec) return;
-      try { sec.scrollIntoView({ block: 'start' }); } catch (x) { /* no scrolling here */ }
-      const head = sec.querySelector('h2');
-      if (head) { if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1'); try { head.focus({ preventScroll: true }); } catch (x) { head.focus(); } }
-    });
-  });
   const skip = document.querySelector('[data-skip]');
   if (skip) skip.addEventListener('click', (e) => {
     e.preventDefault();

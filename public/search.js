@@ -39,7 +39,12 @@ const SR = (function () {
     { route: 'for-platforms', title: 'For platform operators', sub: 'Start here: the ViDA platform rules and their dates', kw: 'role platform operator marketplace accommodation rental transport deemed supplier pillar 2 start here' },
   ];
 
-  const item = (type, title, sub, route, text, extra) => Object.assign({ type, title, sub: sub || '', route, titleF: fold(title), textF: fold(`${title} ${text || ''}`) }, extra || {});
+  // Folded text with hyphens, dashes and slashes read as spaces.
+  const norm = (s) => fold(s).replace(/[-‐‑–—_/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const item = (type, title, sub, route, text, extra) => {
+    const titleF = norm(title), textF = norm(`${title} ${text || ''}`);
+    return Object.assign({ type, title, sub: sub || '', route, titleF, textF, titleS: titleF.replace(/ /g, ''), textS: textF.replace(/ /g, '') }, extra || {});
+  };
 
   // Flattens the legal library into checked article rows. rowList is LG.rowList (it hides unchecked text).
   function articlesFrom(legal, rowList) {
@@ -65,30 +70,23 @@ const SR = (function () {
       const words = [c.code, p.vatPrefix, ALIASES[c.code], b2b.headline, (b2b.formats || []).join(' '), b2b.channel, (b2b.details || []).join(' '),
         p.b2g && p.b2g.channel, p.b2g && (p.b2g.formats || []).join(' ')].filter(Boolean).join(' ');
       const sub = [STATUS[b2b.status] ? `B2B: ${STATUS[b2b.status]}` : '', clip(b2b.headline, 110)].filter(Boolean).join(' · ');
-      idx.push(item('country', c.name, sub, `country-${String(c.code).toLowerCase()}`, words, { code: c.code, codes: [fold(c.code), fold(p.vatPrefix || c.code)] }));
+      idx.push(item('country', c.name, sub, `country-${String(c.code).toLowerCase()}`, words, { code: c.code, cc: c.code, codes: [fold(c.code), fold(p.vatPrefix || c.code)] }));
     });
     const tl = s.timeline || {};
     const lanes = Object.fromEntries((tl.LANES || []).map((l) => [l.id, String(l.name || l.id).split(':')[0]]));
     (tl.NODES || []).filter((n) => n && n.checked).forEach((n) => {
       const sub = [shortDate(n.date), lanes[n.lane], tl.STATUSES && tl.STATUSES[n.status]].filter(Boolean).join(' · ');
-      idx.push(item('step', n.title, sub, 'home', `${n.text || ''} ${(n.who || []).join(' ')} ${n.code || ''} ${n.date || ''}`, { step: n.id, date: n.date }));
+      idx.push(item('step', n.title, sub, 'home', `${n.text || ''} ${(n.who || []).join(' ')} ${n.code || ''} ${n.date || ''}`, { step: n.id, date: n.date, cc: n.code || null }));
     });
     (s.glossary || []).forEach((g) => idx.push(item('term', g.term, clip(g.short, 120), `glossary-${g.id}`, `${g.also || ''} ${g.short || ''}`)));
-    (s.articles || []).forEach((a) => idx.push(item('article', `${a.name}: ${a.label}`, clip(a.art, 120), `legal-${a.id}-${a.topic}`, `${a.code} ${a.cite} ${a.art}`)));
+    (s.articles || []).forEach((a) => idx.push(item('article', `${a.name}: ${a.label}`, clip(a.art, 120), `legal-${a.id}-${a.topic}`, `${a.code} ${a.cite} ${a.art} ${a.topic}`, { cc: a.code })));
     return idx;
   }
 
   function score(it, tokens, q) {
     let total = 0;
     for (const t of tokens) {
-      let s = 0;
-      const short = t.length <= 3; // "el", "oss": only codes and word starts, never letters inside words
-      if (it.titleF.startsWith(t)) s = 30;
-      else if (it.titleF.includes(` ${t}`)) s = 20;
-      else if (!short && it.titleF.includes(t)) s = 12;
-      else if (short ? (it.textF.startsWith(t) || it.textF.includes(` ${t}`)) : it.textF.includes(t)) s = 5;
-      if (it.codes && it.codes.includes(t)) s = Math.max(s, 60);
-      if (it.date && /^\d{4}$/.test(t) && it.date.startsWith(t)) s = Math.max(s, 40); // a year finds that year's steps first
+      const s = tokenScore(it, t);
       if (!s) return 0;
       total += s;
     }
@@ -96,14 +94,129 @@ const SR = (function () {
     return total + BONUS[it.type];
   }
 
-  // Returns { groups: [{ type, label, items }], flat, total }. At most `perGroup` per type and `limit` overall.
+  // Spelling variants: hyphens, slashes and spaces are the same ("e-invoicing", "e invoicing", "einvoicing",
+  // see norm and tokensOf), and a simple plural also finds the singular ("invoices" finds "invoice", see stem).
+  function tokensOf(q) {
+    const raw = q.split(' ').filter(Boolean);
+    const out = [];
+    for (let i = 0; i < raw.length; i++) {
+      // A lone letter joins the next word: "e invoicing" and "e-invoicing" are searched as "einvoicing".
+      if (raw[i].length === 1 && /[a-z]/.test(raw[i]) && i + 1 < raw.length) { out.push(raw[i] + raw[i + 1]); i++; } else out.push(raw[i]);
+    }
+    return out.slice(0, 6);
+  }
+  function stem(t) {
+    if (t.length <= 3) return t;
+    if (t.length > 5 && /ies$/.test(t)) return `${t.slice(0, -3)}y`;
+    if (/(s|x|ch|sh)es$/.test(t)) return t.slice(0, -2);
+    if (/[^s]s$/.test(t)) return t.slice(0, -1);
+    return t;
+  }
+  function tokenScore(it, tok) {
+    let best = 0;
+    for (const t of tok === stem(tok) ? [tok] : [tok, stem(tok)]) {
+      let s = 0;
+      const short = t.length <= 3; // "el", "oss": only codes and word starts, never letters inside words
+      if (it.titleF.startsWith(t)) s = 30;
+      else if (it.titleF.includes(` ${t}`)) s = 20;
+      else if (!short && it.titleF.includes(t)) s = 12;
+      else if (short ? (it.textF.startsWith(t) || it.textF.includes(` ${t}`)) : it.textF.includes(t)) s = 5;
+      else if (t.length >= 6 && it.titleS.includes(t)) s = 12; // "einvoicing" in "E-invoicing ..."
+      else if (t.length >= 6 && it.textS.includes(t)) s = 5;
+      if (it.codes && it.codes.includes(t)) s = Math.max(s, 60);
+      if (it.date && /^\d{4}$/.test(t) && it.date.startsWith(t)) s = Math.max(s, 40); // a year finds that year's steps first
+      best = Math.max(best, s);
+    }
+    return best;
+  }
+
+  // Country names, own names and codes, read from the index. Codes count only as the first or last word,
+  // so "vat at import" is not a search for Austria.
+  function countryWords(index) {
+    const names = [], codes = {};
+    index.forEach((it) => {
+      if (it.type !== 'country' || !it.code) return;
+      names.push([it.titleF, it.code]);
+      norm(ALIASES[it.code] || '').split(' ').filter((w) => w.length >= 4 && w !== 'republic').forEach((w) => names.push([w, it.code]));
+      (it.codes || []).forEach((c) => { codes[c] = it.code; });
+    });
+    if (names.some(([, c]) => c === 'CZ')) names.push(['czech republic', 'CZ']);
+    return { names: names.sort((a, b) => b[0].length - a[0].length), codes };
+  }
+  // A country plus other words ("germany deadline", "nl retention", "germany 2027"): { code, rest } or null.
+  function countryQuery(index, q, tokens) {
+    if (tokens.length < 2) return null;
+    const { names, codes } = countryWords(index);
+    for (const [name, code] of names) {
+      if (!` ${q} `.includes(` ${name} `)) continue;
+      const rest = tokensOf(` ${q} `.replace(` ${name} `, ' ').trim());
+      return rest.length ? { code, rest } : null;
+    }
+    const last = tokens.length - 1;
+    for (const i of [0, last]) if (codes[tokens[i]]) return { code: codes[tokens[i]], rest: tokens.filter((_, j) => j !== i) };
+    return null;
+  }
+  // That country's items come first: a checked law article on the topic, then its timeline steps in a named year,
+  // then its member-state page, which is always offered.
+  function countryScore(it, cq) {
+    if (it.cc !== cq.code) return 0;
+    if (it.type === 'country') return 1000 + cq.rest.reduce((n, t) => n + tokenScore(it, t), 0);
+    let s = 0;
+    for (const t of cq.rest) { const x = tokenScore(it, t); if (!x) return 0; s += x; }
+    const year = cq.rest.some((t) => /^\d{4}$/.test(t) && it.date && it.date.startsWith(t));
+    return s + (it.type === 'article' ? 2000 : it.type === 'step' && year ? 3000 : 500);
+  }
+
+  // Levenshtein distance, stopping early above `max`.
+  function distance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let low = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        low = Math.min(low, cur[j]);
+      }
+      if (low > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // "Did you mean ...?": the closest country or page name within one letter (short words) or two letters.
+  function suggestFor(index, q, tokens) {
+    const names = index.filter((it) => it.type === 'country' || it.type === 'page').map((it) => it.title);
+    const near = (word) => {
+      const max = word.length >= 5 ? 2 : 1;
+      let best = null, bestD = max + 1;
+      names.forEach((n) => { const d = distance(word, norm(n), max); if (d < bestD && d > 0) { best = n; bestD = d; } });
+      return best ? { name: best, d: bestD } : null;
+    };
+    if (q.length >= 3) { const whole = near(q); if (whole) return whole.name; }
+    let pick = null;
+    tokens.forEach((t, i) => { if (t.length >= 4 && !/^\d+$/.test(t)) { const n = near(t); if (n && (!pick || n.d < pick.d)) pick = { i, ...n }; } });
+    if (!pick) return null;
+    return tokens.map((t, i) => (i === pick.i ? pick.name : t)).join(' ');
+  }
+
+  function hitsFor(index, q, tokens) {
+    const cq = countryQuery(index, q, tokens);
+    return index.map((it) => ({ it, s: (cq && countryScore(it, cq)) || score(it, tokens, q) })).filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s || a.it.title.localeCompare(b.it.title));
+  }
+
+  // Returns { groups: [{ type, label, items }], flat, total } and, when nothing matches, `suggest` (a query to try instead).
+  // At most `perGroup` per type and `limit` overall.
   function runSearch(index, query, limit, perGroup) {
-    const q = fold(query).replace(/\s+/g, ' ').trim();
+    const q = norm(query);
     const empty = { groups: [], flat: [], total: 0 };
     if (q.length < 2 || !Array.isArray(index)) return empty;
-    const tokens = q.split(' ').filter((t) => t.length > 0).slice(0, 6);
-    const hits = index.map((it) => ({ it, s: score(it, tokens, q) })).filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s || a.it.title.localeCompare(b.it.title));
+    const tokens = tokensOf(q);
+    const hits = hitsFor(index, q, tokens);
+    if (!hits.length) {
+      const suggest = suggestFor(index, q, tokens);
+      return suggest && hitsFor(index, norm(suggest), tokensOf(norm(suggest))).length ? { ...empty, suggest } : empty;
+    }
     const max = Math.min(Math.max(Math.floor(Number(limit)) || 12, 1), 50), per = Math.max(Math.floor(Number(perGroup)) || 5, 1);
     // Groups follow their best match, so "platform" lists the Platform economy page before countries that mention platforms.
     const groups = [];
@@ -119,73 +232,100 @@ const SR = (function () {
     return { groups: kept, flat: kept.flatMap((g) => g.items), total: hits.length };
   }
 
-  function resultsHtml(res, query) {
-    if (!res.flat.length) return String(query || '').trim().length < 2 ? '' : `<p class="ss-none">Nothing found for “${h(clip(query, 40))}”. Try a country, a date, a topic such as “reverse charge”, or a term such as “DRR”.</p>`;
+  // prefix keeps option ids unique when more than one search box is on the page.
+  function resultsHtml(res, query, prefix) {
+    const pre = /^[a-z][a-z0-9-]*$/.test(String(prefix || '')) ? prefix : 'ss-opt';
+    if (!res.flat.length) {
+      if (String(query || '').trim().length < 2) return '';
+      const dym = res.suggest ? ` Did you mean <button type="button" class="ss-dym" data-q="${h(res.suggest)}">${h(res.suggest)}</button>?` : ' Try a country, a date, a topic such as “reverse charge”, or a term such as “DRR”.';
+      return `<p class="ss-none">Nothing found for “${h(clip(query, 40))}”.${dym}</p>`;
+    }
     let i = 0;
     return res.groups.map((g) => `<div class="ss-group" role="presentation"><p class="ss-glabel" role="presentation">${h(g.label)}</p>`
       + g.items.map((it) => {
-        const id = `ss-opt-${i++}`;
+        const id = `${pre}-${i++}`;
         return `<a role="option" id="${id}" class="ss-opt ss-${h(it.type)}" href="#${h(it.route)}" data-route="${h(it.route)}"${it.step ? ` data-step="${h(it.step)}"` : ''} aria-selected="false">`
           + `<span class="ss-t">${h(it.title)}</span>${it.sub ? `<span class="ss-s">${h(it.sub)}</span>` : ''}</a>`;
       }).join('') + '</div>').join('')
       + (res.total > res.flat.length ? `<p class="ss-more">${res.total - res.flat.length} more matches. Add a word to narrow the search.</p>` : '');
   }
 
-  return { h, fold, buildIndex, runSearch, resultsHtml, articlesFrom, PAGES, ALIASES };
+  return { h, fold, norm, buildIndex, runSearch, resultsHtml, articlesFrom, distance, PAGES, ALIASES };
 })();
 
-// Header search box. o.getIndex() returns the index (built once data has loaded), o.go(route) navigates,
-// o.openStep(id) opens a timeline step. "/" focuses the box from anywhere except a text field.
+// Search boxes: the header box (#sitesearch) and the home hero box (#hero-search) share one index and one results UI.
+// o.getIndex() returns the index (built once data has loaded), o.go(route) navigates, o.openStep(id) opens a timeline step.
+// "/" focuses the hero box on the home view and the header box elsewhere, from anywhere except a text field.
 function initSearch(o) {
-  const box = document.getElementById('sitesearch');
-  const input = document.getElementById('ss-q');
-  const list = document.getElementById('ss-results');
-  if (!box || !input || !list) return { refresh() {} };
-  box.hidden = false;
-  let index = null, active = -1;
-  const opts = () => Array.from(list.querySelectorAll('.ss-opt'));
-  const setActive = (n) => {
-    const all = opts();
-    active = all.length ? (n + all.length) % all.length : -1;
-    all.forEach((el, i) => el.setAttribute('aria-selected', i === active ? 'true' : 'false'));
-    if (active >= 0) { input.setAttribute('aria-activedescendant', all[active].id); all[active].scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
-  };
-  const open = (on) => { list.hidden = !on; input.setAttribute('aria-expanded', on ? 'true' : 'false'); box.classList.toggle('open', on); };
-  const run = () => {
-    if (!index) index = o.getIndex ? o.getIndex() : [];
-    const q = input.value;
-    const res = SR.runSearch(index, q, 14, 5);
-    list.innerHTML = SR.resultsHtml(res, q);
-    active = -1; input.removeAttribute('aria-activedescendant');
-    open(q.trim().length >= 2);
-  };
-  const choose = (el) => {
-    if (!el) return;
-    const route = el.dataset.route, step = el.dataset.step;
-    open(false); input.value = ''; input.blur();
-    if (o.go) o.go(route);
-    if (step && o.openStep) o.openStep(step);
-  };
-  input.addEventListener('input', run);
-  input.addEventListener('focus', () => { if (input.value.trim().length >= 2) run(); });
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) run(); setActive(active + 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
-    else if (e.key === 'Enter') { const all = opts(); if (all.length) { e.preventDefault(); choose(all[active >= 0 ? active : 0]); } }
-    else if (e.key === 'Escape') { if (!list.hidden) { e.preventDefault(); open(false); } else { input.value = ''; input.blur(); } }
-  });
-  list.addEventListener('mousedown', (e) => { if (e.target.closest('.ss-opt')) e.preventDefault(); }); // keep focus until click
-  list.addEventListener('click', (e) => { const el = e.target.closest('.ss-opt'); if (el) { e.preventDefault(); choose(el); } });
-  document.addEventListener('click', (e) => { if (!box.contains(e.target)) open(false); });
+  let index = null;
+  const getIndex = () => { if (!index) index = o.getIndex ? o.getIndex() : []; return index; };
+  function bind(box, input, list, prefix) {
+    if (!box || !input || !list) return null;
+    box.hidden = false;
+    let active = -1;
+    const opts = () => Array.from(list.querySelectorAll('.ss-opt'));
+    const setActive = (n) => {
+      const all = opts();
+      active = all.length ? (n + all.length) % all.length : -1;
+      all.forEach((el, i) => el.setAttribute('aria-selected', i === active ? 'true' : 'false'));
+      if (active >= 0) { input.setAttribute('aria-activedescendant', all[active].id); all[active].scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+    };
+    const open = (on) => { list.hidden = !on; input.setAttribute('aria-expanded', on ? 'true' : 'false'); box.classList.toggle('open', on); };
+    const run = () => {
+      const q = input.value;
+      const res = SR.runSearch(getIndex(), q, 14, 5);
+      list.innerHTML = SR.resultsHtml(res, q, prefix);
+      active = -1; input.removeAttribute('aria-activedescendant');
+      open(q.trim().length >= 2);
+    };
+    const retry = (q) => { input.value = q; input.focus(); run(); };
+    const choose = (el) => {
+      if (!el) return;
+      const route = el.dataset.route, step = el.dataset.step;
+      open(false); input.value = ''; input.blur();
+      if (o.go) o.go(route);
+      if (step && o.openStep) o.openStep(step);
+    };
+    input.addEventListener('input', run);
+    input.addEventListener('focus', () => { if (input.value.trim().length >= 2) run(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) run(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Enter') {
+        const all = opts();
+        if (all.length) { e.preventDefault(); choose(all[active >= 0 ? active : 0]); return; }
+        const dym = list.querySelector('.ss-dym');
+        if (dym) { e.preventDefault(); retry(dym.dataset.q); }
+      }
+      else if (e.key === 'Escape') { if (!list.hidden) { e.preventDefault(); open(false); } else { input.value = ''; input.blur(); } }
+    });
+    list.addEventListener('mousedown', (e) => { if (e.target.closest('.ss-opt')) e.preventDefault(); }); // keep focus until click
+    list.addEventListener('click', (e) => {
+      const dym = e.target.closest('.ss-dym');
+      if (dym) { e.preventDefault(); retry(dym.dataset.q); return; }
+      const el = e.target.closest('.ss-opt'); if (el) { e.preventDefault(); choose(el); }
+    });
+    // A click on "Did you mean" re-renders the list, so its target is no longer in the page by now: keep the list open.
+    document.addEventListener('click', (e) => { if (e.target.isConnected && !box.contains(e.target)) open(false); });
+    return { input, refresh() { if (!list.hidden) run(); } };
+  }
+  const $id = (id) => document.getElementById(id);
+  const header = bind($id('sitesearch'), $id('ss-q'), $id('ss-results'), 'ss-opt');
+  const hero = bind($id('hero-search'), $id('hs-q'), $id('hs-results'), 'hs-opt');
+  const boxes = [header, hero].filter(Boolean);
+  if (!boxes.length) return { refresh() {} };
   document.addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-    e.preventDefault(); input.focus();
+    // The hero box is visible only on the home view.
+    const target = hero && hero.input.getClientRects().length ? hero : header;
+    if (!target) return;
+    e.preventDefault(); target.input.focus();
   });
-  const toggle = document.getElementById('ss-toggle');
-  if (toggle) toggle.addEventListener('click', () => { const on = !box.classList.contains('show'); box.classList.toggle('show', on); toggle.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) input.focus(); });
-  return { refresh() { index = null; if (!list.hidden) run(); } };
+  const toggle = $id('ss-toggle'), box = $id('sitesearch');
+  if (toggle && box && header) toggle.addEventListener('click', () => { const on = !box.classList.contains('show'); box.classList.toggle('show', on); toggle.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) header.input.focus(); });
+  return { refresh() { index = null; boxes.forEach((b) => b.refresh()); } };
 }
 
 if (typeof module !== 'undefined') module.exports = SR;

@@ -173,3 +173,63 @@ test('new views are routed and titled', () => {
   assert.strictEqual(viewTitle('how-we-check'), 'How we check · ViDA Guide');
   assert.strictEqual(viewTitle('nope'), 'ViDA timeline · ViDA Guide');
 });
+
+// ---- D-9: search quality ----
+test('search: spelling variants, plurals and case all find the same things', () => {
+  const idx = index();
+  const ids = (q) => SR.runSearch(idx, q, 50, 50).flat.map((x) => x.route + (x.step || '')).sort().join();
+  const ei = ids('e-invoicing');
+  assert.ok(ei.length > 0);
+  assert.strictEqual(ids('e invoicing'), ei);
+  assert.strictEqual(ids('einvoicing'), ei);
+  assert.strictEqual(ids('E-Invoicing'), ei);
+  assert.ok(SR.runSearch(idx, 'invoices').total >= SR.runSearch(idx, 'invoice').total * 0.9 && SR.runSearch(idx, 'invoices').total > 0);
+  const inv = new Set(SR.runSearch(idx, 'invoice', 50, 50).flat.map((x) => x.title));
+  assert.ok(SR.runSearch(idx, 'invoices', 50, 50).flat.some((x) => inv.has(x.title)));
+  assert.strictEqual(ids('B2B'), ids('b2b'));
+  assert.ok(SR.runSearch(idx, 'b2b').total > 0);
+  assert.ok(SR.runSearch(idx, 'reverse-charge').total > 0 && ids('reverse-charge') === ids('reverse charge'));
+});
+
+test('search: a country plus a topic finds that country\'s checked article first, or its page when there is none', () => {
+  const idx = index();
+  const first = (q) => SR.runSearch(idx, q).flat[0];
+  assert.strictEqual(first('germany deadline').route, 'legal-de-deadline');
+  assert.strictEqual(first('deutschland reverse charge').route, 'legal-de-reverse');
+  assert.strictEqual(first('nl content').route, 'legal-nl-content');
+  // no checked article on the topic: the member-state page comes first
+  const plRows = SR.articlesFrom(L, LG.rowList).filter((a) => a.code === 'PL' && a.topic === 'reverse');
+  assert.strictEqual(first('poland reverse charge').route, plRows.length ? 'legal-pl-reverse' : 'country-pl');
+  const nlRet = SR.articlesFrom(L, LG.rowList).some((a) => a.code === 'NL' && a.topic === 'retention');
+  assert.strictEqual(first('nl retention').route, nlRet ? 'legal-nl-retention' : 'country-nl');
+  // a code counts only as the first or last word
+  const mid = SR.runSearch(idx, 'rates at import').flat[0];
+  assert.ok(!mid || mid.route !== 'country-at');
+  assert.strictEqual(first('retention at').route, SR.articlesFrom(L, LG.rowList).some((a) => a.code === 'AT' && a.topic === 'retention') ? 'legal-at-retention' : 'country-at');
+});
+
+test('search: a country plus a year lists that country\'s steps in that year first', () => {
+  const idx = index();
+  const top = SR.runSearch(idx, 'germany 2027').flat;
+  assert.strictEqual(top[0].type, 'step');
+  assert.ok(top[0].date.startsWith('2027') && T.NODES.find((n) => n.id === top[0].step).code === 'DE');
+  const es = SR.runSearch(idx, 'spain 2027').flat[0];
+  assert.strictEqual(es.step, 'es-2027');
+});
+
+test('search: "Did you mean" offers the closest country or page name within two letters, and only when it finds something', () => {
+  const idx = index();
+  assert.strictEqual(SR.runSearch(idx, 'germny').suggest, 'Germany');
+  assert.strictEqual(SR.runSearch(idx, 'privcy').suggest, 'Privacy');
+  assert.strictEqual(SR.runSearch(idx, 'germny 2027').suggest, 'Germany 2027');
+  assert.strictEqual(SR.runSearch(idx, 'zzzzqqqq').suggest, undefined);
+  assert.strictEqual(SR.runSearch(idx, 'germany').suggest, undefined, 'no suggestion when something matches');
+  const html = SR.resultsHtml(SR.runSearch(idx, 'germny'), 'germny');
+  assert.ok(html.includes('Did you mean <button type="button" class="ss-dym" data-q="Germany">Germany</button>?'));
+  assert.strictEqual(SR.distance('germny', 'germany', 2), 1);
+  assert.strictEqual(SR.distance('abc', 'xyzxyz', 2), 3);
+  // results for the hero box get their own option ids
+  const two = SR.resultsHtml(SR.runSearch(idx, 'germany'), 'germany', 'hs-opt');
+  assert.ok(two.includes('id="hs-opt-0"') && !two.includes('id="ss-opt-'));
+  assert.ok(SR.resultsHtml(SR.runSearch(idx, 'germany'), 'germany', '"><x').includes('id="ss-opt-0"'), 'a bad prefix falls back');
+});

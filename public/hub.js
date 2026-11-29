@@ -6,6 +6,11 @@ const HUB = (function () {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const shortDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : String(iso || ''); };
   const NOT_ADDRESSED = 'B2B status not yet checked against an official source.';
+  // COO audit 1: the marker for anything shown without a saved check (verified !== true), as in the country guide.
+  const UC = '<span class="uc">Not yet checked</span>';
+  const ucIf = (verified) => (verified === true ? '' : ` ${UC}`);
+  // What the profile date stands for: the drafting date, and the date the B2B status was checked (search extract).
+  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${p.statusChecked ? `official B2B status checked ${shortDate(p.statusChecked)} (search extract)` : 'official B2B status not yet checked'}`;
   const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
   const clip = (s, n) => { const t = String(s || ''); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
   const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', ondemand: 'On request', voluntary: 'Voluntary' };
@@ -35,9 +40,10 @@ const HUB = (function () {
 
   function modeHtml(key, long, short, m, skipHead) {
     if (!m) return '';
-    const details = (m.details || []).length ? `<ul class="hb-details">${m.details.map((d) => `<li>${h(d)}</li>`).join('')}</ul>` : '';
-    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}</dd></div>` : ''].join('');
-    return `<section class="hb-mode" aria-labelledby="hb-${key}-h"><header><span class="hb-modekey">${h(short)}</span>${pill(m.status)}</header>`
+    // Formats and channels have no saved check yet; statuses and details carry their own flags.
+    const details = (m.details || []).length ? `<ul class="hb-details">${m.details.map((d, i) => `<li>${h(d)}${ucIf((m.detailsVerified || [])[i])}</li>`).join('')}</ul>` : '';
+    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}${ucIf(false)}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}${ucIf(false)}</dd></div>` : ''].join('');
+    return `<section class="hb-mode" aria-labelledby="hb-${key}-h"><header><span class="hb-modekey">${h(short)}</span><span class="hb-pillwrap">${pill(m.status)}${ucIf(m.verified)}</span></header>`
       + `<h3 id="hb-${key}-h">${h(long)}</h3>${skipHead ? '' : `<p class="hb-modehead">${h(m.headline)}</p>`}${details}${facts ? `<dl class="hb-facts">${facts}</dl>` : ''}</section>`;
   }
 
@@ -46,9 +52,9 @@ const HUB = (function () {
     if (!p) return '<p class="err">This member state could not be found.</p>';
     const c = ctx || {};
     const code = h(p.code), lower = h(String(p.code).toLowerCase());
-    const facts = [`VAT number prefix <b>${h(p.vatPrefix)}</b>`, `Standard rate <b>${h(p.standardRate)}%</b>`, p.lastReviewed ? `Last reviewed <b>${h(shortDate(p.lastReviewed))}</b>` : 'Not yet reviewed'];
+    const facts = [`VAT number prefix <b>${h(p.vatPrefix)}</b>`, `Standard rate <b>${h(p.standardRate)}%</b>${ucIf(p.rateVerified)}`, h(stamp(p))];
     const head = `<header class="hb-head"><p class="hb-eyebrow">Member state · ${code}</p><h1 class="hb-name" tabindex="-1">${h(p.name)}</h1>`
-      + `<p class="hb-lead">${h((p.b2b && p.b2b.headline) || '')}</p><p class="hb-meta">${facts.join('<span aria-hidden="true"> · </span>')}</p>`
+      + `<p class="hb-lead">${h((p.b2b && p.b2b.headline) || '')}${p.b2b ? ucIf(p.b2b.verified) : ''}</p><p class="hb-meta">${facts.join('<span aria-hidden="true"> · </span>')}</p>`
       + `<div class="hb-actions"><button type="button" class="primary" data-hub="guide" data-code="${code}">Open the B2B country guide</button>`
       + `<button type="button" class="secondary" data-hub="copy" data-code="${lower}">Copy link</button>`
       + `<a class="hb-link" href="#legal-${lower}" data-go="legal-${lower}">Law citations</a>`
@@ -59,12 +65,13 @@ const HUB = (function () {
     const modes = `<div class="hb-modes">${MODES.map(([k, long, short]) => modeHtml(k, long, short, p[k], k === 'b2b' && !!(p.b2b && p.b2b.headline))).join('')}</div>`;
     const dates = (p.timeline || []).length
       ? `<section class="hb-sec"><h2>Key dates</h2><ol class="hb-dates">${p.timeline.map((t) => {
-        const iso = isoFromShort(t.date), future = iso && (!c.today || iso >= c.today);
+        // A date without a saved check gets no calendar link (COO audit 1, R8).
+        const iso = isoFromShort(t.date), future = iso && (!c.today || iso >= c.today) && t.verified === true;
         const cal = future ? calFor(`${p.name}: ${t.text}`.slice(0, 180), iso, `${t.text}\n\nFrom the ViDA Guide (${p.name}). Check the official sources before relying on this date.`) : '';
-        return `<li><span class="hb-date">${h(t.date)}</span><span>${h(t.text)}${cal ? `<br>${cal}` : ''}</span></li>`;
+        return `<li><span class="hb-date">${h(t.date)}</span><span>${h(t.text)}${ucIf(t.verified)}${cal ? `<br>${cal}` : ''}</span></li>`;
       }).join('')}</ol></section>` : '';
     const steps = (c.steps || []).length
-      ? `<section class="hb-sec"><h2>On the ViDA timeline</h2><ul class="hb-steps">${c.steps.map((n) => `<li><button type="button" class="hb-step st-${h(n.status)}" data-step="${h(n.id)}"><span class="hb-date">${h(shortDate(n.date))}</span><span class="hb-steptitle">${h(n.title)}</span><span class="hb-stepst">${h((c.statuses || {})[n.status] || n.status)}</span></button></li>`).join('')}</ul></section>` : '';
+      ? `<section class="hb-sec"><h2>On the ViDA timeline</h2><ul class="hb-steps">${c.steps.map((n) => `<li><button type="button" class="hb-step st-${h(n.status)}" data-step="${h(n.id)}"><span class="hb-date">${h(shortDate(n.date))}</span><span class="hb-steptitle">${h(n.title)}${n.unverified ? ' <span class="uc">Partly not yet checked</span>' : ''}</span><span class="hb-stepst">${h((c.statuses || {})[n.status] || n.status)}</span></button></li>`).join('')}</ul></section>` : '';
     let law = '';
     if (c.law && c.law.entry) {
       const e = c.law.entry, rows = c.law.rows || [];
@@ -73,7 +80,7 @@ const HUB = (function () {
       law = `<section class="hb-sec"><h2>Law</h2>${main}<p class="hb-count">${rows.length} ${rows.length === 1 ? 'topic' : 'topics'} checked against the official text.</p>${list}</section>`;
     }
     const changes = (p.changes || []).length
-      ? `<section class="hb-sec"><h2>Recent changes</h2><ul class="hb-changes">${p.changes.map((x) => `<li><span class="hb-date">${h(shortDate(x.date))}</span><span>${h(x.summary)}</span></li>`).join('')}</ul></section>` : '';
+      ? `<section class="hb-sec"><h2>Recent changes</h2><ul class="hb-changes">${p.changes.map((x) => `<li><span class="hb-date">${h(shortDate(x.date))}</span><span>${h(x.summary)}${ucIf(x.verified)}</span></li>`).join('')}</ul></section>` : '';
     // Official sources first: the profile's cleared official links (type 'O', the chosen first link first), then the checked
     // main act and implementing rules from the legal library; then everything else.
     const official = [];
@@ -104,7 +111,7 @@ const HUB = (function () {
     const html = rows.map((p) => {
       const lower = h(String(p.code).toLowerCase());
       return `<li><a class="hb-card" href="#country-${lower}" data-go="country-${lower}"><span class="hb-cardtop"><span class="hb-cardname">${h(p.name)}</span><span class="hb-code">${h(p.code)}</span></span>`
-        + `${pill(p.b2b && p.b2b.status)}<span class="hb-cardhead">${h(clip(p.b2b && p.b2b.headline, 150))}</span></a></li>`;
+        + `${pill(p.b2b && p.b2b.status)}${p.b2b && p.b2b.verified !== true ? UC : ''}<span class="hb-cardhead">${h(clip(p.b2b && p.b2b.headline, 150))}</span></a></li>`;
     }).join('');
     return { html, shown: rows.length };
   }
@@ -125,8 +132,10 @@ const HUB = (function () {
       .slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1));
     return (list || []).filter(Boolean).map((p) => {
       const n = steps.find((x) => x.code === p.code);
+      // b2bVerified etc.: the status has a saved check; otherwise the table marks it "Not yet checked" (COO audit 1, R6).
       return { code: p.code, name: p.name, b2b: (p.b2b && p.b2b.status) || '', b2c: (p.b2c && p.b2c.status) || '', b2g: (p.b2g && p.b2g.status) || '',
-        next: n ? { id: n.id, title: n.title, date: n.date, status: n.status } : null };
+        b2bVerified: !!(p.b2b && p.b2b.verified === true), b2cVerified: !!(p.b2c && p.b2c.verified === true), b2gVerified: !!(p.b2g && p.b2g.verified === true),
+        next: n ? { id: n.id, title: n.title, date: n.date, status: n.status, unverified: n.unverified || null } : null };
     });
   }
   const SORT_KEYS = ['name', 'b2b', 'b2c', 'b2g', 'next'];
@@ -159,16 +168,16 @@ const HUB = (function () {
     const body = (rows || []).map((r) => {
       const lower = h(String(r.code).toLowerCase());
       const next = r.next
-        ? `<a href="#home" class="st-step" data-step="${h(r.next.id)}"><span class="hb-date">${h(shortDate(r.next.date))}</span> <span class="st-steptitle">${h(r.next.title)}</span></a>${statuses && statuses[r.next.status] ? ` <span class="hb-stepst">${h(statuses[r.next.status])}</span>` : ''}`
+        ? `<a href="#home" class="st-step" data-step="${h(r.next.id)}"><span class="hb-date">${h(shortDate(r.next.date))}</span> <span class="st-steptitle">${h(r.next.title)}</span></a>${statuses && statuses[r.next.status] ? ` <span class="hb-stepst">${h(statuses[r.next.status])}</span>` : ''}${r.next.unverified ? ' <span class="uc">Partly not yet checked</span>' : ''}`
         : '<span class="hb-none">None on the timeline</span>';
       return `<tr><th scope="row"><a href="#country-${lower}" data-go="country-${lower}">${h(r.name)}</a> <span class="hb-code">${h(r.code)}</span></th>`
-        + `<td data-label="B2B">${pill(r.b2b)}</td><td data-label="B2C">${pill(r.b2c)}</td><td data-label="B2G">${pill(r.b2g)}</td><td data-label="Next dated step">${next}</td></tr>`;
+        + `<td data-label="B2B">${pill(r.b2b)}${ucIf(r.b2bVerified)}</td><td data-label="B2C">${pill(r.b2c)}${ucIf(r.b2cVerified)}</td><td data-label="B2G">${pill(r.b2g)}${ucIf(r.b2gVerified)}</td><td data-label="Next dated step">${next}</td></tr>`;
     }).join('');
-    return '<table class="st-table"><caption class="sr">E-invoicing status of the member states by customer type, with the next dated step on the ViDA timeline. Select a column heading to sort.</caption>'
+    return '<table class="st-table"><caption class="sr">E-invoicing status of the member states by customer type, with the next dated step on the ViDA timeline. "Not yet checked" marks a status with no saved check against an official source. Select a column heading to sort.</caption>'
       + `<thead><tr>${head}</tr></thead><tbody>${body || '<tr><td colspan="5">No member state matches.</td></tr>'}</tbody></table>`;
   }
 
-  return { h, isoFromShort, hubTarget, hubHtml, countriesHtml, filterList, statusChips, statusRows, sortStatusRows, statusTableHtml, STATUS, STATUS_ORDER };
+  return { h, UC, stamp, isoFromShort, hubTarget, hubHtml, countriesHtml, filterList, statusChips, statusRows, sortStatusRows, statusTableHtml, STATUS, STATUS_ORDER };
 })();
 
 // o: { hub: [hubData] for all member states, timeline: { NODES, STATUSES }, legal: library data, rowList: LG.rowList,

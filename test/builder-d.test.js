@@ -172,8 +172,8 @@ test('D-7: the footer date is the latest checked date in the loaded data, from o
   const data = { timeline: T, legal: L, glossary: G, hub: hubAll() };
   assert.strictEqual(R.latestChecked(data), '2026-11-29');
   assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 29 Nov 2026. Maintained by ViDA Guide.');
-  // pure and defensive
-  assert.strictEqual(R.latestChecked({ timeline: { NODES: [{ checked: '2026-11-18' }, { checked: null }, { checked: 'soon' }] }, hub: [{ lastReviewed: '2026-11-20' }], legal: { ENTRIES: [{ rows: { a: { checked: '2026-11-19' } } }] } }), '2026-11-20');
+  // pure and defensive; a profile's drafting date (lastReviewed) is not a check and is ignored (COO audit 1)
+  assert.strictEqual(R.latestChecked({ timeline: { NODES: [{ checked: '2026-11-18' }, { checked: null }, { checked: 'soon' }] }, hub: [{ statusChecked: '2026-11-20', lastReviewed: '2026-12-01' }], legal: { ENTRIES: [{ rows: { a: { checked: '2026-11-19' } } }] } }), '2026-11-20');
   assert.strictEqual(R.latestChecked({ glossary: { TERMS: [{ checked: '2026-13-01' }] } }), null);
   assert.strictEqual(R.latestChecked(null), null);
   assert.strictEqual(R.footLine(null), 'Maintained by ViDA Guide.');

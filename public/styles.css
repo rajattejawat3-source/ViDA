@@ -961,3 +961,23 @@ th[aria-sort] .st-sort { color: var(--ink); }
 
 /* The home page has its own large search box, so the header one steps aside there */
 body[data-view="home"] #sitesearch { display: none; }
+
+/* Builder E: unverified labels */
+/* COO audit 1: one marker for anything shown without a saved check against an official source. Dashed, in the warning
+   colour, so it never reads as a status pill. On the always-white sample invoice it takes the paper ink colour. */
+.uc { display: inline-block; vertical-align: baseline; font-size: 12px; line-height: 1.35; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--warn); border: 1px dashed currentColor; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.uc-line { margin: 8px 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.uc-line .uc { margin-right: 2px; }
+.invoice .uc { color: inherit; }
+.hb-pillwrap { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.hb-card .uc { justify-self: start; }
+.st-table td .uc { margin-top: 4px; }
+.st-table tbody td .uc { justify-self: start; align-self: start; }
+.hb-steptitle .uc, .hb-meta .uc { font-family: var(--font-body); }
+.mp-tile { position: relative; }
+.mp-uc { outline: 2px dashed var(--warn); outline-offset: 2px; }
+.mp-ucmark { display: inline-flex; width: 14px; height: 14px; align-items: center; justify-content: center; border-radius: 99px; font-size: 10px; line-height: 1; font-weight: 700; color: var(--warn); background: var(--card); border: 1px dashed var(--warn); }
+.mp-tile .mp-ucmark { position: absolute; top: 2px; right: 2px; }
+.mp-ukey { color: var(--ink); }
+.tl-nuc { display: block; font-weight: 600; color: var(--warn); }
+@media (max-width: 480px) { .uc { white-space: normal; } }

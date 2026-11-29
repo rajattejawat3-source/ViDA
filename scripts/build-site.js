@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
-const { listCountries, getCountry } = require('../src/countries');
+const { listCountries, getCountry, hubData } = require('../src/countries');
 
 const root = path.join(__dirname, '..');
 const siteUrl = (process.env.SITE_URL || 'https://rajattejawat3-source.github.io/ViDA/').replace(/\/?$/, '/');
@@ -71,20 +71,24 @@ ${social(url, title, desc)}
 ${extra}<style>${CSS}</style></head><body>
 <header><a href="${siteUrl}">ViDA Guide</a> &nbsp;/&nbsp; <a href="${siteUrl}country/">Countries</a></header>
 <main>${bodyHtml}</main>
-<footer><p>${esc(DISCLAIMER)}</p><p>Maintained by ViDA Guide. Review dates reflect source checks, not a personal sign-off. <a href="${siteUrl}#legal-notice">Legal notice</a></p></footer>
+<footer><p>${esc(DISCLAIMER)}</p><p>Maintained by ViDA Guide. Check dates reflect search extracts of official pages, not a personal sign-off. <a href="${siteUrl}#legal-notice">Legal notice</a></p></footer>
 </body></html>
 `;
-const mode = (label, m) => (m && m.headline ? `<div class="card"><h2>${esc(label)}</h2><p><span class="badge">${esc(STATUS[m.status] || m.status)}</span></p><p>${esc(m.headline)}</p>${(m.details || []).length ? `<ul>${m.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}${(m.formats || []).length ? `<p><strong>Formats:</strong> ${esc(m.formats.join(', '))}</p>` : ''}${m.channel ? `<p><strong>Channel:</strong> ${esc(m.channel)}</p>` : ''}</div>` : '');
+// COO audit 1: anything without a saved check says so in plain text (m is hubData's mode, with verified flags).
+const NYC = ' (not yet checked)';
+const nyc = (verified) => (verified === true ? '' : NYC);
+const mode = (label, m) => (m && m.headline ? `<div class="card"><h2>${esc(label)}</h2><p><span class="badge">${esc(STATUS[m.status] || m.status)}</span>${esc(nyc(m.verified))}</p><p>${esc(m.headline)}</p>${(m.details || []).length ? `<ul>${m.details.map((d, i) => `<li>${esc(d + nyc((m.detailsVerified || [])[i]))}</li>`).join('')}</ul>` : ''}${(m.formats || []).length ? `<p><strong>Formats:</strong> ${esc(m.formats.join(', ') + NYC)}</p>` : ''}${m.channel ? `<p><strong>Channel:</strong> ${esc(m.channel + NYC)}</p>` : ''}</div>` : '');
 const countryPage = (c) => {
-  const p = c.p, url = `${siteUrl}country/${c.slug}/`;
+  const p = c.p, url = `${siteUrl}country/${c.slug}/`, hd = hubData(c.code);
   const b2b = p.b2b || {};
   const title = `E-invoicing in ${c.name}: B2B, B2C and B2G requirements | ViDA Guide`;
   const desc = `${c.name}: ${b2b.headline || 'e-invoicing requirements'} Timeline, formats and official sources.`.slice(0, 300);
-  const tl = (p.timeline || []).length ? `<h2>Key dates</h2><ul>${p.timeline.map((t) => `<li><strong>${esc(t.date)}</strong>: ${esc(t.text)}</li>`).join('')}</ul>` : '';
+  const tl = hd.timeline.length ? `<h2>Key dates</h2><ul>${hd.timeline.map((t) => `<li><strong>${esc(t.date)}</strong>: ${esc(t.text + nyc(t.verified))}</li>`).join('')}</ul>` : '';
   const src = (p.sources || []).length ? `<h2>Sources</h2><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.title)}</a></li>`).join('')}</ul>` : '';
   const body = `<h1>E-invoicing in ${esc(c.name)}</h1>
-<p class="lead">${esc(b2b.headline || '')}${p.lastReviewed ? ` Last reviewed ${esc(p.lastReviewed)}.` : ''}</p>
-${mode('Business to business (B2B)', p.b2b)}${mode('Business to consumer (B2C)', p.b2c)}${mode('Business to government (B2G)', p.b2g)}${tl}${src}
+<p class="lead">${esc(b2b.headline || '')}</p>
+<p>${esc(`${hd.lastReviewed ? `Profile drafted ${hd.lastReviewed}` : 'Initial draft'} · ${hd.statusChecked ? `official B2B status checked ${hd.statusChecked} (search extract)` : 'official B2B status not yet checked'}. Items marked “not yet checked” have no saved check against an official source.`)}</p>
+${mode('Business to business (B2B)', hd.b2b)}${mode('Business to consumer (B2C)', hd.b2c)}${mode('Business to government (B2G)', hd.b2g)}${tl}${src}
 <p><a class="cta" href="${siteUrl}#legal-${c.code.toLowerCase()}">VAT law citations for ${esc(c.name)}</a></p>
 <p><a href="${siteUrl}#country-${c.code.toLowerCase()}">Open ${esc(c.name)} in the interactive guide</a> for key dates, law citations, the sample invoice and the numbered requirements.</p>`;
   return shell(url, title, desc, body, (unverified(p) ? NOINDEX : '') + jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ViDA Guide', url: siteUrl } }));

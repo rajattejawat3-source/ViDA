@@ -18,7 +18,19 @@ function setResult(html, showBar) {
 
 // ---------- readiness checklist (ticks are kept in this browser only; storage may be unavailable) ----------
 const MAINTAINER = 'ViDA Guide';
-const REVIEW_NOTE = 'Review dates show when the content was last checked against sources.';
+const REVIEW_NOTE = 'Anything marked "Not yet checked" has no saved check against an official source yet. Checks so far rest on search extracts of official pages.';
+// COO audit 1: one marker for anything shown without a saved check against an official source.
+const UC = 'Not yet checked';
+const ucTag = (label) => `<span class="uc">${esc(label || UC)}</span>`;
+// "<marker> <what>": a line naming what is not yet checked.
+const ucLine = (what) => `<p class="uc-line">${ucTag()} <span>${esc(what)}</span></p>`;
+const ucIf = (verified, label) => (verified === true ? '' : ` ${ucTag(label)}`);
+// Pure: what the profile date stands for. drafted: the profile's lastReviewed (the date it was drafted or last edited,
+// not a check); statusChecked: the date Growth checked the B2B status in a search extract, or null.
+function profileStamp(drafted, statusChecked, long) {
+  const d = drafted ? `Profile drafted ${fmtDate(drafted, long)}` : 'Initial draft';
+  return `${d} · ${statusChecked ? `official B2B status checked ${fmtDate(statusChecked, long)} (search extract)` : 'official B2B status not yet checked'}`;
+}
 const CHECK_KEY = 'vida-checks';
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const longDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]} ${MONTH_NAMES[+m[2] - 1]} ${m[1]}` : 'No set date'; };
@@ -33,7 +45,8 @@ function fmtDate(iso, long) {
 }
 
 // Pure: the latest review date found in the loaded data, as an ISO date, or null. data: { timeline, legal, glossary, hub }.
-// Every `checked` or `lastReviewed` value that is an ISO date counts (timeline steps, legal rows, glossary terms, profiles).
+// Every `checked` or `statusChecked` value that is an ISO date counts (timeline steps, legal rows, glossary terms, profile
+// status checks). A profile's lastReviewed is the date it was drafted, not a check, so it does not count (COO audit 1).
 function latestChecked(data) {
   let best = null;
   const seen = new Set();
@@ -43,7 +56,7 @@ function latestChecked(data) {
     if (Array.isArray(v)) { v.forEach((x) => walk(x, depth + 1)); return; }
     Object.keys(v).forEach((k) => {
       const x = v[k];
-      if ((k === 'checked' || k === 'lastReviewed') && typeof x === 'string') {
+      if ((k === 'checked' || k === 'statusChecked') && typeof x === 'string') {
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x);
         if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 && (!best || x > best)) best = x;
       } else walk(x, depth + 1);
@@ -105,7 +118,9 @@ function checklistHtml(r) {
       <input type="checkbox" id="chk-${esc(i.id)}" data-id="${esc(i.id)}"${ticks[i.id] === true ? ' checked' : ''}>
       <label for="chk-${esc(i.id)}">
         <span class="ctext">${esc(i.text)}</span>
-        <span class="cmeta">${esc(i.who)} · ${esc(longDate(i.deadline))} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}</span>
+        <span class="cmeta">${i.dateVerified === true
+    ? `${esc(i.who)} · ${esc(longDate(i.deadline))} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}`
+    : `${esc(i.who)} · ${ucTag('Date not yet checked')}`}</span>
         <span class="cmeta">Source: ${esc(i.source)}</span>
       </label>
     </li>`).join('')}</ul>
@@ -156,15 +171,16 @@ function render(r, noScroll) {
     <div class="crumbs">${esc(s.state)} · ${esc(s.sector)} · supplied in ${esc(s.placeOfSupply)} · ${esc(s.customer)}</div>
     <span class="badge">${esc(STATUS[v.status])}</span>
     <h2 id="result-h" tabindex="-1">${esc(v.headline)}</h2>
-    ${v.details.length ? `<ul>${v.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+    ${v.verified === true ? '' : ucLine('This status and headline, against an official source.')}
+    ${v.details.length ? `<ul>${v.details.map((d, i) => `<li>${esc(d)}${ucIf((v.detailsVerified || [])[i])}</li>`).join('')}</ul>` : ''}
     <dl class="facts">
-      ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}</dd></div>` : ''}
-      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}</dd></div>` : ''}
-      <div><dt>Last reviewed</dt><dd>${esc(r.lastReviewed ? fmtDate(r.lastReviewed) : 'Initial draft, not yet source-checked')}</dd></div>
+      ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
+      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.formatsVerified)}</dd></div>` : ''}
+      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked))}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
     <p class="pm">${esc(REVIEW_NOTE)}</p>
-    ${r.notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}
+    ${r.notes.map((n, i) => `<p class="note">${esc(n)}${ucIf((r.notesVerified || [])[i])}</p>`).join('')}
   </section>
 
   ${checklistHtml(r)}
@@ -173,7 +189,7 @@ function render(r, noScroll) {
     <h3>Product treatment</h3>
     <p class="pm">Description entered: ${esc(r.product.input)}</p>
     ${r.product.matches.length ? `<ul>${r.product.matches.map((m) => `<li>
-      <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}</span>
+      <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}${m.checked === true || /not yet/i.test(m.rateLabel) ? '' : ` ${ucTag()}`}</span>
       ${m.basis ? `<div class="pm">${esc(m.basis)}</div>` : ''}
       ${m.note ? `<div class="pm">${esc(m.note)}</div>` : ''}
       ${m.source ? `<div class="pm"><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc(m.source.title)}</a></div>` : ''}
@@ -222,6 +238,7 @@ function render(r, noScroll) {
         <tr><th>VAT ${mk('vatAmount')}</th><td>${money(inv.vat, inv.currency)}</td></tr>
         <tr class="grand"><th>Total due ${mk('totals')}</th><td>${money(inv.gross, inv.currency)}</td></tr>
       </table>
+      ${inv.rateVerified === true ? '' : `<p class="inv-note inv-uc">VAT rate ${esc(inv.rate)}%: ${ucTag()}</p>`}
       ${inv.exemptionText ? `<p class="inv-note">${esc(inv.exemptionText)} ${mk('exemption')}</p>` : ''}
       <p class="inv-note">Payment by credit transfer to IBAN ${esc(inv.iban)}, reference ${esc(inv.payRef)} ${mk('payment')}</p>
       ${national.length ? `<div class="inv-national"><h4>National fields</h4>${national.map((q) => `<p>${esc(q.label)}: <strong>${esc(q.value)}</strong> ${mk(q.key)}</p>`).join('')}</div>` : ''}
@@ -233,30 +250,32 @@ function render(r, noScroll) {
         <li id="req-${q.n}" data-n="${q.n}">
           <span class="n">${q.n}</span>
           <div>
-            <div class="rl">${esc(q.label)}</div>
+            <div class="rl">${esc(q.label)}${q.verified === false ? ` ${ucTag()}` : ''}</div>
             ${q.local ? `<div class="loc" lang="${esc(r.lang)}">${esc(q.local)}</div>` : ''}
-            <div class="rm"><span class="tag t-${esc(q.scope)}">${esc(SCOPE[q.scope])}</span> ${esc(q.basis)} · <code>${esc(q.bt)}</code></div>
-            ${q.note ? `<div class="rn">${esc(q.note)}</div>` : ''}
+            <div class="rm"><span class="tag t-${esc(q.scope)}">${esc(SCOPE[q.scope])}</span> ${esc(q.basis)} · <code>${esc(q.bt)}</code>${q.verified !== false && q.codeVerified !== true ? ` ${ucTag('Code not yet checked')}` : ''}</div>
+            ${q.note ? `<div class="rn">${esc(q.note)}${q.verified !== false && q.noteVerified === false ? ` ${ucTag()}` : ''}</div>` : ''}
           </div>
         </li>`).join('')}</ol>
-      <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard.</p>
+      <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard. The codes shown here are not yet checked against the standard.</p>
     </section>
   </div>
 
   ${r.xml ? `<section id="tab-xml" class="card xml" hidden>
     ${r.nativeFormat ? `<p class="note">${esc(r.nativeFormat)}</p>` : ''}
     <p>Illustrative EN 16931 invoice in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>
+    ${ucLine('The field codes in the comments and the VAT rate, against EN 16931 and an official source.')}
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
 
   ${r.rules.length ? `<section class="card">
     <h3>${esc(r.rulesTitle)}</h3>
+    ${ucLine('These rules, rates and legal bases, against an official source.')}
     <dl class="rules">${r.rules.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.text)}${x.law ? `<span class="law">Basis: ${esc(x.law)}</span>` : ''}</dd></div>`).join('')}</dl>
   </section>` : ''}
 
   <section class="card">
     <h3>Timeline</h3>
-    <ul class="timeline">${r.timeline.map((t) => `<li><span class="when">${esc(t.date)}</span><span class="who">${esc(t.scope)}</span><span>${esc(t.text)}</span></li>`).join('')}</ul>
+    <ul class="timeline">${r.timeline.map((t) => `<li><span class="when">${esc(t.date)}</span><span class="who">${esc(t.scope)}</span><span>${esc(t.text)}${ucIf(t.verified)}</span></li>`).join('')}</ul>
     ${r.sources.length ? `<h3>Sources</h3><ul class="sources">${r.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
   </section>`, true);
   lastResult = r;
@@ -391,11 +410,11 @@ function summaryText(r, url) {
   const res = r || {}, s = res.selection || {}, v = res.verdict || {};
   const lines = [];
   lines.push([s.state, s.sector, s.placeOfSupply ? `supplied in ${s.placeOfSupply}` : '', s.customer].filter(Boolean).join(' · '));
-  if (STATUS[v.status]) lines.push(`Status: ${STATUS[v.status]}`);
+  if (STATUS[v.status]) lines.push(`Status: ${STATUS[v.status]}${v.verified === true ? '' : ' (not yet checked)'}`);
   if (v.headline) lines.push(`Headline: ${v.headline}`);
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
-  lines.push(`Last reviewed: ${res.lastReviewed ? fmtDate(res.lastReviewed, true) : 'Initial draft, not yet source-checked'}`);
+  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true));
   lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
@@ -447,7 +466,7 @@ function initShare(opts) {
 }
 
 // ---------- compare member states ----------
-const FLAG = { old: 'Review older than 90 days', unreviewed: 'Initial draft, not yet source-checked' };
+const FLAG = { old: 'Drafted more than 90 days ago', unreviewed: 'Initial draft, not yet source-checked' };
 const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
 let openFullResult = () => {};
 const viewHooks = {};
@@ -480,13 +499,13 @@ function decodeCmp(hash, allowed) {
 // Pure: the compare result as a table (wide screens) and as one card per country (phones). Both carry the same rows;
 // CSS shows one of them. Status is a coloured pill with its label.
 const CMP_ROWS = [
-  ['Status', (r) => `<span class="hb-pill cmp-pill mp-${esc(STATUS[r.status] && r.status !== 'unknown' ? r.status : 'unknown')}">${esc(STATUS[r.status] || 'No data')}</span>`],
+  ['Status', (r) => `<span class="hb-pill cmp-pill mp-${esc(STATUS[r.status] && r.status !== 'unknown' ? r.status : 'unknown')}">${esc(STATUS[r.status] || 'No data')}</span>${ucIf(r.verified)}`],
   ['Headline', (r) => esc(r.headline)],
   ['Format', (r) => (r.formats && r.formats.length ? r.formats.map(esc).join('<br>') : 'None')],
   ['Channel', (r) => esc(r.channel || 'None')],
   ['Next milestone', (r) => esc(r.nextText || 'No later dated step')],
   ['Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile')],
-  ['Last reviewed', (r) => `${r.lastReviewed ? esc(fmtDate(r.lastReviewed)) : ''}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
+  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
   ['Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`)],
 ];
 function cmpMarkup(res, caption) {
@@ -526,7 +545,7 @@ function renderCompare(result, sel) {
   if (bar) { bar.hidden = false; $('cmpstatus').textContent = ''; $('cmpurl').hidden = true; }
   const log = res.log || [];
   $('cmplog').innerHTML = log.length
-    ? log.map((c) => `<li><span class="when">${esc(fmtDate(c.date))}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    ? log.map((c) => `<li><span class="when">${esc(fmtDate(c.date))}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span>${ucIf(c.verified)}</span></li>`).join('')
     : '<li>No dated changes recorded for these countries.</li>';
 }
 
@@ -596,10 +615,11 @@ function ossOutcomeHtml(o) {
   let portal = '';
   if (o.portal) {
     portal = o.portal.url
-      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code></p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
+      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code> ${ucTag()}</p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
       : `<p class="oss-portal">No official page address has been found yet for ${esc(o.portal.name)}.</p>`;
   }
-  return `<article class="oss-outcome"><dl class="oss-rows">${rows}</dl>${notes}${sources}${portal}</article>`;
+  const uc = o.verified === true ? '' : ucLine('The scheme, return dates, limits, periods and rate in this answer, against an official source.');
+  return `<article class="oss-outcome">${uc}<dl class="oss-rows">${rows}</dl>${notes}${sources}${portal}</article>`;
 }
 
 function renderOss(result) {
@@ -755,7 +775,7 @@ function renderRecent(list) {
   if (!el) return;
   const items = Array.isArray(list) ? list : [];
   el.innerHTML = items.length
-    ? items.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span></span></li>`).join('')
+    ? items.map((c) => `<li><span class="when">${esc(c.date)}</span><span class="who">${esc(c.country)}</span><span>${esc(c.summary)} <span class="stype" title="Source type">${esc(SOURCE_TYPE[c.type] || '')}</span>${ucIf(c.verified)}</span></li>`).join('')
     : '<li>No dated changes recorded.</li>';
 }
 
@@ -775,11 +795,15 @@ function mapHtml(data) {
   const tiles = (data || []).filter((c) => MAP_POS[c.code]).map((c) => {
     const st = byId[c.status] || { id: 'unknown', label: 'Not classified', glyph: '?' };
     const [col, row] = MAP_POS[c.code];
-    return `<button type="button" class="mp-tile mp-c${col} mp-r${row} mp-${esc(st.id)}" data-code="${esc(c.code)}" aria-label="${esc(c.name)}, B2B e-invoicing: ${esc(st.label.toLowerCase())}. Open the member state page"><span class="mp-code">${esc(c.code)}</span><span class="mp-glyph" aria-hidden="true">${st.glyph}</span></button>`;
+    // A status without a saved check carries a dotted ring and says so (COO audit 1, R6).
+    const uc = c.verified === false;
+    return `<button type="button" class="mp-tile mp-c${col} mp-r${row} mp-${esc(st.id)}${uc ? ' mp-uc' : ''}" data-code="${esc(c.code)}" aria-label="${esc(c.name)}, B2B e-invoicing: ${esc(st.label.toLowerCase())}${uc ? ', not yet checked against an official source' : ''}. Open the member state page"><span class="mp-code">${esc(c.code)}</span><span class="mp-glyph" aria-hidden="true">${st.glyph}</span>${uc ? '<span class="mp-ucmark" aria-hidden="true">?</span>' : ''}</button>`;
   }).join('');
+  const unchecked = (data || []).filter((c) => MAP_POS[c.code] && c.verified === false).length;
   const counts = {};
   (data || []).forEach((c) => { counts[c.status] = (counts[c.status] || 0) + 1; });
-  const legend = MAP_STATUS.map((m) => `<li class="mp-key mp-${m.id}"><span class="mp-swatch" aria-hidden="true">${m.glyph}</span>${esc(m.label)} <strong>${counts[m.id] || 0}</strong></li>`).join('');
+  const legend = MAP_STATUS.map((m) => `<li class="mp-key mp-${m.id}"><span class="mp-swatch" aria-hidden="true">${m.glyph}</span>${esc(m.label)} <strong>${counts[m.id] || 0}</strong></li>`).join('')
+    + (unchecked ? `<li class="mp-key mp-ukey"><span class="mp-ucmark" aria-hidden="true">?</span>Status not yet checked against an official source <strong>${unchecked}</strong></li>` : '');
   return { tiles, legend };
 }
 function initMap(opts) {
@@ -792,7 +816,7 @@ function initMap(opts) {
   grid.innerHTML = m.tiles;
   $('map-legend').innerHTML = m.legend;
   const cap = $('map-caption'), byCode = Object.fromEntries(data.map((c) => [c.code, c]));
-  const show = (code) => { const c = byCode[code]; if (c && cap) cap.textContent = c.headline ? `${c.name}: ${c.headline}` : c.name; };
+  const show = (code) => { const c = byCode[code]; if (c && cap) cap.textContent = `${c.headline ? `${c.name}: ${c.headline}` : c.name}${c.verified === false ? ' (B2B status not yet checked against an official source)' : ''}`; };
   grid.addEventListener('mouseover', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
   grid.addEventListener('focusin', (e) => { const b = e.target.closest && e.target.closest('.mp-tile'); if (b) show(b.dataset.code); });
   // A tile opens that member state's page when the page exists (opts.go), otherwise its country guide.
@@ -949,4 +973,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { latestChecked, footLine, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+if (typeof module !== 'undefined') module.exports = { latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };

@@ -12,7 +12,7 @@ const UP = (function () {
   function feedItems(hub, legal, rowList) {
     const out = [];
     (hub || []).filter(Boolean).forEach((p) => (p.changes || []).forEach((c) => {
-      if (iso(c.date)) out.push({ kind: 'change', date: c.date, code: p.code, name: p.name, text: c.summary, route: `country-${p.code.toLowerCase()}`, src: SRC[c.type] || null });
+      if (iso(c.date)) out.push({ kind: 'change', date: c.date, code: p.code, name: p.name, text: c.summary, route: `country-${p.code.toLowerCase()}`, src: SRC[c.type] || null, verified: c.verified === true });
     }));
     if (legal && Array.isArray(legal.ENTRIES) && typeof rowList === 'function') {
       legal.ENTRIES.forEach((e) => {
@@ -40,7 +40,7 @@ const UP = (function () {
       if (isNew) fresh++;
       return `<li class="up-item up-${h(x.kind)}"><span class="up-date">${h(shortDate(x.date))}</span><div class="up-body">`
         + `<p class="up-meta"><span class="up-code">${h(x.code)}</span> ${h(x.name)} · ${h(KINDS[x.kind])}${x.src ? ` · ${h(x.src)}` : ''}${isNew ? ' <span class="up-new">New</span>' : ''}</p>`
-        + `<p class="up-text">${h(x.text)}</p><a class="up-link" href="#${h(x.route)}" data-go="${h(x.route)}">${x.kind === 'library' ? 'Open in the library' : `Open ${h(x.name)}`} <span aria-hidden="true">→</span></a></div></li>`;
+        + `<p class="up-text">${h(x.text)}${x.kind === 'change' && x.verified !== true ? ' <span class="uc">Not yet checked</span>' : ''}</p><a class="up-link" href="#${h(x.route)}" data-go="${h(x.route)}">${x.kind === 'library' ? 'Open in the library' : `Open ${h(x.name)}`} <span aria-hidden="true">→</span></a></div></li>`;
     }).join('');
     return { html, shown: rows.length, fresh };
   }

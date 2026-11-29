@@ -140,11 +140,11 @@ const TL = (function () {
     return out;
   }
 
-  const nodeLabel = (n, statuses, lane) => `${shortDate(n.date)}, ${n.title}, ${String(statuses[n.status] || n.status).toLowerCase()}, ${laneShort(lane)}`;
+  const nodeLabel = (n, statuses, lane) => `${shortDate(n.date)}, ${n.title}, ${String(statuses[n.status] || n.status).toLowerCase()}, ${laneShort(lane)}${n.unverified ? ', partly not yet checked' : ''}`;
 
   function nodeHtml(n, statuses, lane) {
     return `<button type="button" class="tl-node lane-${h(n.lane)} st-${h(n.status)}" data-id="${h(n.id)}" data-lane="${h(n.lane)}" aria-expanded="false" aria-controls="tl-panel" aria-label="${h(nodeLabel(n, statuses, lane))}">`
-      + `<span class="tl-ndate">${h(shortDate(n.date))}</span>`
+      + `<span class="tl-ndate">${h(shortDate(n.date))}${n.unverified ? ' <span class="tl-nuc" aria-hidden="true">Partly not yet checked</span>' : ''}</span>`
       + `<span class="tl-ntitle">${h(n.title)}</span>`
       + `<span class="tl-nlane">${h(laneShort(lane))}</span>`
       + `<span class="tl-badge st-${h(n.status)}">${icon(n.status)}<span>${h(BADGE[n.status] || n.status)}</span></span>`
@@ -179,6 +179,8 @@ const TL = (function () {
       + `<h3 id="tl-ptitle" tabindex="-1">${h(n.title)}</h3>`
       + `<p class="tl-pmeta"><span class="tl-badge st-${h(n.status)}">${icon(n.status)}<span>${h(statuses[n.status] || n.status)}</span></span> <span class="tl-pillar">${h(lane ? lane.name : '')}</span></p>`
       + `<p>${h(n.text)}</p>`
+      // COO audit 1 (R7): the part of the step that has no saved check.
+      + (n.unverified ? `<p class="uc-line"><span class="uc">Not yet checked</span> <span>against an official source: ${h(n.unverified)}.</span></p>` : '')
       + (who ? `<h4>Who is affected</h4><ul>${who}</ul>` : '')
       + `<h4>Status</h4><p>${h(statuses[n.status] || n.status)}</p>`
       + `<h4>Legal basis</h4>${legal ? `<ul class="tl-legal">${legal}</ul>` : '<p>None listed.</p>'}`

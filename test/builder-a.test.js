@@ -54,7 +54,8 @@ test('country guide: the result heading can take focus, and dates are not ISO', 
   assert.ok(s.includes('<h2 id="result-h" tabindex="-1">'));
   assert.ok(/head\.focus\(\{ preventScroll: true \}\)/.test(s));
   const r = assess({ state: 'DE', sector: 'wholesale', placeOfSupply: 'NL', customer: 'b2b' });
-  assert.ok(R.summaryText(r, '').includes('Last reviewed: 17 November 2026'));
+  // COO audit 1 (R5): the profile date is the drafting date, and the stamp says what was checked.
+  assert.ok(R.summaryText(r, '').includes('Profile drafted 17 November 2026 · official B2B status checked 29 November 2026 (search extract)'));
 });
 
 test('sample invoice line: description first, then qty, price, VAT and net, all escaped', () => {

@@ -368,7 +368,8 @@ test('summaryText has the review date, disclaimer and no "undefined"', () => {
   const t = summaryText(r, 'https://example.org/#nl-retail-nl-b2c');
   // The review date is written out ("29 November 2026"), never as an ISO date.
   assert.strictEqual(r.lastReviewed, '2026-11-29');
-  assert.ok(t.includes('Last reviewed: 29 November 2026') && !t.includes('2026-11-29'));
+  // COO audit 1 (R5): "Last reviewed" became a stamp that says what was checked.
+  assert.ok(t.includes('Profile drafted 29 November 2026 · official B2B status checked 29 November 2026 (search extract)') && !t.includes('2026-11-29'));
   assert.ok(t.includes('Working guidance for VAT professionals, not legal advice.'));
   assert.ok(t.includes('https://example.org/#nl-retail-nl-b2c'));
   assert.ok(!t.includes('undefined'));
@@ -573,7 +574,7 @@ test('maintainer label appears in the summary and the built page', () => {
   const { summaryText } = require('../public/render.js');
   const text = summaryText(assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' }), '');
   assert.ok(text.includes('Maintained by ViDA Guide.') && !text.includes('Rajat'));
-  assert.ok(text.includes('Review dates show when the content was last checked against sources.'));
+  assert.ok(text.includes('Anything marked "Not yet checked" has no saved check against an official source yet.'));
 });
 
 // ---------- OSS and IOSS guide ----------

@@ -157,6 +157,8 @@ const HUB = (function () {
   }
   // Pure: the table. sort: { key, dir }; statuses: the timeline's status labels. Column headings are buttons; the sorted
   // column carries aria-sort.
+  // A status cell: the pill, and "Not yet checked" beside it when the status has no saved check.
+  const cell = (status, verified) => `<span class="st-cell">${pill(status)}${ucIf(verified)}</span>`;
   function statusTableHtml(rows, sort, statuses) {
     const s = sort && SORT_KEYS.includes(sort.key) ? sort : { key: 'name', dir: 'ascending' };
     const down = s.dir === 'descending';
@@ -171,7 +173,7 @@ const HUB = (function () {
         ? `<a href="#home" class="st-step" data-step="${h(r.next.id)}"><span class="hb-date">${h(shortDate(r.next.date))}</span> <span class="st-steptitle">${h(r.next.title)}</span></a>${statuses && statuses[r.next.status] ? ` <span class="hb-stepst">${h(statuses[r.next.status])}</span>` : ''}${r.next.unverified ? ' <span class="uc">Partly not yet checked</span>' : ''}`
         : '<span class="hb-none">None on the timeline</span>';
       return `<tr><th scope="row"><a href="#country-${lower}" data-go="country-${lower}">${h(r.name)}</a> <span class="hb-code">${h(r.code)}</span></th>`
-        + `<td data-label="B2B">${pill(r.b2b)}${ucIf(r.b2bVerified)}</td><td data-label="B2C">${pill(r.b2c)}${ucIf(r.b2cVerified)}</td><td data-label="B2G">${pill(r.b2g)}${ucIf(r.b2gVerified)}</td><td data-label="Next dated step">${next}</td></tr>`;
+        + `<td data-label="B2B">${cell(r.b2b, r.b2bVerified)}</td><td data-label="B2C">${cell(r.b2c, r.b2cVerified)}</td><td data-label="B2G">${cell(r.b2g, r.b2gVerified)}</td><td data-label="Next dated step">${next}</td></tr>`;
     }).join('');
     return '<table class="st-table"><caption class="sr">E-invoicing status of the member states by customer type, with the next dated step on the ViDA timeline. "Not yet checked" marks a status with no saved check against an official source. Select a column heading to sort.</caption>'
       + `<thead><tr>${head}</tr></thead><tbody>${body || '<tr><td colspan="5">No member state matches.</td></tr>'}</tbody></table>`;

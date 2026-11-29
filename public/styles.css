@@ -971,13 +971,13 @@ body[data-view="home"] #sitesearch { display: none; }
 .invoice .uc { color: inherit; }
 .hb-pillwrap { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
 .hb-card .uc { justify-self: start; }
-.st-table td .uc { margin-top: 4px; }
-.st-table tbody td .uc { justify-self: start; align-self: start; }
+.st-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.st-table tbody td .st-cell { justify-self: start; align-self: start; min-width: 0; }
 .hb-steptitle .uc, .hb-meta .uc { font-family: var(--font-body); }
 .mp-tile { position: relative; }
 .mp-uc { outline: 2px dashed var(--warn); outline-offset: 2px; }
 .mp-ucmark { display: inline-flex; width: 14px; height: 14px; align-items: center; justify-content: center; border-radius: 99px; font-size: 10px; line-height: 1; font-weight: 700; color: var(--warn); background: var(--card); border: 1px dashed var(--warn); }
-.mp-tile .mp-ucmark { position: absolute; top: 2px; right: 2px; }
+.mp-tile .mp-ucmark { position: absolute; top: -6px; right: -6px; }
 .mp-ukey { color: var(--ink); }
 .tl-nuc { display: block; font-weight: 600; color: var(--warn); }
 @media (max-width: 480px) { .uc { white-space: normal; } }

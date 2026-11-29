@@ -58,6 +58,8 @@ ${read('public/search.js')}
 ${read('public/hub.js')}
 ${read('public/updates.js')}
 ${read('public/glossary.js')}
+${read('public/roles.js')}
+${read('public/termpop.js')}
 (function () {
   var g = window.guide;
   var opts = function (list, label) { return list.map(function (o) { return '<option value="' + esc(o.code || o.id) + '">' + esc(label(o)) + '</option>'; }).join(''); };
@@ -100,6 +102,8 @@ ${read('public/glossary.js')}
   var hubUi = initHub({ hub: g.hub, timeline: g.timeline, legal: g.legal, rowList: LG.rowList, openCountry: openCountry, go: go, openStep: openStep });
   initUpdates({ hub: g.hub, legal: g.legal, rowList: LG.rowList, go: go });
   var glossaryUi = initGlossary({ data: g.glossary });
+  initRoles({ timeline: g.timeline, hub: g.hub, legal: g.legal, rowList: LG.rowList, glossary: g.glossary, go: go, openStep: openStep });
+  initTermPop({ data: g.glossary, go: go });
   var terms = GL.clean(g.glossary.TERMS).map(function (t) { return { id: t.id, term: t.term, short: t.short, also: (t.also || []).join(' ') }; });
   initSearch({ go: go, openStep: openStep, getIndex: function () { return SR.buildIndex({ routes: ROUTES, countries: g.countries, hub: g.hub, timeline: g.timeline, articles: SR.articlesFrom(g.legal, LG.rowList), glossary: terms }); } });
   router = initRouter({ run: show, skipDefault: function () { return share.scenario(); }, legal: legalUi.goto, country: hubUi.goto, glossary: glossaryUi.goto });

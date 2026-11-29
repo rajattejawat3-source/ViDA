@@ -107,6 +107,8 @@ async function showApp(user) {
     const hubUi = initHub({ hub, timeline, legal, rowList: LG.rowList, openCountry, go, openStep });
     initUpdates({ hub, legal, rowList: LG.rowList, go });
     const glossaryUi = initGlossary({ data: glossary });
+    initRoles({ timeline, hub, legal, rowList: LG.rowList, glossary, go, openStep });
+    initTermPop({ data: glossary, go });
     const terms = GL.clean(glossary && glossary.TERMS).map((t) => ({ id: t.id, term: t.term, short: t.short, also: (t.also || []).join(' ') }));
     initSearch({ go, openStep, getIndex: () => SR.buildIndex({ routes: ROUTES, countries: metaData.countries, hub, timeline, articles: SR.articlesFrom(legal, LG.rowList), glossary: terms }) });
     router = initRouter({ run: showResult, skipDefault: () => share.scenario(), legal: legalUi.goto, country: hubUi.goto, glossary: glossaryUi.goto });

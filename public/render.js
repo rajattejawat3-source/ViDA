@@ -244,7 +244,14 @@ function render(r, noScroll) {
     document.querySelectorAll(`[data-n="${n}"]`).forEach((el) => el.classList.add('hl'));
     if (scroll) $(`req-${n}`).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
-  document.querySelectorAll('.mk').forEach((b) => { b.onclick = () => focus(b.dataset.n, true); });
+  // Below 720 px a tapped marker opens a bottom sheet with that requirement instead of jumping down the page.
+  document.querySelectorAll('.mk').forEach((b) => {
+    b.onclick = () => {
+      if (phoneMq().matches) { focus(b.dataset.n, false); openReqSheet(b.dataset.n, b, (n) => focus(n, false)); } else focus(b.dataset.n, true);
+    };
+  });
+  closeReqSheet(false);
+  if (typeof glossMark === 'function') glossMark($('result'));
   document.querySelectorAll('.reqs li').forEach((li) => { li.onclick = () => focus(li.dataset.n, false); });
   document.querySelectorAll('.tab').forEach((t) => {
     t.onclick = () => {
@@ -263,6 +270,70 @@ function render(r, noScroll) {
     const head = $('result-h');
     if (head) { try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); } }
   }
+}
+
+// ---------- phones: requirement bottom sheet for the sample invoice markers ----------
+const phoneMq = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 719px)') : { matches: false });
+// Pure: where requirement n sits in the list of requirement numbers, and its neighbours (null at either end).
+function reqNeighbors(list, n) {
+  const ns = (Array.isArray(list) ? list : []).map(Number);
+  const i = ns.indexOf(Number(n));
+  if (i < 0) return null;
+  return { pos: i + 1, total: ns.length, prev: i > 0 ? ns[i - 1] : null, next: i < ns.length - 1 ? ns[i + 1] : null };
+}
+let reqSheet = null;
+function closeReqSheet(refocus) {
+  if (!reqSheet || reqSheet.el.hidden) return;
+  const s = reqSheet;
+  s.el.hidden = true; s.el.innerHTML = '';
+  if (s.owner) { s.owner.setAttribute('aria-expanded', 'false'); if (refocus && s.owner.isConnected) s.owner.focus(); }
+  s.owner = null;
+}
+function openReqSheet(n, marker, onShow) {
+  if (!reqSheet) {
+    const el = document.createElement('div');
+    el.id = 'req-sheet'; el.className = 'p1-sheet req-sheet'; el.hidden = true; el.tabIndex = -1;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'false'); el.setAttribute('aria-labelledby', 'req-sheet-h');
+    document.body.appendChild(el);
+    reqSheet = { el, owner: null, show: null };
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sheet]');
+      if (!b) return;
+      if (b.dataset.sheet === 'close') closeReqSheet(true); else reqSheet.show(b.dataset.n, b.dataset.dir);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.hidden) { e.preventDefault(); closeReqSheet(true); } });
+    document.addEventListener('click', (e) => {
+      if (el.hidden || el.contains(e.target) || (e.target.closest && e.target.closest('.mk'))) return;
+      closeReqSheet(!(e.target.closest && e.target.closest('a, button, input, select, textarea, [tabindex]')));
+    });
+    window.addEventListener('hashchange', () => closeReqSheet(false));
+  }
+  const s = reqSheet;
+  s.show = (num, fromNav) => {
+    const ns = [...document.querySelectorAll('.reqs li[data-n]')].map((li) => li.dataset.n);
+    const nb = reqNeighbors(ns, num), li = $(`req-${num}`);
+    if (!nb || !li) return;
+    const body = li.querySelector('div');
+    s.el.innerHTML = `<div class="gp-head"><p class="gp-term" id="req-sheet-h">Requirement ${esc(num)} <span class="pm">(${nb.pos} of ${nb.total})</span></p><button type="button" class="gp-close" data-sheet="close" aria-label="Close">×</button></div>`
+      + `<div class="req-sheet-body">${body ? body.innerHTML : ''}</div>`
+      + `<div class="req-sheet-nav"><button type="button" class="secondary" data-sheet="nav" data-dir="prev" data-n="${esc(nb.prev || '')}"${nb.prev ? '' : ' disabled'}>Previous</button>`
+      + `<button type="button" class="secondary" data-sheet="nav" data-dir="next" data-n="${esc(nb.next || '')}"${nb.next ? '' : ' disabled'}>Next</button></div>`;
+    const mk = document.querySelector(`.invoice .mk[data-n="${num}"]`);
+    if (mk && mk !== s.owner) { if (s.owner) s.owner.setAttribute('aria-expanded', 'false'); s.owner = mk; mk.setAttribute('aria-controls', 'req-sheet'); mk.setAttribute('aria-expanded', 'true'); }
+    if (onShow) onShow(num);
+    if (fromNav) {
+      // Keep focus on the button that was used, or on the other one when the end of the list is reached.
+      const btns = [...s.el.querySelectorAll('[data-sheet="nav"]')].filter((b) => !b.disabled);
+      const keep = btns.find((b) => b.dataset.dir === fromNav) || btns[0];
+      if (keep) keep.focus(); else s.el.focus();
+    }
+  };
+  if (s.owner && s.owner !== marker) s.owner.setAttribute('aria-expanded', 'false');
+  s.owner = marker;
+  marker.setAttribute('aria-controls', 'req-sheet'); marker.setAttribute('aria-expanded', 'true');
+  s.el.hidden = false;
+  s.show(n, false);
+  try { s.el.focus({ preventScroll: true }); } catch (e) { s.el.focus(); }
 }
 
 // ---------- shareable scenario link (pure functions, no DOM access) ----------
@@ -549,6 +620,50 @@ function initOss(opts) {
       renderOss(await opts.assess({ supplier: v('oss-supplier'), what: v('oss-what'), customer: v('oss-customer'), over10k: v('oss-over10k'), dest: v('oss-dest'), home: v('oss-home') }));
     } catch (e) { renderOss({ error: e.message || 'Something went wrong.' }); }
   };
+  initOssStepper();
+}
+
+// Pure: the stepper's position among `count` questions, clamped, with whether it is the first or the last one.
+function ossStepView(count, index) {
+  const n = Math.max(0, Math.floor(Number(count)) || 0);
+  const i = n ? Math.min(n - 1, Math.max(0, Math.floor(Number(index)) || 0)) : 0;
+  return { index: i, first: i === 0, last: n === 0 || i === n - 1, count: n };
+}
+
+// Below 720 px the OSS questions become a stepper: one question at a time with Back and Next, and a summary of the
+// answers so far. It shows and hides the same labels and selects, so the questions' own logic (sync) is unchanged.
+function initOssStepper() {
+  const box = document.querySelector('#oss .osssel'), steps = $('oss-steps'), run = $('oss-run');
+  if (!box || !steps || !run) return;
+  const mq = phoneMq();
+  let at = 0;
+  const questions = () => [...box.querySelectorAll(':scope > label')].filter((l) => !l.hidden);
+  const qText = (l) => String((l.childNodes[0] && l.childNodes[0].textContent) || '').trim();
+  const draw = (focus) => {
+    const on = !!mq.matches;
+    box.classList.toggle('oss-stepper', on);
+    steps.hidden = !on;
+    if (!on) { box.querySelectorAll('.oss-off').forEach((el) => el.classList.remove('oss-off')); return; }
+    const qs = questions();
+    const v = ossStepView(qs.length, at);
+    at = v.index;
+    qs.forEach((l, i) => l.classList.toggle('oss-off', i !== at));
+    $('oss-stepno').textContent = `Question ${at + 1} of ${qs.length}`;
+    $('oss-back').hidden = v.first;
+    $('oss-next').hidden = v.last;
+    run.classList.toggle('oss-off', !v.last);
+    $('oss-sum').innerHTML = qs.slice(0, at).map((l) => {
+      const sel = l.querySelector('select');
+      const opt = sel && sel.selectedOptions[0];
+      return `<div><dt>${esc(qText(l))}</dt><dd>${esc(opt ? opt.textContent : '')}</dd></div>`;
+    }).join('') || '<div><dd>None yet.</dd></div>';
+    if (focus) { const sel = qs[at] && qs[at].querySelector('select'); if (sel) sel.focus(); else if (v.last) run.focus(); }
+  };
+  box.addEventListener('change', () => draw(false));
+  $('oss-next').addEventListener('click', () => { at += 1; draw(true); });
+  $('oss-back').addEventListener('click', () => { at -= 1; draw(true); });
+  if (mq.addEventListener) mq.addEventListener('change', () => draw(false));
+  draw(false);
 }
 
 
@@ -818,4 +933,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle };
+if (typeof module !== 'undefined') module.exports = { encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };

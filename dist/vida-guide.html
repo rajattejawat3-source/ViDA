@@ -1479,7 +1479,7 @@ module.exports = {
   },
   b2g: {
     status: 'mandatory',
-    headline: 'E-invoicing is mandatory for suppliers to central government, for contracts concluded from 1 January 2017.',
+    headline: 'Suppliers to central government must send structured e-invoices; all public bodies must be able to receive EN 16931 e-invoices since 1 November 2019.',
     details: [
       'All Dutch contracting authorities, including municipalities and provinces, have had to be able to receive and process e-invoices since 18 April 2019. Whether a supplier must send them depends on the contract or the authority’s purchasing terms.',
       'The invoice must follow NLCIUS, the Dutch application of EN 16931. A PDF is not an e-invoice.',
@@ -1687,8 +1687,8 @@ module.exports = {
 M["es"] = function (module, exports, require) {
 // Spain profile. Plain data: edit freely.
 // Working draft for professional review; check against the Reglamento de facturación (RD 1619/2012),
-// the B2B e-invoicing rules and RD 1007/2023 (VERI*FACTU). The Royal Decree on B2B e-invoicing is not named in the
-// profile text: it was not seen in growth-verification-3 (COO audit 1, R1).
+// Real Decreto 238/2026 (B2B e-invoicing, opened on BOE in growth-verification-4 batch 1) and RD 1007/2023 (VERI*FACTU).
+// The B2B dates are derived: 12 and 24 months after Order HAC/1028/2026 took effect on 6 October 2026.
 module.exports = {
   vatIdExample: 'ESB12345678', currency: 'EUR', lang: 'es', lastReviewed: '2026-11-17',
   simplified: 'A simplified invoice (factura simplificada) is allowed up to €400 including VAT, and up to €3,000 for retail sales, hospitality, passenger transport and certain other activities.',
@@ -1705,9 +1705,9 @@ module.exports = {
 
   b2b: {
     status: 'planned',
-    headline: 'B2B e-invoicing applies from 6 October 2027 or 6 October 2028.',
+    headline: 'B2B e-invoicing is enacted by Real Decreto 238/2026 (BOE no. 79, 31 March 2026).',
     details: [
-      'Businesses with a volume of operations above €8 million must issue, send and receive B2B e-invoices from 6 October 2027; all other businesses from 6 October 2028. The dates run from the entry into force of Order HAC/1028/2026 on 6 October 2026.',
+      'It applies 12 months after Order HAC/1028/2026 entered into force (6 October 2026) for businesses whose volume of operations exceeded €8 million in the previous calendar year, and 24 months after it for all others, that is from 6 October 2027 and 6 October 2028. For the first 12 months, e-invoices must be accompanied by a PDF.',
       'Invoices can be exchanged through private e-invoicing platforms or the free public solution run by the tax agency. Platforms must interconnect, and a copy of each invoice goes to the public solution.',
       'The recipient must report the invoice status, including acceptance or rejection and full payment with its date.',
       'Until then, a paper or PDF invoice meeting the Invoicing Regulation (RD 1619/2012) is valid; an e-invoice needs the recipient’s consent.',
@@ -1717,18 +1717,17 @@ module.exports = {
   },
   b2c: {
     status: 'voluntary',
-    headline: 'No e-invoicing mandate for sales to consumers.',
+    headline: 'No e-invoicing mandate for sales to consumers; RD 238/2026 covers only B2B.',
     details: [
       'Spain requires an invoice for sales to consumers too, but a simplified invoice (the till ticket) is normally enough. A consumer can ask for a full invoice.',
-      'Invoicing software must meet the VERI*FACTU requirements before 6 October 2028 (Real Decreto-ley 43/2026, BOE 25 November 2026, in force 26 November 2026), aligned with the last B2B e-invoicing phase.',
+      'Invoicing software must be adapted by the end of the second Real Decreto 238/2026 period, that is before 6 October 2028 (RDL 43/2026).',
     ],
     formats: [], channel: null,
   },
   b2g: {
     status: 'mandatory',
-    headline: 'E-invoicing to public administrations has been mandatory since 15 January 2015 (Law 25/2013).',
+    headline: 'Mandatory since 15 January 2015 (Law 25/2013, art. 4) for companies and other listed entities, through the general entry point (FACe); public administrations may exempt invoices up to €5,000.',
     details: [
-      'It applies to companies and other legal entities. Each administration may exempt invoices of €5,000 or less.',
       'The invoice must be in Facturae format with an electronic signature and is submitted through an entry point such as FACe.',
       'The invoice must carry the three DIR3 codes that identify the receiving administration.',
     ],
@@ -1751,7 +1750,7 @@ module.exports = {
   },
 
   national: [
-    { label: 'VERI*FACTU QR code and legend', value: 'QR + “Factura verificable en la sede electrónica de la AEAT” / “VERI*FACTU”', bt: '—', basis: 'RD 1007/2023', note: 'For invoices produced with invoicing software, which must meet the VERI*FACTU requirements before 6 October 2028 (Real Decreto-ley 43/2026). The legend appears when invoice records are sent to the tax agency in real time. Not required for taxpayers on SII or in the Basque Country and Navarre.', local: 'Código QR y leyenda VERI*FACTU' },
+    { label: 'VERI*FACTU QR code and legend', value: 'QR + “Factura verificable en la sede electrónica de la AEAT” / “VERI*FACTU”', bt: '—', basis: 'RD 1007/2023', note: 'For invoices produced with invoicing software, which must be adapted by the end of the second Real Decreto 238/2026 period, that is before 6 October 2028 (RDL 43/2026). The legend appears when invoice records are sent to the tax agency in real time. Not required for taxpayers on SII or in the Basque Country and Navarre.', local: 'Código QR y leyenda VERI*FACTU' },
     { label: 'DIR3 codes of the administration', value: 'Oficina contable L01280796 · Órgano gestor L01280796 · Unidad tramitadora L01280796', bt: 'Facturae AdministrativeCentres', basis: 'Law 25/2013; Facturae', note: 'Accounting office, managing body and processing unit. The administration provides them, usually in the contract.', structuredOnly: true, only: ['b2g'], local: 'Oficina contable, órgano gestor, unidad tramitadora' },
   ],
 
@@ -1786,7 +1785,7 @@ module.exports = {
     services: { b2b: ['Professionals invoicing Spanish businesses usually also show the income tax withholding (retención de IRPF), which is not part of the VAT invoice requirements.'] },
   },
 
-  changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 moves the VERI*FACTU software deadline to 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
+  changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 ties the VERI*FACTU software deadline to the end of the second Real Decreto 238/2026 period, that is before 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
   timeline: [
     { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
     { date: '6 Oct 2026', text: 'Order HAC/1028/2026 on the public e-invoicing solution in force.' },
@@ -1979,7 +1978,7 @@ module.exports = {
     simplified: 'A simplified invoice is allowed up to €125 excluding VAT.',
     b2b: { status: 'mandatory', headline: 'Structured e-invoicing has been mandatory for domestic B2B since 1 January 2026.', details: ['Applies between VAT taxable persons established in Belgium. Businesses VAT-registered in Belgium without an establishment are not covered for now.', 'Peppol BIS Billing 3.0 over Peppol is the default; another EN 16931 format is allowed only if both parties agree.', 'Not covered: supplies exempt under Article 44 of the VAT Code and businesses in bankruptcy.', 'Penalties were not applied until 31 March 2026.', 'A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, planned from 1 January 2028, and abolish the annual client listing. A committee report followed on 20 November 2026. It is a bill, not law.'], formats: ['Peppol BIS Billing 3.0 (EN 16931)'], channel: 'Peppol network' },
     b2c: none(['Retailers generally need not issue an invoice to private individuals, with exceptions such as vehicles and building work.']),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory for all suppliers (fully phased in by March 2024).', details: ['Contracts below €3,000 excluding VAT are exempt at federal level.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol, through the Mercurius platform' },
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by contract value and publication date; contracts below EUR 3,000 are exempt.', details: ['Contracts below €3,000 excluding VAT are exempt at federal level.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol, through the Mercurius platform' },
     national: [
       { label: 'Enterprise number (KBO/BCE)', value: 'KBO 0123.456.789', bt: 'BT-30', basis: 'Peppol BIS', note: 'Identifies the parties on Peppol (scheme 0208).', structuredOnly: true },
       peppolRef(['b2b', 'b2g']),
@@ -2028,8 +2027,7 @@ module.exports = {
   CY: std({
     vatIdExample: 'CY12345678L', suffix: 'Ltd', lastReviewed: '2026-11-17',
     // growth-verification-3 section 4: the cleared official links do not address the B2B headline (NOT ADDRESSED).
-    officialSupport: 'not-addressed',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and no date has been announced before the EU rules of 1 July 2030.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: [], channel: null },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate.', details: ['No date has been found for one before the EU rules of 1 July 2030.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: [], channel: null },
     b2c: none(),
     b2g: receiveOnly(),
     timeline: [],
@@ -2131,7 +2129,7 @@ module.exports = {
     simplified: 'A simplified invoice is allowed up to €100.',
     b2b: { status: 'mandatory', headline: 'B2B e-invoicing is mandatory: large businesses since 2 March 2026, all other businesses since 2 November 2026.', details: ['Large businesses are those with revenue above €1 million in 2023. For all others the start was moved from 1 October to 2 November 2026 (decision A.1197/2026), and a transition period runs until 31 January 2027; from 1 February 2027 only a certified provider or the tax authority’s applications may be used.', 'Invoices are issued through a certified e-invoicing provider or the tax authority’s free applications (timologio or myDATAapp), and their data goes to the myDATA platform.', 'The mandate also covers B2B sales to customers outside the EU.'], formats: ['EN 16931-based format of the certified providers'], channel: 'Certified providers, or the timologio and myDATAapp applications' },
     b2c: none(['Retail receipts are issued from fiscal devices connected to myDATA.']),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory, phased in between 2023 and 2025.', details: [], formats: ['EN 16931 (Greek CIUS)'], channel: 'Certified providers' },
+    b2g: { status: 'mandatory', headline: 'Mandatory for contracts over EUR 2,500, phased in for award procedures begun from 13 September 2023, 1 January 2024 or 1 June 2024, depending on the authority.', details: [], formats: ['EN 16931 (Greek CIUS)'], channel: 'Certified providers' },
     national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'myDATA (AADE)', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
     timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '2 Nov 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Jan 2027', text: 'End of the transition period.' }],
     changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 moved the start of the second phase from 1 October to 2 November 2026 and set a transition period to 31 January 2027.', type: 'O', source: null }],
@@ -2244,7 +2242,7 @@ module.exports = {
     vatIdExample: 'PL1234567890', currency: 'PLN', suffix: 'Sp. z o.o.', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to PLN 450 (or €100) including VAT.',
     b2b: { status: 'mandatory', headline: 'Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.', details: ['The invoice is issued when KSeF accepts it and assigns its number.', 'Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses without a fixed establishment in Poland are excluded.', 'An invoice shared outside KSeF must carry the KSeF QR code.', 'Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.', 'The law passed by the Sejm on 6 November 2026 (Senate print 922) would apply the art. 106ni penalties from 1 January 2028; it enters into force on 31 December 2026 once enacted. The Senate and the President must still act. The obligation to use KSeF is unchanged.', 'From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Large taxpayers (2024 sales above PLN 200 million including VAT) issue from 1 February 2026, other taxpayers from 1 April 2026, and taxpayers with monthly invoiced sales of PLN 10,000 gross or less from 1 January 2027.', 'Invoices from cash registers are allowed until the end of 2026 and not from 2027.'], formats: ['FA(3) structured invoice'], channel: 'KSeF (National e-Invoicing System)' },
-    b2c: { status: 'voluntary', headline: 'Sales to consumers are outside the KSeF mandate; using KSeF for them is optional.', details: ['Retail sales are recorded on a fiscal cash register; an invoice is issued on request.'], formats: ['FA(3) (optional)'], channel: 'KSeF (optional)' },
+    b2c: { status: 'voluntary', headline: 'Sales to consumers are outside the KSeF mandate.', details: ['Retail sales are recorded on a fiscal cash register; an invoice is issued on request.'], formats: ['FA(3) (optional)'], channel: 'KSeF (optional)' },
     b2g: { status: 'mandatory', headline: 'Invoices to public bodies follow the KSeF mandate.', details: [], formats: ['FA(3) structured invoice'], channel: 'KSeF' },
     nativeFormat: 'Poland does not use this syntax. The legal invoice is an FA(3) XML file in KSeF, which carries the same information under different element names.',
     national: [
@@ -2264,7 +2262,7 @@ module.exports = {
   PT: std({
     vatIdExample: 'PT123456789', suffix: 'Lda', lastReviewed: '2026-11-17',
     simplified: 'A simplified invoice is allowed up to €100, or up to €1,000 for retailers selling to consumers.',
-    b2b: { status: 'voluntary', headline: 'No structured e-invoicing mandate for B2B, but every invoice must come from certified software and carry an ATCUD code and a QR code.', details: ['Invoices must be issued by billing software certified by the tax authority, and billing data is reported monthly (SAF-T).', 'A PDF counts as an e-invoice until 31 December 2026. From 1 January 2027 a PDF invoice needs a qualified electronic signature. As delivered, the 2027 budget bill (Proposta de Lei 110/XVII) would keep accepting PDF invoices until 31 December 2027. Parliament approved the bill in the final global vote on 24 November 2026; the final text and its publication have not been checked, so this date is not confirmed.'], formats: ['CIUS-PT (voluntary)'], channel: null },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate; paper or PDF invoices are allowed.', details: ['Every invoice must come from certified software and carry an ATCUD code and a QR code.', 'Invoices must be issued by billing software certified by the tax authority, and billing data is reported monthly (SAF-T).', 'A PDF counts as an e-invoice until 31 December 2026. From 1 January 2027 a PDF invoice needs a qualified electronic signature. As delivered, the 2027 budget bill (Proposta de Lei 110/XVII) would keep accepting PDF invoices until 31 December 2027. Parliament approved the bill in the final global vote on 24 November 2026; the final text and its publication have not been checked, so this date is not confirmed.'], formats: ['CIUS-PT (voluntary)'], channel: null },
     b2c: none(['Receipts and invoices to consumers also need the ATCUD and QR code.']),
     b2g: { status: 'phased', headline: 'E-invoicing to public bodies is mandatory for large companies; the start for smaller companies has been postponed several times.', details: ['Large companies have been in scope since 2021. SMEs and micro-enterprises come into scope on 1 January 2027, unless the 2027 budget bill moves this to 1 January 2028.'], formats: ['CIUS-PT (EN 16931)'], channel: 'Public e-invoicing portal (FE-AP, run by eSPap)' },
     national: [{ label: 'ATCUD code and QR code', value: 'ATCUD: JFX2M8K9-1042', bt: '—', basis: 'Decree-Law 28/2019', note: 'Mandatory on every invoice, paper or electronic, since 2023.' }, { label: 'Software certification statement', value: 'Processado por programa certificado n.º 1234/AT', bt: '—', basis: 'Ordinance 363/2010', note: 'Shows the certified billing software and the document hash characters.' }],
@@ -2352,7 +2350,8 @@ M["verified"] = function (module, exports, require) {
 // audit: seen in an official search extract). Everything else on a profile is shown "Not yet checked". Add a key only
 // when Growth files a record for it; remove it when the text changes.
 // Keys: "b2b.status" (status and headline), "b2b.details[0]", "simplified", "timeline[0]", "changes[0]". Formats,
-// channels, national fields, rules, sector notes, requirement notes, airline data and standard rates have no record yet.
+// channels, national fields, rules, sector notes, requirement notes and airline data have no record yet. Standard rates
+// and the GV4 statuses are recorded below (RATE_RECORD, RECORDS).
 // The R1 wordings from growth-verification-3 (ES headline and first B2B detail, FI headline, RO upload period, SE month)
 // are included: they repeat the cleared text.
 const ITEMS = {
@@ -2384,13 +2383,57 @@ const ITEMS = {
   SK: ['b2b.status', 'b2g.status', 'timeline[0]', 'timeline[1]'],
 };
 
-// The date of the Growth note that checked the B2B status shown in the profile headline (search extract; no page was
-// opened). null: the B2B status has no saved check (HR, LT, PT; CY is "not addressed").
+// growth-verification-4 batch 1 (docs/growth-verification-4-batch1.md): items checked on pages Growth opened itself
+// (type O), with the page and the check date. Keys as in ITEMS. Row numbers are the report's.
+const GV4_DATE = '2026-11-29';
+const EC = 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/';
+const rec = (url, row) => ({ type: 'O', url, checked: GV4_DATE, ref: `GV4-1 row ${row}` });
+const ec = (id, name, row) => rec(`${EC}${id}/eInvoicing+in+${name}`, row);
+const BOE_RD = 'https://www.boe.es/buscar/doc.php?id=BOE-A-2026-7295';
+const RECORDS = {
+  BE: { 'b2c.status': ec(467108877, 'Belgium', 1), 'b2g.status': ec(467108877, 'Belgium', 2) },
+  BG: { 'b2c.status': ec(467108878, 'Bulgaria', 3), 'b2g.status': ec(467108878, 'Bulgaria', 4) },
+  HR: { 'b2b.status': ec(467108879, 'Croatia', 5), 'b2c.status': ec(467108879, 'Croatia', 6), 'b2g.status': ec(467108879, 'Croatia', 7) },
+  CY: { 'b2b.status': rec('https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Cyprus', 8), 'b2c.status': rec('https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Cyprus', 9) },
+  CZ: { 'b2g.status': rec('https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/881983570/2025+Czechia+2025+eInvoicing+Country+Sheet', 10) },
+  DK: { 'b2c.status': ec(467108882, 'Denmark', 11) },
+  EE: { 'b2c.status': ec(467108883, 'Estonia', 12), 'b2g.status': ec(467108883, 'Estonia', 13) },
+  // Row 14: the status is type O; the date "1 April 2020" (FI timeline) is S only and stays not yet checked.
+  FI: { 'b2b.status': ec(467108884, 'Finland', 14) },
+  FR: { 'b2c.status': ec(467108885, 'France', 15), 'b2g.status': ec(467108885, 'France', 16) },
+  DE: { 'b2c.status': ec(467108886, 'Germany', 17), 'b2g.status': rec('https://www.gesetze-im-internet.de/erechv/BJNR355500017.html', 18) },
+  GR: { 'b2c.status': ec(467108887, 'Greece', 19), 'b2g.status': ec(467108887, 'Greece', 20) },
+  HU: { 'b2c.status': ec(467108888, 'Hungary', 21), 'b2g.status': ec(467108888, 'Hungary', 22) },
+  IE: { 'b2c.status': ec(467108889, 'Ireland', 23), 'b2g.status': ec(467108889, 'Ireland', 24) },
+  // Row 25: "since 2014" and 31 March 2015; the day "6 Jun 2014" (IT timeline) is not on the page and stays not yet checked.
+  IT: { 'b2g.status': ec(467108890, 'Italy', 25) },
+  LV: { 'b2c.status': ec(467108891, 'Latvia', 26) },
+  LT: { 'b2b.status': ec(467108892, 'Lithuania', 27), 'b2c.status': ec(467108892, 'Lithuania', 28), 'b2g.status': ec(467108892, 'Lithuania', 29) },
+  LU: { 'b2c.status': ec(467108893, 'Luxembourg', 30), 'b2g.status': ec(467108893, 'Luxembourg', 31) },
+  NL: { 'b2c.status': ec(467108895, 'The+Netherlands', 32), 'b2g.status': ec(467108895, 'The+Netherlands', 33) },
+  PL: { 'b2c.status': ec(467108896, 'Poland', 34), 'b2g.status': ec(467108896, 'Poland', 35) },
+  PT: { 'b2b.status': ec(467108897, 'Portugal', 36), 'b2c.status': ec(467108897, 'Portugal', 37) },
+  SK: { 'b2c.status': ec(467108899, 'Slovakia', 38) },
+  SI: { 'b2c.status': ec(467108900, 'Slovenia', 39) },
+  ES: {
+    'b2b.status': rec(BOE_RD, 40), 'b2b.details[0]': rec('https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20587', 40),
+    'b2c.status': rec(BOE_RD, 41), 'b2c.details[1]': rec('https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', '3.7'),
+    'b2g.status': rec('https://www.boe.es/buscar/act.php?id=BOE-A-2013-13722', 42),
+  },
+  SE: { 'b2c.status': ec(467108902, 'Sweden', 43), 'b2g.status': ec(467108902, 'Sweden', 44) },
+};
+
+// Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
+const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
+
+// The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
+// extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
+const STATUS_TYPE = { HR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
   BE: '2026-11-29',
   BG: '2026-11-28',
-  CY: null,
+  CY: '2026-11-29',
   CZ: '2026-11-29',
   DE: '2026-11-29',
   DK: '2026-11-29',
@@ -2399,17 +2442,17 @@ const STATUS_CHECKED = {
   FI: '2026-11-29',
   FR: '2026-11-29',
   GR: '2026-11-29',
-  HR: null,
+  HR: '2026-11-29',
   HU: '2026-11-29',
   IE: '2026-11-28',
   IT: '2026-11-29',
-  LT: null,
+  LT: '2026-11-29',
   LU: '2026-11-29',
   LV: '2026-11-29',
   MT: '2026-11-29',
   NL: '2026-11-29',
   PL: '2026-11-29',
-  PT: null,
+  PT: '2026-11-29',
   RO: '2026-11-29',
   SE: '2026-11-29',
   SI: '2026-11-29',
@@ -2417,11 +2460,15 @@ const STATUS_CHECKED = {
 };
 
 const has = (list, key) => Array.isArray(list) && list.includes(key);
+// The GV4 record for a profile item, or null.
+const record = (code, key) => (Object.hasOwn(RECORDS, code) && Object.hasOwn(RECORDS[code], key) ? RECORDS[code][key] : null);
 // True when the profile item has a saved check.
-function isChecked(code, key) { return Object.hasOwn(ITEMS, code) && has(ITEMS[code], key); }
+function isChecked(code, key) { return (Object.hasOwn(ITEMS, code) && has(ITEMS[code], key)) || !!record(code, key); }
 const statusChecked = (code) => (Object.hasOwn(STATUS_CHECKED, code) ? STATUS_CHECKED[code] : null);
+const statusType = (code) => (statusChecked(code) ? (Object.hasOwn(STATUS_TYPE, code) ? STATUS_TYPE[code] : 'S') : null);
+const rateRecord = () => ({ ...RATE_RECORD });
 
-module.exports = { ITEMS, STATUS_CHECKED, isChecked, statusChecked };
+module.exports = { ITEMS, RECORDS, RATE_RECORD, STATUS_CHECKED, STATUS_TYPE, isChecked, record, statusChecked, statusType, rateRecord };
 
 };
 M["countries"] = function (module, exports, require) {
@@ -2450,7 +2497,7 @@ const VIDA_TIMELINE = [
   { date: '1 Jan 2035', text: 'Domestic real-time reporting systems that pre-date ViDA must be aligned with the EU standard.' },
 ];
 
-const { isChecked, statusChecked } = require('./verified');
+const { isChecked, statusChecked, statusType, rateRecord } = require('./verified');
 
 const profiles = {
   NL: require('./nl'), DE: require('./de'), ES: require('./es'), IT: require('./it'),
@@ -2497,8 +2544,9 @@ function hubData(code) {
     code: c.code, name: c.name, standardRate: c.standardRate, vatPrefix: c.code === 'GR' ? 'EL' : c.code, currency: c.currency || 'EUR',
     simplified: typeof c.simplified === 'string' ? c.simplified : null, simplifiedVerified: isChecked(code, 'simplified'),
     // lastReviewed is the date the profile was drafted or last edited, not a check; statusChecked is the date of the Growth
-    // note that checked the B2B status (null: not yet checked). The standard rate has no record.
-    lastReviewed: c.lastReviewed || null, statusChecked: statusChecked(c.code), rateVerified: false,
+    // note that checked the B2B status (null: not yet checked); statusType 'O' (page opened) or 'S' (search extract).
+    // The standard rate was checked against the Commission's TEDB (rateCheck).
+    lastReviewed: c.lastReviewed || null, statusChecked: statusChecked(c.code), statusType: statusType(c.code), rateVerified: true, rateCheck: rateRecord(),
     // 'not-addressed': the cleared official links do not address the B2B headline (growth-verification-3 section 4).
     officialSupport: c.officialSupport === 'not-addressed' ? 'not-addressed' : null,
     b2b: MODE(c.code, 'b2b', c.b2b), b2c: MODE(c.code, 'b2c', c.b2c), b2g: MODE(c.code, 'b2g', c.b2g),
@@ -2511,7 +2559,7 @@ const hubAll = () => listCountries().map((c) => hubData(c.code));
 
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, statusType, VIDA_TIMELINE };
 
 };
 M["products"] = function (module, exports, require) {
@@ -2677,7 +2725,7 @@ module.exports = {
 M["engine"] = function (module, exports, require) {
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
-const { getCountry, isLive, listCountries, isChecked, statusChecked, VIDA_TIMELINE } = require('./countries');
+const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
 const CHECKLISTS = require('./checklists');
 
@@ -2806,9 +2854,9 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
       ? { name: 'J. Consumer', address: buyerAddress, vatId: null, country: placeOfSupply }
       : { name: customer === 'b2g' ? ((!crossBorder && c.sample && c.sample.publicBuyer) || 'Municipality of Town') : ((!crossBorder && c.sample && c.sample.businessBuyer) || 'Customer Trading Ltd'), address: buyerAddress, vatId: buyerVat, country: placeOfSupply },
     lines: invLines, rate, net, vat, gross: round2(net + vat),
-    // No rate has a saved record: standard rates, product cells and airline rates are all "not yet checked" (COO audit 1).
-    // A reverse-charge or exempt line shows 0% and states no national rate.
-    rateVerified: reverseCharge,
+    // Standard rates are checked against the Commission's TEDB (GV4-1); product cells and airline domestic rates have no
+    // record yet and stay "not yet checked". A reverse-charge or exempt line shows 0% and states no national rate.
+    rateVerified: reverseCharge || (productRate === null && !(isAirline && typeof airline.domesticRate === 'number')),
     vatCategory: reverseCharge ? (isService ? 'AE' : 'K') : 'S',
     exemptionText: reverseCharge
       ? (isService ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' : 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)')
@@ -2886,7 +2934,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     timeline: [...(c.timeline || []).map((t, i) => ({ ...t, scope: c.name, verified: isChecked(state, `timeline[${i}]`) })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)', verified: true }))],
     checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
-    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state),
+    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state), statusType: statusType(state),
     xml: structured ? toUbl(invoice, c, R) : null,
     nativeFormat: (!crossBorder && c.nativeFormat) || null,
   };
@@ -2956,7 +3004,7 @@ function compare(sel, codes, asOf) {
       code, name: c.name, ok: true, status: r.verdict.status, headline: r.verdict.headline, verified: r.verdict.verified === true,
       formats: r.verdict.formats || [], channel: r.verdict.channel || null,
       depth: c.depth === 'standard' ? 'standard' : 'full',
-      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null,
+      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null, statusType: r.statusType || null,
       nextDate: next ? next.full : null, nextText: next ? next.text : null,
       sourceCount: r.sources.length,
       flag: reviewFlag(r.lastReviewed, asOfDay),
@@ -3084,9 +3132,10 @@ const SUPPLIERS = { eu: 1, 'non-eu': 1 };
 const WHAT = { 'goods-eu-stock': 1, 'import-le150': 1, 'import-gt150': 1, 'services-tbe': 1, 'services-other': 1, marketplace: 1 };
 const CUSTOMERS = { consumer: 1, business: 1 };
 const OVER10K = { yes: 1, no: 1, unsure: 1 };
-// No standard rate has a saved record yet (COO audit 1, D26 to D52): every rate is marked. Remove a code only when Growth
-// files a record for that rate.
-const RATE_UNCHECKED = Object.keys({ AT: 1, BE: 1, BG: 1, HR: 1, CY: 1, CZ: 1, DK: 1, EE: 1, FI: 1, FR: 1, DE: 1, GR: 1, HU: 1, IE: 1, IT: 1, LV: 1, LT: 1, LU: 1, MT: 1, NL: 1, PL: 1, PT: 1, RO: 1, SK: 1, SI: 1, ES: 1, SE: 1 });
+// Standard rates without a saved check are marked. All 27 were checked against the Commission's TEDB on 29 November 2026
+// (growth-verification-4 batch 1), so none is marked now; add a code here if a rate changes before it is re-checked.
+const RATE_UNCHECKED = [];
+const RATE_SRC = 'Commission Taxes in Europe Database (TEDB), standard rates checked 29 November 2026';
 const ERR = { error: 'Choose a value for every question.' };
 
 const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. A return cannot be filed before the quarter ends. Payment is due with the return.';
@@ -3232,6 +3281,7 @@ function assessOss(input) {
       outcomes = [own(), union()];
     }
   }
+  outcomes.forEach((o) => { if (/\d%/.test(o.rate) && !o.sources.includes(RATE_SRC)) o.sources.push(RATE_SRC); });
   return { outcomes, upcoming: UPCOMING.map((u) => ({ ...u })), notes };
 }
 
@@ -3435,8 +3485,10 @@ const NODES = [
     who: ['Businesses established in Luxembourg'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
     source: { url: 'https://www.chd.lu/fr/dossier/8815', type: 'O', conf: 'high', label: 'Chamber of Deputies: bill 8815' }, checked: CHECKED },
   { id: 'es-2027', date: '2027-10-06', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'ES',
-    title: 'Spain: B2B e-invoicing above €8 million', text: 'Businesses with a volume of operations above €8 million must issue, send and receive B2B e-invoices from 6 October 2027; all other businesses from 6 October 2028. The dates run from the entry into force of Order HAC/1028/2026 on 6 October 2026.',
-    who: ['Businesses established in Spain'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'Agencia Tributaria: calendario de implantación', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/factura-electronica/calendario-implantacion.html', type: 'O', conf: 'high' }, checked: GV3 },
+    title: 'Spain: B2B e-invoicing above €8 million', text: 'Under Real Decreto 238/2026, businesses with a volume of operations above €8 million must issue B2B e-invoices from 6 October 2027 (12 months after Order HAC/1028/2026 took effect); all others from 6 October 2028.',
+    who: ['Businesses established in Spain'], legal: [{ cite: 'Real Decreto 238/2026, final provision 4.1 (BOE-A-2026-7295)' }, { cite: 'Orden HAC/1028/2026, in force 6 October 2026 (BOE-A-2026-20587)' }], actions: [], tools: ['einvoicing'], edges: [],
+    // growth-verification-4 batch 1, row 40: both BOE texts opened (type O).
+    source: { label: 'BOE: Real Decreto 238/2026', url: 'https://www.boe.es/buscar/doc.php?id=BOE-A-2026-7295', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'ie-2028', date: '2028-11-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'IE',
     title: 'Ireland: phase 1 of domestic B2B e-invoicing', text: 'About 2,400 large corporates issue e-invoices and report, and all businesses must be able to receive them. Phase 2 follows on 1 November 2029 and phase 3 on 1 July 2030.',
     who: ['Businesses established in Ireland'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -3925,10 +3977,11 @@ const ucTag = (label) => `<span class="uc">${esc(label || UC)}</span>`;
 const ucLine = (what) => `<p class="uc-line">${ucTag()} <span>${esc(what)}</span></p>`;
 const ucIf = (verified, label) => (verified === true ? '' : ` ${ucTag(label)}`);
 // Pure: what the profile date stands for. drafted: the profile's lastReviewed (the date it was drafted or last edited,
-// not a check); statusChecked: the date Growth checked the B2B status in a search extract, or null.
-function profileStamp(drafted, statusChecked, long) {
+// not a check); statusChecked: the date Growth checked the B2B status, or null; type: 'O' when Growth opened the official
+// page itself, otherwise the check rests on a search extract.
+function profileStamp(drafted, statusChecked, long, type) {
   const d = drafted ? `Profile drafted ${fmtDate(drafted, long)}` : 'Initial draft';
-  return `${d} · ${statusChecked ? `official B2B status checked ${fmtDate(statusChecked, long)} (search extract)` : 'official B2B status not yet checked'}`;
+  return `${d} · ${statusChecked ? `official B2B status checked ${fmtDate(statusChecked, long)}${type === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}`;
 }
 const CHECK_KEY = 'vida-checks';
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -4075,7 +4128,7 @@ function render(r, noScroll) {
     <dl class="facts">
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
       ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.formatsVerified)}</dd></div>` : ''}
-      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked))}</dd></div>
+      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType))}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
     <p class="pm">${esc(REVIEW_NOTE)}</p>
@@ -4162,7 +4215,7 @@ function render(r, noScroll) {
   ${r.xml ? `<section id="tab-xml" class="card xml" hidden>
     ${r.nativeFormat ? `<p class="note">${esc(r.nativeFormat)}</p>` : ''}
     <p>Illustrative EN 16931 invoice in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>
-    ${ucLine('The field codes in the comments and the VAT rate, against EN 16931 and an official source.')}
+    ${ucLine('The field codes in the comments, against EN 16931.')}
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
 
@@ -4313,7 +4366,7 @@ function summaryText(r, url) {
   if (v.headline) lines.push(`Headline: ${v.headline}`);
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
-  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true));
+  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true, res.statusType));
   lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
@@ -4404,7 +4457,7 @@ const CMP_ROWS = [
   ['Channel', (r) => esc(r.channel || 'None')],
   ['Next milestone', (r) => esc(r.nextText || 'No later dated step')],
   ['Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile')],
-  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
+  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
   ['Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`)],
 ];
 function cmpMarkup(res, caption) {
@@ -4517,7 +4570,7 @@ function ossOutcomeHtml(o) {
       ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code> ${ucTag()}</p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
       : `<p class="oss-portal">No official page address has been found yet for ${esc(o.portal.name)}.</p>`;
   }
-  const uc = o.verified === true ? '' : ucLine('The scheme, return dates, limits, periods and rate in this answer, against an official source.');
+  const uc = o.verified === true ? '' : ucLine('The scheme, return dates, limits and periods in this answer, against an official source.');
   return `<article class="oss-outcome">${uc}<dl class="oss-rows">${rows}</dl>${notes}${sources}${portal}</article>`;
 }
 
@@ -6290,7 +6343,7 @@ const HUB = (function () {
   const UC = '<span class="uc">Not yet checked</span>';
   const ucIf = (verified) => (verified === true ? '' : ` ${UC}`);
   // What the profile date stands for: the drafting date, and the date the B2B status was checked (search extract).
-  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${p.statusChecked ? `official B2B status checked ${shortDate(p.statusChecked)} (search extract)` : 'official B2B status not yet checked'}`;
+  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${p.statusChecked ? `official B2B status checked ${shortDate(p.statusChecked)}${p.statusType === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}`;
   const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
   const clip = (s, n) => { const t = String(s || ''); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
   const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', ondemand: 'On request', voluntary: 'Voluntary' };

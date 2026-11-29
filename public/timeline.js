@@ -183,7 +183,7 @@ const TL = (function () {
       + `<h4>Status</h4><p>${h(statuses[n.status] || n.status)}</p>`
       + `<h4>Legal basis</h4>${legal ? `<ul class="tl-legal">${legal}</ul>` : '<p>None listed.</p>'}`
       + (actions ? `<h4>What to do</h4><ul>${actions}</ul>` : '')
-      + (leads ? `<h4 class="sr">Leads to</h4><ul class="sr">${leads}</ul>` : '')
+      + (leads ? `<h4>Leads to</h4><ul class="tl-leads">${leads}</ul>` : '')
       + cal + source
       + (tools ? `<div class="tl-tools">${tools}</div>` : '');
   }
@@ -290,7 +290,40 @@ const TL = (function () {
     }).join('');
   }
 
-  return { calLinks, calHtml, comingUpHtml, pillarsHtml, PILLARS, nextMilestones, h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
+  // ---- Navigation helpers (Phase 1) ----
+  // A Date or ISO string as an ISO date (local calendar day for a Date), or null.
+  function toIso(today) {
+    if (today instanceof Date && !isNaN(today)) return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    return parseIso(today) ? String(today) : null;
+  }
+  // Where the chart scrolls to so that x (the today line) sits a third of the way into the visible width.
+  function todayScroll(x, width, max) {
+    const w = Math.max(0, Number(width) || 0), m = Math.max(0, Number(max) || 0);
+    return Math.round(Math.min(m, Math.max(0, (Number(x) || 0) - w / 3)));
+  }
+  // Years whose column is at least partly in the visible window [left, left + width).
+  function yearsInView(years, left, width) {
+    const a = Number(left) || 0, b = a + (Number(width) || 0);
+    return (years || []).filter((Y) => Y.x < b && Y.x + Y.w > a).map((Y) => Y.year);
+  }
+  // Only the edges that touch one of the active steps (hovered, focused or selected). ids: an array or Set.
+  function activeEdges(edges, ids) {
+    const on = ids instanceof Set ? ids : new Set((ids || []).filter(Boolean));
+    return (edges || []).filter((e) => on.has(e.from) || on.has(e.to));
+  }
+  // Ids of the steps dated before today (the phone list folds them into "Earlier steps").
+  function pastIds(nodes, today) {
+    const t = toIso(today);
+    return t ? (nodes || []).filter((n) => n && parseIso(n.date) && n.date < t).map((n) => n.id) : [];
+  }
+  // The year ruler above the chart: Earlier, one button per year, Today and Later.
+  function rulerHtml(years) {
+    const ys = (years || []).map((Y) => `<button type="button" class="tl-rbtn tl-ryear" data-year="${h(Y.year)}"><span class="sr">Go to </span>${h(Y.year)}</button>`).join('');
+    return `<button type="button" class="tl-rbtn" data-move="earlier"><span aria-hidden="true">← </span>Earlier</button><span class="tl-ryears">${ys}</span>`
+      + '<button type="button" class="tl-rbtn tl-rtoday" data-move="today">Today</button><button type="button" class="tl-rbtn" data-move="later">Later<span aria-hidden="true"> →</span></button>';
+  }
+
+  return { toIso, todayScroll, yearsInView, activeEdges, pastIds, rulerHtml, calLinks, calHtml, comingUpHtml, pillarsHtml, PILLARS, nextMilestones, h, parseIso, shortDate, longDate, safeUrl, laneShort, sortNodes, layoutTimeline, todayPosition, edgePath, computeEdges, nodeHtml, panelHtml, controlsHtml, chartHtml, nodeLabel, icon, BADGE, W, H, GX, GY, HEAD };
 })();
 
 // opts: { data: { LANES, STATUSES, NODES } or null, libIds: [legal entry ids], countries: [{code, name}],
@@ -313,8 +346,10 @@ function initTimeline(opts) {
   const ctx = { statuses, lanes, libIds: o.libIds || [], countries, byId };
   const canvas = $$('tl-canvas'), panel = $$('tl-panel'), count = $$('tl-count');
   const mq = window.matchMedia ? window.matchMedia('(min-width: 720px)') : { matches: true };
-  const state = { lane: '', statuses: new Set(Object.keys(statuses)), open: null };
-  let scrolled = false, layout = null;
+  // hover and focus: the step under the pointer and the focused step; with open, they decide which edges are drawn.
+  // earlier: whether the phone list shows the steps before today.
+  const state = { lane: '', statuses: new Set(Object.keys(statuses)), open: null, hover: null, focus: null, earlier: false };
+  let scrolled = false, layout = null, allEdges = [];
 
   const ctl = TL.controlsHtml(lanes, statuses);
   $$('tl-lanes').innerHTML = ctl.chips;
@@ -322,6 +357,18 @@ function initTimeline(opts) {
   canvas.innerHTML = TL.chartHtml(nodes, lanes, statuses, today);
   const btn = {};
   canvas.querySelectorAll('.tl-node').forEach((b) => { btn[b.dataset.id] = b; });
+  // Phones: steps before today fold into one "Earlier steps (N)" disclosure at the top, so the list starts at Today.
+  const past = new Set(TL.pastIds(nodes, today));
+  const earlierBtn = document.createElement('button');
+  earlierBtn.type = 'button'; earlierBtn.className = 'tl-earlier'; earlierBtn.setAttribute('aria-expanded', 'false'); earlierBtn.hidden = true;
+  canvas.prepend(earlierBtn);
+  earlierBtn.addEventListener('click', () => {
+    state.earlier = !state.earlier;
+    if (!state.earlier && state.open && past.has(state.open)) close(false);
+    relayout();
+  });
+  const ruler = $$('tl-ruler');
+  const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const visibleIds = () => new Set(nodes.filter((n) => state.statuses.has(n.status) && (!state.lane || n.lane === state.lane)).map((n) => n.id));
   const px = (el, props) => { Object.keys(props).forEach((k) => { el.style[k] = props[k] === '' ? '' : `${props[k]}px`; }); };
@@ -330,11 +377,18 @@ function initTimeline(opts) {
   function relayout() {
     const ids = visibleIds();
     const desk = mq.matches;
-    nodes.forEach((n) => { btn[n.id].hidden = !ids.has(n.id); });
+    const fold = !desk && !state.earlier;
+    const shown = (n) => ids.has(n.id) && !(fold && past.has(n.id));
+    nodes.forEach((n) => { btn[n.id].hidden = !shown(n); });
     count.textContent = ids.size === 0 ? 'No steps match these filters.' : `Showing ${ids.size} of ${nodes.length} steps.`;
     canvas.querySelectorAll('.tl-band').forEach((b) => { b.hidden = !!state.lane && b.dataset.lane !== state.lane; });
-    canvas.querySelectorAll('.tl-yearhead').forEach((y) => { y.hidden = !nodes.some((n) => ids.has(n.id) && n.date.slice(0, 4) === y.dataset.year); });
+    canvas.querySelectorAll('.tl-yearhead').forEach((y) => { y.hidden = !nodes.some((n) => shown(n) && n.date.slice(0, 4) === y.dataset.year); });
+    const nPast = nodes.filter((n) => ids.has(n.id) && past.has(n.id)).length;
+    earlierBtn.hidden = desk || nPast === 0;
+    earlierBtn.textContent = `${state.earlier ? 'Hide earlier steps' : 'Earlier steps'} (${nPast})`;
+    earlierBtn.setAttribute('aria-expanded', String(state.earlier));
     const tr = canvas.querySelector('[data-today-row]');
+    if (ruler) ruler.hidden = !desk;
     if (!desk) {
       canvas.classList.remove('tl-desk');
       px(canvas, { width: '', height: '' });
@@ -363,21 +417,10 @@ function initTimeline(opts) {
     const stripes = svg.querySelector('.tl-stripes');
     stripes.textContent = '';
     layout.years.forEach((Y, i) => { if (i % 2 === 0) stripes.appendChild(svgEl('rect', { x: Y.x, y: 0, width: Y.w, height: layout.height, class: 'tl-stripe' })); });
-    const edges = svg.querySelector('.tl-edges');
-    edges.textContent = '';
-    const far = (e) => { const a = layout.nodes[e.from], b = layout.nodes[e.to]; return a && b && Math.abs(b.x - a.x) > 3 * (TL.W + TL.GX); };
-    TL.computeEdges(nodes.filter((n) => ids.has(n.id)), lanes, layout).forEach((e) => {
-      const g = svgEl('path', { d: e.d, class: `tl-edge ${e.kind}${far(e) ? ' far' : ''}${state.open && (e.from === state.open || e.to === state.open) ? ' on' : ''}`, 'marker-end': 'url(#tl-arrow)' });
-      g.dataset.from = e.from; g.dataset.to = e.to;
-      edges.appendChild(g);
-      if (e.diamond) {
-        const a = layout.nodes[e.from], cx = a.x + a.w + 10, cy = a.y + a.h / 2;
-        if (!edges.querySelector(`[data-dia="${e.from}"]`)) {
-          const dia = svgEl('path', { d: `M${a.x + a.w} ${cy}H${cx - 8}M${cx - 8} ${cy}L${cx} ${cy - 8}L${cx + 8} ${cy}L${cx} ${cy + 8}Z`, class: 'tl-diamond' });
-          dia.dataset.dia = e.from; edges.appendChild(dia);
-        }
-      }
-    });
+    allEdges = TL.computeEdges(nodes.filter((n) => ids.has(n.id)), lanes, layout);
+    drawEdges();
+    if (ruler && !ruler.dataset.built) { ruler.innerHTML = TL.rulerHtml(layout.years); ruler.dataset.built = '1'; }
+    markRuler();
     const pos = TL.todayPosition(today, layout);
     const line = svg.querySelector('.tl-todayline'), lab = canvas.querySelector('.tl-today');
     if (pos) {
@@ -388,12 +431,62 @@ function initTimeline(opts) {
     }
   }
 
+  // Only the edges of the hovered, focused or selected step are drawn; branch-point diamonds always show.
+  function drawEdges() {
+    if (!layout || !mq.matches) return;
+    const g = canvas.querySelector('.tl-edges');
+    if (!g) return;
+    g.textContent = '';
+    const act = new Set([state.hover, state.focus, state.open].filter(Boolean));
+    TL.activeEdges(allEdges, act).forEach((e) => {
+      const p = svgEl('path', { d: e.d, class: `tl-edge ${e.kind}${state.open && (e.from === state.open || e.to === state.open) ? ' on' : ''}`, 'marker-end': 'url(#tl-arrow)' });
+      p.dataset.from = e.from; p.dataset.to = e.to;
+      g.appendChild(p);
+    });
+    allEdges.filter((e) => e.diamond).forEach((e) => {
+      if (g.querySelector(`[data-dia="${e.from}"]`)) return;
+      const a = layout.nodes[e.from], cx = a.x + a.w + 10, cy = a.y + a.h / 2;
+      const dia = svgEl('path', { d: `M${a.x + a.w} ${cy}H${cx - 8}M${cx - 8} ${cy}L${cx} ${cy - 8}L${cx + 8} ${cy}L${cx} ${cy + 8}Z`, class: 'tl-diamond' });
+      dia.dataset.dia = e.from; g.appendChild(dia);
+    });
+  }
+
+  // Year ruler: marks the years in the visible window, and moves the chart.
+  function markRuler() {
+    if (!ruler || !layout) return;
+    const on = new Set(TL.yearsInView(layout.years, region.scrollLeft, region.clientWidth));
+    ruler.querySelectorAll('.tl-ryear').forEach((b) => b.classList.toggle('in-view', on.has(+b.dataset.year)));
+  }
+  function scrollChart(left) {
+    const max = Math.max(0, region.scrollWidth - region.clientWidth);
+    const x = Math.round(Math.min(max, Math.max(0, left)));
+    try { region.scrollTo({ left: x, behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { region.scrollLeft = x; }
+  }
+  const todayLeft = () => {
+    const pos = layout && TL.todayPosition(today, layout);
+    return pos ? TL.todayScroll(pos.x, region.clientWidth, region.scrollWidth - region.clientWidth) : 0;
+  };
+  if (ruler) {
+    ruler.addEventListener('click', (e) => {
+      const b = e.target.closest('.tl-rbtn');
+      if (!b || !layout) return;
+      if (b.dataset.year) { const Y = layout.years.find((q) => String(q.year) === b.dataset.year); if (Y) scrollChart(Y.x); return; }
+      const step = region.clientWidth * 0.8;
+      if (b.dataset.move === 'earlier') scrollChart(region.scrollLeft - step);
+      else if (b.dataset.move === 'later') scrollChart(region.scrollLeft + step);
+      else if (b.dataset.move === 'today') scrollChart(todayLeft());
+    });
+    let raf = 0;
+    region.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; markRuler(); }); }, { passive: true });
+  }
+
+  // On desktop the chart opens with Today about a third of the way in (instant, never animated).
   function scrollToToday() {
     if (scrolled || !mq.matches || !layout || !region.clientWidth) return;
-    const pos = TL.todayPosition(today, layout);
-    if (!pos) return;
+    if (!TL.todayPosition(today, layout)) return;
     scrolled = true;
-    region.scrollLeft = pos.x > region.clientWidth * 0.8 ? Math.max(0, pos.x - region.clientWidth * 0.8) : 0; // start at the beginning unless today is off screen; instant, never animated
+    region.scrollLeft = todayLeft();
+    markRuler();
   }
 
   // On phones the details open directly under the tapped step; on wider screens they sit beside the chart.
@@ -416,6 +509,7 @@ function initTimeline(opts) {
     if (!n || !btn[id]) return;
     if (state.open && btn[state.open]) btn[state.open].setAttribute('aria-expanded', 'false');
     state.open = id;
+    if (!mq.matches && past.has(id) && !state.earlier) { state.earlier = true; relayout(); }
     panel.innerHTML = TL.panelHtml(n, ctx);
     placePanel(id);
     panel.hidden = false;
@@ -435,6 +529,12 @@ function initTimeline(opts) {
     });
   }
 
+  // Edges follow the pointer and the keyboard focus.
+  const nodeId = (t) => { const b = t && t.closest && t.closest('.tl-node'); return b ? b.dataset.id : null; };
+  canvas.addEventListener('mouseover', (e) => { const id = nodeId(e.target); if (id !== state.hover) { state.hover = id; drawEdges(); } });
+  canvas.addEventListener('mouseleave', () => { if (state.hover) { state.hover = null; drawEdges(); } });
+  canvas.addEventListener('focusin', (e) => { const id = nodeId(e.target); if (id !== state.focus) { state.focus = id; drawEdges(); } });
+  canvas.addEventListener('focusout', (e) => { if (!nodeId(e.relatedTarget) && state.focus) { state.focus = null; drawEdges(); } });
   canvas.addEventListener('click', (e) => { const b = e.target.closest('.tl-node'); if (b) { if (state.open === b.dataset.id) close(true); else open(b.dataset.id); } });
   // Arrow keys: left and right move along the lane by date, up and down move to the nearest step in the next lane.
   canvas.addEventListener('keydown', (e) => {

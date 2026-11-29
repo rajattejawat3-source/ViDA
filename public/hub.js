@@ -88,11 +88,16 @@ const HUB = (function () {
     return `<article class="hb" data-code="${code}">${head}${modes}<div class="hb-cols"><div>${dates}${steps}</div><div>${law}${changes}</div></div>${sources}${pager}</article>`;
   }
 
+  // The member states that pass the B2B status filter and the text filter (shared by the cards and the status table).
+  function filterList(list, status, q) {
+    const text = String(q || '').trim().toLowerCase();
+    return (list || []).filter(Boolean).filter((p) => (!status || (p.b2b && p.b2b.status === status))
+      && (!text || `${p.name} ${p.code} ${p.vatPrefix} ${(p.b2b && p.b2b.headline) || ''}`.toLowerCase().includes(text)));
+  }
+
   // Cards for the member-state index, filtered by B2B status and text. Returns { html, shown }.
   function countriesHtml(list, status, q) {
-    const text = String(q || '').trim().toLowerCase();
-    const rows = (list || []).filter(Boolean).filter((p) => (!status || (p.b2b && p.b2b.status === status))
-      && (!text || `${p.name} ${p.code} ${p.vatPrefix} ${(p.b2b && p.b2b.headline) || ''}`.toLowerCase().includes(text)));
+    const rows = filterList(list, status, q);
     const html = rows.map((p) => {
       const lower = h(String(p.code).toLowerCase());
       return `<li><a class="hb-card" href="#country-${lower}" data-go="country-${lower}"><span class="hb-cardtop"><span class="hb-cardname">${h(p.name)}</span><span class="hb-code">${h(p.code)}</span></span>`
@@ -107,7 +112,60 @@ const HUB = (function () {
       + STATUS_ORDER.map((s) => `<button type="button" class="hb-chip" data-status="${s}" aria-pressed="false"><span class="hb-dot mp-${s}" aria-hidden="true"></span>${h(STATUS[s])} <b>${n(s)}</b></button>`).join('');
   };
 
-  return { h, isoFromShort, hubTarget, hubHtml, countriesHtml, statusChips, STATUS, STATUS_ORDER };
+  // ---- Status table: all member states with B2B, B2C and B2G status and the next dated step on the ViDA timeline ----
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  // Pure: one row per member state. nodes: timeline steps (checked ones with a country code count); today: ISO date.
+  // The next step is the earliest one dated today or later; null when the timeline has none for that country.
+  function statusRows(list, nodes, today) {
+    const t = ISO.test(String(today || '')) ? today : '0000-00-00';
+    const steps = (nodes || []).filter((n) => n && n.checked && n.code && ISO.test(n.date || '') && n.date >= t)
+      .slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1));
+    return (list || []).filter(Boolean).map((p) => {
+      const n = steps.find((x) => x.code === p.code);
+      return { code: p.code, name: p.name, b2b: (p.b2b && p.b2b.status) || '', b2c: (p.b2c && p.b2c.status) || '', b2g: (p.b2g && p.b2g.status) || '',
+        next: n ? { id: n.id, title: n.title, date: n.date, status: n.status } : null };
+    });
+  }
+  const SORT_KEYS = ['name', 'b2b', 'b2c', 'b2g', 'next'];
+  // Pure: sorts a copy of the rows. Statuses follow STATUS_ORDER (unclassified last); the next step sorts by date,
+  // with "none" last in both directions; ties fall back to the name.
+  function sortStatusRows(rows, key, dir) {
+    const k = SORT_KEYS.includes(key) ? key : 'name';
+    const sign = dir === 'descending' ? -1 : 1;
+    const rank = (s) => { const i = STATUS_ORDER.indexOf(s); return i < 0 ? STATUS_ORDER.length : i; };
+    const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'en');
+    return (rows || []).slice().sort((a, b) => {
+      if (k === 'name') return sign * byName(a, b);
+      if (k === 'next') {
+        if (!a.next || !b.next) return (a.next ? -1 : b.next ? 1 : 0) || byName(a, b);
+        return sign * (a.next.date < b.next.date ? -1 : a.next.date > b.next.date ? 1 : 0) || byName(a, b);
+      }
+      return sign * (rank(a[k]) - rank(b[k])) || byName(a, b);
+    });
+  }
+  // Pure: the table. sort: { key, dir }; statuses: the timeline's status labels. Column headings are buttons; the sorted
+  // column carries aria-sort.
+  function statusTableHtml(rows, sort, statuses) {
+    const s = sort && SORT_KEYS.includes(sort.key) ? sort : { key: 'name', dir: 'ascending' };
+    const down = s.dir === 'descending';
+    const cols = [['name', 'Member state'], ['b2b', 'B2B'], ['b2c', 'B2C'], ['b2g', 'B2G'], ['next', 'Next dated step']];
+    const head = cols.map(([k, label]) => {
+      const on = s.key === k;
+      return `<th scope="col"${on ? ` aria-sort="${down ? 'descending' : 'ascending'}"` : ''}><button type="button" class="st-sort" data-sort="${k}">${h(label)}<span class="st-arrow${on ? (down ? ' st-down' : ' st-up') : ''}" aria-hidden="true"></span></button></th>`;
+    }).join('');
+    const body = (rows || []).map((r) => {
+      const lower = h(String(r.code).toLowerCase());
+      const next = r.next
+        ? `<a href="#home" class="st-step" data-step="${h(r.next.id)}"><span class="hb-date">${h(shortDate(r.next.date))}</span> <span class="st-steptitle">${h(r.next.title)}</span></a>${statuses && statuses[r.next.status] ? ` <span class="hb-stepst">${h(statuses[r.next.status])}</span>` : ''}`
+        : '<span class="hb-none">None on the timeline</span>';
+      return `<tr><th scope="row"><a href="#country-${lower}" data-go="country-${lower}">${h(r.name)}</a> <span class="hb-code">${h(r.code)}</span></th>`
+        + `<td data-label="B2B">${pill(r.b2b)}</td><td data-label="B2C">${pill(r.b2c)}</td><td data-label="B2G">${pill(r.b2g)}</td><td data-label="Next dated step">${next}</td></tr>`;
+    }).join('');
+    return '<table class="st-table"><caption class="sr">E-invoicing status of the member states by customer type, with the next dated step on the ViDA timeline. Select a column heading to sort.</caption>'
+      + `<thead><tr>${head}</tr></thead><tbody>${body || '<tr><td colspan="5">No member state matches.</td></tr>'}</tbody></table>`;
+  }
+
+  return { h, isoFromShort, hubTarget, hubHtml, countriesHtml, filterList, statusChips, statusRows, sortStatusRows, statusTableHtml, STATUS, STATUS_ORDER };
 })();
 
 // o: { hub: [hubData] for all member states, timeline: { NODES, STATUSES }, legal: library data, rowList: LG.rowList,
@@ -135,7 +193,13 @@ function initHub(o) {
     const cp = e.target.closest && e.target.closest('[data-hub="copy"]');
     if (cp) { copyLink(cp); return; }
     const s = e.target.closest && e.target.closest('[data-step]');
-    if (s && o.go) { o.go('home'); if (o.openStep) o.openStep(s.dataset.step); }
+    if (s && o.go) {
+      e.preventDefault();
+      o.go('home');
+      const t = $$('timeline');
+      if (t) { try { t.scrollIntoView({ block: 'start' }); } catch (x) { /* no scrolling here */ } }
+      if (o.openStep) o.openStep(s.dataset.step);
+    }
   };
   async function copyLink(btn) {
     const base = (typeof window !== 'undefined' && window.VIDA_BASE_URL) || `${location.origin}${location.pathname}`;
@@ -157,9 +221,20 @@ function initHub(o) {
     const chips = $$('hb-chips'), q = $$('hb-q'), count = $$('hb-count');
     let status = '';
     chips.innerHTML = HUB.statusChips(list);
+    // Cards or the sortable status table; the same filters apply to both.
+    const table = $$('hb-table'), viewBox = $$('hb-view');
+    let view = 'cards', sort = { key: 'name', dir: 'ascending' };
+    const allRows = HUB.statusRows(list, tl.NODES || [], new Date().toISOString().slice(0, 10));
+    const drawTable = (focusKey) => {
+      if (!table) return;
+      const shown = new Set(HUB.filterList(list, status, q.value).map((p) => p.code));
+      table.innerHTML = HUB.statusTableHtml(HUB.sortStatusRows(allRows.filter((r) => shown.has(r.code)), sort.key, sort.dir), sort, tl.STATUSES || {});
+      if (focusKey) { const b = table.querySelector(`[data-sort="${focusKey}"]`); if (b) b.focus(); }
+    };
     const draw = () => {
       const r = HUB.countriesHtml(list, status, q.value);
       grid.innerHTML = r.html;
+      if (view === 'table') drawTable();
       count.textContent = r.shown === list.length ? `All ${list.length} member states.` : r.shown ? `Showing ${r.shown} of ${list.length} member states.` : 'No member state matches.';
     };
     chips.addEventListener('click', (e) => {
@@ -171,6 +246,26 @@ function initHub(o) {
     });
     q.addEventListener('input', draw);
     grid.addEventListener('click', click);
+    if (viewBox && table) {
+      viewBox.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-view]');
+        if (!b) return;
+        view = b.dataset.view === 'table' ? 'table' : 'cards';
+        viewBox.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        grid.hidden = view === 'table'; table.hidden = view !== 'table';
+        if (view === 'table') drawTable();
+      });
+      table.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('[data-sort]');
+        if (b) {
+          const k = b.dataset.sort;
+          sort = { key: k, dir: sort.key === k && sort.dir === 'ascending' ? 'descending' : 'ascending' };
+          drawTable(k);
+          return;
+        }
+        click(e);
+      });
+    }
     draw();
   }
 
@@ -189,6 +284,7 @@ function initHub(o) {
       prev: i > 0 ? byCode[codes[i - 1]] : null,
       next: i < codes.length - 1 ? byCode[codes[i + 1]] : null,
     });
+    if (typeof glossMark === 'function') glossMark(out);
     try { document.title = `${byCode[code].name} · Member states · ViDA Guide`; } catch (e) { /* title not settable */ }
     const head = out.querySelector('.hb-name');
     if (head) { try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); } }

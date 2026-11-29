@@ -96,6 +96,12 @@
         <p class="hero-kicker">VAT in the Digital Age · Directive (EU) 2025/516</p>
         <h1 id="hero-title" class="hometitle">Every ViDA deadline, rule and law, in one place</h1>
         <p class="hero-lead">E-invoicing requirements for all 27 EU member states, the OSS and IOSS, and the legal texts behind them, built for VAT professionals.</p>
+        <nav class="hero-jobs" aria-label="What do you need?">
+          <a class="hero-job" href="#countries" data-route="countries">Find a country's rules</a>
+          <a class="hero-job" href="#home" data-jump="timeline">Find a deadline</a>
+          <a class="hero-job" href="#law-compare" data-route="law-compare">Find a law article</a>
+          <a class="hero-job" href="#compare" data-route="compare">Compare countries</a>
+        </nav>
         <ul class="hero-stats" aria-label="At a glance">
           <li><strong data-n="27">27</strong><span>member states</span></li>
           <li><strong>3</strong><span>pillars</span></li>
@@ -111,6 +117,10 @@
           <a class="hero-card" href="#legal"><span class="hc-t">Legal library</span><span class="hc-d">Citations and official addresses by jurisdiction</span></a>
         </nav>
       </section>
+      <section class="homesec" aria-labelledby="roles-h">
+        <div class="sechead"><h2 id="roles-h">Start here by role</h2></div>
+        <nav id="ro-cards" class="ro-cards" aria-labelledby="roles-h"></nav>
+      </section>
       <section class="homesec" aria-labelledby="pillars-h">
         <div class="sechead"><h2 id="pillars-h">ViDA in three pillars</h2><p class="secnote">Directive (EU) 2025/516 · in force 14 Apr 2025</p></div>
         <div id="pillars" class="pillarcards"></div>
@@ -124,12 +134,14 @@
       </section>
       <section id="timeline" class="tl" aria-labelledby="tl-h">
         <div class="sechead"><h2 id="tl-h">The ViDA timeline</h2><p class="secnote">2025 to 2035 · 5 lanes</p></div>
-        <p class="tl-legend">Time runs left to right and is not to scale. Solid lines are legal links, dashed lines follow in time. Select a step for details.</p>
+        <p class="tl-legend">Time runs left to right and is not to scale. Point to, focus or select a step to see its links: solid lines are legal links, dashed lines follow in time. Select a step for details.</p>
+        <p class="tl-legend tl-legend-phone">Steps are listed by date, starting today. Tap a step for details.</p>
         <div class="tl-controls">
           <div id="tl-lanes" class="tl-chips" role="group" aria-label="Show lane"></div>
           <fieldset id="tl-statuses" class="tl-statuses"><legend>Status</legend></fieldset>
           <p id="tl-count" class="tl-count" role="status" aria-live="polite"></p>
         </div>
+        <div id="tl-ruler" class="tl-ruler" role="group" aria-label="Move along the timeline" hidden></div>
         <div id="tl-wrap" class="tl-wrap">
           <div id="tl-region" class="tl-region" role="region" tabindex="0" aria-label="ViDA timeline chart, scrolls sideways">
             <div id="tl-canvas" class="tl-canvas"></div>
@@ -149,9 +161,14 @@
       <div class="hb-filters">
         <div id="hb-chips" class="hb-chips" role="group" aria-label="Filter by B2B e-invoicing status"></div>
         <label class="hb-search">Filter by name or code <input type="search" id="hb-q" autocomplete="off" maxlength="40"></label>
+        <div id="hb-view" class="hb-view" role="group" aria-label="Show member states as">
+          <button type="button" class="hb-chip" data-view="cards" aria-pressed="true">Cards</button>
+          <button type="button" class="hb-chip" data-view="table" aria-pressed="false">Status table</button>
+        </div>
       </div>
       <p id="hb-count" class="hb-countline" role="status" aria-live="polite"></p>
       <ul id="hb-grid" class="hb-grid"></ul>
+      <div id="hb-table" class="st-wrap" hidden></div>
       <p class="viewfoot"></p>
     </div>
     <div id="view-country" class="view" hidden>
@@ -309,6 +326,15 @@
           <label>Member state of the customer <select id="oss-dest"></select></label>
           <button type="button" id="oss-run" class="primary">Show result</button>
         </div>
+        <div id="oss-steps" class="oss-steps" hidden>
+          <p id="oss-stepno" class="oss-stepno" aria-live="polite"></p>
+          <div class="oss-stepnav">
+            <button type="button" id="oss-back" class="secondary">Back</button>
+            <button type="button" id="oss-next" class="primary">Next</button>
+          </div>
+          <h3 class="oss-sumh" id="oss-sumh">Your answers so far</h3>
+          <dl id="oss-sum" class="oss-sum" aria-labelledby="oss-sumh"></dl>
+        </div>
         <p id="oss-err" class="err" role="alert"></p>
         <div id="oss-result"></div>
       </section>
@@ -421,8 +447,33 @@
       <div id="gl-list" class="gl-az"></div>
       <p class="viewfoot"></p>
     </div>
+    <div id="view-roles" class="view" hidden>
+      <div id="ro-out"></div>
+      <p class="viewfoot"></p>
+    </div>
+    <div id="view-privacy" class="view" hidden>
+      <p class="eyebrow">About this guide</p>
+      <h1 class="hometitle">Privacy</h1>
+      <div class="method">
+        <p class="lead">What this guide keeps about you, and where it goes.</p>
+        <h2>The published guide</h2>
+        <ul>
+          <li>It uses no cookies and no analytics.</li>
+          <li>It keeps a few conveniences in your browser only: the date of your last visit (so What's new can mark what is new), your readiness checklist ticks and similar settings. They never leave your device.</li>
+        </ul>
+        <h2>Links to other sites</h2>
+        <ul>
+          <li>External links, such as the official sources and the Google Calendar and Outlook calendar links, open other sites. Those sites apply their own privacy terms.</li>
+        </ul>
+        <h2>The invite-only login version</h2>
+        <ul>
+          <li>To let you sign in, it stores your email address, your password as a scrypt hash, and a session cookie that is needed to sign in.</li>
+        </ul>
+      </div>
+      <p class="viewfoot"></p>
+    </div>
     <!-- views:end -->
-    <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format. <a href="#how-we-check">How we check</a> · <a href="#whats-new">What's new</a></p>
+    <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format. <a href="#how-we-check">How we check</a> · <a href="#privacy">Privacy</a> · <a href="#whats-new">What's new</a></p>
   </main>
 
   <script src="render.js"></script>
@@ -432,6 +483,8 @@
   <script src="hub.js"></script>
   <script src="updates.js"></script>
   <script src="glossary.js"></script>
+  <script src="roles.js"></script>
+  <script src="termpop.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

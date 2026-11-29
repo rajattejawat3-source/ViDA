@@ -553,9 +553,13 @@ function initOss(opts) {
 
 
 // ---------- views, routing and navigation ----------
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary'];
-const VIEW_IDS = { home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary' };
-const NAV_SECTION = { home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal' };
+// The four role starting points share one view (view-roles); each has its own hash.
+const ROLE_ROUTES = ['for-advisers', 'for-in-house', 'for-software', 'for-platforms'];
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary', 'privacy'].concat(ROLE_ROUTES);
+const VIEW_IDS = Object.assign({ home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary', privacy: 'view-privacy' },
+  Object.fromEntries(ROLE_ROUTES.map((r) => [r, 'view-roles'])));
+const NAV_SECTION = Object.assign({ home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal', privacy: '' },
+  Object.fromEntries(ROLE_ROUTES.map((r) => [r, ''])));
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
 // The legal family (legal, legal-eu, legal-nl, legal-nl-deadline, and any other legal-...) is tested before the
@@ -747,7 +751,8 @@ function initNav(go) {
 
 // The browser tab title for each view; the member-state page sets its own.
 const VIEW_TITLES = { home: 'ViDA timeline', einvoicing: 'Country guide', compare: 'Compare countries', oss: 'OSS and IOSS guide', 'platform-economy': 'Platform economy',
-  legal: 'Legal library', 'law-compare': 'Compare EU and national law', countries: 'Member states', country: 'Member states', 'whats-new': "What's new", 'how-we-check': 'How we check', glossary: 'Glossary' };
+  legal: 'Legal library', 'law-compare': 'Compare EU and national law', countries: 'Member states', country: 'Member states', 'whats-new': "What's new", 'how-we-check': 'How we check', glossary: 'Glossary',
+  privacy: 'Privacy', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
 const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Guide`;
 
 // opts: { run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
@@ -761,7 +766,8 @@ function initRouter(opts) {
   const show = (route) => {
     const changed = route !== current;
     current = route;
-    ROUTES.forEach((r) => { const v = $(VIEW_IDS[r]); if (v) v.hidden = r !== route; });
+    // Several routes can share a view (the role pages), so each view is shown when it belongs to the route.
+    new Set(Object.values(VIEW_IDS)).forEach((id) => { const v = $(id); if (v) v.hidden = id !== VIEW_IDS[route]; });
     try { document.title = viewTitle(route); } catch (e) { /* title not settable */ }
     document.querySelectorAll('.navbtn').forEach((b) => {
       if (b.dataset.section === NAV_SECTION[route]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -789,6 +795,18 @@ function initRouter(opts) {
     el.addEventListener('click', (e) => { e.preventDefault(); go(el.dataset.route, el.dataset.focus); });
   });
   initNav(go);
+  // "Find a deadline" and similar shortcuts open a view and bring one of its sections into view, focusing its heading.
+  document.querySelectorAll('[data-jump]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      go('home');
+      const sec = $(el.dataset.jump);
+      if (!sec) return;
+      try { sec.scrollIntoView({ block: 'start' }); } catch (x) { /* no scrolling here */ }
+      const head = sec.querySelector('h2');
+      if (head) { if (!head.hasAttribute('tabindex')) head.setAttribute('tabindex', '-1'); try { head.focus({ preventScroll: true }); } catch (x) { head.focus(); } }
+    });
+  });
   const skip = document.querySelector('[data-skip]');
   if (skip) skip.addEventListener('click', (e) => {
     e.preventDefault();

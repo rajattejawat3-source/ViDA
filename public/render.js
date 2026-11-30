@@ -180,7 +180,7 @@ function render(r, noScroll) {
     ${v.details.length ? `<ul>${v.details.map((d, i) => `<li>${esc(d)}${ucIf((v.detailsVerified || [])[i])}</li>`).join('')}</ul>` : ''}
     <dl class="facts">
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
-      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.formatsVerified)}</dd></div>` : ''}
+      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.channelVerified === undefined ? v.formatsVerified : v.channelVerified)}</dd></div>` : ''}
       <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType, r))}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>

@@ -153,7 +153,7 @@ const NODES = [
   { id: 'be-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'BE',
     title: 'Belgium: B2B e-invoicing mandatory', text: 'Structured B2B e-invoicing via Peppol applies to invoices issued from 1 January 2026.',
     who: ['Businesses established in Belgium'], legal: [{ cite: 'VAT Code, art. 53, §2bis', lib: 'be' }], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', type: 'O', conf: 'high', label: 'Belgian federal e-invoicing page' }, checked: CHECKED },
+    source: { url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', type: 'O', conf: 'high', label: 'Belgian federal e-invoicing page' }, checked: '2026-11-30', verifiedBy: 'CV-BE row 10 (O)' },
   { id: 'hr-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'HR',
     title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses on 1 January 2026. Other businesses follow on 1 January 2027.',
     who: ['Businesses established in Croatia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],

@@ -30,23 +30,38 @@ module.exports = {
   }),
 
   BE: std({
-    vatIdExample: 'BE0123456789', suffix: 'BV', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €125 excluding VAT.',
-    b2b: { status: 'mandatory', headline: 'Structured e-invoicing has been mandatory for domestic B2B since 1 January 2026.', details: ['Applies between VAT taxable persons established in Belgium. Businesses VAT-registered in Belgium without an establishment are not covered for now.', 'Peppol BIS Billing 3.0 over Peppol is the default; another EN 16931 format is allowed only if both parties agree.', 'Not covered: supplies exempt under Article 44 of the VAT Code and businesses in bankruptcy.', 'Penalties were not applied until 31 March 2026.', 'A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, planned from 1 January 2028, and abolish the annual client listing. A committee report followed on 20 November 2026. It is a bill, not law.'], formats: ['Peppol BIS Billing 3.0 (EN 16931)'], channel: 'Peppol network' },
-    b2c: none(['Retailers generally need not issue an invoice to private individuals, with exceptions such as vehicles and building work.']),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by contract value and publication date; contracts below EUR 3,000 are exempt.', details: ['Contracts below €3,000 excluding VAT are exempt at federal level.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol, through the Mercurius platform' },
+    // Country verification BE (docs/country-verify/be-verified.md, 30 November 2026): wording below as cleared.
+    vatIdExample: 'BE0123456789', suffix: 'BV', lastReviewed: '2026-11-30',
+    simplified: 'A simplified invoice is allowed up to €100 excluding VAT (Royal Decree No. 1, art. 13). Between Belgian businesses it must also be a structured e-invoice (Peppol BIS).',
+    b2b: { status: 'mandatory', headline: 'Structured e-invoicing has been mandatory for domestic B2B since 1 January 2026.', details: ['Applies between VAT taxable persons established in Belgium. Businesses VAT-registered in Belgium without an establishment are not covered for now.', 'Peppol BIS Billing 3.0 over Peppol is the default; another EN 16931 format is allowed only if both parties agree.', 'Not covered: supplies exempt under Article 44 of the VAT Code and businesses in bankruptcy.', 'During the first three months of 2026 the FPS Finance applied no penalties for offences specific to the new obligation, provided the business could show it had taken timely and reasonable steps to comply. There was no general postponement, and this general tolerance has ended. Flexibility for self-billing ran until 30 June 2026.', 'A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, planned from 1 January 2028, and abolish the annual client listing. It is a bill, not law.'], formats: ['Peppol BIS Billing 3.0 (EN 16931)'], channel: 'Peppol network' },
+    // CV-BE row 20 rejected: interim wording without the unconfirmed building-work exception; stays not yet checked.
+    b2c: none(['Retailers generally need not issue an invoice to private individuals for their private use; there are exceptions, for example for vehicles.']),
+    b2g: { status: 'mandatory',
+      headline: 'E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by contract value and publication date. Contracts below EUR 3,000 excluding VAT are generally exempt, but contracting authorities can require e-invoicing below that amount, and federal contracting authorities have had to since 1 March 2024.',
+      details: [
+        'The obligation generally applies to contracts of €3,000 or more excluding VAT. Contracting authorities can require e-invoicing below that amount, and federal contracting authorities have had to since 1 March 2024.',
+        'From 1 January 2027 the FPS Finance replaces the FPS BOSA as the authority responsible for e-invoicing.',
+      ],
+      formats: ['Peppol BIS Billing 3.0'],
+      channel: 'Peppol: the central platform for public bodies (Mercurius until December 2026, then a new platform) or another Peppol solution' },
     national: [
       { label: 'Enterprise number (KBO/BCE)', value: 'KBO 0123.456.789', bt: 'BT-30', basis: 'Peppol BIS', note: 'Identifies the parties on Peppol (scheme 0208).', structuredOnly: true },
       peppolRef(['b2b', 'b2g']),
     ],
-    timeline: [{ date: 'Mar 2024', text: 'B2G e-invoicing mandatory for public contracts published from 1 March 2024 with an estimated value above €3,000 (above €30,000 since 1 May 2023).' }, { date: '1 Jan 2026', text: 'Domestic B2B e-invoicing mandatory.' }, { date: '2028 (planned)', text: 'Near real-time e-reporting.' }],
-    changes: [{ date: '2026-10-27', summary: 'E-reporting bill filed in the Chamber (DOC 56 1846/001).', type: 'O', source: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' }],
+    timeline: [
+      { date: 'Mar 2024', text: 'B2G e-invoicing mandatory for public contracts published after 1 March 2024 with a value of EUR 3,000 or more excluding VAT.' },
+      { date: '1 Jan 2026', text: 'Domestic B2B e-invoicing mandatory.' },
+      { date: '2028 (planned)', text: 'Near real-time e-reporting.' },
+    ],
+    // Type S: nobody in the programme could open the Chamber PDF (CV-BE row 7).
+    changes: [{ date: '2026-10-27', summary: 'E-reporting bill filed in the Chamber (DOC 56 1846/001).', type: 'S', source: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' }],
     sources: [
-      { title: 'Structured electronic invoices between companies are compulsory since 2026 (FPS Finance)', url: 'https://einvoice.belgium.be/en/article/structured-electronic-invoices-between-companies-are-compulsory-2026', type: 'O' },
-      { title: 'General questions on the B2B obligation (FPS Finance FAQ)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', type: 'O' },
+      { title: 'Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site)', url: 'https://einvoice.belgium.be/en/article/structured-electronic-invoices-between-companies-are-compulsory-2026', type: 'O' },
+      { title: 'General questions on the B2B obligation (FPS BOSA e-invoicing FAQ)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', type: 'O' },
       { title: 'eInvoicing in Belgium (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108877/eInvoicing+in+Belgium', type: 'O' },
-      { title: 'Chamber of Representatives: bill DOC 56 1846/001', url: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' },
-      { title: 'Taxually: e-invoicing mandates by country 2026', url: 'https://www.taxually.com/blog/e-invoicing-mandates-by-country-2026' },
+      { title: 'Chamber of Representatives: bill DOC 56 1846/001', url: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', type: 'S' },
+      { title: 'General questions about e-reporting (FPS BOSA e-invoicing FAQ)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-about-e-reporting', type: 'O' },
+      { title: 'Period of tolerance during the first three months of 2026 (FPS BOSA e-invoicing site)', url: 'https://einvoice.belgium.be/en/news/period-tolerance-during-first-three-months-2026', type: 'O' },
     ],
   }),
 

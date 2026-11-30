@@ -133,18 +133,48 @@ const GV4_7 = {
   SI: { simplified: recAt('S', null, 'GV4-7 C SI (FURS extract)', B7) },
   EE: { simplified: recAt('S', null, 'GV4-7 C EE (EMTA extract)', B7) },
 };
+// Country verification BE (docs/country-verify/be-verified.md), checked 30 November 2026. Rejected and not recorded: b2c.details[0]
+// (row 20), national[1] (row 24). Formats, channels and national[0] are recorded here too (rows 18, 19, 21, 22, 23).
+const CV = '2026-11-30';
+const BE_EINV = 'https://einvoice.belgium.be/en/';
+const BE_EC = `${EC}467108877/eInvoicing+in+Belgium`;
+const BE_KAMER = 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf';
+const CV_BE = {
+  BE: {
+    'b2b.status': recAt('O', `${BE_EINV}article/when-e-invoicing-mandatory`, 'CV-BE row 1', CV),
+    'b2b.details[0]': recAt('O', `${BE_EINV}FAQ/general-questions-b2b`, 'CV-BE row 15', CV),
+    'b2b.details[1]': recAt('O', BE_EC, 'CV-BE row 16', CV),
+    'b2b.details[2]': recAt('O', BE_EC, 'CV-BE row 17', CV),
+    'b2b.details[3]': recAt('O', `${BE_EINV}news/period-tolerance-during-first-three-months-2026`, 'CV-BE row 14 (as edited; "ended": FPS BOSA news title, S)', CV),
+    'b2b.details[4]': recAt('S', BE_KAMER, 'CV-BE row 8 (as edited; 2028 date S-p with EC and FAQ e-reporting, O)', CV),
+    'b2b.formats': recAt('O', BE_EC, 'CV-BE row 18', CV),
+    'b2b.channel': recAt('O', `${BE_EINV}article/structured-electronic-invoices-between-companies-are-compulsory-2026`, 'CV-BE row 19', CV),
+    'b2c.status': recAt('O', `${BE_EINV}article/when-e-invoicing-mandatory`, 'CV-BE row 2', CV),
+    'b2g.status': recAt('O', `${BE_EINV}article/e-invoicing-government`, 'CV-BE row 3 (as edited)', CV),
+    'b2g.details[0]': recAt('O', `${BE_EINV}article/e-invoicing-government`, 'CV-BE row 13 (as edited)', CV),
+    'b2g.details[1]': recAt('O', BE_EC, 'CV-BE row 22 (new detail: responsible authority from 1 January 2027)', CV),
+    'b2g.formats': recAt('O', BE_EC, 'CV-BE row 21', CV),
+    'b2g.channel': recAt('O', BE_EC, 'CV-BE row 22 (as edited)', CV),
+    simplified: recAt('S', 'https://www.ejustice.just.fgov.be/eli/arrete/1992/12/29/1992003823/justel', 'CV-BE row 12 (as edited; EUR 100 Justel extract, art. 13 RD1 in FAQ, O)', CV),
+    'national[0]': recAt('O', `${BE_EINV}FAQ/general-questions-about-peppol`, 'CV-BE row 23 (scheme 0208; BT-30 not checked)', CV),
+    'timeline[0]': recAt('O', `${BE_EINV}article/when-e-invoicing-mandatory`, 'CV-BE row 4 (as edited)', CV),
+    'timeline[1]': recAt('O', `${BE_EINV}FAQ/general-questions-b2b`, 'CV-BE row 5', CV),
+    'timeline[2]': recAt('O', BE_EC, 'CV-BE row 6', CV),
+    'changes[0]': recAt('S', BE_KAMER, 'CV-BE row 7 (type corrected to S)', CV),
+  },
+};
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { HR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
-  BE: '2026-11-29',
+  BE: '2026-11-30',
   BG: '2026-11-28',
   CY: '2026-11-29',
   CZ: '2026-11-29',

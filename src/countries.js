@@ -58,10 +58,12 @@ function b2bMap() {
 // Everything the country page shows, for one member state, as plain data (no sample-invoice or rule detail).
 // The VAT number prefix differs from the country code only for Greece (EL).
 // verified: the status and headline have a saved Growth record; detailsVerified: the same, per detail (src/verified.js).
-// Formats and channels have no record yet. Anything not verified is shown "Not yet checked" (COO audit 1).
+// formatsVerified / channelVerified: the same for the formats and the channel (recorded since the country verification,
+// e.g. CV-BE). Anything not verified is shown "Not yet checked" (COO audit 1).
 const MODE = (code, key, m) => (m && typeof m === 'object'
   ? { status: m.status || 'unknown', headline: m.headline || '', details: Array.isArray(m.details) ? m.details.slice() : [], formats: Array.isArray(m.formats) ? m.formats.slice() : [], channel: m.channel || null,
-    verified: isChecked(code, `${key}.status`), detailsVerified: (Array.isArray(m.details) ? m.details : []).map((d, i) => isChecked(code, `${key}.details[${i}]`)) }
+    verified: isChecked(code, `${key}.status`), detailsVerified: (Array.isArray(m.details) ? m.details : []).map((d, i) => isChecked(code, `${key}.details[${i}]`)),
+    formatsVerified: isChecked(code, `${key}.formats`), channelVerified: isChecked(code, `${key}.channel`) }
   : null);
 function hubData(code) {
   const c = getCountry(code);

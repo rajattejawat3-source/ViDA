@@ -102,7 +102,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     };
   } else {
     const m = c[customer];
-    verdict = { ...m, verified: isChecked(state, `${customer}.status`), detailsVerified: (m.details || []).map((d, i) => isChecked(state, `${customer}.details[${i}]`)), formatsVerified: false };
+    verdict = { ...m, verified: isChecked(state, `${customer}.status`), detailsVerified: (m.details || []).map((d, i) => isChecked(state, `${customer}.details[${i}]`)),
+      formatsVerified: isChecked(state, `${customer}.formats`), channelVerified: isChecked(state, `${customer}.channel`) };
   }
 
   // structured = an EN 16931 e-invoice is mandatory or the normal route for this case
@@ -166,12 +167,14 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     add('payment', 'Payment instructions: payment means code and account', 'EN 16931', 'BT-81, BT-84', 'en16931', crossBorder ? 'Required when payment details are given. Whether ViDA adds payment details to the mandatory invoice content from 1 July 2030 is not yet checked.' : 'Required when payment details are given.');
   }
   if (c.national) {
-    for (const f of c.national) {
+    for (const [fi, f] of c.national.entries()) {
       if (crossBorder && !f.crossBorder) continue;
       if (f.structuredOnly && !structured) continue;
       if (f.only && !f.only.includes(customer)) continue;
-      // National fields have no saved record: the whole field is "not yet checked".
-      R.push({ n: R.length + 1, key: `nat${R.length}`, label: f.label, basis: f.basis, bt: f.bt, scope: 'national', note: f.note, value: f.value, local: f.local || null, verified: false, codeVerified: false, noteVerified: false });
+      // National fields are "not yet checked" unless the field has a record (country verification, e.g. CV-BE row 23). Their
+      // field codes are never recorded so far.
+      const nv = isChecked(state, `national[${fi}]`);
+      R.push({ n: R.length + 1, key: `nat${R.length}`, label: f.label, basis: f.basis, bt: f.bt, scope: 'national', note: f.note, value: f.value, local: f.local || null, verified: nv, codeVerified: false, noteVerified: nv });
     }
   }
 

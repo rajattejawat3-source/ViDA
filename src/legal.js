@@ -139,7 +139,18 @@ const MS = [
   { id: 'be', code: 'BE', name: 'Belgium', level: 'ms', lang: ['Dutch', 'French'], access: 'Free; no official English text',
     main: { title: 'BTW-Wetboek / Code de la taxe sur la valeur ajoutée (VAT Code)', cite: 'VAT Code', url: null, type: O, checked: null },
     rules: [], lastAmendment: null,
-    topics: { einvoice: { art: 'art. 53, §2bis (B2B e-invoicing via Peppol for invoices issued from 1 January 2026)', url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', checked: CHECKED } } },
+    // Country verification BE (CV-BE rows 9, 26, 28, 30, 31, 33, 34, 35; 30 November 2026). main, deadline, retention and oss
+    // stay not yet checked (rows 25, 27, 29, 32). reporting: the FAQ (its url) is O; the bill date in the text is S (row 7).
+    topics: {
+      einvoice: { art: 'art. 53, §2bis (B2B e-invoicing via Peppol for invoices issued from 1 January 2026)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', checked: GV4, checkType: 'O' },
+      content: { art: 'Royal Decree No. 1, art. 5, §1, 9° (total VAT stated in the national currency); the other particulars were not seen', url: 'https://einvoice.belgium.be/en/FAQ/specific-questions-about-e-invoicing', checked: GV4, checkType: 'O' },
+      simplified: { art: 'Royal Decree No. 1, art. 13 (1°: invoice not above EUR 100 excluding VAT); from 2026 also in Peppol BIS between Belgian businesses', url: 'https://einvoice.belgium.be/en/FAQ/specific-questions-about-e-invoicing', checked: GV4, checkType: 'S' },
+      reverse: { art: 'Royal Decree No. 1, art. 20, §3 (mandatory particulars where the reverse charge applies; the invoice must at least state "reverse charge"); the charging article was not seen', url: 'https://einvoice.belgium.be/en/FAQ/specific-questions-about-e-invoicing', checked: GV4, checkType: 'O' },
+      rates: { art: 'Royal Decree No. 20 of 20 July 1970: art. 1, §1 (21%), Table A (6%), Table B (12%)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4, checkType: 'O' },
+      smallbiz: { art: 'Exemption scheme for small businesses with annual turnover up to EUR 25,000; e-invoicing applies to them too (article not seen)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', checked: GV4, checkType: 'O' },
+      reporting: { art: 'No e-reporting in force; bill DOC 56 1846/001 (filed 27 October 2026) would introduce it from 1 January 2028 and abolish the annual client listing', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-about-e-reporting', checked: GV4, checkType: 'O' },
+      penalties: { art: 'Royal Decree No. 41 (1987), Annex Table C (proportional fine); Royal Decree No. 44 (2012), Annex section 2, heading I, A and B; C added by the Royal Decree of 8 July 2025, art. 5: EUR 1,500 / 3,000 / 5,000 for lacking the technical means to issue and receive structured e-invoices', url: 'https://einvoice.belgium.be/en/FAQ/specific-questions-about-e-invoicing', checked: GV4, checkType: 'O' },
+    } },
   { id: 'at', code: 'AT', name: 'Austria', level: 'ms', lang: ['German'], access: 'Free; German only',
     main: { title: 'Umsatzsteuergesetz 1994 (UStG 1994)', cite: 'BGBl. 663/1994', url: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873', type: O, note: 'RIS consolidated version of 22 October 2026.', checked: CHECKED },
     rules: [], lastAmendment: null,

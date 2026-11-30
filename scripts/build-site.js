@@ -77,7 +77,7 @@ ${extra}<style>${CSS}</style></head><body>
 // COO audit 1: anything without a saved check says so in plain text (m is hubData's mode, with verified flags).
 const NYC = ' (not yet checked)';
 const nyc = (verified) => (verified === true ? '' : NYC);
-const mode = (label, m) => (m && m.headline ? `<div class="card"><h2>${esc(label)}</h2><p><span class="badge">${esc(STATUS[m.status] || m.status)}</span>${esc(nyc(m.verified))}</p><p>${esc(m.headline)}</p>${(m.details || []).length ? `<ul>${m.details.map((d, i) => `<li>${esc(d + nyc((m.detailsVerified || [])[i]))}</li>`).join('')}</ul>` : ''}${(m.formats || []).length ? `<p><strong>Formats:</strong> ${esc(m.formats.join(', ') + NYC)}</p>` : ''}${m.channel ? `<p><strong>Channel:</strong> ${esc(m.channel + NYC)}</p>` : ''}</div>` : '');
+const mode = (label, m) => (m && m.headline ? `<div class="card"><h2>${esc(label)}</h2><p><span class="badge">${esc(STATUS[m.status] || m.status)}</span>${esc(nyc(m.verified))}</p><p>${esc(m.headline)}</p>${(m.details || []).length ? `<ul>${m.details.map((d, i) => `<li>${esc(d + nyc((m.detailsVerified || [])[i]))}</li>`).join('')}</ul>` : ''}${(m.formats || []).length ? `<p><strong>Formats:</strong> ${esc(m.formats.join(', ') + nyc(m.formatsVerified))}</p>` : ''}${m.channel ? `<p><strong>Channel:</strong> ${esc(m.channel + nyc(m.channelVerified))}</p>` : ''}</div>` : '');
 const countryPage = (c) => {
   const p = c.p, url = `${siteUrl}country/${c.slug}/`, hd = hubData(c.code);
   const b2b = p.b2b || {};

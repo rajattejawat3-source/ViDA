@@ -44,9 +44,9 @@ const HUB = (function () {
 
   function modeHtml(key, long, short, m, skipHead) {
     if (!m) return '';
-    // Formats and channels have no saved check yet; statuses and details carry their own flags.
+    // Statuses, details, formats and channels carry their own flags (verified only with a record).
     const details = (m.details || []).length ? `<ul class="hb-details">${m.details.map((d, i) => `<li>${h(d)}${ucIf((m.detailsVerified || [])[i])}</li>`).join('')}</ul>` : '';
-    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}${ucIf(false)}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}${ucIf(false)}</dd></div>` : ''].join('');
+    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}${ucIf(m.formatsVerified)}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}${ucIf(m.channelVerified)}</dd></div>` : ''].join('');
     return `<section class="hb-mode" aria-labelledby="hb-${key}-h"><header><span class="hb-modekey">${h(short)}</span><span class="hb-pillwrap">${pill(m.status)}${ucIf(m.verified)}</span></header>`
       + `<h3 id="hb-${key}-h">${h(long)}</h3>${skipHead ? '' : `<p class="hb-modehead">${h(m.headline)}</p>`}${details}${facts ? `<dl class="hb-facts">${facts}</dl>` : ''}</section>`;
   }

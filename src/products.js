@@ -1,6 +1,7 @@
 // Product description lookup. Plain data plus one function: edit the tables, no code changes needed.
-// CELLS holds the rates research found for NL, DE, ES and IT. None has a saved Growth record yet (COO audit 1, D200), so
-// every cell is returned with checked: false and shown "not yet checked". Every other state shows "not yet source-checked".
+// CELLS holds the rates for NL, DE, ES and IT. All 29 were cleared in growth-verification-4 batch 6 (30 November 2026, type O:
+// TEDB and national law, which prevails). noteChecked: false marks a note that was not confirmed; it shows "not yet
+// checked". Every other state shows "not yet source-checked".
 // IMPORTANT: content is a working draft for professional review, not legal advice.
 
 const MAX_INPUT = 200;
@@ -23,7 +24,7 @@ const CATEGORIES = [
   { id: 'culture', name: 'Cultural admission', keywords: ['concert', 'theatre', 'theater', 'museum'] },
 ];
 
-// Researched cells (no saved check yet): CELLS[category][state] = { rate, basis, note, source }.
+// Cleared cells: CELLS[category][state] = { rate, basis, note, noteChecked, source }.
 const CELLS = {
   food: {
     NL: { rate: 9, basis: REDUCED },
@@ -32,10 +33,10 @@ const CELLS = {
     ES: { rate: null, basis: '', note: 'Spain taxes basic natural foods at 4%. Other foods are taxed at other rates, so the item decides.' },
   },
   restaurant: {
-    NL: { rate: 9, basis: REDUCED, note: 'Drinks containing alcohol are taxed at 21%.' },
+    NL: { rate: 9, basis: REDUCED, note: 'Drinks containing alcohol are taxed at 21%.', noteChecked: false },
     DE: { rate: 7, basis: REDUCED, note: 'Drinks are taxed at 19%.' },
     ES: { rate: 10, basis: REDUCED },
-    IT: { rate: 10, basis: REDUCED, note: 'Item 121 of the Italian rate table.' },
+    IT: { rate: 10, basis: REDUCED, note: 'Item 121 of the Italian rate table.', noteChecked: false },
   },
   books: {
     NL: { rate: 9, basis: REDUCED },
@@ -52,18 +53,18 @@ const CELLS = {
     NL: { rate: 21, basis: STANDARD },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
-    DE: { rate: null, basis: '', note: 'Special rules apply to international air passenger transport.' },
+    DE: { rate: null, basis: '', note: 'Special rules apply to international air passenger transport (§ 26(3) UStG: the tax may be reduced or waived where no invoice shows VAT separately).' },
   },
   transport: {
-    NL: { rate: 9, basis: REDUCED, note: 'Hiring a bus with a driver is taxed at 21%.' },
+    NL: { rate: 9, basis: REDUCED, note: 'Hiring a bus with a driver is taxed at 21%.', noteChecked: false },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
     DE: { rate: null, basis: '', note: 'Rail passenger transport is taxed at 7%. Other local transport is taxed at 7% within a municipality or up to 50 km. For other cases the rate has not been source-checked.' },
   },
   accommodation: {
     ES: { rate: 10, basis: REDUCED },
-    NL: { rate: 21, basis: STANDARD, note: 'Applies since 1 January 2026.' },
-    DE: { rate: 7, basis: REDUCED, note: 'Ancillary services such as parking or sauna are taxed at 19%.' },
+    NL: { rate: 21, basis: STANDARD, note: 'Applies since 1 January 2026.', noteChecked: false },
+    DE: { rate: 7, basis: REDUCED, note: '7% for short-term accommodation (§ 12(2) no. 11 UStG). Services not directly part of the letting, even if included in the price, are taxed at 19%.' },
   },
   culture: {
     NL: { rate: 9, basis: REDUCED },
@@ -91,7 +92,8 @@ function classify(description, stateCode, countryName) {
     }
     const src = SOURCES[`${cat.id}:${stateCode}`] || SOURCES[stateCode] || null;
     found.push({
-      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: false,
+      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: true, noteChecked: cell.noteChecked !== false,
+      check: { type: 'O', checked: '2026-11-30', ref: 'GV4-6' },
       rateLabel: cell.rate == null ? 'see note' : `${cell.rate}%`,
     });
   }

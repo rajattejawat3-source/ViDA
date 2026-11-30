@@ -147,7 +147,9 @@ test('R9: guide, invoice and map carry the markers for statuses, rates, codes, n
     assert.ok(HUB.hubHtml(p, {}).includes(`Standard rate <b>${esc(p.standardRate)}%</b><span`), `${code}: no rate marker`);
     const r = assess({ state: code, sector: 'retail', placeOfSupply: code, customer: 'b2c' });
     assert.strictEqual(r.invoice.rateVerified, true, code);
-    assert.ok(r.requirements.every((q) => q.codeVerified === false), `${code}: EN 16931 codes`);
+    // growth-verification-4 batch 5: the 27 EN 16931 codes are checked (BT-72 type S); national field codes are not
+    assert.ok(r.requirements.filter((q) => q.scope !== 'national').every((q) => q.codeVerified === true && ['O', 'S'].includes(q.codeCheck)), `${code}: EN 16931 codes`);
+    assert.ok(r.requirements.filter((q) => q.scope === 'national').every((q) => q.codeVerified === false), `${code}: national codes`);
     assert.ok(r.requirements.filter((q) => q.scope === 'national').every((q) => q.verified === false), `${code}: national fields`);
     assert.strictEqual(r.notes.length, r.notesVerified.length);
     for (const k of ['b2b', 'b2c', 'b2g']) {
@@ -160,7 +162,8 @@ test('R9: guide, invoice and map carry the markers for statuses, rates, codes, n
   const es = assess({ state: 'ES', sector: 'hospitality', placeOfSupply: 'ES', customer: 'b2c' });
   const i = es.notes.findIndex((n) => n.startsWith('The sample uses items taxed at 21%'));
   assert.ok(i >= 0 && es.notesVerified[i] === false);
-  assert.strictEqual(assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c', description: 'books' }).invoice.rateVerified, false, 'product cell');
+  // product cells cleared in growth-verification-4 batch 6; airline domestic rates from the profiles are not
+  assert.strictEqual(assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c', description: 'books' }).invoice.rateVerified, true, 'product cell');
   assert.strictEqual(assess({ state: 'ES', sector: 'airlines', placeOfSupply: 'ES', customer: 'b2c' }).invoice.rateVerified, false, 'airline rate');
   // the map marks every unchecked B2B status (R6)
   const map = b2bMap();
@@ -168,7 +171,7 @@ test('R9: guide, invoice and map carry the markers for statuses, rates, codes, n
   for (const c of map.filter((x) => !x.verified)) assert.ok(new RegExp(`mp-uc" data-code="${c.code}"[^>]*not yet checked against an official source`).test(tiles), c.code);
   // renderers: the markers exist in the code paths for rules, invoice rate, codes, checklist dates and OSS answers
   const src = read('public/render.js');
-  for (const s of ["ucLine('These rules, rates and legal bases", 'inv.rateVerified === true', "ucTag('Code not yet checked')", "ucTag('Date not yet checked')", 'o.verified === true ? \'\' : ucLine(']) assert.ok(src.includes(s), s);
+  for (const s of ["ucLine('These rules, rates and legal bases", 'inv.rateVerified === true', "ucTag('Date not yet checked')", 'o.verified === true ? \'\' : ucLine(']) assert.ok(src.includes(s), s);
 });
 
 test('R9: engine lines without a record (Art. 48 and 148, EUR 10,000, IT/PL/FR cross-border) are marked', () => {
@@ -230,8 +233,13 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
-    for (const m of classify(d, st).matches) assert.strictEqual(m.checked, false, `${d} ${st}`);
+    for (const m of classify(d, st).matches) assert.strictEqual(m.checked, !/not yet source-checked/.test(m.rateLabel), `${d} ${st}`);
   }
+  // the four notes batch 6 could not confirm stay marked
+  const note = (d, st) => classify(d, st).matches[0];
+  for (const [d, st] of [['restaurant', 'NL'], ['restaurant', 'IT'], ['bus ticket', 'NL'], ['hotel', 'NL']]) assert.strictEqual(note(d, st).noteChecked, false, `${d} ${st}`);
+  assert.ok(note('flight', 'DE').note.includes('§ 26(3) UStG') && note('hotel', 'DE').noteChecked && !note('hotel', 'DE').note.includes('sauna'));
+  assert.ok(note('medicine', 'ES').rate === 4 && note('book', 'ES').rate === 4 && note('restaurant', 'DE').rate === 7 && note('restaurant', 'DE').note === 'Drinks are taxed at 19%.');
 });
 
 test('R9: removed wordings do not come back, and no "Last reviewed" stamp is left', () => {

@@ -192,7 +192,7 @@ function render(r, noScroll) {
     ${r.product.matches.length ? `<ul>${r.product.matches.map((m) => `<li>
       <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}${m.checked === true || /not yet/i.test(m.rateLabel) ? '' : ` ${ucTag()}`}</span>
       ${m.basis ? `<div class="pm">${esc(m.basis)}</div>` : ''}
-      ${m.note ? `<div class="pm">${esc(m.note)}</div>` : ''}
+      ${m.note ? `<div class="pm">${esc(m.note)}${m.noteChecked === false ? ` ${ucTag()}` : ''}</div>` : ''}
       ${m.source ? `<div class="pm"><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc(m.source.title)}</a></div>` : ''}
     </li>`).join('')}</ul>` : `<p>${esc(r.product.message)}</p>`}
   </section>` : ''}
@@ -257,14 +257,14 @@ function render(r, noScroll) {
             ${q.note ? `<div class="rn">${esc(q.note)}${q.verified !== false && q.noteVerified === false ? ` ${ucTag()}` : ''}</div>` : ''}
           </div>
         </li>`).join('')}</ol>
-      <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard. The codes shown here are not yet checked against the standard.</p>
+      <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard. They were checked on 30 November 2026 against the EN 16931-1:2026 semantic model as reproduced in the Spanish B2B specification (Orden HAC/1028/2026); BT-72 against a search extract of the German federal mapping.</p>
     </section>
   </div>
 
   ${r.xml ? `<section id="tab-xml" class="card xml" hidden>
     ${r.nativeFormat ? `<p class="note">${esc(r.nativeFormat)}</p>` : ''}
     <p>Illustrative EN 16931 invoice in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>
-    ${ucLine('The field codes in the comments, against EN 16931.')}
+    ${ucLine('The comment codes BT-9, BT-10, BG-4, BG-7, BT-106, BT-118, BT-126, BT-131 and BT-151, against EN 16931; the specification identifier shown is the 2017 one, and the 2026 model uses urn:cen.eu:en16931:2026.')}
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
 

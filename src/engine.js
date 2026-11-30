@@ -129,9 +129,10 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
       ? { name: 'J. Consumer', address: buyerAddress, vatId: null, country: placeOfSupply }
       : { name: customer === 'b2g' ? ((!crossBorder && c.sample && c.sample.publicBuyer) || 'Municipality of Town') : ((!crossBorder && c.sample && c.sample.businessBuyer) || 'Customer Trading Ltd'), address: buyerAddress, vatId: buyerVat, country: placeOfSupply },
     lines: invLines, rate, net, vat, gross: round2(net + vat),
-    // Standard rates are checked against the Commission's TEDB (GV4-1); product cells and airline domestic rates have no
-    // record yet and stay "not yet checked". A reverse-charge or exempt line shows 0% and states no national rate.
-    rateVerified: reverseCharge || (productRate === null && !(isAirline && typeof airline.domesticRate === 'number')),
+    // Standard rates are checked against the Commission's TEDB (GV4-1) and product cells against TEDB and national law
+    // (GV4-6); airline domestic rates from the profile have no record yet and stay "not yet checked". A reverse-charge or
+    // exempt line shows 0% and states no national rate.
+    rateVerified: reverseCharge || productRate !== null || !(isAirline && typeof airline.domesticRate === 'number'),
     vatCategory: reverseCharge ? (isService ? 'AE' : 'K') : 'S',
     exemptionText: reverseCharge
       ? (isService ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' : 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)')
@@ -142,8 +143,10 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
 
   // ---- requirements (n matches the marker on the sample invoice) ----
   const R = [];
-  // codeVerified: the EN 16931 field codes have no saved record yet (COO audit 1, D201), so every code is shown "not yet checked".
-  const add = (key, label, basis, bt, scope, note) => R.push({ n: R.length + 1, key, label, basis, bt, scope, note: note || null, verified: true, codeVerified: false, noteVerified: true });
+  // codeVerified: the 27 EN 16931 codes below were checked on 30 November 2026 against the EN 16931-1:2026 semantic model as
+  // reproduced in the Spanish B2B specification, Orden HAC/1028/2026 (growth-verification-4 batch 5; codeCheck 'O'), except
+  // BT-72, which is not in that annex and rests on a search extract of the German federal mapping (codeCheck 'S').
+  const add = (key, label, basis, bt, scope, note) => R.push({ n: R.length + 1, key, label, basis, bt, scope, note: note || null, verified: true, codeVerified: true, codeCheck: key === 'supplyDate' ? 'S' : 'O', noteVerified: true });
   add('number', 'Sequential invoice number', 'Art. 226 VAT Directive', 'BT-1', 'vat');
   add('issueDate', 'Date of issue', 'Art. 226 VAT Directive', 'BT-2', 'vat');
   add('supplyDate', 'Date of supply, if different from the issue date', 'Art. 226 VAT Directive', 'BT-72', 'vat');

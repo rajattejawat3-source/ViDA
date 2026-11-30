@@ -24,6 +24,7 @@ Owner of this file: COO. Started 30 November 2026 on `main` at 167b731. Machine-
 | | O | S | U | L | Items |
 |---|---|---|---|---|---|
 | **Before the programme (30 Nov 2026, 167b731)** | 188 | 393 | 0 | 866 | 1447 |
+| **Current (after BE, 30 Nov 2026)** | 224 | 388 | 0 | 837 | 1449 |
 | After the programme | to be filled per country | | | | |
 
 Goal per country: every S item becomes O, or is re-confirmed and flagged where only an extract exists. Every L item becomes O, CORRECTED, or stays L with a reason (NOT FOUND, or a blocked host).
@@ -32,7 +33,7 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 
 | Wave | Scope | Items | O | S | U | L | Research file | Verification file | Result line sent to main |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | BE Belgium | 49 | 3 | 11 | 0 | 35 | not started | not started | – |
+| 1 | BE Belgium | 51 | 39 | 6 | 0 | 6 | docs/country-verify/be-research.md | docs/country-verify/be-verified.md | 43 cleared (37 O, 6 S), 6 rejected; applied in the app on team-updates-11 |
 | 1 | HR Croatia | 44 | 9 | 5 | 0 | 30 | not started | not started | – |
 | 1 | PL Poland | 57 | 4 | 16 | 0 | 37 | not started | not started | – |
 | 2 | DE Germany | 85 | 13 | 22 | 0 | 50 | not started | not started | – |
@@ -85,30 +86,30 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 | Area | O | S | U | L |
 |---|---|---|---|---|
 | rate | 27 | 0 | 0 | 0 |
-| status | 43 | 38 | 0 | 0 |
-| detail | 2 | 20 | 0 | 108 |
-| format | 0 | 0 | 0 | 53 |
-| channel | 0 | 0 | 0 | 51 |
-| simplified | 4 | 5 | 0 | 11 |
-| key-date | 23 | 51 | 0 | 3 |
-| national-field | 0 | 0 | 0 | 37 |
-| source | 0 | 86 | 0 | 56 |
+| status | 44 | 37 | 0 | 0 |
+| detail | 8 | 20 | 0 | 103 |
+| format | 2 | 0 | 0 | 51 |
+| channel | 2 | 0 | 0 | 49 |
+| simplified | 4 | 6 | 0 | 10 |
+| key-date | 26 | 48 | 0 | 3 |
+| national-field | 1 | 0 | 0 | 36 |
+| source | 5 | 84 | 0 | 54 |
 | change | 2 | 9 | 0 | 1 |
 | checklist | 7 | 23 | 0 | 0 |
 | rule | 0 | 0 | 0 | 30 |
 | sector-note | 0 | 0 | 0 | 39 |
 | req-note | 0 | 0 | 0 | 12 |
 | airline | 0 | 0 | 0 | 4 |
-| timeline-node | 3 | 30 | 0 | 0 |
+| timeline-node | 4 | 29 | 0 | 0 |
 | vida-timeline | 0 | 5 | 0 | 0 |
 | legal-act | 6 | 18 | 0 | 10 |
-| legal-row | 20 | 61 | 0 | 236 |
+| legal-row | 27 | 61 | 0 | 229 |
 | legal-further | 0 | 0 | 0 | 11 |
 | glossary | 0 | 30 | 0 | 0 |
-| oss-portal | 2 | 8 | 0 | 17 |
+| oss-portal | 2 | 9 | 0 | 16 |
 | oss-rule | 4 | 1 | 0 | 0 |
 | oss-upcoming | 1 | 6 | 0 | 0 |
-| product-rate | 29 | 0 | 0 | 187 |
+| product-rate | 37 | 0 | 0 | 179 |
 | en16931 | 15 | 1 | 0 | 0 |
 | engine | 0 | 1 | 0 | 0 |
 
@@ -116,59 +117,63 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 
 Every item is listed with its current state. The text is shortened to 110 characters; the JSON holds 300.
 
-### BE Belgium (wave 1): 49 items: O 3, S 11, U 0, L 35
+### BE Belgium (wave 1): 51 items: O 39, S 6, U 0, L 6
+
+Verified on 30 November 2026 (docs/country-verify/be-verified.md): 43 cleared (37 O, 6 S), 6 rejected (BE-28, BE-39, BE-883, BE-885, BE-887, BE-891; they stay L). Two items were added: BE-1448 (new B2G detail) and BE-1449 (replacement source).
 
 | id | Area | Key | State | Ref | Text |
 |---|---|---|---|---|---|
-| BE-18 | rate | `standardRate` | O | GV4-1 §1.6 TEDB | Standard rate 21% |
-| BE-19 | status | `b2b.status` | S |  | B2B mandatory: Structured e-invoicing has been mandatory for domestic B2B since 1 January 2026. |
-| BE-20 | detail | `b2b.details[0]` | L |  | Applies between VAT taxable persons established in Belgium. Businesses VAT-registered in Belgium without an… |
-| BE-21 | detail | `b2b.details[1]` | L |  | Peppol BIS Billing 3.0 over Peppol is the default; another EN 16931 format is allowed only if both parties … |
-| BE-22 | detail | `b2b.details[2]` | L |  | Not covered: supplies exempt under Article 44 of the VAT Code and businesses in bankruptcy. |
-| BE-23 | detail | `b2b.details[3]` | L |  | Penalties were not applied until 31 March 2026. |
-| BE-24 | detail | `b2b.details[4]` | S | GV1-3 | A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, pla… |
-| BE-25 | format | `b2b.formats` | L |  | Peppol BIS Billing 3.0 (EN 16931) |
-| BE-26 | channel | `b2b.channel` | L |  | Peppol network |
-| BE-27 | status | `b2c.status` | O | GV4-1 row 1 | B2C voluntary: No e-invoicing mandate for sales to consumers. |
-| BE-28 | detail | `b2c.details[0]` | L |  | Retailers generally need not issue an invoice to private individuals, with exceptions such as vehicles and … |
-| BE-29 | status | `b2g.status` | O | GV4-1 row 2 | B2G mandatory: E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by co… |
-| BE-30 | detail | `b2g.details[0]` | L |  | Contracts below €3,000 excluding VAT are exempt at federal level. |
-| BE-31 | format | `b2g.formats` | L |  | Peppol BIS Billing 3.0 |
-| BE-32 | channel | `b2g.channel` | L |  | Peppol, through the Mercurius platform |
-| BE-33 | simplified | `simplified` | L |  | A simplified invoice is allowed up to €125 excluding VAT. |
-| BE-34 | key-date | `timeline[0]` | S | GV4-2 BE.timeline[0] | Mar 2024: B2G e-invoicing mandatory for public contracts published from 1 March 2024 with an estimated valu… |
-| BE-35 | key-date | `timeline[1]` | S | GV1-3 | 1 Jan 2026: Domestic B2B e-invoicing mandatory. |
-| BE-36 | key-date | `timeline[2]` | S | GV4-2 BE.timeline[2] | 2028 (planned): Near real-time e-reporting. |
-| BE-37 | change | `changes[0]` | S | GV1-3 | 2026-10-27: E-reporting bill filed in the Chamber (DOC 56 1846/001). |
-| BE-38 | national-field | `national[0]` | L |  | Enterprise number (KBO/BCE) (BT-30; Peppol BIS): Identifies the parties on Peppol (scheme 0208). |
-| BE-39 | national-field | `national[1]` | L |  | Buyer reference or order number (BT-10 / BT-13; Peppol BIS): One of the two must be present in a Peppol BIS… |
-| BE-40 | source | `sources[0]` | S | GV3 §1 cleared link (search result) | Structured electronic invoices between companies are compulsory since 2026 (FPS Finance) <https://einvoice.… |
-| BE-41 | source | `sources[1]` | S | GV3 §1 cleared link (search result) | General questions on the B2B obligation (FPS Finance FAQ) <https://einvoice.belgium.be/en/FAQ/general-quest… |
-| BE-42 | source | `sources[2]` | S | GV3 §1 cleared link (search result) | eInvoicing in Belgium (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGI… |
-| BE-43 | source | `sources[3]` | L | shown as "Other sources (not yet verified as official)" | Chamber of Representatives: bill DOC 56 1846/001 <https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf> |
-| BE-44 | source | `sources[4]` | L | shown as "Other sources (not yet verified as official)" | Taxually: e-invoicing mandates by country 2026 <https://www.taxually.com/blog/e-invoicing-mandates-by-count… |
-| BE-765 | timeline-node | `be-2026` | S | GV1-3 | 2026-01-01 [in-force] Belgium: B2B e-invoicing mandatory: Structured B2B e-invoicing via Peppol applies to … |
-| BE-883 | legal-act | `be.main` | L |  | BTW-Wetboek / Code de la taxe sur la valeur ajoutée (VAT Code) VAT Code <> |
-| BE-884 | legal-row | `be.content` | L |  | (Not yet checked) |
-| BE-885 | legal-row | `be.deadline` | L |  | (Not yet checked) |
-| BE-886 | legal-row | `be.simplified` | L |  | (Not yet checked) |
-| BE-887 | legal-row | `be.retention` | L |  | (Not yet checked) |
-| BE-888 | legal-row | `be.einvoice` | S | GV1-3 | art. 53, §2bis (B2B e-invoicing via Peppol for invoices issued from 1 January 2026) |
-| BE-889 | legal-row | `be.reverse` | L |  | (Not yet checked) |
-| BE-890 | legal-row | `be.rates` | L |  | (Not yet checked) |
-| BE-891 | legal-row | `be.oss` | L |  | (Not yet checked) |
-| BE-892 | legal-row | `be.smallbiz` | L |  | (Not yet checked) |
-| BE-893 | legal-row | `be.reporting` | L |  | (Not yet checked) |
-| BE-894 | legal-row | `be.penalties` | L |  | (Not yet checked) |
-| BE-1177 | oss-portal | `PORTALS.BE` | L |  | OSS portal address |
-| BE-1223 | product-rate | `food.BE` | L |  | food: not yet source-checked |
-| BE-1224 | product-rate | `restaurant.BE` | L |  | restaurant: not yet source-checked |
-| BE-1225 | product-rate | `books.BE` | L |  | books: not yet source-checked |
-| BE-1226 | product-rate | `medicines.BE` | L |  | medicines: not yet source-checked |
-| BE-1227 | product-rate | `air.BE` | L |  | air: not yet source-checked |
-| BE-1228 | product-rate | `transport.BE` | L |  | transport: not yet source-checked |
-| BE-1229 | product-rate | `accommodation.BE` | L |  | accommodation: not yet source-checked |
-| BE-1230 | product-rate | `culture.BE` | L |  | culture: not yet source-checked |
+| BE-18 | rate | `standardRate` | O | CV-BE row 11 (TEDB; GV4-1 RATE_RECORD) | Standard rate 21% |
+| BE-19 | status | `b2b.status` | O | CV-BE row 1 | B2B mandatory: Structured e-invoicing has been mandatory for domestic B2B since 1 January 2026. |
+| BE-20 | detail | `b2b.details[0]` | O | CV-BE row 15 | Applies between VAT taxable persons established in Belgium. Businesses VAT-registered in Belgium without an e… |
+| BE-21 | detail | `b2b.details[1]` | O | CV-BE row 16 | Peppol BIS Billing 3.0 over Peppol is the default; another EN 16931 format is allowed only if both parties ag… |
+| BE-22 | detail | `b2b.details[2]` | O | CV-BE row 17 | Not covered: supplies exempt under Article 44 of the VAT Code and businesses in bankruptcy. |
+| BE-23 | detail | `b2b.details[3]` | O | CV-BE row 14 (cleared with edit) | During the first three months of 2026 the FPS Finance applied no penalties for offences specific to the new o… |
+| BE-24 | detail | `b2b.details[4]` | S | CV-BE row 8 (cleared with edit; committee-report sentence removed) | A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, plann… |
+| BE-25 | format | `b2b.formats` | O | CV-BE row 18 | Peppol BIS Billing 3.0 (EN 16931) |
+| BE-26 | channel | `b2b.channel` | O | CV-BE row 19 | Peppol network |
+| BE-27 | status | `b2c.status` | O | CV-BE row 2 | B2C voluntary: No e-invoicing mandate for sales to consumers. |
+| BE-28 | detail | `b2c.details[0]` | L | CV-BE row 20 REJECTED: building-work and vehicle exceptions not confirmed; interim wording, shown "Not yet checked" | Retailers generally need not issue an invoice to private individuals for their private use; there are excepti… |
+| BE-29 | status | `b2g.status` | O | CV-BE row 3 (cleared with edit) | B2G mandatory: E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by cont… |
+| BE-30 | detail | `b2g.details[0]` | O | CV-BE row 13 (cleared with edit: below EUR 3,000 not exempt at federal level) | The obligation generally applies to contracts of €3,000 or more excluding VAT. Contracting authorities can re… |
+| BE-31 | format | `b2g.formats` | O | CV-BE row 21 | Peppol BIS Billing 3.0 |
+| BE-32 | channel | `b2g.channel` | O | CV-BE row 22 (cleared with edit) | Peppol: the central platform for public bodies (Mercurius until December 2026, then a new platform) or anothe… |
+| BE-33 | simplified | `simplified` | S | CV-BE row 12 (cleared with edit: EUR 100, not EUR 125; amount S, article O) | A simplified invoice is allowed up to €100 excluding VAT (Royal Decree No. 1, art. 13). Between Belgian busin… |
+| BE-34 | key-date | `timeline[0]` | O | CV-BE row 4 (cleared with edit) | Mar 2024: B2G e-invoicing mandatory for public contracts published after 1 March 2024 with a value of EUR 3,0… |
+| BE-35 | key-date | `timeline[1]` | O | CV-BE row 5 | 1 Jan 2026: Domestic B2B e-invoicing mandatory. |
+| BE-36 | key-date | `timeline[2]` | O | CV-BE row 6 | 2028 (planned): Near real-time e-reporting. |
+| BE-37 | change | `changes[0]` | S | CV-BE row 7 (type corrected from O to S; PDF never opened) | 2026-10-27: E-reporting bill filed in the Chamber (DOC 56 1846/001). |
+| BE-38 | national-field | `national[0]` | O | CV-BE row 23 (scheme 0208; BT-30 mapping not checked) | Enterprise number (KBO/BCE) (BT-30; Peppol BIS): Identifies the parties on Peppol (scheme 0208). |
+| BE-39 | national-field | `national[1]` | L | CV-BE row 24 REJECTED: BT-10 / BT-13 rule on no official page | Buyer reference or order number (BT-10 / BT-13; Peppol BIS): One of the two must be present in a Peppol BIS i… |
+| BE-40 | source | `sources[0]` | O | CV-BE row 36 (title corrected to FPS BOSA) | Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site) <https… |
+| BE-41 | source | `sources[1]` | O | CV-BE row 37 (title corrected to FPS BOSA) | General questions on the B2B obligation (FPS BOSA e-invoicing FAQ) <https://einvoice.belgium.be/en/FAQ/genera… |
+| BE-42 | source | `sources[2]` | O | CV-BE row 38 | eInvoicing in Belgium (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITA… |
+| BE-43 | source | `sources[3]` | S | CV-BE row 39 (type S: official title in search result) | Chamber of Representatives: bill DOC 56 1846/001 <https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf> |
+| BE-44 | source | `sources[4]` | O | CV-BE row 40 (Taxually (vendor) removed; replaced by the e-reporting FAQ, sources[4], and the tolerance page, BE-1449) | General questions about e-reporting (FPS BOSA e-invoicing FAQ) <https://einvoice.belgium.be/en/FAQ/general-qu… |
+| BE-765 | timeline-node | `be-2026` | O | CV-BE row 10 | 2026-01-01 [in-force] Belgium: B2B e-invoicing mandatory: Structured B2B e-invoicing via Peppol applies to in… |
+| BE-883 | legal-act | `be.main` | L | CV-BE row 25 REJECTED: no consolidated VAT Code URL could be opened | BTW-Wetboek / Code de la taxe sur la valeur ajoutée (VAT Code) VAT Code <> |
+| BE-884 | legal-row | `be.content` | O | CV-BE row 26 (cleared with edit) | Royal Decree No. 1, art. 5, §1, 9° (total VAT stated in the national currency); the other particulars were no… |
+| BE-885 | legal-row | `be.deadline` | L | CV-BE row 27 REJECTED: not found (lead only) | (Not yet checked) |
+| BE-886 | legal-row | `be.simplified` | S | CV-BE row 28 (cleared with edit; amount S, article O) | Royal Decree No. 1, art. 13 (1°: invoice not above EUR 100 excluding VAT); from 2026 also in Peppol BIS betwe… |
+| BE-887 | legal-row | `be.retention` | L | CV-BE row 29 REJECTED: 7 years (FPS BOSA, O) against 10 years (FPS Finance, S); needs art. 60 VAT Code | (Not yet checked) |
+| BE-888 | legal-row | `be.einvoice` | O | CV-BE row 9 (url corrected to the B2B FAQ) | art. 53, §2bis (B2B e-invoicing via Peppol for invoices issued from 1 January 2026) |
+| BE-889 | legal-row | `be.reverse` | O | CV-BE row 30 (cleared with edit) | Royal Decree No. 1, art. 20, §3 (mandatory particulars where the reverse charge applies; the invoice must at … |
+| BE-890 | legal-row | `be.rates` | O | CV-BE row 31 (cleared with edit) | Royal Decree No. 20 of 20 July 1970: art. 1, §1 (21%), Table A (6%), Table B (12%) |
+| BE-891 | legal-row | `be.oss` | L | CV-BE row 32 REJECTED: not found (hosts refused) | (Not yet checked) |
+| BE-892 | legal-row | `be.smallbiz` | O | CV-BE row 33 (cleared with edit; no article) | Exemption scheme for small businesses with annual turnover up to EUR 25,000; e-invoicing applies to them too … |
+| BE-893 | legal-row | `be.reporting` | O | CV-BE row 34 (cleared with edit; FAQ O, bill date S) | No e-reporting in force; bill DOC 56 1846/001 (filed 27 October 2026) would introduce it from 1 January 2028 … |
+| BE-894 | legal-row | `be.penalties` | O | CV-BE row 35 (cleared with edit) | Royal Decree No. 41 (1987), Annex Table C (proportional fine); Royal Decree No. 44 (2012), Annex section 2, h… |
+| BE-1177 | oss-portal | `PORTALS.BE` | S | CV-BE row 41 (exact URL with official title in search result) | OSS portal address |
+| BE-1223 | product-rate | `food.BE` | O | CV-BE row 42 (TEDB; note edited) | food: see note (The item decides: most foodstuffs are taxed at 6% (Royal Decree No. 20, Table A) and margarin… |
+| BE-1224 | product-rate | `restaurant.BE` | O | CV-BE row 43 (TEDB) | restaurant: 12% (Drinks are excluded from the 12% rate.) |
+| BE-1225 | product-rate | `books.BE` | O | CV-BE row 44 (TEDB; note edited) | books: 6% (Paper and digital. Some newspapers and periodicals are exempt with a right to deduct.) |
+| BE-1226 | product-rate | `medicines.BE` | O | CV-BE row 45 (TEDB) | medicines: 6% (Applies to medicinal products registered under Belgian law.) |
+| BE-1227 | product-rate | `air.BE` | O | CV-BE row 46 (TEDB) | air: see note (International air passenger transport is exempt (VAT Code, art. 41, §1, 1°). Other passenger t… |
+| BE-1228 | product-rate | `transport.BE` | O | CV-BE row 47 (TEDB) | transport: 6% |
+| BE-1229 | product-rate | `accommodation.BE` | O | CV-BE row 48 (TEDB) | accommodation: 12% |
+| BE-1230 | product-rate | `culture.BE` | O | CV-BE row 49 (TEDB; note edited) | culture: 6% (Bodies recognised by the government whose revenues only cover their operating costs can be exemp… |
+| BE-1448 | detail | `b2g.details[1]` | O | CV-BE row 22 (new detail: responsible authority from 1 January 2027) | From 1 January 2027 the FPS Finance replaces the FPS BOSA as the authority responsible for e-invoicing. |
+| BE-1449 | source | `sources[5]` | O | CV-BE row 40 (replacement for Taxually) | Period of tolerance during the first three months of 2026 (FPS BOSA e-invoicing site) <https://einvoice.belgi… |
 
 ### HR Croatia (wave 1): 44 items: O 9, S 5, U 0, L 30
 

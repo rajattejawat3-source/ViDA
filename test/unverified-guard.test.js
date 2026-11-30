@@ -22,7 +22,7 @@ const V = require('../src/verified');
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 // A later record that lets an audit D item show without a marker.
 // type 'O' (opened) or 'S' (search extract), a check date and the report reference; the address where the report gives one.
-const okRecord = (x) => !!x && (x.type === 'O' || x.type === 'S') && ISO.test(x.checked) && typeof x.ref === 'string' && /^GV4-/.test(x.ref)
+const okRecord = (x) => !!x && (x.type === 'O' || x.type === 'S') && ISO.test(x.checked) && typeof x.ref === 'string' && /^(GV4|CV-[A-Z]{2})[- ]/.test(x.ref)
   && (x.url === null || /^https:\/\//.test(x.url)) && (x.type === 'S' || x.url !== null || /\(/.test(x.ref));
 const hasRecord = (cc, key) => okRecord(V.record(cc, key));
 
@@ -54,6 +54,8 @@ const REWORDED = {
   // growth-verification-4 batch 7, part C: simplified limits reworded to the law
   'EE.simplified': { gone: ['A simplified invoice is allowed up to €160 excluding VAT.'] },
   'LV.simplified': { gone: [] },
+  // country verification BE (CV-BE row 12): the simplified limit is EUR 100, not EUR 125
+  'BE.simplified': { gone: ['allowed up to €125 excluding VAT'] },
 };
 // Wordings removed by the audit that must not reappear in what the app shows (sources lists are titles, not claims).
 // Real Decreto 238/2026 may be cited again since growth-verification-4 batch 1 opened it on BOE.
@@ -205,7 +207,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   for (const it of D.filter((x) => x.area === 'timeline')) {
     const n = T.NODES.find((x) => `timeline.${x.id}` === it.where);
     if (REWORDED[it.where]) continue;
-    if (n && !n.unverified) { assert.ok(n.verifiedBy && /^GV4-/.test(n.verifiedBy), `${it.where} is shown as checked without a record`); continue; }
+    if (n && !n.unverified) { assert.ok(n.verifiedBy && /^(GV4|CV-[A-Z]{2})[- ]/.test(n.verifiedBy), `${it.where} is shown as checked without a record`); continue; }
     assert.ok(n && n.unverified, `${it.where} names its unchecked part`);
     assert.ok(/Not yet checked/.test(require('../public/timeline.js').panelHtml(n, { statuses: T.STATUSES, lanes: T.LANES })), it.where);
   }
@@ -222,14 +224,15 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   for (const it of D.filter((x) => x.area === 'legal-further')) assert.ok(L.EU_FURTHER.includes(it.text), it.where);
   assert.ok(read('public/legal.js').includes('Further EU instruments (not yet checked)'));
   const o = assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: 'DE', dest: 'NL' });
-  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 14 portals stay unchecked
+  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 13 portals stay unchecked
   const OSS = require('../src/oss');
   assert.ok(o.outcomes.every((x) => x.verified === true && !/not yet checked|not source-checked/.test(x.rate)));
   const allOss = JSON.stringify(o);
   assert.ok(!allOss.includes('cannot be filed before the quarter ends') && !allOss.includes('even after leaving the scheme'));
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
-  assert.deepStrictEqual(unchecked, ['BE', 'CY', 'CZ', 'DE', 'FR', 'HR', 'HU', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SK']);
+  // BE was seen with its official title in the country verification (CV-BE row 41, S)
+  assert.deepStrictEqual(unchecked, ['CY', 'CZ', 'DE', 'FR', 'HR', 'HU', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -292,4 +295,28 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   const es = HUB.hubHtml(hubData('ES'), {});
   const off = es.slice(es.indexOf('<h3 class="hb-srch">Official</h3>'), es.indexOf('Other sources'));
   for (const id of ['BOE-A-2026-7295', 'BOE-A-2026-20587', 'BOE-A-2013-13722', 'BOE-A-2026-24701']) assert.ok(off.includes(id), id);
+});
+
+test('CV-BE: cleared items carry their record, rejected ones keep "Not yet checked" (docs/country-verify/be-verified.md)', () => {
+  const p = hubData('BE');
+  assert.ok(p.b2b.verified && p.b2g.verified && p.b2c.verified && p.b2b.detailsVerified.every(Boolean) && p.b2g.detailsVerified.every(Boolean));
+  assert.ok(p.b2b.formatsVerified && p.b2b.channelVerified && p.b2g.formatsVerified && p.b2g.channelVerified);
+  assert.ok(p.timeline.every((t) => t.verified) && p.changes.every((c) => c.verified) && p.simplifiedVerified);
+  for (const k of ['b2b.status', 'b2g.details[1]', 'national[0]', 'changes[0]']) assert.ok(hasRecord('BE', k), k);
+  // rejected: BE-28 (interim wording), BE-39 (BT-10 / BT-13), legal main, deadline, retention (7 or 10 years), oss
+  assert.strictEqual(p.b2c.detailsVerified[0], false);
+  assert.ok(p.b2c.details[0].includes('for example for vehicles') && !p.b2c.details[0].includes('building work'));
+  assert.ok(HUB.hubHtml(p, {}).includes(`${esc(p.b2c.details[0])} ${UC}`));
+  const nat = assess({ state: 'BE', sector: 'wholesale', placeOfSupply: 'BE', customer: 'b2b' }).requirements.filter((q) => q.scope === 'national');
+  assert.deepStrictEqual(nat.map((q) => [q.bt, q.verified, q.codeVerified]), [['BT-30', true, false], ['BT-10 / BT-13', false, false]]);
+  const be = L.ENTRIES.find((e) => e.id === 'be');
+  for (const t of ['deadline', 'retention', 'oss']) assert.ok(!be.topics[t] || !be.topics[t].checked, t);
+  assert.ok(!be.main.checked);
+  for (const t of ['einvoice', 'content', 'simplified', 'reverse', 'rates', 'smallbiz', 'reporting', 'penalties']) assert.ok(['O', 'S'].includes(be.topics[t].checkType), t);
+  // the Chamber bill was never opened: type S; the vendor source is gone; no committee report of 20 November
+  const c = getCountry('BE');
+  assert.strictEqual(c.changes[0].type, 'S');
+  assert.strictEqual(c.sources.find((s) => s.url.includes('dekamer.be')).type, 'S');
+  assert.ok(!JSON.stringify(c).includes('taxually') && !JSON.stringify(c).includes('committee report') && !JSON.stringify(c).includes('exempt at federal level'));
+  assert.ok(c.simplified.includes('€100 excluding VAT'));
 });

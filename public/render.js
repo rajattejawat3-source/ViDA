@@ -472,7 +472,8 @@ function initShare(opts) {
 
 // ---------- compare member states ----------
 const FLAG = { old: 'Drafted more than 90 days ago', unreviewed: 'Initial draft, not yet source-checked' };
-const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
+// S: an official source seen only in a search extract (for example the Belgian Chamber bill, CV-BE row 7).
+const SOURCE_TYPE = { O: 'Official', S: 'Official (search extract)', P: 'Professional firm' };
 let openFullResult = () => {};
 const viewHooks = {};
 

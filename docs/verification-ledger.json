@@ -159,7 +159,7 @@
   "key": "standardRate",
   "text": "Standard rate 21%",
   "state": "O",
-  "ref": "GV4-1 §1.6 TEDB"
+  "ref": "CV-BE row 11 (TEDB; GV4-1 RATE_RECORD)"
  },
  {
   "id": "BE-19",
@@ -167,8 +167,8 @@
   "area": "status",
   "key": "b2b.status",
   "text": "B2B mandatory: Structured e-invoicing has been mandatory for domestic B2B since 1 January 2026.",
-  "state": "S",
-  "ref": null
+  "state": "O",
+  "ref": "CV-BE row 1"
  },
  {
   "id": "BE-20",
@@ -176,8 +176,8 @@
   "area": "detail",
   "key": "b2b.details[0]",
   "text": "Applies between VAT taxable persons established in Belgium. Businesses VAT-registered in Belgium without an establishment are not covered for now.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-BE row 15"
  },
  {
   "id": "BE-21",
@@ -185,8 +185,8 @@
   "area": "detail",
   "key": "b2b.details[1]",
   "text": "Peppol BIS Billing 3.0 over Peppol is the default; another EN 16931 format is allowed only if both parties agree.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-BE row 16"
  },
  {
   "id": "BE-22",
@@ -194,26 +194,26 @@
   "area": "detail",
   "key": "b2b.details[2]",
   "text": "Not covered: supplies exempt under Article 44 of the VAT Code and businesses in bankruptcy.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-BE row 17"
  },
  {
   "id": "BE-23",
   "scope": "BE",
   "area": "detail",
   "key": "b2b.details[3]",
-  "text": "Penalties were not applied until 31 March 2026.",
-  "state": "L",
-  "ref": null
+  "text": "During the first three months of 2026 the FPS Finance applied no penalties for offences specific to the new obligation, provided the business could show it had taken timely and reasonable steps to comply. There was no general postponement, and this general tolerance has ended. Flexibility for self-b",
+  "state": "O",
+  "ref": "CV-BE row 14 (cleared with edit)"
  },
  {
   "id": "BE-24",
   "scope": "BE",
   "area": "detail",
   "key": "b2b.details[4]",
-  "text": "A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, planned from 1 January 2028, and abolish the annual client listing. A committee report followed on 20 November 2026. It is a bill, not law.",
+  "text": "A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, planned from 1 January 2028, and abolish the annual client listing. It is a bill, not law.",
   "state": "S",
-  "ref": "GV1-3"
+  "ref": "CV-BE row 8 (cleared with edit; committee-report sentence removed)"
  },
  {
   "id": "BE-25",
@@ -221,8 +221,8 @@
   "area": "format",
   "key": "b2b.formats",
   "text": "Peppol BIS Billing 3.0 (EN 16931)",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-BE row 18"
  },
  {
   "id": "BE-26",
@@ -230,8 +230,8 @@
   "area": "channel",
   "key": "b2b.channel",
   "text": "Peppol network",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-BE row 19"
  },
  {
   "id": "BE-27",
@@ -240,34 +240,34 @@
   "key": "b2c.status",
   "text": "B2C voluntary: No e-invoicing mandate for sales to consumers.",
   "state": "O",
-  "ref": "GV4-1 row 1"
+  "ref": "CV-BE row 2"
  },
  {
   "id": "BE-28",
   "scope": "BE",
   "area": "detail",
   "key": "b2c.details[0]",
-  "text": "Retailers generally need not issue an invoice to private individuals, with exceptions such as vehicles and building work.",
+  "text": "Retailers generally need not issue an invoice to private individuals for their private use; there are exceptions, for example for vehicles.",
   "state": "L",
-  "ref": null
+  "ref": "CV-BE row 20 REJECTED: building-work and vehicle exceptions not confirmed; interim wording, shown \"Not yet checked\""
  },
  {
   "id": "BE-29",
   "scope": "BE",
   "area": "status",
   "key": "b2g.status",
-  "text": "B2G mandatory: E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by contract value and publication date; contracts below EUR 3,000 are exempt.",
+  "text": "B2G mandatory: E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by contract value and publication date. Contracts below EUR 3,000 excluding VAT are generally exempt, but contracting authorities can require e-invoicing below that amount, and federal contracting a",
   "state": "O",
-  "ref": "GV4-1 row 2"
+  "ref": "CV-BE row 3 (cleared with edit)"
  },
  {
   "id": "BE-30",
   "scope": "BE",
   "area": "detail",
   "key": "b2g.details[0]",
-  "text": "Contracts below €3,000 excluding VAT are exempt at federal level.",
-  "state": "L",
-  "ref": null
+  "text": "The obligation generally applies to contracts of €3,000 or more excluding VAT. Contracting authorities can require e-invoicing below that amount, and federal contracting authorities have had to since 1 March 2024.",
+  "state": "O",
+  "ref": "CV-BE row 13 (cleared with edit: below EUR 3,000 not exempt at federal level)"
  },
  {
   "id": "BE-31",
@@ -275,35 +275,35 @@
   "area": "format",
   "key": "b2g.formats",
   "text": "Peppol BIS Billing 3.0",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-BE row 21"
  },
  {
   "id": "BE-32",
   "scope": "BE",
   "area": "channel",
   "key": "b2g.channel",
-  "text": "Peppol, through the Mercurius platform",
-  "state": "L",
-  "ref": null
+  "text": "Peppol: the central platform for public bodies (Mercurius until December 2026, then a new platform) or another Peppol solution",
+  "state": "O",
+  "ref": "CV-BE row 22 (cleared with edit)"
  },
  {
   "id": "BE-33",
   "scope": "BE",
   "area": "simplified",
   "key": "simplified",
-  "text": "A simplified invoice is allowed up to €125 excluding VAT.",
-  "state": "L",
-  "ref": null
+  "text": "A simplified invoice is allowed up to €100 excluding VAT (Royal Decree No. 1, art. 13). Between Belgian businesses it must also be a structured e-invoice (Peppol BIS).",
+  "state": "S",
+  "ref": "CV-BE row 12 (cleared with edit: EUR 100, not EUR 125; amount S, article O)"
  },
  {
   "id": "BE-34",
   "scope": "BE",
   "area": "key-date",
   "key": "timeline[0]",
-  "text": "Mar 2024: B2G e-invoicing mandatory for public contracts published from 1 March 2024 with an estimated value above €3,000 (above €30,000 since 1 May 2023).",
-  "state": "S",
-  "ref": "GV4-2 BE.timeline[0]"
+  "text": "Mar 2024: B2G e-invoicing mandatory for public contracts published after 1 March 2024 with a value of EUR 3,000 or more excluding VAT.",
+  "state": "O",
+  "ref": "CV-BE row 4 (cleared with edit)"
  },
  {
   "id": "BE-35",
@@ -311,8 +311,8 @@
   "area": "key-date",
   "key": "timeline[1]",
   "text": "1 Jan 2026: Domestic B2B e-invoicing mandatory.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-BE row 5"
  },
  {
   "id": "BE-36",
@@ -320,8 +320,8 @@
   "area": "key-date",
   "key": "timeline[2]",
   "text": "2028 (planned): Near real-time e-reporting.",
-  "state": "S",
-  "ref": "GV4-2 BE.timeline[2]"
+  "state": "O",
+  "ref": "CV-BE row 6"
  },
  {
   "id": "BE-37",
@@ -330,7 +330,7 @@
   "key": "changes[0]",
   "text": "2026-10-27: E-reporting bill filed in the Chamber (DOC 56 1846/001).",
   "state": "S",
-  "ref": "GV1-3"
+  "ref": "CV-BE row 7 (type corrected from O to S; PDF never opened)"
  },
  {
   "id": "BE-38",
@@ -338,8 +338,8 @@
   "area": "national-field",
   "key": "national[0]",
   "text": "Enterprise number (KBO/BCE) (BT-30; Peppol BIS): Identifies the parties on Peppol (scheme 0208).",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-BE row 23 (scheme 0208; BT-30 mapping not checked)"
  },
  {
   "id": "BE-39",
@@ -348,25 +348,25 @@
   "key": "national[1]",
   "text": "Buyer reference or order number (BT-10 / BT-13; Peppol BIS): One of the two must be present in a Peppol BIS invoice.",
   "state": "L",
-  "ref": null
+  "ref": "CV-BE row 24 REJECTED: BT-10 / BT-13 rule on no official page"
  },
  {
   "id": "BE-40",
   "scope": "BE",
   "area": "source",
   "key": "sources[0]",
-  "text": "Structured electronic invoices between companies are compulsory since 2026 (FPS Finance) <https://einvoice.belgium.be/en/article/structured-electronic-invoices-between-companies-are-compulsory-2026>",
-  "state": "S",
-  "ref": "GV3 §1 cleared link (search result)"
+  "text": "Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site) <https://einvoice.belgium.be/en/article/structured-electronic-invoices-between-companies-are-compulsory-2026>",
+  "state": "O",
+  "ref": "CV-BE row 36 (title corrected to FPS BOSA)"
  },
  {
   "id": "BE-41",
   "scope": "BE",
   "area": "source",
   "key": "sources[1]",
-  "text": "General questions on the B2B obligation (FPS Finance FAQ) <https://einvoice.belgium.be/en/FAQ/general-questions-b2b>",
-  "state": "S",
-  "ref": "GV3 §1 cleared link (search result)"
+  "text": "General questions on the B2B obligation (FPS BOSA e-invoicing FAQ) <https://einvoice.belgium.be/en/FAQ/general-questions-b2b>",
+  "state": "O",
+  "ref": "CV-BE row 37 (title corrected to FPS BOSA)"
  },
  {
   "id": "BE-42",
@@ -374,8 +374,8 @@
   "area": "source",
   "key": "sources[2]",
   "text": "eInvoicing in Belgium (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108877/eInvoicing+in+Belgium>",
-  "state": "S",
-  "ref": "GV3 §1 cleared link (search result)"
+  "state": "O",
+  "ref": "CV-BE row 38"
  },
  {
   "id": "BE-43",
@@ -383,17 +383,17 @@
   "area": "source",
   "key": "sources[3]",
   "text": "Chamber of Representatives: bill DOC 56 1846/001 <https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf>",
-  "state": "L",
-  "ref": "shown as \"Other sources (not yet verified as official)\""
+  "state": "S",
+  "ref": "CV-BE row 39 (type S: official title in search result)"
  },
  {
   "id": "BE-44",
   "scope": "BE",
   "area": "source",
   "key": "sources[4]",
-  "text": "Taxually: e-invoicing mandates by country 2026 <https://www.taxually.com/blog/e-invoicing-mandates-by-country-2026>",
-  "state": "L",
-  "ref": "shown as \"Other sources (not yet verified as official)\""
+  "text": "General questions about e-reporting (FPS BOSA e-invoicing FAQ) <https://einvoice.belgium.be/en/FAQ/general-questions-about-e-reporting>",
+  "state": "O",
+  "ref": "CV-BE row 40 (Taxually (vendor) removed; replaced by the e-reporting FAQ, sources[4], and the tolerance page, BE-1449)"
  },
  {
   "id": "BG-45",
@@ -6881,8 +6881,8 @@
   "area": "timeline-node",
   "key": "be-2026",
   "text": "2026-01-01 [in-force] Belgium: B2B e-invoicing mandatory: Structured B2B e-invoicing via Peppol applies to invoices issued from 1 January 2026.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-BE row 10"
  },
  {
   "id": "HR-766",
@@ -7944,16 +7944,16 @@
   "key": "be.main",
   "text": "BTW-Wetboek / Code de la taxe sur la valeur ajoutée (VAT Code) VAT Code <>",
   "state": "L",
-  "ref": null
+  "ref": "CV-BE row 25 REJECTED: no consolidated VAT Code URL could be opened"
  },
  {
   "id": "BE-884",
   "scope": "BE",
   "area": "legal-row",
   "key": "be.content",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Royal Decree No. 1, art. 5, §1, 9° (total VAT stated in the national currency); the other particulars were not seen",
+  "state": "O",
+  "ref": "CV-BE row 26 (cleared with edit)"
  },
  {
   "id": "BE-885",
@@ -7962,16 +7962,16 @@
   "key": "be.deadline",
   "text": "(Not yet checked)",
   "state": "L",
-  "ref": null
+  "ref": "CV-BE row 27 REJECTED: not found (lead only)"
  },
  {
   "id": "BE-886",
   "scope": "BE",
   "area": "legal-row",
   "key": "be.simplified",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Royal Decree No. 1, art. 13 (1°: invoice not above EUR 100 excluding VAT); from 2026 also in Peppol BIS between Belgian businesses",
+  "state": "S",
+  "ref": "CV-BE row 28 (cleared with edit; amount S, article O)"
  },
  {
   "id": "BE-887",
@@ -7980,7 +7980,7 @@
   "key": "be.retention",
   "text": "(Not yet checked)",
   "state": "L",
-  "ref": null
+  "ref": "CV-BE row 29 REJECTED: 7 years (FPS BOSA, O) against 10 years (FPS Finance, S); needs art. 60 VAT Code"
  },
  {
   "id": "BE-888",
@@ -7988,26 +7988,26 @@
   "area": "legal-row",
   "key": "be.einvoice",
   "text": "art. 53, §2bis (B2B e-invoicing via Peppol for invoices issued from 1 January 2026)",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-BE row 9 (url corrected to the B2B FAQ)"
  },
  {
   "id": "BE-889",
   "scope": "BE",
   "area": "legal-row",
   "key": "be.reverse",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Royal Decree No. 1, art. 20, §3 (mandatory particulars where the reverse charge applies; the invoice must at least state \"reverse charge\"); the charging article was not seen",
+  "state": "O",
+  "ref": "CV-BE row 30 (cleared with edit)"
  },
  {
   "id": "BE-890",
   "scope": "BE",
   "area": "legal-row",
   "key": "be.rates",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Royal Decree No. 20 of 20 July 1970: art. 1, §1 (21%), Table A (6%), Table B (12%)",
+  "state": "O",
+  "ref": "CV-BE row 31 (cleared with edit)"
  },
  {
   "id": "BE-891",
@@ -8016,34 +8016,34 @@
   "key": "be.oss",
   "text": "(Not yet checked)",
   "state": "L",
-  "ref": null
+  "ref": "CV-BE row 32 REJECTED: not found (hosts refused)"
  },
  {
   "id": "BE-892",
   "scope": "BE",
   "area": "legal-row",
   "key": "be.smallbiz",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Exemption scheme for small businesses with annual turnover up to EUR 25,000; e-invoicing applies to them too (article not seen)",
+  "state": "O",
+  "ref": "CV-BE row 33 (cleared with edit; no article)"
  },
  {
   "id": "BE-893",
   "scope": "BE",
   "area": "legal-row",
   "key": "be.reporting",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "No e-reporting in force; bill DOC 56 1846/001 (filed 27 October 2026) would introduce it from 1 January 2028 and abolish the annual client listing",
+  "state": "O",
+  "ref": "CV-BE row 34 (cleared with edit; FAQ O, bill date S)"
  },
  {
   "id": "BE-894",
   "scope": "BE",
   "area": "legal-row",
   "key": "be.penalties",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Royal Decree No. 41 (1987), Annex Table C (proportional fine); Royal Decree No. 44 (2012), Annex section 2, heading I, A and B; C added by the Royal Decree of 8 July 2025, art. 5: EUR 1,500 / 3,000 / 5,000 for lacking the technical means to issue and receive structured e-invoices",
+  "state": "O",
+  "ref": "CV-BE row 35 (cleared with edit)"
  },
  {
   "id": "AT-895",
@@ -10589,8 +10589,8 @@
   "area": "oss-portal",
   "key": "PORTALS.BE",
   "text": "OSS portal address",
-  "state": "L",
-  "ref": null
+  "state": "S",
+  "ref": "CV-BE row 41 (exact URL with official title in search result)"
  },
  {
   "id": "BG-1178",
@@ -11002,72 +11002,90 @@
   "scope": "BE",
   "area": "product-rate",
   "key": "food.BE",
-  "text": "food: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "food: see note (The item decides: most foodstuffs are taxed at 6% (Royal Decree No. 20, Table A) and margarine at 12%. Beers above 0.5% vol. and other drinks above 1.2% vol. are excluded from the 6% category.)",
+  "state": "O",
+  "ref": "CV-BE row 42 (TEDB; note edited)"
  },
  {
   "id": "BE-1224",
   "scope": "BE",
   "area": "product-rate",
   "key": "restaurant.BE",
-  "text": "restaurant: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "restaurant: 12% (Drinks are excluded from the 12% rate.)",
+  "state": "O",
+  "ref": "CV-BE row 43 (TEDB)"
  },
  {
   "id": "BE-1225",
   "scope": "BE",
   "area": "product-rate",
   "key": "books.BE",
-  "text": "books: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "books: 6% (Paper and digital. Some newspapers and periodicals are exempt with a right to deduct.)",
+  "state": "O",
+  "ref": "CV-BE row 44 (TEDB; note edited)"
  },
  {
   "id": "BE-1226",
   "scope": "BE",
   "area": "product-rate",
   "key": "medicines.BE",
-  "text": "medicines: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "medicines: 6% (Applies to medicinal products registered under Belgian law.)",
+  "state": "O",
+  "ref": "CV-BE row 45 (TEDB)"
  },
  {
   "id": "BE-1227",
   "scope": "BE",
   "area": "product-rate",
   "key": "air.BE",
-  "text": "air: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "air: see note (International air passenger transport is exempt (VAT Code, art. 41, §1, 1°). Other passenger transport is taxed at 6%.)",
+  "state": "O",
+  "ref": "CV-BE row 46 (TEDB)"
  },
  {
   "id": "BE-1228",
   "scope": "BE",
   "area": "product-rate",
   "key": "transport.BE",
-  "text": "transport: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "transport: 6%",
+  "state": "O",
+  "ref": "CV-BE row 47 (TEDB)"
  },
  {
   "id": "BE-1229",
   "scope": "BE",
   "area": "product-rate",
   "key": "accommodation.BE",
-  "text": "accommodation: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "accommodation: 12%",
+  "state": "O",
+  "ref": "CV-BE row 48 (TEDB)"
  },
  {
   "id": "BE-1230",
   "scope": "BE",
   "area": "product-rate",
   "key": "culture.BE",
-  "text": "culture: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "culture: 6% (Bodies recognised by the government whose revenues only cover their operating costs can be exempt (VAT Code, art. 44, §2, 7° and 9°).)",
+  "state": "O",
+  "ref": "CV-BE row 49 (TEDB; note edited)"
+ },
+ {
+  "id": "BE-1448",
+  "scope": "BE",
+  "area": "detail",
+  "key": "b2g.details[1]",
+  "text": "From 1 January 2027 the FPS Finance replaces the FPS BOSA as the authority responsible for e-invoicing.",
+  "state": "O",
+  "ref": "CV-BE row 22 (new detail: responsible authority from 1 January 2027)"
+ },
+ {
+  "id": "BE-1449",
+  "scope": "BE",
+  "area": "source",
+  "key": "sources[5]",
+  "text": "Period of tolerance during the first three months of 2026 (FPS BOSA e-invoicing site) <https://einvoice.belgium.be/en/news/period-tolerance-during-first-three-months-2026>",
+  "state": "O",
+  "ref": "CV-BE row 40 (replacement for Taxually)"
  },
  {
   "id": "BG-1231",

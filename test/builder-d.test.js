@@ -31,21 +31,39 @@ const gv4Urls = () => {
   return new Set(Object.values(V.RECORDS).flatMap((r) => Object.values(r).map((x) => x.url)).filter(Boolean));
 };
 
+// Pages a country verifier opened (the "Pages I opened" table of docs/country-verify/<cc>-verified.md): type O as well.
+const cvOpened = () => {
+  const dir = path.join(root, 'docs', 'country-verify');
+  const urls = new Set();
+  fs.readdirSync(dir).filter((f) => /-verified\.md$/.test(f)).forEach((f) => {
+    const t = fs.readFileSync(path.join(dir, f), 'utf8');
+    const sec = t.slice(t.indexOf('### Pages I opened'), t.indexOf('### Blocked'));
+    (sec.match(/https:\/\/[^\s|)]+/g) || []).forEach((u) => urls.add(u));
+  });
+  return urls;
+};
+// Titles a country verification corrected (CV-BE rows 36 and 37: the site is FPS BOSA's, not FPS Finance's).
+const RETITLED = {
+  BE: ['Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site)', 'General questions on the B2B obligation (FPS BOSA e-invoicing FAQ)'],
+};
+
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
   const cleared = clearedLinks();
   const gv4 = gv4Urls();
+  const cv = cvOpened();
   assert.strictEqual(Object.keys(cleared).length, 27);
   for (const [code, links] of Object.entries(cleared)) {
     const src = getCountry(code).sources;
     assert.ok(links[0].first, code);
     links.forEach((l, i) => {
-      assert.strictEqual(src[i].title, l.title, `${code} ${i}`);
+      assert.strictEqual(src[i].title, (RETITLED[code] && RETITLED[code][i]) || l.title, `${code} ${i}`);
       assert.strictEqual(src[i].url, l.url, `${code} ${i}`);
       assert.strictEqual(src[i].type, 'O', `${code} ${i}`);
     });
-    // Only links with a verification record carry type O (GV3 cleared links, or an address opened in GV4), and no link
+    // Only links with a verification record carry type O (GV3 cleared links, or an address opened in GV4 or a country
+    // verification), and no link
     // appears twice.
-    src.filter((s) => s.type === 'O').forEach((s) => assert.ok(links.some((l) => l.url === s.url) || gv4.has(s.url), `${code} ${s.url}`));
+    src.filter((s) => s.type === 'O').forEach((s) => assert.ok(links.some((l) => l.url === s.url) || gv4.has(s.url) || cv.has(s.url), `${code} ${s.url}`));
     assert.strictEqual(new Set(src.map((s) => s.url)).size, src.length, code);
     assert.deepStrictEqual(hubData(code).sources.slice(0, links.length).map((s) => s.type), links.map(() => 'O'));
   }

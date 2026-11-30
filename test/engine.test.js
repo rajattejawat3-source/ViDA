@@ -144,10 +144,10 @@ test('cross-border wording for services', () => {
 
 test('review dates, language and UBL codes', () => {
   // Every profile has now been source-checked once; a profile that has not must carry null, not a date.
-  // DK, EE, IT and NL were corrected after growth-verification-3 (29 November 2026).
+  // DK, EE, IT and NL were corrected after growth-verification-3 (29 November 2026); BE in the country verification (30 November).
   const UPDATED = ['DK', 'EE', 'IT', 'NL'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, code === 'BE' ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -483,7 +483,7 @@ test('compare: every pair of member states runs without error', () => {
 
 test('changes entries are exactly the ones specified', () => {
   const have = STATES.flatMap((c) => (getCountry(c).changes || []).map((x) => `${c}:${x.date}:${x.type}:${x.source}`)).sort();
-  assert.deepStrictEqual(have, ['BE:2026-10-27:O:https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', 'DK:2026-09-29:P:null', 'ES:2026-10-05:O:null',
+  assert.deepStrictEqual(have, ['BE:2026-10-27:S:https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', 'DK:2026-09-29:P:null', 'ES:2026-10-05:O:null',
     'ES:2026-11-25:O:https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:P:null',
     'NL:2026-11-18:O:https://www.internetconsultatie.nl/efactuur/b1', 'PL:2026-09-16:P:null', 'PL:2026-11-06:O:https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf',
     'PT:2026-10-08:O:null', 'PT:2026-11-24:O:null']);
@@ -725,7 +725,7 @@ test('recentChanges returns the newest dated changes first', () => {
   assert.strictEqual(list.length, 5);
   for (const c of list) {
     assert.ok(c.code && c.country && c.date && c.summary);
-    assert.ok(['O', 'P'].includes(c.type), `type ${c.type}`);
+    assert.ok(['O', 'S', 'P'].includes(c.type), `type ${c.type}`);
   }
   for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].date >= list[i].date);
   assert.deepStrictEqual(recentChanges(0), []);

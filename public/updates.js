@@ -6,7 +6,7 @@ const UP = (function () {
   const iso = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : null);
   const shortDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : ''; };
   const KINDS = { change: 'Member-state change', library: 'Legal library check' };
-  const SRC = { O: 'Official source', P: 'Professional firm' };
+  const SRC = { O: 'Official source', S: 'Official source (search extract)', P: 'Professional firm' };
 
   // hub: [hubData]; legal: library data; rowList: LG.rowList. Returns [{ kind, date, code, name, text, route, src }], newest first.
   function feedItems(hub, legal, rowList) {

@@ -4811,26 +4811,26 @@
   "area": "status",
   "key": "b2b.status",
   "text": "B2B mandatory: Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.",
-  "state": "S",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 1"
  },
  {
   "id": "PL-536",
   "scope": "PL",
   "area": "detail",
   "key": "b2b.details[0]",
-  "text": "The invoice is issued when KSeF accepts it and assigns its number.",
-  "state": "L",
-  "ref": null
+  "text": "An invoice sent online counts as issued on the day it is sent to KSeF and as received when KSeF assigns its number. Invoices issued in the offline modes count as issued on the date in field P_1 and must be sent to KSeF within the set time.",
+  "state": "O",
+  "ref": "CV-PL row 2 (cleared with edit)"
  },
  {
   "id": "PL-537",
   "scope": "PL",
   "area": "detail",
   "key": "b2b.details[1]",
-  "text": "Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses without a fixed establishment in Poland are excluded.",
-  "state": "L",
-  "ref": null
+  "text": "Covers invoices issued under Polish VAT rules, including invoices to foreign customers. Businesses with no seat or fixed establishment in Poland, or whose Polish fixed establishment is not involved in the supply, are excluded but may use KSeF voluntarily.",
+  "state": "O",
+  "ref": "CV-PL row 3 (cleared with edit)"
  },
  {
   "id": "PL-538",
@@ -4838,8 +4838,8 @@
   "area": "detail",
   "key": "b2b.details[2]",
   "text": "An invoice shared outside KSeF must carry the KSeF QR code.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 4"
  },
  {
   "id": "PL-539",
@@ -4847,8 +4847,8 @@
   "area": "detail",
   "key": "b2b.details[3]",
   "text": "Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 5"
  },
  {
   "id": "PL-540",
@@ -4856,17 +4856,17 @@
   "area": "detail",
   "key": "b2b.details[4]",
   "text": "The law passed by the Sejm on 6 November 2026 (Senate print 922) would apply the art. 106ni penalties from 1 January 2028; it enters into force on 31 December 2026 once enacted. The Senate and the President must still act. The obligation to use KSeF is unchanged.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-PL row 6 (substance; Sejm date and Senate print stay S)"
  },
  {
   "id": "PL-541",
   "scope": "PL",
   "area": "detail",
   "key": "b2b.details[5]",
-  "text": "From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Large taxpayers (2024 sales above PLN 200 million including VAT) issue from 1 February 2026, other taxpayers from 1 April 2026, and taxpayers with monthly invoiced sales of PLN 10,000 gross or less from 1 January 2027.",
-  "state": "S",
-  "ref": "GV1-3"
+  "text": "From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Taxpayers whose 2024 sales exceeded PLN 200 million including VAT issue in KSeF from 1 February 2026, and other taxpayers from 1 April 2026. Until 31 December 2026 a taxpayer may still issue paper or electronic invoices ou",
+  "state": "O",
+  "ref": "CV-PL row 7 (cleared with edit)"
  },
  {
   "id": "PL-542",
@@ -4874,8 +4874,8 @@
   "area": "detail",
   "key": "b2b.details[6]",
   "text": "Invoices from cash registers are allowed until the end of 2026 and not from 2027.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 8"
  },
  {
   "id": "PL-543",
@@ -4883,8 +4883,8 @@
   "area": "format",
   "key": "b2b.formats",
   "text": "FA(3) structured invoice",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 9"
  },
  {
   "id": "PL-544",
@@ -4892,8 +4892,8 @@
   "area": "channel",
   "key": "b2b.channel",
   "text": "KSeF (National e-Invoicing System)",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 10"
  },
  {
   "id": "PL-545",
@@ -4910,8 +4910,8 @@
   "area": "detail",
   "key": "b2c.details[0]",
   "text": "Retail sales are recorded on a fiscal cash register; an invoice is issued on request.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 11"
  },
  {
   "id": "PL-547",
@@ -4919,8 +4919,8 @@
   "area": "format",
   "key": "b2c.formats",
   "text": "FA(3) (optional)",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 12"
  },
  {
   "id": "PL-548",
@@ -4928,8 +4928,8 @@
   "area": "channel",
   "key": "b2c.channel",
   "text": "KSeF (optional)",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 13"
  },
  {
   "id": "PL-549",
@@ -4945,18 +4945,18 @@
   "scope": "PL",
   "area": "format",
   "key": "b2g.formats",
-  "text": "FA(3) structured invoice",
-  "state": "L",
-  "ref": null
+  "text": "FA(3) structured invoice; EN 16931 e-invoice sent through PEF or Peppol (forwarded to KSeF)",
+  "state": "O",
+  "ref": "CV-PL row 14 (cleared with edit)"
  },
  {
   "id": "PL-551",
   "scope": "PL",
   "area": "channel",
   "key": "b2g.channel",
-  "text": "KSeF",
-  "state": "L",
-  "ref": null
+  "text": "KSeF; invoices sent through the public procurement platform PEF are forwarded to KSeF",
+  "state": "O",
+  "ref": "CV-PL row 15 (cleared with edit)"
  },
  {
   "id": "PL-552",
@@ -4964,8 +4964,8 @@
   "area": "simplified",
   "key": "simplified",
   "text": "A simplified invoice is allowed up to PLN 450 (or €100) including VAT.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 16"
  },
  {
   "id": "PL-553",
@@ -4973,8 +4973,8 @@
   "area": "key-date",
   "key": "timeline[0]",
   "text": "1 Feb 2026: KSeF mandatory for large taxpayers.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-PL row 17"
  },
  {
   "id": "PL-554",
@@ -4982,8 +4982,8 @@
   "area": "key-date",
   "key": "timeline[1]",
   "text": "1 Apr 2026: KSeF mandatory for most other taxpayers.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-PL row 18"
  },
  {
   "id": "PL-555",
@@ -4991,8 +4991,8 @@
   "area": "key-date",
   "key": "timeline[2]",
   "text": "1 Jan 2027: KSeF mandatory for all remaining taxpayers.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-PL row 19"
  },
  {
   "id": "PL-556",
@@ -5000,8 +5000,8 @@
   "area": "change",
   "key": "changes[0]",
   "text": "2026-11-06: The Sejm passed the law deferring KSeF penalties until 31 December 2027. It goes to the Senate. Not yet law.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-PL row 20 (type corrected to S in the data; substance on the Ministry page of 16 Nov 2026; vote date S)"
  },
  {
   "id": "PL-557",
@@ -5009,8 +5009,8 @@
   "area": "change",
   "key": "changes[1]",
   "text": "2026-09-16: The Ministry of Finance announced a deferral of penalties for KSeF errors until 31 December 2027. Not yet law.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 21 (source: Ministry page of 16 Sep 2026)"
  },
  {
   "id": "PL-558",
@@ -5018,17 +5018,17 @@
   "area": "national-field",
   "key": "national[0]",
   "text": "KSeF number and QR code (KSeF; KSeF): Assigned by the system on acceptance; the QR code is needed on any copy shared outside KSeF.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 22"
  },
  {
   "id": "PL-559",
   "scope": "PL",
   "area": "national-field",
   "key": "national[1]",
-  "text": "Split payment annotation, where it applies (FA(3) P_18A; Polish VAT Act): Only for Annex 15 goods and services above PLN 15,000.",
-  "state": "L",
-  "ref": null
+  "text": "Split payment annotation, where it applies (FA(3) P_18A; Polish VAT Act, art. 106e ust. 1 pkt 18a): Only on invoices above PLN 15,000 in total (gross) to a taxable buyer that cover Annex 15 goods or services. Annex 15 is replaced from 1 January 2027 (Dz.U. 2026 poz. 1270).",
+  "state": "O",
+  "ref": "CV-PL row 23 (cleared with edit)"
  },
  {
   "id": "PL-560",
@@ -5036,8 +5036,8 @@
   "area": "source",
   "key": "sources[0]",
   "text": "Podstawy prawne oraz kluczowe terminy (KSeF, Ministerstwo Finansów) <https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/>",
-  "state": "S",
-  "ref": "GV3 §1 cleared link (search result)"
+  "state": "O",
+  "ref": "CV-PL row 24"
  },
  {
   "id": "PL-561",
@@ -5045,26 +5045,26 @@
   "area": "source",
   "key": "sources[1]",
   "text": "eInvoicing in Poland (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108896/eInvoicing+in+Poland>",
-  "state": "S",
-  "ref": "GV3 §1 cleared link (search result)"
+  "state": "O",
+  "ref": "CV-PL row 25"
  },
  {
   "id": "PL-562",
   "scope": "PL",
   "area": "source",
   "key": "sources[2]",
-  "text": "KPMG Poland: extension of the deferral of KSeF penalties until the end of 2027 <https://kpmg.com/pl/en/insights/taxes/tax-alert-extension-of-the-deferral-of-penalties-for-errors-in-using-ksef-until-the-end-of-2027.html>",
-  "state": "L",
-  "ref": "shown as \"Other sources (not yet verified as official)\""
+  "text": "Przedłużenie odroczenia kar za błędy w stosowaniu KSeF do końca 2027 r. (Ministerstwo Finansów, 16 September 2026) <https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r>",
+  "state": "O",
+  "ref": "CV-PL row 26 (KPMG replaced)"
  },
  {
   "id": "PL-563",
   "scope": "PL",
   "area": "source",
   "key": "sources[3]",
-  "text": "Taxually: e-invoicing deadlines 2027 <https://www.taxually.com/blog/e-invoicing-deadlines-2027>",
-  "state": "L",
-  "ref": "shown as \"Other sources (not yet verified as official)\""
+  "text": "Ostatni etap wdrożenia KSeF: zmiany od 1 stycznia 2027 r. (Ministerstwo Finansów, 16 November 2026) <https://www.gov.pl/web/finanse/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r>",
+  "state": "O",
+  "ref": "CV-PL row 27 (Taxually replaced)"
  },
  {
   "id": "PL-564",
@@ -5072,8 +5072,8 @@
   "area": "checklist",
   "key": "pl-1",
   "text": "Be able to receive invoices in KSeF. (deadline 2026-02-01)",
-  "state": "S",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 28"
  },
  {
   "id": "PL-565",
@@ -5081,8 +5081,8 @@
   "area": "checklist",
   "key": "pl-2",
   "text": "Issue invoices in KSeF. (deadline 2026-02-01)",
-  "state": "S",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 29"
  },
  {
   "id": "PL-566",
@@ -5090,8 +5090,8 @@
   "area": "checklist",
   "key": "pl-3",
   "text": "Issue invoices in KSeF. (deadline 2026-04-01)",
-  "state": "S",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 30"
  },
  {
   "id": "PL-567",
@@ -5099,8 +5099,8 @@
   "area": "checklist",
   "key": "pl-4",
   "text": "Issue invoices in KSeF. (deadline 2027-01-01)",
-  "state": "S",
-  "ref": null
+  "state": "O",
+  "ref": "CV-PL row 31 (who edited)"
  },
  {
   "id": "PL-568",
@@ -5109,7 +5109,7 @@
   "key": "pl-5",
   "text": "Check invoices before sending them. Penalties for KSeF errors (art. 106ni) apply from 1 January 2027 under current law. A law deferring them to 1 January 2028 passed the Sejm on 6 November 2026 (Senate print no. 922); it is not yet in force. (deadline 2027-01-01)",
   "state": "S",
-  "ref": "GV4-2 pl-5"
+  "ref": "CV-PL row 32 (substance O; the Sejm date and Senate print no. stay S, so the item stays S (GV4-2))"
  },
  {
   "id": "PT-569",
@@ -6899,8 +6899,8 @@
   "area": "timeline-node",
   "key": "pl-2026",
   "text": "2026-02-01 [in-force] Poland: KSeF for large taxpayers: KSeF issuing started on 1 February 2026 for large taxpayers and on 1 April 2026 for others. The smallest taxpayers follow on 1 January 2027.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-PL row 33"
  },
  {
   "id": "GR-768",
@@ -7834,108 +7834,108 @@
   "scope": "PL",
   "area": "legal-act",
   "key": "pl.main",
-  "text": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (VAT Act) Dz.U. 2025 poz. 775 (consolidated text, since amended) <https://eli.gov.pl/eli/DU/2004/535>",
-  "state": "S",
-  "ref": "GV1-3"
+  "text": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (VAT Act) (Dz.U. 2026 poz. 1263 (consolidated text of 1 September 2026, law as at 26 August 2026; since amended by Dz.U. 2026 poz. 1270, 1446 and 1509))",
+  "state": "O",
+  "ref": "CV-PL row 34 (cleared with edit: Dz.U. 2026 poz. 1263)"
  },
  {
   "id": "PL-872",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.content",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 106e ust. 1",
+  "state": "O",
+  "ref": "CV-PL row 35 (new row)"
  },
  {
   "id": "PL-873",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.deadline",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 106i ust. 1 (by the 15th day of the month after the supply); a KSeF invoice counts as issued on the day it is sent (art. 106na ust. 1)",
+  "state": "O",
+  "ref": "CV-PL row 36 (new row)"
  },
  {
   "id": "PL-874",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.simplified",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 106e ust. 5 pkt 3 and ust. 6 (up to PLN 450 or EUR 100)",
+  "state": "O",
+  "ref": "CV-PL row 37 (new row)"
  },
  {
   "id": "PL-875",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.retention",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "arts. 112 and 112a (until the tax liability becomes time-barred)",
+  "state": "O",
+  "ref": "CV-PL row 38 (new row)"
  },
  {
   "id": "PL-876",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.einvoice",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "arts. 106ga (duty to issue structured invoices in KSeF, exclusions in ust. 2), 106gb (issue and receipt in KSeF; QR code in ust. 5; PEF and Peppol invoices in ust. 7) and 106na (date of issue and receipt); transitional arts. 145l–145n",
+  "state": "O",
+  "ref": "CV-PL row 39 (new row)"
  },
  {
   "id": "PL-877",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.reverse",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 17 ust. 1 pkt 4 and 5 and ust. 1a (buyer accounts for VAT when the supplier is not established in Poland); invoice wording \"odwrotne obciążenie\" (art. 106e ust. 1 pkt 18); temporary domestic reverse charge for gas, electricity and emission allowances to 31 December 2026 (art. 145e)",
+  "state": "O",
+  "ref": "CV-PL row 40 (new row)"
  },
  {
   "id": "PL-878",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.rates",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 41 ust. 1, 2 and 2a with art. 146ef ust. 1 (23%, 8% for Annex 3, 5% for Annex 10)",
+  "state": "O",
+  "ref": "CV-PL row 41 (new row)"
  },
  {
   "id": "PL-879",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.oss",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Dział XII: rozdział 6a (union scheme, arts. 130a–130d), rozdział 7 (non-union scheme, from art. 131), rozdział 9 (import scheme, arts. 138a–138h)",
+  "state": "O",
+  "ref": "CV-PL row 42 (new row)"
  },
  {
   "id": "PL-880",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.smallbiz",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 113 ust. 1 (exemption up to PLN 240,000 of sales a year); art. 113a (cross-border SME scheme)",
+  "state": "O",
+  "ref": "CV-PL row 43 (new row)"
  },
  {
   "id": "PL-881",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.reporting",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 109 ust. 3b with art. 99 ust. 11c (monthly VAT records sent electronically with the return, JPK_VAT)",
+  "state": "O",
+  "ref": "CV-PL row 44 (new row)"
  },
  {
   "id": "PL-882",
   "scope": "PL",
   "area": "legal-row",
   "key": "pl.penalties",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 106ni (KSeF penalties of up to 100% of the VAT on the invoice, or up to 18.7% of the total where no VAT is shown; in force from 1 January 2027; a bill not yet in force would defer them to 1 January 2028); art. 106e ust. 12 (30% for a missing split-payment annotation)",
+  "state": "O",
+  "ref": "CV-PL row 45 (new row)"
  },
  {
   "id": "BE-883",
@@ -12388,72 +12388,72 @@
   "scope": "PL",
   "area": "product-rate",
   "key": "food.PL",
-  "text": "food: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "food: see note (Most basic foods (Annex 10 items 1–18: e.g. meat, dairy, vegetables, fruit, cereals, bakery products) are taxed at 5%. Some others (Annex 3 items 1–6: e.g. sugar, sauces and condiments, other food preparations) are taxed at 8%, and the rest at 23%. The item decides.)",
+  "state": "O",
+  "ref": "CV-PL row 46 (cleared with edit)"
  },
  {
   "id": "PL-1376",
   "scope": "PL",
   "area": "product-rate",
   "key": "restaurant.PL",
-  "text": "restaurant: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "restaurant: 8% (Drinks not listed in Annex 3 or 10, unprocessed goods, and meals containing excluded items (e.g. lobster, caviar) are taxed at their own rate.)",
+  "state": "O",
+  "ref": "CV-PL row 47 (cleared with edit)"
  },
  {
   "id": "PL-1377",
   "scope": "PL",
   "area": "product-rate",
   "key": "books.PL",
-  "text": "books: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "books: 5% (Printed and electronic books are taxed at 5%. Newspapers and periodicals are taxed at 8%, except regional or local ones (5%).)",
+  "state": "O",
+  "ref": "CV-PL row 48 (cleared with edit)"
  },
  {
   "id": "PL-1378",
   "scope": "PL",
   "area": "product-rate",
   "key": "medicines.PL",
-  "text": "medicines: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "medicines: 8% (Applies to medicinal products authorised in Poland or by the EU.)",
+  "state": "O",
+  "ref": "CV-PL row 49 (cleared with edit)"
  },
  {
   "id": "PL-1379",
   "scope": "PL",
   "area": "product-rate",
   "key": "air.PL",
-  "text": "air: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "air: see note (Domestic air passenger transport is taxed at 8%. Flights to or from a place outside Poland are international transport, taxed at 0%.)",
+  "state": "O",
+  "ref": "CV-PL row 50 (cleared with edit)"
  },
  {
   "id": "PL-1380",
   "scope": "PL",
   "area": "product-rate",
   "key": "transport.PL",
-  "text": "transport: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "transport: 8% (Covers rail, urban and suburban, taxi, other land, sea and inland water passenger transport. International carriage of passengers by sea, air or rail is taxed at 0%.)",
+  "state": "O",
+  "ref": "CV-PL row 51 (cleared with edit)"
  },
  {
   "id": "PL-1381",
   "scope": "PL",
   "area": "product-rate",
   "key": "accommodation.PL",
-  "text": "accommodation: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "accommodation: 8%",
+  "state": "O",
+  "ref": "CV-PL row 52 (cleared with edit)"
  },
  {
   "id": "PL-1382",
   "scope": "PL",
   "area": "product-rate",
   "key": "culture.PL",
-  "text": "culture: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "culture: 8% (Admission only. Cultural services of public bodies and registered cultural institutions are exempt (art. 43 ust. 1 pkt 33).)",
+  "state": "O",
+  "ref": "CV-PL row 53 (cleared with edit)"
  },
  {
   "id": "PT-1383",

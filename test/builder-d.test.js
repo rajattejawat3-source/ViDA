@@ -115,7 +115,8 @@ test('D-2: corrections cleared in growth-verification-3', () => {
   for (const id of ['pl-2026', 'gr-2026', 'de-2027', 'de-2028', 'es-2027', 'nl-2030']) {
     const n = T.NODES.find((x) => x.id === id);
     assert.ok(n.source && n.source.type === 'O' && /^https:\/\//.test(n.source.url), id);
-    assert.strictEqual(n.checked, '2026-11-29', id);
+    // checked 29 Nov 2026 in GV3, or later in a country verification (pl-2026: CV-PL row 33)
+    assert.ok(n.checked === '2026-11-29' || (n.checked === '2026-11-30' && /^CV-[A-Z]{2} /.test(n.verifiedBy || '')), id);
   }
   const es = T.NODES.find((x) => x.id === 'es-2027');
   // growth-verification-4 batch 1 (row 40) opened Real Decreto 238/2026 on BOE, so the node cites it again.

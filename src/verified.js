@@ -192,15 +192,35 @@ const CV_HR = {
     'sources[2]': cvhr('O', ECHR, 20),
   },
 };
+// Country verification PL (docs/country-verify/pl-verified.md), checked 30 November 2026, type O. The Sejm vote date and
+// Senate print no. inside b2b.details[4] and changes[0] stay S (not re-cleared).
+const ELI_VAT = 'https://eli.gov.pl/eli/DU/2004/535';
+const KSEF_ZK = 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/zakres-obowiazkowego-ksef/';
+const MF_1116 = 'https://www.gov.pl/web/finanse/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r';
+const cvpl = (url, row) => recAt('O', url, `CV-PL row ${row}`, CV);
+const CV_PL = { PL: {
+  'b2b.status': cvpl(KSEF_ZK, 1), 'b2b.details[0]': cvpl(ELI_VAT, 2), 'b2b.details[1]': cvpl(ELI_VAT, 3),
+  'b2b.details[2]': cvpl(ELI_VAT, 4), 'b2b.details[3]': cvpl('https://ksef.podatki.gov.pl/ksef-news/zasady-obowiazywania-ksef-i-przepisy-prawne/', 5),
+  'b2b.details[4]': cvpl(MF_1116, '6 (substance; Sejm date and Senate print S)'), 'b2b.details[5]': cvpl(ELI_VAT, 7),
+  'b2b.details[6]': cvpl(ELI_VAT, 8), 'b2b.formats': cvpl('https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/faktura-ustrukturyzowana-i-struktura-logiczna-fa/', 9),
+  'b2b.channel': cvpl(ELI_VAT, 10), 'b2c.details[0]': cvpl(ELI_VAT, 11),
+  'b2c.formats': cvpl('https://ksef.podatki.gov.pl/konsumenci-i-osoby-fizyczne/', 12), 'b2c.channel': cvpl('https://ksef.podatki.gov.pl/konsumenci-i-osoby-fizyczne/', 13),
+  'b2g.formats': cvpl(ELI_VAT, 14), 'b2g.channel': cvpl(KSEF_ZK, 15), simplified: cvpl(ELI_VAT, 16),
+  'timeline[0]': cvpl(KSEF_ZK, 17), 'timeline[1]': cvpl(MF_1116, 18), 'timeline[2]': cvpl(MF_1116, 19),
+  'changes[0]': cvpl(MF_1116, '20 (substance; vote date S)'),
+  'changes[1]': cvpl('https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r', 21),
+  'national[0]': cvpl('https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/numer-ksef-i-zbiorczy-identyfikator/', 22),
+  'national[1]': cvpl(ELI_VAT, 23),
+} };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE, CV_HR].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
   BE: '2026-11-30',
@@ -223,7 +243,7 @@ const STATUS_CHECKED = {
   LV: '2026-11-29',
   MT: '2026-11-29',
   NL: '2026-11-29',
-  PL: '2026-11-29',
+  PL: '2026-11-30',
   PT: '2026-11-29',
   RO: '2026-11-29',
   SE: '2026-11-29',

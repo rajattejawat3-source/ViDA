@@ -271,7 +271,8 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.ok(!tl('IT', '6 Jun 2014'));
   // still not confirmed (GV4-2 section 2; GR 2023 to 2025 conflicts with GV4-1 row 20)
   for (const [cc, date] of [['BG', '2028 (bill)'], ['PT', '1 Jan 2027'], ['GR', '2023–2025']]) assert.strictEqual(tl(cc, date).verified, false, `${cc} ${date}`);
-  assert.strictEqual(hubData('PL').changes.find((c) => c.date === '2026-09-16').verified, false);
+  // PL 16 Sep 2026: cleared later in the country verification (CV-PL row 21, Ministry page opened)
+  assert.ok(hubData('PL').changes.find((c) => c.date === '2026-09-16').verified && hasRecord('PL', 'changes[1]'));
   const detail = (cc, k, part) => { const m = hubData(cc)[k]; const i = m.details.findIndex((d) => d.includes(part)); return i >= 0 ? m.detailsVerified[i] : 'missing'; };
   assert.strictEqual(detail('NL', 'b2g', '18 April 2019'), true);
   assert.strictEqual(detail('PT', 'b2b', 'ATCUD code and a QR code'), false);
@@ -349,4 +350,28 @@ test('CV-HR: cleared items carry their record, the rejected Fina link is not off
   }
   assert.strictEqual(require('../src/oss').PORTAL_CHECK.HR, 'O');
   assert.ok(hasRecord('HR', 'national[0]') && hasRecord('HR', 'b2g.channel') && !hasRecord('HR', 'sources[1]'));
+});
+
+test('CV-PL: cleared items carry their record; penalties stay current law from 1 January 2027 (docs/country-verify/pl-verified.md)', () => {
+  const p = hubData('PL');
+  for (const k of ['b2b', 'b2c', 'b2g']) assert.ok(p[k].verified && p[k].detailsVerified.every(Boolean) && p[k].formatsVerified && p[k].channelVerified, k);
+  assert.ok(p.timeline.every((t) => t.verified) && p.changes.every((c) => c.verified) && p.simplifiedVerified);
+  const c = getCountry('PL');
+  // penalties: current law from 1 January 2027; the deferral is not yet in force; no "awaiting the President"
+  const pl5 = require('../src/checklists').PL.find((i) => i.id === 'pl-5');
+  assert.ok(pl5.text.includes('apply from 1 January 2027 under current law') && pl5.text.includes('it is not yet in force') && !/awaiting the President/i.test(pl5.text));
+  assert.strictEqual(pl5.check.type, 'S');
+  assert.ok(c.b2b.details[3].startsWith('Penalties for KSeF errors apply from 1 January 2027'));
+  // changes: [0] type S (Senate PDF never opened, substance on the 16 November Ministry page); [1] cites the 16 September page (O)
+  assert.strictEqual(c.changes[0].type, 'S');
+  assert.strictEqual(V.record('PL', 'changes[0]').url, 'https://www.gov.pl/web/finanse/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r');
+  assert.deepStrictEqual([c.changes[1].type, c.changes[1].source], ['O', 'https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r']);
+  assert.ok(!JSON.stringify(c.sources).includes('kpmg') && !JSON.stringify(c.sources).includes('taxually'));
+  const nat = assess({ state: 'PL', sector: 'wholesale', placeOfSupply: 'PL', customer: 'b2b' }).requirements.filter((q) => q.scope === 'national');
+  assert.ok(nat.every((q) => q.verified) && nat[1].basis.includes('art. 106e ust. 1 pkt 18a'));
+  const pl = L.ENTRIES.find((e) => e.id === 'pl');
+  assert.ok(pl.main.cite.startsWith('Dz.U. 2026 poz. 1263') && pl.topics.oss.art.includes('138a–138h') && pl.topics.penalties.art.includes('not yet in force'));
+  assert.strictEqual(Object.keys(pl.topics).length, 11);
+  assert.ok(classify('flight', 'PL').matches[0].rate === null && classify('food', 'PL').matches[0].note.includes('Annex 10'));
+  assert.ok(require('../src/checklists').PL.filter((i) => i.id !== 'pl-5').every((i) => i.check && i.check.type === 'O'));
 });

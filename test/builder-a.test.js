@@ -138,7 +138,8 @@ test('law compare hint: topics with a checked row and example queries that retur
   assert.ok(hint.topics.includes('Reverse charge'));
   assert.ok(hint.examples.length >= 2 && hint.examples.length <= 3);
   for (const q of hint.examples) assert.ok(LG.searchArticles(L, q).total > 0, q);
-  assert.deepStrictEqual(LG.lawHint(L, ['ZZNOPE', 'KSeF']).examples, []);
+  // 'KSeF' now finds the Polish rows (country verification PL), so two queries without results are used
+  assert.deepStrictEqual(LG.lawHint(L, ['ZZNOPE', 'QQNOPE']).examples, []);
   // a topic whose only rows are unchecked is not offered
   const d = JSON.parse(JSON.stringify(L));
   d.ENTRIES.forEach((e) => { if (e.topics) Object.values(e.topics).forEach((t) => { if (t) delete t.checked; }); });
@@ -166,8 +167,8 @@ test('legal card: collapsed details with summary, progress, show articles, check
   const eu = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'eu-vat-dir'), L);
   const euChecked = LG.rowList(L.ENTRIES.find((e) => e.id === 'eu-vat-dir'), L).filter((r) => r.checked).length;
   assert.ok(eu.includes(`${euChecked} topics checked`) && !eu.includes('class="lg-prog"'));
-  // a state with nothing checked
-  const pl = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'pl'), L);
+  // a state with nothing checked (Poland was until the country verification; Cyprus still is)
+  const pl = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'cy'), L);
   assert.ok(pl.includes('0 of 11 topics checked') && pl.includes('lg-w0') && pl.includes('No topic has been checked yet') && pl.includes('(11)'));
 });
 

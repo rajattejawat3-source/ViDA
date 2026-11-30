@@ -24,7 +24,7 @@ Owner of this file: COO. Started 30 November 2026 on `main` at 167b731. Machine-
 | | O | S | U | L | Items |
 |---|---|---|---|---|---|
 | **Before the programme (30 Nov 2026, 167b731)** | 188 | 393 | 0 | 866 | 1447 |
-| **Current (after BE and HR, 30 Nov 2026)** | 257 | 384 | 0 | 808 | 1449 |
+| **Current (after BE, HR and PL, 30 Nov 2026)** | 309 | 369 | 0 | 771 | 1449 |
 | After the programme | to be filled per country | | | | |
 
 Goal per country: every S item becomes O, or is re-confirmed and flagged where only an extract exists. Every L item becomes O, CORRECTED, or stays L with a reason (NOT FOUND, or a blocked host).
@@ -35,7 +35,7 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | BE Belgium | 51 | 39 | 6 | 0 | 6 | docs/country-verify/be-research.md | docs/country-verify/be-verified.md | 43 cleared (37 O, 6 S), 6 rejected; applied in the app on team-updates-11 |
 | 1 | HR Croatia | 44 | 42 | 1 | 0 | 1 | docs/country-verify/hr-research.md | docs/country-verify/hr-verified.md | 43 cleared (42 O, 1 S), 1 rejected; applied in the app on team-updates-11 |
-| 1 | PL Poland | 57 | 4 | 16 | 0 | 37 | not started | not started | – |
+| 1 | PL Poland | 57 | 56 | 1 | 0 | 0 | docs/country-verify/pl-research.md | docs/country-verify/pl-verified.md | 53 cleared (all O), 0 rejected; applied in the app on team-updates-11 |
 | 2 | DE Germany | 85 | 13 | 22 | 0 | 50 | not started | not started | – |
 | 2 | ES Spain | 89 | 19 | 18 | 0 | 52 | not started | not started | – |
 | 2 | FR France | 54 | 4 | 17 | 0 | 33 | not started | not started | – |
@@ -86,30 +86,30 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 | Area | O | S | U | L |
 |---|---|---|---|---|
 | rate | 27 | 0 | 0 | 0 |
-| status | 44 | 37 | 0 | 0 |
-| detail | 13 | 19 | 0 | 99 |
-| format | 4 | 0 | 0 | 49 |
-| channel | 4 | 0 | 0 | 47 |
-| simplified | 4 | 6 | 0 | 10 |
-| key-date | 27 | 47 | 0 | 3 |
-| national-field | 2 | 0 | 0 | 35 |
-| source | 8 | 82 | 0 | 53 |
-| change | 2 | 9 | 0 | 1 |
-| checklist | 7 | 23 | 0 | 0 |
+| status | 45 | 36 | 0 | 0 |
+| detail | 21 | 17 | 0 | 93 |
+| format | 7 | 0 | 0 | 46 |
+| channel | 7 | 0 | 0 | 44 |
+| simplified | 5 | 6 | 0 | 9 |
+| key-date | 30 | 44 | 0 | 3 |
+| national-field | 4 | 0 | 0 | 33 |
+| source | 12 | 80 | 0 | 51 |
+| change | 4 | 8 | 0 | 0 |
+| checklist | 11 | 19 | 0 | 0 |
 | rule | 0 | 0 | 0 | 30 |
 | sector-note | 0 | 0 | 0 | 39 |
 | req-note | 0 | 0 | 0 | 12 |
 | airline | 0 | 0 | 0 | 4 |
-| timeline-node | 4 | 29 | 0 | 0 |
+| timeline-node | 5 | 28 | 0 | 0 |
 | vida-timeline | 0 | 5 | 0 | 0 |
-| legal-act | 7 | 18 | 0 | 9 |
-| legal-row | 36 | 61 | 0 | 220 |
+| legal-act | 8 | 17 | 0 | 9 |
+| legal-row | 47 | 61 | 0 | 209 |
 | legal-further | 0 | 0 | 0 | 11 |
 | glossary | 0 | 30 | 0 | 0 |
 | oss-portal | 3 | 9 | 0 | 15 |
 | oss-rule | 4 | 1 | 0 | 0 |
 | oss-upcoming | 1 | 6 | 0 | 0 |
-| product-rate | 45 | 0 | 0 | 171 |
+| product-rate | 53 | 0 | 0 | 163 |
 | en16931 | 15 | 1 | 0 | 0 |
 | engine | 0 | 1 | 0 | 0 |
 
@@ -226,67 +226,69 @@ Verified on 30 November 2026 (docs/country-verify/hr-verified.md): 43 cleared (4
 | HR-1245 | product-rate | `accommodation.HR` | O | CV-HR row 43 (cleared with edit) | accommodation: 13% |
 | HR-1246 | product-rate | `culture.HR` | O | CV-HR row 44 (cleared with edit) | culture: 5% (Tickets for cinemas, concerts, sporting and cultural events. Cultural services of cultural insti… |
 
-### PL Poland (wave 1): 57 items: O 4, S 16, U 0, L 37
+### PL Poland (wave 1): 57 items: O 56, S 1, U 0, L 0
+
+Verified on 30 November 2026 (docs/country-verify/pl-verified.md): 53 cleared (all O), 0 rejected. PL-568 (pl-5) stays S because the Sejm date and Senate print no. are S. PL-534, PL-545, PL-549 and PL-1196 were already O and not in the report.
 
 | id | Area | Key | State | Ref | Text |
 |---|---|---|---|---|---|
 | PL-534 | rate | `standardRate` | O | GV4-1 §1.6 TEDB | Standard rate 23% |
-| PL-535 | status | `b2b.status` | S |  | B2B mandatory: Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 20… |
-| PL-536 | detail | `b2b.details[0]` | L |  | The invoice is issued when KSeF accepts it and assigns its number. |
-| PL-537 | detail | `b2b.details[1]` | L |  | Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses with… |
-| PL-538 | detail | `b2b.details[2]` | L |  | An invoice shared outside KSeF must carry the KSeF QR code. |
-| PL-539 | detail | `b2b.details[3]` | L |  | Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026. |
-| PL-540 | detail | `b2b.details[4]` | S | GV1-3 | The law passed by the Sejm on 6 November 2026 (Senate print 922) would apply the art. 106ni penalties from … |
-| PL-541 | detail | `b2b.details[5]` | S | GV1-3 | From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Large taxpayers (2024 sales a… |
-| PL-542 | detail | `b2b.details[6]` | L |  | Invoices from cash registers are allowed until the end of 2026 and not from 2027. |
-| PL-543 | format | `b2b.formats` | L |  | FA(3) structured invoice |
-| PL-544 | channel | `b2b.channel` | L |  | KSeF (National e-Invoicing System) |
+| PL-535 | status | `b2b.status` | O | CV-PL row 1 | B2B mandatory: Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026… |
+| PL-536 | detail | `b2b.details[0]` | O | CV-PL row 2 (cleared with edit) | An invoice sent online counts as issued on the day it is sent to KSeF and as received when KSeF assigns its n… |
+| PL-537 | detail | `b2b.details[1]` | O | CV-PL row 3 (cleared with edit) | Covers invoices issued under Polish VAT rules, including invoices to foreign customers. Businesses with no se… |
+| PL-538 | detail | `b2b.details[2]` | O | CV-PL row 4 | An invoice shared outside KSeF must carry the KSeF QR code. |
+| PL-539 | detail | `b2b.details[3]` | O | CV-PL row 5 | Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026. |
+| PL-540 | detail | `b2b.details[4]` | O | CV-PL row 6 (substance; Sejm date and Senate print stay S) | The law passed by the Sejm on 6 November 2026 (Senate print 922) would apply the art. 106ni penalties from 1 … |
+| PL-541 | detail | `b2b.details[5]` | O | CV-PL row 7 (cleared with edit) | From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Taxpayers whose 2024 sales exce… |
+| PL-542 | detail | `b2b.details[6]` | O | CV-PL row 8 | Invoices from cash registers are allowed until the end of 2026 and not from 2027. |
+| PL-543 | format | `b2b.formats` | O | CV-PL row 9 | FA(3) structured invoice |
+| PL-544 | channel | `b2b.channel` | O | CV-PL row 10 | KSeF (National e-Invoicing System) |
 | PL-545 | status | `b2c.status` | O | GV4-1 row 34 | B2C voluntary: Sales to consumers are outside the KSeF mandate. |
-| PL-546 | detail | `b2c.details[0]` | L |  | Retail sales are recorded on a fiscal cash register; an invoice is issued on request. |
-| PL-547 | format | `b2c.formats` | L |  | FA(3) (optional) |
-| PL-548 | channel | `b2c.channel` | L |  | KSeF (optional) |
+| PL-546 | detail | `b2c.details[0]` | O | CV-PL row 11 | Retail sales are recorded on a fiscal cash register; an invoice is issued on request. |
+| PL-547 | format | `b2c.formats` | O | CV-PL row 12 | FA(3) (optional) |
+| PL-548 | channel | `b2c.channel` | O | CV-PL row 13 | KSeF (optional) |
 | PL-549 | status | `b2g.status` | O | GV4-1 row 35 | B2G mandatory: Invoices to public bodies follow the KSeF mandate. |
-| PL-550 | format | `b2g.formats` | L |  | FA(3) structured invoice |
-| PL-551 | channel | `b2g.channel` | L |  | KSeF |
-| PL-552 | simplified | `simplified` | L |  | A simplified invoice is allowed up to PLN 450 (or €100) including VAT. |
-| PL-553 | key-date | `timeline[0]` | S | GV1-3 | 1 Feb 2026: KSeF mandatory for large taxpayers. |
-| PL-554 | key-date | `timeline[1]` | S | GV1-3 | 1 Apr 2026: KSeF mandatory for most other taxpayers. |
-| PL-555 | key-date | `timeline[2]` | S | GV1-3 | 1 Jan 2027: KSeF mandatory for all remaining taxpayers. |
-| PL-556 | change | `changes[0]` | S | GV1-3 | 2026-11-06: The Sejm passed the law deferring KSeF penalties until 31 December 2027. It goes to the Senate.… |
-| PL-557 | change | `changes[1]` | L |  | 2026-09-16: The Ministry of Finance announced a deferral of penalties for KSeF errors until 31 December 202… |
-| PL-558 | national-field | `national[0]` | L |  | KSeF number and QR code (KSeF; KSeF): Assigned by the system on acceptance; the QR code is needed on any co… |
-| PL-559 | national-field | `national[1]` | L |  | Split payment annotation, where it applies (FA(3) P_18A; Polish VAT Act): Only for Annex 15 goods and servi… |
-| PL-560 | source | `sources[0]` | S | GV3 §1 cleared link (search result) | Podstawy prawne oraz kluczowe terminy (KSeF, Ministerstwo Finansów) <https://ksef.podatki.gov.pl/informacje… |
-| PL-561 | source | `sources[1]` | S | GV3 §1 cleared link (search result) | eInvoicing in Poland (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGIT… |
-| PL-562 | source | `sources[2]` | L | shown as "Other sources (not yet verified as official)" | KPMG Poland: extension of the deferral of KSeF penalties until the end of 2027 <https://kpmg.com/pl/en/insi… |
-| PL-563 | source | `sources[3]` | L | shown as "Other sources (not yet verified as official)" | Taxually: e-invoicing deadlines 2027 <https://www.taxually.com/blog/e-invoicing-deadlines-2027> |
-| PL-564 | checklist | `pl-1` | S |  | Be able to receive invoices in KSeF. (deadline 2026-02-01) |
-| PL-565 | checklist | `pl-2` | S |  | Issue invoices in KSeF. (deadline 2026-02-01) |
-| PL-566 | checklist | `pl-3` | S |  | Issue invoices in KSeF. (deadline 2026-04-01) |
-| PL-567 | checklist | `pl-4` | S |  | Issue invoices in KSeF. (deadline 2027-01-01) |
-| PL-568 | checklist | `pl-5` | S | GV4-2 pl-5 | Check invoices before sending them. Penalties for KSeF errors (art. 106ni) apply from 1 January 2027 under … |
-| PL-767 | timeline-node | `pl-2026` | S | GV1-3 | 2026-02-01 [in-force] Poland: KSeF for large taxpayers: KSeF issuing started on 1 February 2026 for large t… |
-| PL-871 | legal-act | `pl.main` | S | GV1-3 | Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (VAT Act) Dz.U. 2025 poz. 775 (consolidated tex… |
-| PL-872 | legal-row | `pl.content` | L |  | (Not yet checked) |
-| PL-873 | legal-row | `pl.deadline` | L |  | (Not yet checked) |
-| PL-874 | legal-row | `pl.simplified` | L |  | (Not yet checked) |
-| PL-875 | legal-row | `pl.retention` | L |  | (Not yet checked) |
-| PL-876 | legal-row | `pl.einvoice` | L |  | (Not yet checked) |
-| PL-877 | legal-row | `pl.reverse` | L |  | (Not yet checked) |
-| PL-878 | legal-row | `pl.rates` | L |  | (Not yet checked) |
-| PL-879 | legal-row | `pl.oss` | L |  | (Not yet checked) |
-| PL-880 | legal-row | `pl.smallbiz` | L |  | (Not yet checked) |
-| PL-881 | legal-row | `pl.reporting` | L |  | (Not yet checked) |
-| PL-882 | legal-row | `pl.penalties` | L |  | (Not yet checked) |
+| PL-550 | format | `b2g.formats` | O | CV-PL row 14 (cleared with edit) | FA(3) structured invoice; EN 16931 e-invoice sent through PEF or Peppol (forwarded to KSeF) |
+| PL-551 | channel | `b2g.channel` | O | CV-PL row 15 (cleared with edit) | KSeF; invoices sent through the public procurement platform PEF are forwarded to KSeF |
+| PL-552 | simplified | `simplified` | O | CV-PL row 16 | A simplified invoice is allowed up to PLN 450 (or €100) including VAT. |
+| PL-553 | key-date | `timeline[0]` | O | CV-PL row 17 | 1 Feb 2026: KSeF mandatory for large taxpayers. |
+| PL-554 | key-date | `timeline[1]` | O | CV-PL row 18 | 1 Apr 2026: KSeF mandatory for most other taxpayers. |
+| PL-555 | key-date | `timeline[2]` | O | CV-PL row 19 | 1 Jan 2027: KSeF mandatory for all remaining taxpayers. |
+| PL-556 | change | `changes[0]` | O | CV-PL row 20 (type corrected to S in the data; substance on the Ministry page of 16 Nov 2026; vote date S) | 2026-11-06: The Sejm passed the law deferring KSeF penalties until 31 December 2027. It goes to the Senate. N… |
+| PL-557 | change | `changes[1]` | O | CV-PL row 21 (source: Ministry page of 16 Sep 2026) | 2026-09-16: The Ministry of Finance announced a deferral of penalties for KSeF errors until 31 December 2027.… |
+| PL-558 | national-field | `national[0]` | O | CV-PL row 22 | KSeF number and QR code (KSeF; KSeF): Assigned by the system on acceptance; the QR code is needed on any copy… |
+| PL-559 | national-field | `national[1]` | O | CV-PL row 23 (cleared with edit) | Split payment annotation, where it applies (FA(3) P_18A; Polish VAT Act, art. 106e ust. 1 pkt 18a): Only on i… |
+| PL-560 | source | `sources[0]` | O | CV-PL row 24 | Podstawy prawne oraz kluczowe terminy (KSeF, Ministerstwo Finansów) <https://ksef.podatki.gov.pl/informacje-o… |
+| PL-561 | source | `sources[1]` | O | CV-PL row 25 | eInvoicing in Poland (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL… |
+| PL-562 | source | `sources[2]` | O | CV-PL row 26 (KPMG replaced) | Przedłużenie odroczenia kar za błędy w stosowaniu KSeF do końca 2027 r. (Ministerstwo Finansów, 16 September … |
+| PL-563 | source | `sources[3]` | O | CV-PL row 27 (Taxually replaced) | Ostatni etap wdrożenia KSeF: zmiany od 1 stycznia 2027 r. (Ministerstwo Finansów, 16 November 2026) <https://… |
+| PL-564 | checklist | `pl-1` | O | CV-PL row 28 | Be able to receive invoices in KSeF. (deadline 2026-02-01) |
+| PL-565 | checklist | `pl-2` | O | CV-PL row 29 | Issue invoices in KSeF. (deadline 2026-02-01) |
+| PL-566 | checklist | `pl-3` | O | CV-PL row 30 | Issue invoices in KSeF. (deadline 2026-04-01) |
+| PL-567 | checklist | `pl-4` | O | CV-PL row 31 (who edited) | Issue invoices in KSeF. (deadline 2027-01-01) |
+| PL-568 | checklist | `pl-5` | S | CV-PL row 32 (substance O; the Sejm date and Senate print no. stay S, so the item stays S (GV4-2)) | Check invoices before sending them. Penalties for KSeF errors (art. 106ni) apply from 1 January 2027 under cu… |
+| PL-767 | timeline-node | `pl-2026` | O | CV-PL row 33 | 2026-02-01 [in-force] Poland: KSeF for large taxpayers: KSeF issuing started on 1 February 2026 for large tax… |
+| PL-871 | legal-act | `pl.main` | O | CV-PL row 34 (cleared with edit: Dz.U. 2026 poz. 1263) | Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (VAT Act) (Dz.U. 2026 poz. 1263 (consolidated tex… |
+| PL-872 | legal-row | `pl.content` | O | CV-PL row 35 (new row) | art. 106e ust. 1 |
+| PL-873 | legal-row | `pl.deadline` | O | CV-PL row 36 (new row) | art. 106i ust. 1 (by the 15th day of the month after the supply); a KSeF invoice counts as issued on the day … |
+| PL-874 | legal-row | `pl.simplified` | O | CV-PL row 37 (new row) | art. 106e ust. 5 pkt 3 and ust. 6 (up to PLN 450 or EUR 100) |
+| PL-875 | legal-row | `pl.retention` | O | CV-PL row 38 (new row) | arts. 112 and 112a (until the tax liability becomes time-barred) |
+| PL-876 | legal-row | `pl.einvoice` | O | CV-PL row 39 (new row) | arts. 106ga (duty to issue structured invoices in KSeF, exclusions in ust. 2), 106gb (issue and receipt in KS… |
+| PL-877 | legal-row | `pl.reverse` | O | CV-PL row 40 (new row) | art. 17 ust. 1 pkt 4 and 5 and ust. 1a (buyer accounts for VAT when the supplier is not established in Poland… |
+| PL-878 | legal-row | `pl.rates` | O | CV-PL row 41 (new row) | art. 41 ust. 1, 2 and 2a with art. 146ef ust. 1 (23%, 8% for Annex 3, 5% for Annex 10) |
+| PL-879 | legal-row | `pl.oss` | O | CV-PL row 42 (new row) | Dział XII: rozdział 6a (union scheme, arts. 130a–130d), rozdział 7 (non-union scheme, from art. 131), rozdzia… |
+| PL-880 | legal-row | `pl.smallbiz` | O | CV-PL row 43 (new row) | art. 113 ust. 1 (exemption up to PLN 240,000 of sales a year); art. 113a (cross-border SME scheme) |
+| PL-881 | legal-row | `pl.reporting` | O | CV-PL row 44 (new row) | art. 109 ust. 3b with art. 99 ust. 11c (monthly VAT records sent electronically with the return, JPK_VAT) |
+| PL-882 | legal-row | `pl.penalties` | O | CV-PL row 45 (new row) | art. 106ni (KSeF penalties of up to 100% of the VAT on the invoice, or up to 18.7% of the total where no VAT … |
 | PL-1196 | oss-portal | `PORTALS.PL` | O | GV4-4 | OSS portal address |
-| PL-1375 | product-rate | `food.PL` | L |  | food: not yet source-checked |
-| PL-1376 | product-rate | `restaurant.PL` | L |  | restaurant: not yet source-checked |
-| PL-1377 | product-rate | `books.PL` | L |  | books: not yet source-checked |
-| PL-1378 | product-rate | `medicines.PL` | L |  | medicines: not yet source-checked |
-| PL-1379 | product-rate | `air.PL` | L |  | air: not yet source-checked |
-| PL-1380 | product-rate | `transport.PL` | L |  | transport: not yet source-checked |
-| PL-1381 | product-rate | `accommodation.PL` | L |  | accommodation: not yet source-checked |
-| PL-1382 | product-rate | `culture.PL` | L |  | culture: not yet source-checked |
+| PL-1375 | product-rate | `food.PL` | O | CV-PL row 46 (cleared with edit) | food: see note (Most basic foods (Annex 10 items 1–18: e.g. meat, dairy, vegetables, fruit, cereals, bakery p… |
+| PL-1376 | product-rate | `restaurant.PL` | O | CV-PL row 47 (cleared with edit) | restaurant: 8% (Drinks not listed in Annex 3 or 10, unprocessed goods, and meals containing excluded items (e… |
+| PL-1377 | product-rate | `books.PL` | O | CV-PL row 48 (cleared with edit) | books: 5% (Printed and electronic books are taxed at 5%. Newspapers and periodicals are taxed at 8%, except r… |
+| PL-1378 | product-rate | `medicines.PL` | O | CV-PL row 49 (cleared with edit) | medicines: 8% (Applies to medicinal products authorised in Poland or by the EU.) |
+| PL-1379 | product-rate | `air.PL` | O | CV-PL row 50 (cleared with edit) | air: see note (Domestic air passenger transport is taxed at 8%. Flights to or from a place outside Poland are… |
+| PL-1380 | product-rate | `transport.PL` | O | CV-PL row 51 (cleared with edit) | transport: 8% (Covers rail, urban and suburban, taxi, other land, sea and inland water passenger transport. I… |
+| PL-1381 | product-rate | `accommodation.PL` | O | CV-PL row 52 (cleared with edit) | accommodation: 8% |
+| PL-1382 | product-rate | `culture.PL` | O | CV-PL row 53 (cleared with edit) | culture: 8% (Admission only. Cultural services of public bodies and registered cultural institutions are exem… |
 
 ### DE Germany (wave 2): 85 items: O 13, S 22, U 0, L 50
 

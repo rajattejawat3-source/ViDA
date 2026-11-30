@@ -174,8 +174,9 @@ test('D-6: How we check says how checks were made so far', () => {
 test('D-7: the footer date is the latest checked date in the loaded data, from one pure helper used by both versions', () => {
   const R = require('../public/render.js');
   const data = { timeline: T, legal: L, glossary: G, hub: hubAll() };
-  assert.strictEqual(R.latestChecked(data), '2026-11-29');
-  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 29 Nov 2026. Maintained by ViDA Guide.');
+  // growth-verification-4 batch 3 checked legal-library rows on 30 November 2026.
+  assert.strictEqual(R.latestChecked(data), '2026-11-30');
+  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 30 Nov 2026. Maintained by ViDA Guide.');
   // pure and defensive; a profile's drafting date (lastReviewed) is not a check and is ignored (COO audit 1)
   assert.strictEqual(R.latestChecked({ timeline: { NODES: [{ checked: '2026-11-18' }, { checked: null }, { checked: 'soon' }] }, hub: [{ statusChecked: '2026-11-20', lastReviewed: '2026-12-01' }], legal: { ENTRIES: [{ rows: { a: { checked: '2026-11-19' } } }] } }), '2026-11-20');
   assert.strictEqual(R.latestChecked({ glossary: { TERMS: [{ checked: '2026-13-01' }] } }), null);

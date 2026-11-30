@@ -130,7 +130,7 @@ module.exports = {
 
   EE: std({
     vatIdExample: 'EE123456789', suffix: 'OÜ', lastReviewed: '2026-11-29',
-    simplified: 'A simplified invoice is allowed up to €160 excluding VAT.',
+    simplified: 'A simplified invoice is allowed up to €160 excluding VAT, only for passenger transport and invoices printed by parking machines, unattended fuel-station terminals and similar devices.',
     b2b: { status: 'ondemand', headline: 'No B2B e-invoicing mandate. Since July 2025 the buyer can require an e-invoice (the buyer’s choice principle).', details: ['If the customer is entered in the business register as an e-invoice recipient, the supplier must send an EN 16931 e-invoice unless the parties agree otherwise.', 'The 2027 plan is a real-time VAT reporting system, planned to go live in 2027. It is not a B2B e-invoicing mandate.'], formats: ['EN 16931 (UBL or CII)'], channel: 'E-invoice operators or Peppol' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2019.', details: [], formats: ['EN 16931', 'Estonian e-invoice standard'], channel: 'E-invoice operators or Peppol' },
@@ -233,7 +233,7 @@ module.exports = {
 
   LV: std({
     vatIdExample: 'LV12345678901', suffix: 'SIA', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €150 excluding VAT.',
+    simplified: 'A simplified invoice is allowed for a domestic transaction whose value excluding VAT is less than €150.',
     b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['Parliament postponed the start from 2026 to 2028 in June 2025.', 'E-invoice data will also be reported to the State Revenue Service.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Peppol, e-invoice operators or the official e-address' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'Suppliers to budget institutions have been in scope of structured e-invoicing since 1 January 2026.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Official e-address or Peppol' },
@@ -368,7 +368,7 @@ module.exports = {
 
   SI: std({
     vatIdExample: 'SI12345678', suffix: 'd.o.o.', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed (article 83 of the VAT Act); the limit has not been checked.',
+    simplified: 'A simplified invoice is allowed to final consumers regardless of amount; to taxable persons or non-taxable legal persons up to €100 excluding VAT.',
     b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['The e-invoicing act, adopted in October 2025 and published on 6 November 2025, sets the start at 1 January 2028, later than earlier drafts. Chapter 4 of the act applies earlier, from 1 April 2027.'], formats: ['EN 16931'], channel: 'E-invoice exchange providers' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2015.', details: [], formats: ['e-SLOG'], channel: 'The public payments administration’s platform (UJP eRačun)' },

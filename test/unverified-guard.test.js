@@ -51,6 +51,9 @@ const REWORDED = {
   'IT.timeline[5]': { gone: ['15 May 2026'] },
   'ES.changes[1]': { gone: ['B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.'] },
   'PT.changes[1]': { gone: ['delivered to parliament, would keep accepting PDF invoices'] },
+  // growth-verification-4 batch 7, part C: simplified limits reworded to the law
+  'EE.simplified': { gone: ['A simplified invoice is allowed up to €160 excluding VAT.'] },
+  'LV.simplified': { gone: [] },
 };
 // Wordings removed by the audit that must not reappear in what the app shows (sources lists are titles, not claims).
 // Real Decreto 238/2026 may be cited again since growth-verification-4 batch 1 opened it on BOE.
@@ -208,7 +211,10 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
     const e = L.ENTRIES.find((x) => x.id === id);
     assert.ok(e, id);
     const item = part === 'main' ? e.main : e.topics[part];
-    assert.ok(item && !item.checked, `${it.where} is shown as not yet checked`);
+    assert.ok(item, it.where);
+    if (L.NO_RECORD.includes(`${id}.${part}`)) assert.ok(!item.checked, `${it.where} is shown as not yet checked`);
+    // otherwise cleared in growth-verification-4 batch 3 or 7, with its date and check type
+    else assert.ok(ISO.test(item.checked) && item.checked >= '2026-11-30' && ['O', 'S'].includes(item.checkType), `${it.where} is checked without a GV4 record`);
   }
   for (const it of D.filter((x) => x.area === 'legal-further')) assert.ok(L.EU_FURTHER.includes(it.text), it.where);
   assert.ok(read('public/legal.js').includes('Further EU instruments (not yet checked)'));
@@ -255,6 +261,11 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.ok(pl.verified && !pl.headline.includes('optional'));
   // Spain: the derived dates are presented as "that is"
   assert.ok(hubData('ES').b2b.details[0].includes('that is from 6 October 2027 and 6 October 2028'));
+  // batches 3 and 7: the Malta deadline is the 15th of the following month (Twelfth Schedule), never "31 days"
+  const mt = L.ENTRIES.find((e) => e.id === 'mt').topics.deadline;
+  assert.ok(mt.art.includes('by the 15th day of the month following the chargeable event') && !/31 days/.test(JSON.stringify(L.ENTRIES)) && mt.checkType === 'O');
+  assert.strictEqual(L.ENTRIES.find((e) => e.id === 'ie').topics.retention.art.slice(0, 8), 's. 84(3)');
+  assert.ok(L.ENTRIES.find((e) => e.id === 'lv').topics.content.art.startsWith('art. 125(1)'));
   // stamps: an opened page drops "(search extract)"
   assert.ok(HUB.stamp(hubData('ES')).endsWith('official B2B status checked 29 Nov 2026'));
   assert.ok(HUB.stamp(hubData('DE')).endsWith('(search extract)'));

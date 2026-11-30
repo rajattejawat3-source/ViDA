@@ -122,8 +122,19 @@ const GV4_2 = {
     'timeline[1]': recAt('S', 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269', 'GV4-2 SE.timeline[1]') },
   SI: { 'timeline[0]': recAt('O', `${EC}467108900/eInvoicing+in+Slovenia`, 'GV4-2 SI.timeline[0]') },
 };
+// growth-verification-4 batch 7, part C: simplified-invoice limits (checked 30 November 2026).
+const B7 = '2026-11-30';
+const GV4_7 = {
+  FI: { simplified: recAt('O', 'https://www.finlex.fi/fi/lainsaadanto/1993/1501', 'GV4-7 C FI (§ 209 f(1) point 1)', B7) },
+  IE: { simplified: recAt('O', 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', 'GV4-7 C IE (s. 66(1)(b))', B7) },
+  SE: { simplified: recAt('O', 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', 'GV4-7 C SE (17 kap. 26 §)', B7) },
+  LV: { simplified: recAt('O', 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', 'GV4-7 C LV (art. 126(2) point 1)', B7) },
+  CZ: { simplified: recAt('S', null, 'GV4-7 C CZ (e-Sbírka extract)', B7) },
+  SI: { simplified: recAt('S', null, 'GV4-7 C SI (FURS extract)', B7) },
+  EE: { simplified: recAt('S', null, 'GV4-7 C EE (EMTA extract)', B7) },
+};
 // Later batches take precedence over earlier ones for the same key.
-Object.keys(GV4_2).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...GV4_2[cc] }; });
+[GV4_2, GV4_7].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };

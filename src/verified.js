@@ -180,5 +180,22 @@ function isChecked(code, key) { return (Object.hasOwn(ITEMS, code) && has(ITEMS[
 const statusChecked = (code) => (Object.hasOwn(STATUS_CHECKED, code) ? STATUS_CHECKED[code] : null);
 const statusType = (code) => (statusChecked(code) ? (Object.hasOwn(STATUS_TYPE, code) ? STATUS_TYPE[code] : 'S') : null);
 const rateRecord = () => ({ ...RATE_RECORD });
+// The type and date of the check behind one profile item: a GV4 record, or a GV1 to GV3 search extract (date not kept).
+function checkOf(code, key) {
+  const r = record(code, key);
+  if (r) return { type: r.type, checked: r.checked };
+  return Object.hasOwn(ITEMS, code) && has(ITEMS[code], key) ? { type: 'S', checked: null } : null;
+}
+// What the profile stamp may say: whether the B2B status and every key date are checked, the evidence type of all of them
+// together ('O' all opened, 'S' all search extracts, 'mixed') and the latest check date.
+function profileCheck(code, timelineLength) {
+  const status = checkOf(code, 'b2b.status');
+  const dates = Array.from({ length: Math.max(0, timelineLength || 0) }, (x, i) => checkOf(code, `timeline[${i}]`));
+  const datesChecked = !!status && dates.length > 0 && dates.every(Boolean);
+  const all = [status, ...dates].filter(Boolean);
+  const types = new Set(all.map((x) => x.type));
+  const latest = [statusChecked(code), ...all.map((x) => x.checked)].filter(Boolean).sort().pop() || null;
+  return { datesChecked, checkType: types.size === 1 ? [...types][0] : 'mixed', checkDate: latest };
+}
 
-module.exports = { ITEMS, RECORDS, RATE_RECORD, STATUS_CHECKED, STATUS_TYPE, isChecked, record, statusChecked, statusType, rateRecord };
+module.exports = { ITEMS, RECORDS, RATE_RECORD, STATUS_CHECKED, STATUS_TYPE, isChecked, record, checkOf, profileCheck, statusChecked, statusType, rateRecord };

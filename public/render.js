@@ -27,10 +27,14 @@ const ucLine = (what) => `<p class="uc-line">${ucTag()} <span>${esc(what)}</span
 const ucIf = (verified, label) => (verified === true ? '' : ` ${ucTag(label)}`);
 // Pure: what the profile date stands for. drafted: the profile's lastReviewed (the date it was drafted or last edited,
 // not a check); statusChecked: the date Growth checked the B2B status, or null; type: 'O' when Growth opened the official
-// page itself, otherwise the check rests on a search extract.
-function profileStamp(drafted, statusChecked, long, type) {
+// page itself, otherwise the check rests on a search extract. dates: { datesChecked, checkType, checkDate } from the profile:
+// when the B2B status and every key date are checked, the stamp says so, with the evidence of all of them together.
+const evidence = (t) => (t === 'O' ? '' : t === 'mixed' ? ' (partly from search extracts)' : ' (search extract)');
+function profileStamp(drafted, statusChecked, long, type, dates) {
   const d = drafted ? `Profile drafted ${fmtDate(drafted, long)}` : 'Initial draft';
-  return `${d} · ${statusChecked ? `official B2B status checked ${fmtDate(statusChecked, long)}${type === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}`;
+  if (!statusChecked) return `${d} · official B2B status not yet checked`;
+  if (dates && dates.datesChecked) return `${d} · official B2B status and key dates checked ${fmtDate(dates.checkDate || statusChecked, long)}${evidence(dates.checkType)}`;
+  return `${d} · official B2B status checked ${fmtDate(statusChecked, long)}${evidence(type === 'O' ? 'O' : 'S')}`;
 }
 const CHECK_KEY = 'vida-checks';
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -177,7 +181,7 @@ function render(r, noScroll) {
     <dl class="facts">
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
       ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.formatsVerified)}</dd></div>` : ''}
-      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType))}</dd></div>
+      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType, r))}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
     <p class="pm">${esc(REVIEW_NOTE)}</p>
@@ -415,7 +419,7 @@ function summaryText(r, url) {
   if (v.headline) lines.push(`Headline: ${v.headline}`);
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
-  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true, res.statusType));
+  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true, res.statusType, res));
   lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
@@ -506,7 +510,7 @@ const CMP_ROWS = [
   ['Channel', (r) => esc(r.channel || 'None')],
   ['Next milestone', (r) => esc(r.nextText || 'No later dated step')],
   ['Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile')],
-  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
+  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType, r))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
   ['Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`)],
 ];
 function cmpMarkup(res, caption) {

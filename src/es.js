@@ -110,13 +110,17 @@ module.exports = {
   sources: [
     { title: 'Calendario de implantación de la factura electrónica (Agencia Tributaria)', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/factura-electronica/calendario-implantacion.html', type: 'O' },
     { title: 'eInvoicing in Spain (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108901/eInvoicing+in+Spain', type: 'O' },
+    // BOE texts Growth opened in growth-verification-4 (batches 1 and 2), type O.
+    { title: 'BOE: Real Decreto 238/2026 (BOE-A-2026-7295)', url: 'https://www.boe.es/buscar/doc.php?id=BOE-A-2026-7295', type: 'O' },
+    { title: 'BOE: Orden HAC/1028/2026 (BOE-A-2026-20587)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-20587', type: 'O' },
+    { title: 'BOE: Ley 25/2013 (BOE-A-2013-13722)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-13722', type: 'O' },
+    { title: 'BOE: Real Decreto-ley 43/2026 (BOE-A-2026-24701)', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', type: 'O' },
     { title: 'BOE: Real Decreto 238/2026', url: 'https://www.boe.es/eli/es/rd/2026/03/25/238/con' },
     { title: 'Agencia Tributaria: nota informativa sobre el RD de facturación', url: 'https://www3.agenciatributaria.gob.es/static_files/Sede/Actualidad/Novedades/2026/Nota_informativa_RD_Facturacion.pdf' },
     { title: 'Cuatrecasas: aprobado el Reglamento de facturación electrónica obligatoria B2B', url: 'https://www.cuatrecasas.com/es/spain/fiscalidad/art/reglamento-facturacion-electronica-obligatorio-operaciones' },
     { title: 'B2Brouter: plazos de la factura electrónica B2B', url: 'https://www.b2brouter.net/es/plazos-obligatoriedad-factura-electronica-b2b/' },
     { title: 'Agencia Tributaria: Orden HAC/1028/2026', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/novedades-iva/novedades-normativa-2026/orden-hac-1028-2026-2-electronica.html' },
     { title: 'Fieldfisher: VERI*FACTU, aplazamiento a octubre de 2028', url: 'https://www.fieldfisher.com/es-es/locations/espana/actualidad/verifactu-aplazamiento-octubre-2028' },
-    { title: 'BOE: Real Decreto-ley 43/2026', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' },
     { title: 'Agencia Tributaria: nota informativa sobre la ampliación del plazo de adaptación (VERI*FACTU)', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/nota-informativa-ampliacion-plazo-adaptacion-facturacion.html' },
   ],
 };

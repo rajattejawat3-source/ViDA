@@ -23,7 +23,7 @@ const VIDA_TIMELINE = [
   { date: '1 Jan 2035', text: 'Domestic real-time reporting systems that pre-date ViDA must be aligned with the EU standard.' },
 ];
 
-const { isChecked, statusChecked, statusType, rateRecord } = require('./verified');
+const { isChecked, statusChecked, statusType, rateRecord, profileCheck } = require('./verified');
 
 const profiles = {
   NL: require('./nl'), DE: require('./de'), ES: require('./es'), IT: require('./it'),
@@ -73,6 +73,8 @@ function hubData(code) {
     // note that checked the B2B status (null: not yet checked); statusType 'O' (page opened) or 'S' (search extract).
     // The standard rate was checked against the Commission's TEDB (rateCheck).
     lastReviewed: c.lastReviewed || null, statusChecked: statusChecked(c.code), statusType: statusType(c.code), rateVerified: true, rateCheck: rateRecord(),
+    // datesChecked: the B2B status and every key date have a check; checkType 'O', 'S' or 'mixed'; checkDate the latest.
+    ...profileCheck(c.code, (c.timeline || []).length),
     // 'not-addressed': the cleared official links do not address the B2B headline (growth-verification-3 section 4).
     officialSupport: c.officialSupport === 'not-addressed' ? 'not-addressed' : null,
     b2b: MODE(c.code, 'b2b', c.b2b), b2c: MODE(c.code, 'b2c', c.b2c), b2g: MODE(c.code, 'b2g', c.b2g),
@@ -85,4 +87,4 @@ const hubAll = () => listCountries().map((c) => hubData(c.code));
 
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, statusType, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE };

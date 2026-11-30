@@ -1,6 +1,6 @@
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
-const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, VIDA_TIMELINE } = require('./countries');
+const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
 const CHECKLISTS = require('./checklists');
 
@@ -212,7 +212,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     timeline: [...(c.timeline || []).map((t, i) => ({ ...t, scope: c.name, verified: isChecked(state, `timeline[${i}]`) })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)', verified: true }))],
     checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
-    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state), statusType: statusType(state),
+    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state), statusType: statusType(state), ...profileCheck(state, (c.timeline || []).length),
     xml: structured ? toUbl(invoice, c, R) : null,
     nativeFormat: (!crossBorder && c.nativeFormat) || null,
   };
@@ -282,7 +282,7 @@ function compare(sel, codes, asOf) {
       code, name: c.name, ok: true, status: r.verdict.status, headline: r.verdict.headline, verified: r.verdict.verified === true,
       formats: r.verdict.formats || [], channel: r.verdict.channel || null,
       depth: c.depth === 'standard' ? 'standard' : 'full',
-      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null, statusType: r.statusType || null,
+      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null, statusType: r.statusType || null, datesChecked: !!r.datesChecked, checkType: r.checkType || null, checkDate: r.checkDate || null,
       nextDate: next ? next.full : null, nextText: next ? next.text : null,
       sourceCount: r.sources.length,
       flag: reviewFlag(r.lastReviewed, asOfDay),

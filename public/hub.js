@@ -10,7 +10,11 @@ const HUB = (function () {
   const UC = '<span class="uc">Not yet checked</span>';
   const ucIf = (verified) => (verified === true ? '' : ` ${UC}`);
   // What the profile date stands for: the drafting date, and the date the B2B status was checked (search extract).
-  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${p.statusChecked ? `official B2B status checked ${shortDate(p.statusChecked)}${p.statusType === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}`;
+  // When the B2B status and every key date are checked, it says so, with the evidence of all of them together.
+  const evidence = (t) => (t === 'O' ? '' : t === 'mixed' ? ' (partly from search extracts)' : ' (search extract)');
+  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${!p.statusChecked ? 'official B2B status not yet checked'
+    : p.datesChecked ? `official B2B status and key dates checked ${shortDate(p.checkDate || p.statusChecked)}${evidence(p.checkType)}`
+      : `official B2B status checked ${shortDate(p.statusChecked)}${evidence(p.statusType === 'O' ? 'O' : 'S')}`}`;
   const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
   const clip = (s, n) => { const t = String(s || ''); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
   const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', ondemand: 'On request', voluntary: 'Voluntary' };

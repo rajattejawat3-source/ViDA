@@ -25,8 +25,15 @@ function clearedLinks() {
   return eval(`({${block.replace("'<NRA URL exactly as in the report>'", JSON.stringify(bg))}})`);
 }
 
+// Addresses Growth opened in growth-verification-4 (src/verified.js records): these may also carry type O.
+const gv4Urls = () => {
+  const V = require('../src/verified');
+  return new Set(Object.values(V.RECORDS).flatMap((r) => Object.values(r).map((x) => x.url)).filter(Boolean));
+};
+
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
   const cleared = clearedLinks();
+  const gv4 = gv4Urls();
   assert.strictEqual(Object.keys(cleared).length, 27);
   for (const [code, links] of Object.entries(cleared)) {
     const src = getCountry(code).sources;
@@ -36,8 +43,9 @@ test('D-1: every cleared official link is in its profile, as type O, in the clea
       assert.strictEqual(src[i].url, l.url, `${code} ${i}`);
       assert.strictEqual(src[i].type, 'O', `${code} ${i}`);
     });
-    // Only the cleared links carry type O, and no link appears twice.
-    assert.strictEqual(src.filter((s) => s.type === 'O').length, links.length, code);
+    // Only links with a verification record carry type O (GV3 cleared links, or an address opened in GV4), and no link
+    // appears twice.
+    src.filter((s) => s.type === 'O').forEach((s) => assert.ok(links.some((l) => l.url === s.url) || gv4.has(s.url), `${code} ${s.url}`));
     assert.strictEqual(new Set(src.map((s) => s.url)).size, src.length, code);
     assert.deepStrictEqual(hubData(code).sources.slice(0, links.length).map((s) => s.type), links.map(() => 'O'));
   }

@@ -370,7 +370,7 @@ test('summaryText has the review date, disclaimer and no "undefined"', () => {
   // The review date is written out ("29 November 2026"), never as an ISO date.
   assert.strictEqual(r.lastReviewed, '2026-11-29');
   // COO audit 1 (R5): "Last reviewed" became a stamp that says what was checked.
-  assert.ok(t.includes('Profile drafted 29 November 2026 · official B2B status checked 29 November 2026 (search extract)') && !t.includes('2026-11-29'));
+  assert.ok(t.includes('Profile drafted 29 November 2026 · official B2B status and key dates checked 29 November 2026 (search extract)') && !t.includes('2026-11-29'));
   assert.ok(t.includes('Working guidance for VAT professionals, not legal advice.'));
   assert.ok(t.includes('https://example.org/#nl-retail-nl-b2c'));
   assert.ok(!t.includes('undefined'));

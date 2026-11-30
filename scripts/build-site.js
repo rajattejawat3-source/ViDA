@@ -87,7 +87,7 @@ const countryPage = (c) => {
   const src = (p.sources || []).length ? `<h2>Sources</h2><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.title)}</a></li>`).join('')}</ul>` : '';
   const body = `<h1>E-invoicing in ${esc(c.name)}</h1>
 <p class="lead">${esc(b2b.headline || '')}</p>
-<p>${esc(`${hd.lastReviewed ? `Profile drafted ${hd.lastReviewed}` : 'Initial draft'} · ${hd.statusChecked ? `official B2B status checked ${hd.statusChecked}${hd.statusType === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}. Items marked “not yet checked” have no saved check against an official source.`)}</p>
+<p>${esc(`${hd.lastReviewed ? `Profile drafted ${hd.lastReviewed}` : 'Initial draft'} · ${require('../public/hub.js').stamp(hd).split(' · ').slice(1).join(' · ')}. Items marked “not yet checked” have no saved check against an official source.`)}</p>
 ${mode('Business to business (B2B)', hd.b2b)}${mode('Business to consumer (B2C)', hd.b2c)}${mode('Business to government (B2G)', hd.b2g)}${tl}${src}
 <p><a class="cta" href="${siteUrl}#legal-${c.code.toLowerCase()}">VAT law citations for ${esc(c.name)}</a></p>
 <p><a href="${siteUrl}#country-${c.code.toLowerCase()}">Open ${esc(c.name)} in the interactive guide</a> for key dates, law citations, the sample invoice and the numbered requirements.</p>`;

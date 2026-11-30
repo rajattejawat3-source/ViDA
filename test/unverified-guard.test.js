@@ -282,7 +282,14 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.ok(mt.art.includes('by the 15th day of the month following the chargeable event') && !/31 days/.test(JSON.stringify(L.ENTRIES)) && mt.checkType === 'O');
   assert.strictEqual(L.ENTRIES.find((e) => e.id === 'ie').topics.retention.art.slice(0, 8), 's. 84(3)');
   assert.ok(L.ENTRIES.find((e) => e.id === 'lv').topics.content.art.startsWith('art. 125(1)'));
-  // stamps: an opened page drops "(search extract)"
-  assert.ok(HUB.stamp(hubData('ES')).endsWith('official B2B status checked 29 Nov 2026'));
-  assert.ok(HUB.stamp(hubData('DE')).endsWith('(search extract)'));
+  // stamps: an opened page drops "(search extract)"; with every key date checked the stamp says so (GV4-2 onwards)
+  assert.ok(HUB.stamp(hubData('CY')).endsWith('official B2B status checked 29 Nov 2026'));
+  assert.ok(HUB.stamp(hubData('LT')).endsWith('official B2B status and key dates checked 29 Nov 2026'));
+  assert.ok(HUB.stamp(hubData('DE')).endsWith('official B2B status and key dates checked 29 Nov 2026 (partly from search extracts)'));
+  assert.ok(HUB.stamp(hubData('GR')).endsWith('official B2B status checked 29 Nov 2026 (search extract)'), 'GR 2023 to 2025 not checked');
+  assert.ok(HUB.stamp(hubData('NL')).endsWith('(search extract)'));
+  // the BOE texts opened for Spain are listed as official sources
+  const es = HUB.hubHtml(hubData('ES'), {});
+  const off = es.slice(es.indexOf('<h3 class="hb-srch">Official</h3>'), es.indexOf('Other sources'));
+  for (const id of ['BOE-A-2026-7295', 'BOE-A-2026-20587', 'BOE-A-2013-13722', 'BOE-A-2026-24701']) assert.ok(off.includes(id), id);
 });

@@ -1479,7 +1479,7 @@ module.exports = {
   },
   b2g: {
     status: 'mandatory',
-    headline: 'Suppliers to central government must send structured e-invoices; all public bodies must be able to receive EN 16931 e-invoices since 1 November 2019.',
+    headline: 'E-invoicing is mandatory for suppliers to central government, for contracts concluded from 1 January 2017.',
     details: [
       'All Dutch contracting authorities, including municipalities and provinces, have had to be able to receive and process e-invoices since 18 April 2019. Whether a supplier must send them depends on the contract or the authority’s purchasing terms.',
       'The invoice must follow NLCIUS, the Dutch application of EN 16931. A PDF is not an e-invoice.',
@@ -1669,7 +1669,7 @@ module.exports = {
   timeline: [
     { date: '27 Nov 2020', text: 'E-invoicing mandatory for suppliers to federal authorities.' },
     { date: '1 Jan 2025', text: 'All domestic businesses must be able to receive e-invoices; “e-invoice” redefined as a structured EN 16931 file.' },
-    { date: '31 Dec 2026', text: 'End of the general transition period for paper and PDF invoices.' },
+    { date: '31 Dec 2026', text: 'End of the general transition period for paper and PDF invoices. Extended to 31 Dec 2027 for issuers with prior-year turnover up to €800,000 and for EDI invoices.' },
     { date: '1 Jan 2027', text: 'Issuing mandatory for suppliers with 2026 turnover above €800,000.' },
     { date: '1 Jan 2028', text: 'Issuing mandatory for all domestic B2B supplies.' },
   ],
@@ -1785,9 +1785,10 @@ module.exports = {
     services: { b2b: ['Professionals invoicing Spanish businesses usually also show the income tax withholding (retención de IRPF), which is not part of the VAT invoice requirements.'] },
   },
 
-  changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 ties the VERI*FACTU software deadline to the end of the second Real Decreto 238/2026 period, that is before 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
+  changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 ties the VERI*FACTU software deadline to the end of the second Real Decreto 238/2026 period, that is before 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing therefore applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others (dates derived from Real Decreto 238/2026: 12 and 24 months after the Order took effect).', type: 'O', source: null }],
   timeline: [
     { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
+    { date: '20 Apr 2026', text: 'Real Decreto 238/2026 in force, 20 days after publication on 31 Mar 2026 (derived date).' },
     { date: '6 Oct 2026', text: 'Order HAC/1028/2026 on the public e-invoicing solution in force.' },
     { date: '6 Oct 2027', text: 'B2B e-invoicing mandatory for businesses with turnover above €8 million.' },
     { date: '6 Oct 2028', text: 'B2B e-invoicing mandatory for all other businesses.' },
@@ -1796,13 +1797,17 @@ module.exports = {
   sources: [
     { title: 'Calendario de implantación de la factura electrónica (Agencia Tributaria)', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/factura-electronica/calendario-implantacion.html', type: 'O' },
     { title: 'eInvoicing in Spain (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108901/eInvoicing+in+Spain', type: 'O' },
+    // BOE texts Growth opened in growth-verification-4 (batches 1 and 2), type O.
+    { title: 'BOE: Real Decreto 238/2026 (BOE-A-2026-7295)', url: 'https://www.boe.es/buscar/doc.php?id=BOE-A-2026-7295', type: 'O' },
+    { title: 'BOE: Orden HAC/1028/2026 (BOE-A-2026-20587)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-20587', type: 'O' },
+    { title: 'BOE: Ley 25/2013 (BOE-A-2013-13722)', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-13722', type: 'O' },
+    { title: 'BOE: Real Decreto-ley 43/2026 (BOE-A-2026-24701)', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', type: 'O' },
     { title: 'BOE: Real Decreto 238/2026', url: 'https://www.boe.es/eli/es/rd/2026/03/25/238/con' },
     { title: 'Agencia Tributaria: nota informativa sobre el RD de facturación', url: 'https://www3.agenciatributaria.gob.es/static_files/Sede/Actualidad/Novedades/2026/Nota_informativa_RD_Facturacion.pdf' },
     { title: 'Cuatrecasas: aprobado el Reglamento de facturación electrónica obligatoria B2B', url: 'https://www.cuatrecasas.com/es/spain/fiscalidad/art/reglamento-facturacion-electronica-obligatorio-operaciones' },
     { title: 'B2Brouter: plazos de la factura electrónica B2B', url: 'https://www.b2brouter.net/es/plazos-obligatoriedad-factura-electronica-b2b/' },
     { title: 'Agencia Tributaria: Orden HAC/1028/2026', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/novedades-iva/novedades-normativa-2026/orden-hac-1028-2026-2-electronica.html' },
     { title: 'Fieldfisher: VERI*FACTU, aplazamiento a octubre de 2028', url: 'https://www.fieldfisher.com/es-es/locations/espana/actualidad/verifactu-aplazamiento-octubre-2028' },
-    { title: 'BOE: Real Decreto-ley 43/2026', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' },
     { title: 'Agencia Tributaria: nota informativa sobre la ampliación del plazo de adaptación (VERI*FACTU)', url: 'https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/nota-informativa-ampliacion-plazo-adaptacion-facturacion.html' },
   ],
 };
@@ -1920,12 +1925,12 @@ module.exports = {
   },
 
   timeline: [
-    { date: '6 Jun 2014', text: 'E-invoicing mandatory for suppliers to ministries, tax agencies and social security bodies.' },
+    { date: 'Jun 2014', text: 'B2G e-invoicing mandatory for all central government authorities.' },
     { date: '31 Mar 2015', text: 'E-invoicing mandatory for suppliers to all public administrations.' },
     { date: '1 Jan 2019', text: 'E-invoicing through SdI mandatory for domestic B2B and B2C.' },
-    { date: '1 Jul 2022', text: 'Cross-border transaction data reported through SdI; first group of flat-rate taxpayers brought in.' },
+    { date: '1 Jul 2022', text: 'Flat-rate taxpayers with revenue above €25,000 brought into e-invoicing.' },
     { date: '1 Jan 2024', text: 'All flat-rate taxpayers brought in.' },
-    { date: '15 May 2026', text: 'FatturaPA technical specifications version 1.9.1 in use until 1.10 applies.' },
+    { date: '31 Mar 2026', text: 'FatturaPA technical specifications 1.9.1 (dated 31 Mar 2026), replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21 for flat-rate taxpayers).' },
     { date: '20 Nov 2026', text: 'FatturaPA technical specifications version 1.10 published, usable from 11 January 2027.' },
   ],
   sources: [
@@ -1983,7 +1988,7 @@ module.exports = {
       { label: 'Enterprise number (KBO/BCE)', value: 'KBO 0123.456.789', bt: 'BT-30', basis: 'Peppol BIS', note: 'Identifies the parties on Peppol (scheme 0208).', structuredOnly: true },
       peppolRef(['b2b', 'b2g']),
     ],
-    timeline: [{ date: 'Mar 2024', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '1 Jan 2026', text: 'Domestic B2B e-invoicing mandatory.' }, { date: '2028 (planned)', text: 'Near real-time e-reporting.' }],
+    timeline: [{ date: 'Mar 2024', text: 'B2G e-invoicing mandatory for public contracts published from 1 March 2024 with an estimated value above €3,000 (above €30,000 since 1 May 2023).' }, { date: '1 Jan 2026', text: 'Domestic B2B e-invoicing mandatory.' }, { date: '2028 (planned)', text: 'Near real-time e-reporting.' }],
     changes: [{ date: '2026-10-27', summary: 'E-reporting bill filed in the Chamber (DOC 56 1846/001).', type: 'O', source: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' }],
     sources: [
       { title: 'Structured electronic invoices between companies are compulsory since 2026 (FPS Finance)', url: 'https://einvoice.belgium.be/en/article/structured-electronic-invoices-between-companies-are-compulsory-2026', type: 'O' },
@@ -1999,7 +2004,7 @@ module.exports = {
     b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate today. A government bill would make it mandatory from 2028.', details: ['A government bill that passed first reading in November 2026 would introduce mandatory e-invoicing and real-time reporting for domestic supplies from 2028 (exact date not yet checked). It is not yet law.', 'Paper and electronic invoices are valid; an e-invoice needs the customer’s acceptance.', 'SAF-T reporting is being phased in between 2026 and 2029, starting with large businesses.', 'Bulgaria adopted the euro on 1 January 2026.', 'The European Commission\'s country factsheet gives a later timeline: legislation targeted by the end of 2026 and the national system by the end of 2029. The exact 2028 date has not been confirmed from an official source.'], formats: [], channel: null },
     b2c: none(['Retail sales are recorded on fiscal cash registers connected to the revenue agency.']),
     b2g: receiveOnly(['The draft law of September 2026 would make e-invoicing to public bodies mandatory from 1 January 2028.']),
-    timeline: [{ date: '2026–2029', text: 'SAF-T reporting phased in.' }, { date: '2028 (bill)', text: 'Mandatory B2B and B2G e-invoicing under the draft VAT Act amendment.' }],
+    timeline: [{ date: '1 Jan 2026', text: 'SAF-T reporting for large taxpayers; other businesses phased in later (official documents give 2028 or 2030).' }, { date: '2028 (bill)', text: 'Mandatory B2B and B2G e-invoicing under the draft VAT Act amendment.' }],
     sources: [
       { title: 'Фактуриране (Национална агенция за приходите)', url: 'https://new.nra.bg/wps/portal/nra/taxes/dds-v-balgariya/fakturirane/!ut/p/z0/nZNdU6MwFIZ_ixe9jElbrHDZcbe4a6voXmzlhjmQFCIxgSQw0l-_AXXHcYbK7t0BDu_7nC8c4z2OJbQ8B8uVBOGeH-NVEkXh-jr0Cbm--OaR-2hOboNft0s_nOOfOB5PCINFr7DQu6tdjuMKbIG4PCi8p7zllEnL--_8qa7jNY4zJS17sXgPOZNZNyOGWzYjFl6YmRFVKpkVYJlgElGQUKIWdNEgqgpF-Yz81fwQnua72ZAJ_o0RTe5E2-ZoLEjVcmhBskRC4jCaMmkbh5G8Ylg2UvHUvz8DLx8c8HYVeg93l4EXrSYAV9A9u-JdIMAUzpSdbsPV3WKCKmUCOkbP39TdRCqtjFZZwSQ_PwIF8eSieqT-keRPYEEUfndgge_92GzmxCP_B_ZeNzKCUeR8S5f8zGzJUaW5bPpOC6mQgZTrPk8CqppU8KyQHA14x560gy865y7gX-ah3W0JGNxUDqYbVuG0he-vvtqoelCZfEiUGtSiFEQO2lXoFhvehF55Pmx6PYFvUgvGrA9Q2kYPM8BVGafd8rhlv1GcXoh2e9hZ__3F4_rsD0UjJww!/', type: 'O' },
       { title: 'eInvoicing in Bulgaria (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/wikis/display/DIGITAL/eInvoicing+in+Bulgaria', type: 'O' },
@@ -2061,7 +2066,7 @@ module.exports = {
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 2005.', details: ['The public buyer is identified by its EAN/GLN location number.'], formats: ['OIOUBL 2.1', 'Peppol BIS Billing 3.0'], channel: 'NemHandel or Peppol' },
     national: [{ label: 'Public buyer’s EAN/GLN number', value: '5798000012345', bt: 'BT-49', basis: 'NemHandel', note: 'Routes the invoice to the right public body.', structuredOnly: true, only: ['b2g'] }],
-    timeline: [{ date: '2005', text: 'B2G e-invoicing mandatory.' }, { date: '2024–2026', text: 'Digital bookkeeping requirements phased in.' }, { date: '2028 to 2029 (planned)', text: 'Move from OIOUBL to Nemhandel BIS 4, expected complete mid-2029.' }],
+    timeline: [{ date: '2005', text: 'B2G e-invoicing mandatory (OIOXML, from 1 Feb 2005).' }, { date: '2024–2026', text: 'Digital bookkeeping requirements phased in.' }, { date: '2028 to 2029 (planned)', text: 'Move from OIOUBL to Nemhandel BIS 4, expected complete mid-2029.' }],
     changes: [{ date: '2026-09-29', summary: 'Order 811/2026 took effect. From 1 March 2027 bookkeeping-system providers register their customers for e-invoicing on NemHandel unless the customer opts out.', type: 'P', source: null }],
     sources: [
       { title: 'eInvoicing in Denmark (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108882/eInvoicing+in+Denmark', type: 'O' },
@@ -2074,7 +2079,7 @@ module.exports = {
 
   EE: std({
     vatIdExample: 'EE123456789', suffix: 'OÜ', lastReviewed: '2026-11-29',
-    simplified: 'A simplified invoice is allowed up to €160 excluding VAT.',
+    simplified: 'A simplified invoice is allowed up to €160 excluding VAT, only for passenger transport and invoices printed by parking machines, unattended fuel-station terminals and similar devices.',
     b2b: { status: 'ondemand', headline: 'No B2B e-invoicing mandate. Since July 2025 the buyer can require an e-invoice (the buyer’s choice principle).', details: ['If the customer is entered in the business register as an e-invoice recipient, the supplier must send an EN 16931 e-invoice unless the parties agree otherwise.', 'The 2027 plan is a real-time VAT reporting system, planned to go live in 2027. It is not a B2B e-invoicing mandate.'], formats: ['EN 16931 (UBL or CII)'], channel: 'E-invoice operators or Peppol' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2019.', details: [], formats: ['EN 16931', 'Estonian e-invoice standard'], channel: 'E-invoice operators or Peppol' },
@@ -2149,7 +2154,7 @@ module.exports = {
     b2c: none(['Invoices to consumers are also reported to NAV Online Számla.']),
     b2g: receiveOnly(),
     national: [{ label: 'Customer’s Hungarian tax number', value: '87654321-2-41', bt: 'BT-48', basis: 'Hungarian VAT Act', note: 'Mandatory on every invoice to a Hungarian business, whatever the amount.', only: ['b2b', 'b2g'] }],
-    timeline: [{ date: '1 Jul 2018', text: 'Real-time invoice reporting starts.' }, { date: '4 Jan 2021', text: 'Reporting extended to all invoices, including B2C.' }, { date: 'Jul 2025', text: 'E-invoicing mandatory for energy supplies to business customers.' }],
+    timeline: [{ date: '2018', text: 'Real-time invoice reporting starts.' }, { date: '4 Jan 2021', text: 'Reporting extended to all invoices, including B2C.' }, { date: 'Jul 2025', text: 'E-invoicing mandatory for energy supplies to business customers.' }],
     sources: [
       { title: 'NAV Online Számla', url: 'https://onlineszamla.nav.gov.hu/', type: 'O' },
       { title: 'Kérdések és válaszok a számlaadat-szolgáltatási kötelezettségről (NAV)', url: 'https://onlineszamla.nav.gov.hu/kerdesek_es_valaszok', type: 'O' },
@@ -2177,7 +2182,7 @@ module.exports = {
 
   LV: std({
     vatIdExample: 'LV12345678901', suffix: 'SIA', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €150 excluding VAT.',
+    simplified: 'A simplified invoice is allowed for a domestic transaction whose value excluding VAT is less than €150.',
     b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['Parliament postponed the start from 2026 to 2028 in June 2025.', 'E-invoice data will also be reported to the State Revenue Service.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Peppol, e-invoice operators or the official e-address' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'Suppliers to budget institutions have been in scope of structured e-invoicing since 1 January 2026.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Official e-address or Peppol' },
@@ -2198,7 +2203,7 @@ module.exports = {
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2017; since 1 July 2024 it runs through the SABIS platform.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'SABIS or Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Jul 2017', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jul 2024', text: 'SABIS replaces the earlier eSąskaita platform for B2G.' }],
+    timeline: [{ date: '1 Jul 2017', text: 'B2G e-invoicing mandatory.' }, { date: 'Jul 2024', text: 'SABIS replaces eSąskaita for B2G.' }],
     sources: [
       { title: 'eInvoicing in Lithuania (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108892/eInvoicing+in+Lithuania', type: 'O' },
       { title: 'Elektroninės sąskaitos faktūros paslauga (VMI)', url: 'https://www.vmi.lt/evmi/elektronines-saskaitos-fakturos-paslauga', type: 'O' },
@@ -2266,8 +2271,8 @@ module.exports = {
     b2c: none(['Receipts and invoices to consumers also need the ATCUD and QR code.']),
     b2g: { status: 'phased', headline: 'E-invoicing to public bodies is mandatory for large companies; the start for smaller companies has been postponed several times.', details: ['Large companies have been in scope since 2021. SMEs and micro-enterprises come into scope on 1 January 2027, unless the 2027 budget bill moves this to 1 January 2028.'], formats: ['CIUS-PT (EN 16931)'], channel: 'Public e-invoicing portal (FE-AP, run by eSPap)' },
     national: [{ label: 'ATCUD code and QR code', value: 'ATCUD: JFX2M8K9-1042', bt: '—', basis: 'Decree-Law 28/2019', note: 'Mandatory on every invoice, paper or electronic, since 2023.' }, { label: 'Software certification statement', value: 'Processado por programa certificado n.º 1234/AT', bt: '—', basis: 'Ordinance 363/2010', note: 'Shows the certified billing software and the document hash characters.' }],
-    changes: [{ date: '2026-11-24', summary: 'Parliament approved the 2027 budget bill (Proposta de Lei 110/XVII) in the final global vote. The final text and its publication in the Diário da República have not been checked, so the PDF-invoice date of 31 December 2027 is not confirmed.', type: 'O', source: null }, { date: '2026-10-08', summary: 'The 2027 budget bill, delivered to parliament, would keep accepting PDF invoices until 31 December 2027.', type: 'O', source: null }],
-    timeline: [{ date: '1 Jan 2021', text: 'B2G e-invoicing mandatory for large companies.' }, { date: '1 Jan 2023', text: 'ATCUD and QR code mandatory on all invoices.' }, { date: '1 Jan 2027', text: 'Qualified electronic signature required on PDF invoices (may be extended).' }],
+    changes: [{ date: '2026-11-24', summary: 'Parliament approved the 2027 budget bill (Proposta de Lei 110/XVII) in the final global vote. The final text and its publication in the Diário da República have not been checked, so the PDF-invoice date of 31 December 2027 is not confirmed.', type: 'O', source: null }, { date: '2026-10-08', summary: '2027 budget bill: PDF invoices would still be accepted until 31 December 2027 (‘até 31 de dezembro de 2027 são aceites faturas em ficheiro PDF’). The date the bill was delivered (8 October 2026) is not yet checked.', type: 'O', source: null }],
+    timeline: [{ date: '1 Jan 2021', text: 'B2G e-invoicing mandatory for large companies.' }, { date: '1 Jan 2023', text: 'ATCUD mandatory on all invoices (Portaria 195/2020). QR code required on invoices from certified software.' }, { date: '1 Jan 2027', text: 'Qualified electronic signature required on PDF invoices (may be extended).' }],
     sources: [
       { title: 'eSPap: SPFin Fatura Eletrónica', url: 'https://www.espap.gov.pt/spfin/Paginas/spfin.aspx', type: 'O' },
       { title: 'eInvoicing in Portugal (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108897/eInvoicing+in+Portugal', type: 'O' },
@@ -2312,7 +2317,7 @@ module.exports = {
 
   SI: std({
     vatIdExample: 'SI12345678', suffix: 'd.o.o.', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed (article 83 of the VAT Act); the limit has not been checked.',
+    simplified: 'A simplified invoice is allowed to final consumers regardless of amount; to taxable persons or non-taxable legal persons up to €100 excluding VAT.',
     b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['The e-invoicing act, adopted in October 2025 and published on 6 November 2025, sets the start at 1 January 2028, later than earlier drafts. Chapter 4 of the act applies earlier, from 1 April 2027.'], formats: ['EN 16931'], channel: 'E-invoice exchange providers' },
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2015.', details: [], formats: ['e-SLOG'], channel: 'The public payments administration’s platform (UJP eRačun)' },
@@ -2333,7 +2338,7 @@ module.exports = {
     b2c: none(),
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 April 2019.', details: ['Applies to all public procurement contracts entered into from that date.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: 'Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
+    timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: '5 Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
     sources: [
       { title: 'eInvoicing in Sweden (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108902/eInvoicing+in+Sweden', type: 'O' },
       { title: 'Information to providers: electronic orders and invoices (Skatteverket)', url: 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html', type: 'O' },
@@ -2363,7 +2368,8 @@ const ITEMS = {
   DE: ['b2b.status', 'b2b.details[2]', 'b2b.details[3]', 'b2b.details[6]', 'timeline[1]', 'timeline[3]', 'timeline[4]'],
   DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]'],
   EE: ['b2b.status', 'timeline[1]', 'timeline[2]'],
-  ES: ['b2c.details[1]', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'timeline[4]', 'changes[0]', 'b2b.status', 'b2b.details[0]'],
+  // ES timeline indices moved up by one when the 20 Apr 2026 entry came back (GV4-2).
+  ES: ['b2c.details[1]', 'timeline[2]', 'timeline[3]', 'timeline[4]', 'timeline[5]', 'changes[0]', 'b2b.status', 'b2b.details[0]'],
   FI: ['b2b.details[0]', 'b2c.status', 'b2g.status', 'b2b.status'],
   FR: ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'timeline[1]', 'timeline[2]'],
   GR: ['b2b.status', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'changes[0]'],
@@ -2423,6 +2429,65 @@ const RECORDS = {
   SE: { 'b2c.status': ec(467108902, 'Sweden', 43), 'b2g.status': ec(467108902, 'Sweden', 44) },
 };
 
+// growth-verification-4 batch 2 (dated items, checked 29 November 2026; DK.changes[0] and MT.timeline[0] re-opened on
+// 30 November). type 'S': a search extract only (url null where the report names no address).
+const recAt = (type, url, ref, checked) => ({ type, url: url || null, checked: checked || GV4_DATE, ref });
+const LOGIUS = 'https://www.logius.nl/actueel/e-facturatie-europees-formaat-verplicht-vanaf-18-april';
+const GV4_2 = {
+  BE: { 'timeline[0]': recAt('S', 'https://efactuur.belgium.be/nl/news/algemene-verplichting-elektronisch-factureren-aan-de-overheid', 'GV4-2 BE.timeline[0]'),
+    'timeline[2]': recAt('S', 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', 'GV4-2 BE.timeline[2]') },
+  BG: { 'timeline[0]': recAt('S', null, 'GV4-2 BG.timeline[0] (NRA SAF-T documents page; MoF report)') },
+  DE: { 'timeline[0]': recAt('O', 'https://www.gesetze-im-internet.de/erechv/BJNR355500017.html', 'GV4-2 DE.timeline[0]'),
+    'timeline[2]': recAt('O', 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', 'GV4-2 DE.timeline[2]') },
+  DK: { 'timeline[0]': recAt('S', 'https://www.retsinformation.dk/eli/lta/2004/991', 'GV4-2 DK.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108882/eInvoicing+in+Denmark`, 'GV4-2 DK.timeline[1]'),
+    'changes[0]': recAt('O', 'https://www.retsinformation.dk/eli/lta/2026/811', 'GV4-2 DK.changes[0] (addendum)', '2026-11-30') },
+  EE: { 'timeline[0]': recAt('O', `${EC}467108883/eInvoicing+in+Estonia`, 'GV4-2 EE.timeline[0]') },
+  ES: { 'timeline[0]': recAt('O', 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-13722', 'GV4-2 ES.timeline[0]'),
+    'timeline[1]': recAt('O', BOE_RD, 'GV4-2 ES.timeline[1] (derived date)'),
+    'changes[1]': recAt('O', 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-20587', 'GV4-2 ES.changes[1] (derived dates)') },
+  FI: { 'timeline[0]': recAt('S', null, 'GV4-2 FI.timeline[0] (date: State Treasury extract; content: EC FI, O)') },
+  FR: { 'timeline[0]': recAt('O', `${EC}467108885/eInvoicing+in+France`, 'GV4-2 FR.timeline[0]') },
+  HR: { 'timeline[0]': recAt('O', `${EC}467108879/eInvoicing+in+Croatia`, 'GV4-2 HR.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108879/eInvoicing+in+Croatia`, 'GV4-2 HR.timeline[1]') },
+  HU: { 'timeline[0]': recAt('O', `${EC}467108888/eInvoicing+in+Hungary`, 'GV4-2 HU.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108888/eInvoicing+in+Hungary`, 'GV4-2 HU.timeline[1]'),
+    'timeline[2]': recAt('O', `${EC}467108888/eInvoicing+in+Hungary`, 'GV4-2 HU.timeline[2]') },
+  IT: { 'timeline[0]': recAt('O', `${EC}467108890/eInvoicing+in+Italy`, 'GV4-2 IT.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108890/eInvoicing+in+Italy`, 'GV4-2 IT.timeline[1]'),
+    'timeline[3]': recAt('O', 'https://www.agenziaentrate.gov.it/portale/documents/20143/5718712/Circolare_n_32_Regime+forfetario_05_12_2023.pdf/23d1370d-6bba-0eb7-70b8-d1d24d5a1c0f', 'GV4-2 IT.timeline[3]'),
+    'timeline[5]': recAt('O', null, 'GV4-2 IT.timeline[5] (SdI technical specifications 1.10, change log)') },
+  LT: { 'timeline[0]': recAt('O', `${EC}467108892/eInvoicing+in+Lithuania`, 'GV4-2 LT.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108892/eInvoicing+in+Lithuania`, 'GV4-2 LT.timeline[1]') },
+  LU: { 'timeline[0]': recAt('O', `${EC}467108893/eInvoicing+in+Luxembourg`, 'GV4-2 LU.timeline[0]') },
+  MT: { 'timeline[0]': recAt('O', 'https://legislation.mt/eli/act/2026/3/eng', 'GV4-2 MT.timeline[0] (addendum; 1 Jan 2027 start: MTCA notes, S)', '2026-11-30') },
+  // National law (Stb. 2018, 321; Logius) prevails over the Commission page's 1 November 2019 (GV4-2 focus answer 3).
+  NL: { 'timeline[0]': recAt('S', LOGIUS, 'GV4-2 NL.timeline[0]'), 'timeline[1]': recAt('S', 'https://zoek.officielebekendmakingen.nl/stb-2018-321.html', 'GV4-2 NL.timeline[1]'),
+    'timeline[4]': recAt('S', null, 'GV4-2 NL.timeline[4] (Rijksoverheid, 11 Sep 2026)'),
+    'b2g.status': recAt('S', LOGIUS, 'GV4-2 focus answer 3 (replaces GV4-1 row 33)'), 'b2g.details[0]': recAt('S', 'https://zoek.officielebekendmakingen.nl/stb-2018-321.html', 'GV4-2 focus answer 3') },
+  PT: { 'timeline[0]': recAt('O', `${EC}467108897/eInvoicing+in+Portugal`, 'GV4-2 PT.timeline[0] (Commission summary)'),
+    'timeline[1]': recAt('S', 'https://diariodarepublica.pt/dr/detalhe/portaria/195-2020-140210523', 'GV4-2 PT.timeline[1]'),
+    'changes[0]': recAt('S', 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352', 'GV4-2 PT.changes[0]'),
+    'changes[1]': recAt('S', 'https://app.parlamento.pt/OE2027/HTML/OrcamentoEstado2027.html', 'GV4-2 PT.changes[1] (date not yet checked)') },
+  RO: { 'timeline[4]': recAt('S', 'https://legislatie.just.ro/Public/DetaliiDocument/305817', 'GV4-2 RO.timeline[4]') },
+  SE: { 'timeline[0]': recAt('O', `${EC}467108902/eInvoicing+in+Sweden`, 'GV4-2 SE.timeline[0]'),
+    'timeline[1]': recAt('S', 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269', 'GV4-2 SE.timeline[1]') },
+  SI: { 'timeline[0]': recAt('O', `${EC}467108900/eInvoicing+in+Slovenia`, 'GV4-2 SI.timeline[0]') },
+};
+// growth-verification-4 batch 7, part C: simplified-invoice limits (checked 30 November 2026).
+const B7 = '2026-11-30';
+const GV4_7 = {
+  FI: { simplified: recAt('O', 'https://www.finlex.fi/fi/lainsaadanto/1993/1501', 'GV4-7 C FI (§ 209 f(1) point 1)', B7) },
+  IE: { simplified: recAt('O', 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', 'GV4-7 C IE (s. 66(1)(b))', B7) },
+  SE: { simplified: recAt('O', 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', 'GV4-7 C SE (17 kap. 26 §)', B7) },
+  LV: { simplified: recAt('O', 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', 'GV4-7 C LV (art. 126(2) point 1)', B7) },
+  CZ: { simplified: recAt('S', null, 'GV4-7 C CZ (e-Sbírka extract)', B7) },
+  SI: { simplified: recAt('S', null, 'GV4-7 C SI (FURS extract)', B7) },
+  EE: { simplified: recAt('S', null, 'GV4-7 C EE (EMTA extract)', B7) },
+};
+// Later batches take precedence over earlier ones for the same key.
+[GV4_2, GV4_7].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
@@ -2467,8 +2532,25 @@ function isChecked(code, key) { return (Object.hasOwn(ITEMS, code) && has(ITEMS[
 const statusChecked = (code) => (Object.hasOwn(STATUS_CHECKED, code) ? STATUS_CHECKED[code] : null);
 const statusType = (code) => (statusChecked(code) ? (Object.hasOwn(STATUS_TYPE, code) ? STATUS_TYPE[code] : 'S') : null);
 const rateRecord = () => ({ ...RATE_RECORD });
+// The type and date of the check behind one profile item: a GV4 record, or a GV1 to GV3 search extract (date not kept).
+function checkOf(code, key) {
+  const r = record(code, key);
+  if (r) return { type: r.type, checked: r.checked };
+  return Object.hasOwn(ITEMS, code) && has(ITEMS[code], key) ? { type: 'S', checked: null } : null;
+}
+// What the profile stamp may say: whether the B2B status and every key date are checked, the evidence type of all of them
+// together ('O' all opened, 'S' all search extracts, 'mixed') and the latest check date.
+function profileCheck(code, timelineLength) {
+  const status = checkOf(code, 'b2b.status');
+  const dates = Array.from({ length: Math.max(0, timelineLength || 0) }, (x, i) => checkOf(code, `timeline[${i}]`));
+  const datesChecked = !!status && dates.length > 0 && dates.every(Boolean);
+  const all = [status, ...dates].filter(Boolean);
+  const types = new Set(all.map((x) => x.type));
+  const latest = [statusChecked(code), ...all.map((x) => x.checked)].filter(Boolean).sort().pop() || null;
+  return { datesChecked, checkType: types.size === 1 ? [...types][0] : 'mixed', checkDate: latest };
+}
 
-module.exports = { ITEMS, RECORDS, RATE_RECORD, STATUS_CHECKED, STATUS_TYPE, isChecked, record, statusChecked, statusType, rateRecord };
+module.exports = { ITEMS, RECORDS, RATE_RECORD, STATUS_CHECKED, STATUS_TYPE, isChecked, record, checkOf, profileCheck, statusChecked, statusType, rateRecord };
 
 };
 M["countries"] = function (module, exports, require) {
@@ -2497,7 +2579,7 @@ const VIDA_TIMELINE = [
   { date: '1 Jan 2035', text: 'Domestic real-time reporting systems that pre-date ViDA must be aligned with the EU standard.' },
 ];
 
-const { isChecked, statusChecked, statusType, rateRecord } = require('./verified');
+const { isChecked, statusChecked, statusType, rateRecord, profileCheck } = require('./verified');
 
 const profiles = {
   NL: require('./nl'), DE: require('./de'), ES: require('./es'), IT: require('./it'),
@@ -2547,6 +2629,8 @@ function hubData(code) {
     // note that checked the B2B status (null: not yet checked); statusType 'O' (page opened) or 'S' (search extract).
     // The standard rate was checked against the Commission's TEDB (rateCheck).
     lastReviewed: c.lastReviewed || null, statusChecked: statusChecked(c.code), statusType: statusType(c.code), rateVerified: true, rateCheck: rateRecord(),
+    // datesChecked: the B2B status and every key date have a check; checkType 'O', 'S' or 'mixed'; checkDate the latest.
+    ...profileCheck(c.code, (c.timeline || []).length),
     // 'not-addressed': the cleared official links do not address the B2B headline (growth-verification-3 section 4).
     officialSupport: c.officialSupport === 'not-addressed' ? 'not-addressed' : null,
     b2b: MODE(c.code, 'b2b', c.b2b), b2c: MODE(c.code, 'b2c', c.b2c), b2g: MODE(c.code, 'b2g', c.b2g),
@@ -2559,13 +2643,14 @@ const hubAll = () => listCountries().map((c) => hubData(c.code));
 
 const isLive = (code) => Object.hasOwn(EU, code) && (!LIVE || LIVE.includes(code));
 
-module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, statusType, VIDA_TIMELINE };
+module.exports = { getCountry, listCountries, b2bMap, hubData, hubAll, isLive, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE };
 
 };
 M["products"] = function (module, exports, require) {
 // Product description lookup. Plain data plus one function: edit the tables, no code changes needed.
-// CELLS holds the rates research found for NL, DE, ES and IT. None has a saved Growth record yet (COO audit 1, D200), so
-// every cell is returned with checked: false and shown "not yet checked". Every other state shows "not yet source-checked".
+// CELLS holds the rates for NL, DE, ES and IT. All 29 were cleared in growth-verification-4 batch 6 (30 November 2026, type O:
+// TEDB and national law, which prevails). noteChecked: false marks a note that was not confirmed; it shows "not yet
+// checked". Every other state shows "not yet source-checked".
 // IMPORTANT: content is a working draft for professional review, not legal advice.
 
 const MAX_INPUT = 200;
@@ -2588,7 +2673,7 @@ const CATEGORIES = [
   { id: 'culture', name: 'Cultural admission', keywords: ['concert', 'theatre', 'theater', 'museum'] },
 ];
 
-// Researched cells (no saved check yet): CELLS[category][state] = { rate, basis, note, source }.
+// Cleared cells: CELLS[category][state] = { rate, basis, note, noteChecked, source }.
 const CELLS = {
   food: {
     NL: { rate: 9, basis: REDUCED },
@@ -2597,10 +2682,10 @@ const CELLS = {
     ES: { rate: null, basis: '', note: 'Spain taxes basic natural foods at 4%. Other foods are taxed at other rates, so the item decides.' },
   },
   restaurant: {
-    NL: { rate: 9, basis: REDUCED, note: 'Drinks containing alcohol are taxed at 21%.' },
+    NL: { rate: 9, basis: REDUCED, note: 'Drinks containing alcohol are taxed at 21%.', noteChecked: false },
     DE: { rate: 7, basis: REDUCED, note: 'Drinks are taxed at 19%.' },
     ES: { rate: 10, basis: REDUCED },
-    IT: { rate: 10, basis: REDUCED, note: 'Item 121 of the Italian rate table.' },
+    IT: { rate: 10, basis: REDUCED, note: 'Item 121 of the Italian rate table.', noteChecked: false },
   },
   books: {
     NL: { rate: 9, basis: REDUCED },
@@ -2617,18 +2702,18 @@ const CELLS = {
     NL: { rate: 21, basis: STANDARD },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
-    DE: { rate: null, basis: '', note: 'Special rules apply to international air passenger transport.' },
+    DE: { rate: null, basis: '', note: 'Special rules apply to international air passenger transport (§ 26(3) UStG: the tax may be reduced or waived where no invoice shows VAT separately).' },
   },
   transport: {
-    NL: { rate: 9, basis: REDUCED, note: 'Hiring a bus with a driver is taxed at 21%.' },
+    NL: { rate: 9, basis: REDUCED, note: 'Hiring a bus with a driver is taxed at 21%.', noteChecked: false },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
     DE: { rate: null, basis: '', note: 'Rail passenger transport is taxed at 7%. Other local transport is taxed at 7% within a municipality or up to 50 km. For other cases the rate has not been source-checked.' },
   },
   accommodation: {
     ES: { rate: 10, basis: REDUCED },
-    NL: { rate: 21, basis: STANDARD, note: 'Applies since 1 January 2026.' },
-    DE: { rate: 7, basis: REDUCED, note: 'Ancillary services such as parking or sauna are taxed at 19%.' },
+    NL: { rate: 21, basis: STANDARD, note: 'Applies since 1 January 2026.', noteChecked: false },
+    DE: { rate: 7, basis: REDUCED, note: '7% for short-term accommodation (§ 12(2) no. 11 UStG). Services not directly part of the letting, even if included in the price, are taxed at 19%.' },
   },
   culture: {
     NL: { rate: 9, basis: REDUCED },
@@ -2656,7 +2741,8 @@ function classify(description, stateCode, countryName) {
     }
     const src = SOURCES[`${cat.id}:${stateCode}`] || SOURCES[stateCode] || null;
     found.push({
-      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: false,
+      id: cat.id, name: cat.name, rate: cell.rate, basis: cell.basis || '', note: cell.note || null, source: src, checked: true, noteChecked: cell.noteChecked !== false,
+      check: { type: 'O', checked: '2026-11-30', ref: 'GV4-6' },
       rateLabel: cell.rate == null ? 'see note' : `${cell.rate}%`,
     });
   }
@@ -2670,54 +2756,56 @@ M["checklists"] = function (module, exports, require) {
 // Readiness checklist items per member state. Plain data, used by assess() and the browser build.
 // scope: 'b2b' | 'b2g' | 'all'. deadline: ISO date or null. planned: true only where the law is not yet enacted.
 // source: plain-text citation, never a URL.
-// checked: true only where a saved Growth record covers the item and its date (COO audit 1). Items without it show
-// "date not yet checked" and carry no deadline (R8); their earlier dates were removed: nl-2, de-4, de-5, es-6, it-1 to
-// it-4, fr-5, pl-5, ro-1, gr-3. es-3 (PDF for 12 months under the Royal Decree) was removed with R1.
+// checked: true only where a saved Growth record covers the item and its date (COO audit 1); check holds the record
+// (type 'O' page opened or 'S' search extract, the address, the date). Items without it show "date not yet checked" and
+// carry no deadline. textChecked: false where only the date is checked (it-4: office code, CIG, CUP, split payment).
+// growth-verification-4 batch 2 cleared the twelve items relabelled in COO audit 1 R8 and the es-3 wording.
 module.exports = {
   NL: [
     { id: 'nl-1', text: 'Plan for mandatory e-invoicing from 1 July 2030. It is a cabinet decision and not yet law.', who: 'All businesses', scope: 'b2b', deadline: '2030-07-01', planned: true, checked: true, source: 'Cabinet letter of 11 September 2026' },
-    { id: 'nl-2', text: 'Keep invoices for 7 years.', who: 'All businesses', scope: 'all', deadline: null, source: 'Art. 52 General Tax Act (AWR)' },
+    { id: 'nl-2', text: 'Keep invoices for 7 years (10 years for invoices about immovable property).', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'S', url: null, checked: '2026-11-29', ref: 'GV4-2 nl-2' }, source: 'Art. 52 General Tax Act (AWR); Belastingdienst, Uw facturen bewaren' },
   ],
   DE: [
     { id: 'de-1', text: 'Be able to receive structured e-invoices (XRechnung or ZUGFeRD).', who: 'All businesses', scope: 'b2b', deadline: '2025-01-01', checked: true, source: 'Federal Ministry of Finance e-invoicing FAQ' },
     { id: 'de-2', text: 'Issue e-invoices for domestic B2B if your total turnover in 2026 was above €800,000.', who: 'Larger businesses', scope: 'b2b', deadline: '2027-01-01', checked: true, source: 'Section 27(38) UStG' },
     { id: 'de-3', text: 'Issue e-invoices for all domestic B2B supplies.', who: 'All other businesses', scope: 'b2b', deadline: '2028-01-01', checked: true, source: 'Section 27(38) UStG' },
-    { id: 'de-4', text: 'Keep invoices for 8 years.', who: 'All businesses', scope: 'all', deadline: null, source: 'Section 14b UStG' },
-    { id: 'de-5', text: 'Get the Leitweg-ID from the public buyer and send XRechnung.', who: 'Suppliers to federal bodies', scope: 'b2g', deadline: null, source: 'ERechV sections 4 and 5; e-rechnung-bund.de' },
+    { id: 'de-4', text: 'Keep invoices for 8 years.', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'S', url: 'https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-07-08-aenderungen-UStAE.pdf?__blob=publicationFile&v=3', checked: '2026-11-29', ref: 'GV4-2 de-4' }, source: 'Section 14b(1) UStG, as amended by BEG IV' },
+    { id: 'de-5', text: 'Get the Leitweg-ID from the public buyer and send XRechnung.', who: 'Suppliers to federal bodies', scope: 'b2g', deadline: '2020-11-27', checked: true, check: { type: 'O', url: 'https://www.gesetze-im-internet.de/erechv/BJNR355500017.html', checked: '2026-11-29', ref: 'GV4-2 de-5' }, source: 'ERechV section 11(3) (date) and section 5 (Leitweg-ID, search extract)' },
   ],
   ES: [
     { id: 'es-1', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', checked: true, source: 'AEAT implementation calendar' },
     { id: 'es-2', text: "Choose a private e-invoicing platform or the tax agency's public solution.", who: 'All other businesses', scope: 'b2b', deadline: '2028-10-06', checked: true, source: 'AEAT implementation calendar' },
+    { id: 'es-3', text: 'From 6 Oct 2027 (turnover above €8 million), attach a legible PDF copy to each e-invoice for 12 months, unless the recipient expressly accepts the original format.', who: 'Businesses with turnover above €8 million', scope: 'b2b', deadline: '2027-10-06', checked: true, check: { type: 'O', url: 'https://www.boe.es/buscar/doc.php?id=BOE-A-2026-7295', checked: '2026-11-29', ref: 'GV4-2 es-3' }, source: 'Real Decreto 238/2026, transitional provision 2' },
     { id: 'es-4', text: 'Adapt invoicing software to VERI*FACTU.', who: 'Businesses and professionals using invoicing software', scope: 'all', deadline: '2028-10-06', checked: true, source: 'Real Decreto-ley 43/2026' },
-    { id: 'es-6', text: 'Send signed Facturae invoices through FACe.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: null, source: 'Law 25/2013, article 4' },
+    { id: 'es-6', text: 'Send Facturae 3.2 invoices with an advanced electronic signature through FACe.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-01-15', checked: true, check: { type: 'O', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-13722', checked: '2026-11-29', ref: 'GV4-2 es-6' }, source: 'Law 25/2013, articles 4 and 5 and additional provision 2' },
   ],
   IT: [
-    { id: 'it-1', text: 'Send every domestic B2B and B2C invoice as a FatturaPA XML file through SdI.', who: 'All businesses, including flat-rate', scope: 'all', deadline: null, source: 'Art. 21 DPR 633/1972; Revenue Agency' },
-    { id: 'it-2', text: 'Send an immediate invoice to SdI within 12 days of the supply.', who: 'All businesses', scope: 'all', deadline: null, source: 'Art. 21(4) DPR 633/1972' },
-    { id: 'it-3', text: 'Flag the €2 stamp duty in the file on invoices above €77.47 that are not subject to VAT.', who: 'All businesses', scope: 'all', deadline: null, source: 'DPR 642/1972' },
-    { id: 'it-4', text: 'Quote the office code, the CIG and CUP codes where they apply, and apply split payment.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: null, source: 'Law 136/2010; art. 17-ter DPR 633/1972' },
+    { id: 'it-1', text: 'Send every domestic B2B and B2C invoice as a FatturaPA XML file through SdI. Flat-rate taxpayers: from 1 July 2022 if revenue exceeded €25,000; all of them from 1 January 2024.', who: 'All businesses, including flat-rate', scope: 'all', deadline: '2024-01-01', checked: true, check: { type: 'O', url: 'https://www.agenziaentrate.gov.it/portale/documents/20143/5718712/Circolare_n_32_Regime+forfetario_05_12_2023.pdf/23d1370d-6bba-0eb7-70b8-d1d24d5a1c0f', checked: '2026-11-29', ref: 'GV4-2 it-1' }, source: 'Revenue Agency Circolare 32/E of 5 December 2023' },
+    { id: 'it-2', text: 'Send an immediate invoice to SdI within 12 days of the transaction; if the 12th day is a public holiday, by the first working day after.', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'O', url: 'https://www.agenziaentrate.gov.it/portale/documents/20143/2471145/Risposta+n.+129+del+14+maggio+2020.pdf/864c1fd5-ff7b-532e-5e3e-3e29ea62d436', checked: '2026-11-29', ref: 'GV4-2 it-2' }, source: 'Revenue Agency Risposta 129/2020' },
+    { id: 'it-3', text: 'Flag the €2 stamp duty in the file on VAT-exempt or out-of-scope e-invoices above €77.47.', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'O', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/l-imposta_di_bollo_sulle_fatture_elettronichegiugno2026', checked: '2026-11-29', ref: 'GV4-2 it-3' }, source: 'Revenue Agency guide on stamp duty on e-invoices (June 2026)' },
+    { id: 'it-4', text: 'Quote the office code, the CIG and CUP codes where they apply, and apply split payment.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-03-31', checked: true, check: { type: 'O', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108890/eInvoicing+in+Italy', checked: '2026-11-29', ref: 'GV4-2 it-4 (date only)' }, textChecked: false, source: 'Law 136/2010; art. 17-ter DPR 633/1972' },
   ],
   FR: [
     { id: 'fr-1', text: 'Be able to receive e-invoices.', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Ministry of Economy and Finance' },
     { id: 'fr-2', text: 'Choose an approved platform (Plateforme Agréée).', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Art. 289 bis CGI' },
     { id: 'fr-3', text: 'Issue e-invoices and report transaction data.', who: 'Large and mid-sized enterprises', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Ministry of Economy and Finance' },
     { id: 'fr-4', text: 'Issue e-invoices and report transaction data.', who: 'SMEs and micro-enterprises', scope: 'b2b', deadline: '2027-09-01', checked: true, source: 'Ministry of Economy and Finance' },
-    { id: 'fr-5', text: "Add the customer's SIREN, the operation category and the VAT-on-debits option to your invoice data.", who: 'All businesses', scope: 'b2b', deadline: null, source: 'Art. 242 nonies A, annex II CGI' },
+    { id: 'fr-5', text: "Add the customer's SIREN, the operation category and the VAT-on-debits option to your invoice data.", who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, check: { type: 'S', url: null, checked: '2026-11-29', ref: 'GV4-2 fr-5 (economie.gouv.fr)' }, source: 'Ministry of Economy and Finance (legal citation not yet checked)' },
   ],
   PL: [
     { id: 'pl-1', text: 'Be able to receive invoices in KSeF.', who: 'All taxpayers', scope: 'b2b', deadline: '2026-02-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
     { id: 'pl-2', text: 'Issue invoices in KSeF.', who: 'Taxpayers with 2024 sales above PLN 200 million', scope: 'b2b', deadline: '2026-02-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
     { id: 'pl-3', text: 'Issue invoices in KSeF.', who: 'Other taxpayers', scope: 'b2b', deadline: '2026-04-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
     { id: 'pl-4', text: 'Issue invoices in KSeF.', who: 'Taxpayers with monthly invoiced sales of PLN 10,000 gross or less', scope: 'b2b', deadline: '2027-01-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-5', text: 'Check invoices before sending them. Penalties for KSeF errors apply from 1 January 2027.', who: 'All taxpayers', scope: 'b2b', deadline: null, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-5', text: 'Check invoices before sending them. Penalties for KSeF errors (art. 106ni) apply from 1 January 2027 under current law. A law deferring them to 1 January 2028 passed the Sejm on 6 November 2026 (Senate print no. 922); it is not yet in force.', who: 'All taxpayers', scope: 'b2b', deadline: '2027-01-01', checked: true, check: { type: 'S', url: 'https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf', checked: '2026-11-29', ref: 'GV4-2 pl-5' }, source: 'KSeF official guidance (Ministry of Finance); Senate print no. 922' },
   ],
   RO: [
-    { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: null, source: 'Emergency Ordinance 89/2025' },
+    { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: '2026-01-01', checked: true, check: { type: 'S', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', checked: '2026-11-29', ref: 'GV4-2 ro-1' }, source: 'Emergency Ordinance 89/2025' },
   ],
   GR: [
     { id: 'gr-1', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'Businesses with revenue above €1 million in 2023', scope: 'b2b', deadline: '2026-03-02', checked: true, source: 'AADE decision A.1128/2025' },
     { id: 'gr-2', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'All other businesses', scope: 'b2b', deadline: '2026-11-02', checked: true, source: 'AADE decision A.1197/2026' },
-    { id: 'gr-3', text: 'From 1 February 2027, use only a certified provider or the AADE applications.', who: 'All businesses', scope: 'b2b', deadline: null, source: 'AADE decision A.1197/2026' },
+    { id: 'gr-3', text: 'From 1 February 2027, use only a certified provider or the AADE applications.', who: 'All businesses', scope: 'b2b', deadline: '2027-02-01', checked: true, check: { type: 'S', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', checked: '2026-11-29', ref: 'GV4-2 gr-3' }, source: 'AADE decision A.1197/2026' },
   ],
 };
 
@@ -2725,7 +2813,7 @@ module.exports = {
 M["engine"] = function (module, exports, require) {
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
-const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, VIDA_TIMELINE } = require('./countries');
+const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE } = require('./countries');
 const { classify } = require('./products');
 const CHECKLISTS = require('./checklists');
 
@@ -2854,9 +2942,10 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
       ? { name: 'J. Consumer', address: buyerAddress, vatId: null, country: placeOfSupply }
       : { name: customer === 'b2g' ? ((!crossBorder && c.sample && c.sample.publicBuyer) || 'Municipality of Town') : ((!crossBorder && c.sample && c.sample.businessBuyer) || 'Customer Trading Ltd'), address: buyerAddress, vatId: buyerVat, country: placeOfSupply },
     lines: invLines, rate, net, vat, gross: round2(net + vat),
-    // Standard rates are checked against the Commission's TEDB (GV4-1); product cells and airline domestic rates have no
-    // record yet and stay "not yet checked". A reverse-charge or exempt line shows 0% and states no national rate.
-    rateVerified: reverseCharge || (productRate === null && !(isAirline && typeof airline.domesticRate === 'number')),
+    // Standard rates are checked against the Commission's TEDB (GV4-1) and product cells against TEDB and national law
+    // (GV4-6); airline domestic rates from the profile have no record yet and stay "not yet checked". A reverse-charge or
+    // exempt line shows 0% and states no national rate.
+    rateVerified: reverseCharge || productRate !== null || !(isAirline && typeof airline.domesticRate === 'number'),
     vatCategory: reverseCharge ? (isService ? 'AE' : 'K') : 'S',
     exemptionText: reverseCharge
       ? (isService ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' : 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)')
@@ -2867,8 +2956,10 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
 
   // ---- requirements (n matches the marker on the sample invoice) ----
   const R = [];
-  // codeVerified: the EN 16931 field codes have no saved record yet (COO audit 1, D201), so every code is shown "not yet checked".
-  const add = (key, label, basis, bt, scope, note) => R.push({ n: R.length + 1, key, label, basis, bt, scope, note: note || null, verified: true, codeVerified: false, noteVerified: true });
+  // codeVerified: the 27 EN 16931 codes below were checked on 30 November 2026 against the EN 16931-1:2026 semantic model as
+  // reproduced in the Spanish B2B specification, Orden HAC/1028/2026 (growth-verification-4 batch 5; codeCheck 'O'), except
+  // BT-72, which is not in that annex and rests on a search extract of the German federal mapping (codeCheck 'S').
+  const add = (key, label, basis, bt, scope, note) => R.push({ n: R.length + 1, key, label, basis, bt, scope, note: note || null, verified: true, codeVerified: true, codeCheck: key === 'supplyDate' ? 'S' : 'O', noteVerified: true });
   add('number', 'Sequential invoice number', 'Art. 226 VAT Directive', 'BT-1', 'vat');
   add('issueDate', 'Date of issue', 'Art. 226 VAT Directive', 'BT-2', 'vat');
   add('supplyDate', 'Date of supply, if different from the issue date', 'Art. 226 VAT Directive', 'BT-72', 'vat');
@@ -2934,7 +3025,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     timeline: [...(c.timeline || []).map((t, i) => ({ ...t, scope: c.name, verified: isChecked(state, `timeline[${i}]`) })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)', verified: true }))],
     checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
-    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state), statusType: statusType(state),
+    sources: c.sources || [], lastReviewed: c.lastReviewed, statusChecked: statusChecked(state), statusType: statusType(state), ...profileCheck(state, (c.timeline || []).length),
     xml: structured ? toUbl(invoice, c, R) : null,
     nativeFormat: (!crossBorder && c.nativeFormat) || null,
   };
@@ -3004,7 +3095,7 @@ function compare(sel, codes, asOf) {
       code, name: c.name, ok: true, status: r.verdict.status, headline: r.verdict.headline, verified: r.verdict.verified === true,
       formats: r.verdict.formats || [], channel: r.verdict.channel || null,
       depth: c.depth === 'standard' ? 'standard' : 'full',
-      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null, statusType: r.statusType || null,
+      lastReviewed: r.lastReviewed || null, statusChecked: r.statusChecked || null, statusType: r.statusType || null, datesChecked: !!r.datesChecked, checkType: r.checkType || null, checkDate: r.checkDate || null,
       nextDate: next ? next.full : null, nextText: next ? next.text : null,
       sourceCount: r.sources.length,
       flag: reviewFlag(r.lastReviewed, asOfDay),
@@ -3138,17 +3229,19 @@ const RATE_UNCHECKED = [];
 const RATE_SRC = 'Commission Taxes in Europe Database (TEDB), standard rates checked 29 November 2026';
 const ERR = { error: 'Choose a value for every question.' };
 
-const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. A return cannot be filed before the quarter ends. Payment is due with the return.';
-const RETURN_Q_SRC = 'Commission, Declare and pay in OSS; OSS Guide, July 2026';
-const THRESHOLD_NOTE = { text: 'The €10,000 limit is one EU-wide total of distance sales of goods and telecommunications, broadcasting and electronic services to consumers. It counts sales in the current and the previous calendar year, excludes VAT, and applies only to suppliers established in one member state. It does not apply to suppliers outside the EU or to imports. Below the limit you may choose to apply the destination state\'s rules.', source: 'Commission OSS Guide, July 2026; Commission place of taxation page' };
-const CORRECTIONS_NOTE = { text: 'Corrections to a return are made through your member state of identification for up to three years after the original return was due. After that they are handled with the consumption state under its national rules.', source: 'Commission OSS Guide, July 2026' };
-const RECORDS_NOTE = { text: 'Keep OSS records for 10 years from the end of the year of the transaction, even after leaving the scheme.', source: 'Commission, Record keeping and audits' };
-const EXCLUSION_NOTE = { text: 'If you do not answer reminders within 10 days in three consecutive return periods, you can be excluded from the schemes in all member states for two years.', source: 'Commission, Deregistration and exclusion' };
+// OSS rule texts and sources as cleared in growth-verification-4 batch 4 (checked 30 November 2026). The Commission OSS
+// portal and its July 2026 Guide could not be opened, so sources naming them say "(search extract)".
+const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. Payment is due with the return.';
+const RETURN_Q_SRC = 'Commission, Declare and pay in OSS (search extract)';
+const THRESHOLD_NOTE = { text: 'The €10,000 limit is one EU-wide total of distance sales of goods and telecommunications, broadcasting and electronic services to consumers. It counts sales in the current and the previous calendar year, excludes VAT, and applies only to suppliers established in one member state. It does not apply to suppliers outside the EU or to imports. Below the limit you may choose to apply the destination state\'s rules.', source: 'Commission Explanatory Notes on VAT e-commerce rules (Sept 2020), section 3.2.7; Art. 59c(1) VAT Directive' };
+const CORRECTIONS_NOTE = { text: 'Corrections to a return are made through your member state of identification for up to three years after the original return was due. After that they are handled with the consumption state under its national rules.', source: 'Revenue TDM (Union scheme); podatki.gov.pl OSS page' };
+const RECORDS_NOTE = { text: 'Keep OSS records for 10 years from the end of the year of the transaction.', source: 'Commission Explanatory Notes on VAT e-commerce rules (Sept 2020); Art. 63c VAT Implementing Regulation' };
+const EXCLUSION_NOTE = { text: 'If you get reminders for three consecutive return periods and do not file within 10 days of each, you are excluded from the schemes you use and cannot use any of the three schemes for two years. The same applies to unpaid VAT, unless the unpaid amount for each period is under €100.', source: 'Commission OSS Guide (search extract)' };
 const plain = (text) => ({ text, source: null });
 
 // Tax authority pages, as found in search results. Not opened by the maintainer. First listed address per state.
 const PORTALS = {
-  AT: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/umsaetze-mit-auslandsbezug/Umsatzsteuer-One-Stop-Shop.html',
+  AT: 'https://www.usp.gv.at/en/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/umsaetze-mit-auslandsbezug/Umsatzsteuer-One-Stop-Shop.html',
   BE: 'https://financien.belgium.be/sites/default/files/downloads/165-oss-registratie.pdf',
   HR: 'https://porezna-uprava.gov.hr/hr/pdvoss/4693',
   CY: 'https://www.gov.cy/mof-tax/en/documents/paneyropaikes-platformes/monoapeythyntiki-thyrida-oss-ioss/',
@@ -3170,14 +3263,17 @@ const PORTALS = {
   PL: 'https://podatki.gov.pl/pozostale/tax-free-vat-refund-vap-oss-i-ioss/punkt-kompleksowej-obslugi-oss-i-ioss',
   PT: 'https://www.portaldasfinancas.gov.pt/oss/',
   SK: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/osob-uprava-uplatnenia-dph',
-  ES: 'https://sede.agenciatributaria.gob.es/Sede/iva/iva-comercio-electronico/cuestiones-generales.html',
-  SE: 'https://www.skatteverket.se/foretag/moms/deklareramoms/ansokomattredovisadistansforsaljningionestopshoposs.4.5b35a6251761e691420b58e.html',
+  ES: 'https://sede.agenciatributaria.gob.es/Sede/en_gb/iva/iva-comercio-electronico/cuestiones-generales.html',
+  SE: 'https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/startingandrunningaswedishbusiness/declaringtaxesbusinesses/vat/applytoreportdistancesalesthroughonestopshoposs.4.1997e70d1848dabbac92128.html',
 };
+// growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
+// exact addresses in official search results (S). The other 14 addresses are not yet checked.
+const PORTAL_CHECK = { IT: 'O', PL: 'O', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S' };
 
 const UPCOMING = [
-  { date: 'Since 1 July 2026', status: 'In force', text: 'A flat customs duty of €3 applies per item in consignments of up to €150, until 1 July 2028. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382' },
+  { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
   { date: 'Since 1 November 2026', status: 'In force', text: 'A Union handling fee of €2 per item applies to goods sold in distance sales and released for free circulation. This is a customs charge, not VAT.', source: 'Commission Delegated Regulation (EU) 2026/2152' },
-  { date: '1 January 2027', status: 'Upcoming', text: 'ViDA clarifications to the OSS and IOSS rules take effect. Supplies of gas, electricity, heating and cooling to consumers are treated as intra-EU distance sales for the Union OSS until 30 June 2028. The Commission has revised its OSS Guide for that date.', source: 'Commission OSS Guide, July 2026' },
+  { date: '1 January 2027', status: 'Upcoming', text: 'ViDA clarifications to the OSS and IOSS rules take effect. Supplies of gas, electricity, heating and cooling to consumers are treated as intra-EU distance sales for the Union OSS until 30 June 2028. The Commission has revised its OSS Guide for that date.', source: 'Commission OSS Guide, July 2026 (search extract)' },
   { date: '30 June 2028 and 30 June 2029', status: 'Upcoming', text: 'Call-off stock: only goods dispatched on or before 30 June 2028 can be covered by a call-off stock arrangement, and the call-off stock rule ceases to apply on 30 June 2029.', source: 'Directive (EU) 2025/516' },
   { date: '1 July 2028', status: 'Upcoming', text: 'Single VAT registration, including the wider OSS, starts: the reverse charge becomes mandatory for supplies by non-identified suppliers, and a new OSS scheme covers transfers of own goods. The deemed-supplier rule for short-term accommodation and passenger transport by road platforms also starts. Member states may delay the platform rule to 1 January 2030.', source: 'European Commission, VAT in the Digital Age; Finnish Tax Administration' },
   { date: '1 July 2028', status: 'Upcoming', text: 'For distance sales of imported goods under the special scheme, the supplier or the deemed-supplier platform, not the customer, is liable for import VAT.', source: 'Council Directive (EU) 2025/1539' },
@@ -3196,9 +3292,9 @@ const destRate = (code) => `${rateText('Destination standard rate', code)} Check
 function make(fields, notes, extraSources) {
   const sources = [];
   for (const s of [...(extraSources || []), ...notes.map((n) => n.source)]) if (s && !sources.includes(s)) sources.push(s);
-  // verified: false on every outcome. The scheme verdicts, return dates, limits and periods rest on research that has no
-  // saved Growth record (COO audit 1, D164 to D168 and D198), and the portal addresses were never opened (D199).
-  return { ...fields, notes: notes.map((n) => n.text), sources, verified: false };
+  // verified: the scheme verdicts, return dates, limits and periods were cleared in growth-verification-4 batch 4 (Commission
+  // Explanatory Notes opened, O; OSS portal extracts, S). Portal addresses carry their own checkType.
+  return { ...fields, notes: notes.map((n) => n.text), sources, verified: true };
 }
 const na = 'Not applicable';
 
@@ -3225,12 +3321,12 @@ function assessOss(input) {
   if (n.dest && !countryOf(dest)) return { ...ERR };
 
   const notes = [];
-  const withPortal = (o) => (eu ? { ...o, portal: { code: home, name: getCountry(home).name, url: Object.hasOwn(PORTALS, home) ? PORTALS[home] : null } } : o);
+  const withPortal = (o) => (eu ? { ...o, portal: { code: home, name: getCountry(home).name, url: Object.hasOwn(PORTALS, home) ? PORTALS[home] : null, checkType: Object.hasOwn(PORTAL_CHECK, home) ? PORTAL_CHECK[home] : null } } : o);
   let outcomes;
 
   if (customer === 'business') {
     outcomes = [make({ regime: 'Not an OSS case', who: 'Not applicable', register: na, ret: na, invoice: na, rate: na },
-      [plain('The OSS and IOSS cover sales to consumers only. Sales to businesses follow the normal VAT rules for supplies between businesses, which this guide does not cover.')], ['Commission OSS Guide, July 2026'])];
+      [plain('The OSS and IOSS cover sales to consumers only. Sales to businesses follow the normal VAT rules for supplies between businesses, which this guide does not cover.')], ['Commission OSS Guide, July 2026 (search extract)'])];
   } else if (what === 'import-gt150') {
     outcomes = [make({ regime: 'No IOSS: import VAT at the border', who: 'Collected when the goods enter the EU', register: 'No OSS or IOSS registration applies.', ret: na, invoice: na, rate: na },
       [plain('The IOSS is limited to consignments of up to €150. Import VAT and customs duty are collected at the border for higher values.')])];
@@ -3285,7 +3381,7 @@ function assessOss(input) {
   return { outcomes, upcoming: UPCOMING.map((u) => ({ ...u })), notes };
 }
 
-module.exports = { assessOss, needs, PORTALS, RATE_UNCHECKED };
+module.exports = { assessOss, needs, PORTALS, PORTAL_CHECK, RATE_UNCHECKED };
 
 };
 M["timeline"] = function (module, exports, require) {
@@ -3344,8 +3440,9 @@ const NODES = [
     source: DIR, checked: R6 },
   { id: 'customs-flat-duty', date: '2026-07-01', lane: 'all', kind: 'eu', status: 'in-force',
     title: 'EUR 3 customs duty on low-value parcels',
-    text: 'A flat customs duty of €3 applies per item in consignments of up to €150, until 1 July 2028. The Commission must assess readiness by 1 December 2027. This is customs duty, not VAT.',
-    who: ['Importers and online shoppers'], legal: [{ cite: 'Regulation (EU) 2026/382', lib: 'eu-customs-reg' }],
+    text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. The Commission must assess readiness by 1 December 2027. This is customs duty, not VAT.',
+    // 'Item' per Art. 5(78) UCC, from the Commission customs guidance (growth-verification-4 batch 2, focus answer 2, O).
+    who: ['Importers and online shoppers'], legal: [{ cite: 'Regulation (EU) 2026/382', lib: 'eu-customs-reg' }, { cite: 'Art. 5(78) Union Customs Code (definition of item); Commission Customs Guidance on EUR 3 customs duty, section 5.2' }],
     actions: [], tools: ['oss'], edges: [{ to: 'ioss-150-proposal', kind: 'chronological' }],
     source: { url: EUR + 'reg/2026/382/oj', type: 'O', conf: 'high', label: 'EUR-Lex: Regulation (EU) 2026/382' }, checked: CHECKED },
   { id: 'handling-fee-2026', date: '2026-11-01', lane: 'all', kind: 'eu', status: 'in-force',
@@ -3447,9 +3544,8 @@ const NODES = [
   { id: 'hr-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'HR',
     title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses on 1 January 2026. Other businesses follow on 1 January 2027.',
     who: ['Businesses established in Croatia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6,
-    // COO audit 1 (R7): the source cleared the 1 January 2027 extension only.
-    unverified: 'the 1 January 2026 start for VAT-registered businesses' },
+    // The 1 January 2026 start was cleared from the Commission Croatia page in growth-verification-4 batch 2 (O).
+    source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6, verifiedBy: 'GV4-2 hr-2026 (EC HR, O)' },
   { id: 'pl-2026', date: '2026-02-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'PL',
     title: 'Poland: KSeF for large taxpayers', text: 'KSeF issuing started on 1 February 2026 for large taxpayers and on 1 April 2026 for others. The smallest taxpayers follow on 1 January 2027.',
     who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'KSeF: podstawy prawne oraz kluczowe terminy (Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O', conf: 'high' }, checked: GV3 },
@@ -3464,11 +3560,11 @@ const NODES = [
     title: 'Germany: issuing for businesses above €800,000', text: 'Businesses whose 2026 turnover exceeded €800,000 must issue e-invoices from 1 January 2027.',
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'BMF: Fragen und Antworten zur E-Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'si-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SI',
-    title: 'Slovenia: e-invoicing act applies', text: 'The act on the exchange of e-invoices (Uradni list RS 85/2025, adopted 23 October 2025) applies from 1 January 2028, except chapter 4, which applies from 1 April 2027.',
+    title: 'Slovenia: e-invoicing act applies', text: 'ZIERDED: mandatory B2B e-invoicing from 1 January 2028.',
     who: ['Taxable persons established in Slovenia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
     source: { url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', type: 'O', conf: 'high', label: 'PISRS: ZIERDED' }, checked: CHECKED,
-    // COO audit 1 (R7): 1 January 2028 is checked; the rest rests on secondary sources.
-    unverified: 'chapter 4 from 1 April 2027, and the adoption and publication details' },
+    // growth-verification-4 batch 2: the 1 January 2028 start is cleared (EC SI, O); chapter 4 is not found.
+    unverified: 'chapter 4 of the act applies from 1 April 2027' },
   { id: 'sk-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SK',
     title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies. All taxable persons must be able to receive e-invoices from 1 January 2027.',
     who: ['Taxable persons established in Slovakia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -3508,6 +3604,9 @@ M["legal"] = function (module, exports, require) {
 const CHECKED = '2026-11-18';
 // Rows cleared in docs/growth-verification-2.md.
 const R6 = '2026-11-28';
+// Rows and main acts cleared in growth-verification-4 batches 3 and 7 (checked 30 November 2026). checkType: 'O' the
+// legislation page was opened, 'S' a search extract.
+const GV4 = '2026-11-30';
 
 // Topic rows shown on a card (in this order). A card lists only the topics it has data for, plus the
 // unchecked topics for member state cards.
@@ -3568,7 +3667,7 @@ const EU = [
     topics: { platforms: { art: 'Art. 9 (not applicable to payment-only, listing-only or redirect-only services, or to cost-sharing for road passenger transport); Art. 9c (VAT number given once)', checked: R6 } } },
   { id: 'eu-customs-reg', code: 'EU', level: 'eu', name: 'Low-value parcels Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
     main: { title: 'Council Regulation (EU) 2026/382 of 11 February 2026 (customs duty on low-value consignments)', cite: 'Regulation (EU) 2026/382, OJ 18 February 2026',
-      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item in consignments up to EUR 150, from 1 July 2026 until 1 July 2028.', checked: CHECKED },
+      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item in consignments up to EUR 150, from 1 July 2026 until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit (Art. 5(78) Union Customs Code).', checked: CHECKED },
     topics: { oss: { art: 'Flat customs duty of EUR 3 (customs, not VAT)', checked: CHECKED } } },
   { id: 'eu-en16931', code: 'EU', level: 'eu', name: 'EN 16931 reference', lang: ['all EU languages'], access: 'Free (EUR-Lex); the standard itself is a CEN standard, not law',
     main: { title: 'Commission Implementing Decision (EU) 2017/1870 of 16 October 2017 (reference of EN 16931-1:2017 and the syntax list)', cite: 'Decision (EU) 2017/1870, OJ L 266',
@@ -3656,7 +3755,7 @@ const MS2 = [
   { id: 'bg', code: 'BG', name: 'Bulgaria', level: 'ms', lang: ['Bulgarian'], access: 'Free (Lex.bg partly paid); Bulgarian only',
     main: { title: 'Закон за данъка върху добавената стойност (ЗДДС, Law on VAT)', cite: 'ЗДДС', url: null, type: O, checked: null },
     rules: [], lastAmendment: null,
-    topics: { content: { art: 'art. 114(1)', checked: CHECKED } } },
+    topics: { content: { art: 'art. 114(1)', url: 'https://www.minfin.bg/upload/933/ZAKON_za_danyk_vyrhu_dobavenata_stojnost.pdf', checked: GV4, checkType: 'S' } } },
   { id: 'hr', code: 'HR', name: 'Croatia', level: 'ms', lang: ['Croatian'], access: 'Free (Narodne novine); Croatian only',
     main: { title: 'Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 115/2016, 39/2022, 113/2022, 114/2023, 151/2025)', cite: 'NN 73/2013', url: null, type: O, checked: null },
     rules: [
@@ -3665,8 +3764,8 @@ const MS2 = [
     ],
     lastAmendment: { text: 'Zakon o fiskalizaciji, NN 89/2025 (13 June 2025)', checked: CHECKED },
     topics: {
-      content: { art: 'art. 79', checked: CHECKED },
-      einvoice: { art: 'Zakon o fiskalizaciji NN 89/2025: businesses outside the VAT system receive and fiscalise e-invoices from 1 January 2026 and issue them from 1 January 2027; recipients fiscalise within 5 working days', url: 'https://porezna-uprava.gov.hr/hr/izdavanje-i-primanje-eracuna-i-fiskalizacija-eracuna/8047', checked: CHECKED },
+      content: { art: 'art. 79', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2013_06_73_1451.html', checked: GV4, checkType: 'O' },
+      einvoice: { art: 'Zakon o fiskalizaciji NN 89/2025, arts. 48(4) and 80: businesses outside the VAT system receive and fiscalise e-invoices from 1 January 2026 and issue them from 1 January 2027; recipients fiscalise within 5 working days', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', checked: GV4, checkType: 'O' },
     } },
   { id: 'cy', code: 'CY', name: 'Cyprus', level: 'ms', lang: ['Greek'], access: 'Free (cylaw.org); Greek only; the Tax Department publishes English guidance, not law',
     main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: null, type: O, checked: null },
@@ -3675,51 +3774,51 @@ const MS2 = [
     main: { title: 'Zákon č. 235/2004 Sb., o dani z přidané hodnoty', cite: '235/2004 Sb.', url: null, type: O, checked: null },
     rules: [], lastAmendment: null,
     topics: {
-      content: { art: '§ 29', checked: CHECKED },
-      deadline: { art: '§ 28', checked: CHECKED },
-      simplified: { art: '§ 30a (content of a simplified tax document)', checked: CHECKED },
+      content: { art: '§ 29', checked: GV4, checkType: 'S' },
+      deadline: { art: '§ 28', checked: GV4, checkType: 'S' },
+      simplified: { art: '§ 30a (content of a simplified tax document)', checked: GV4, checkType: 'S' },
     } },
   { id: 'dk', code: 'DK', name: 'Denmark', level: 'ms', lang: ['Danish'], access: 'Free (Retsinformation); Danish only; English guidance on skat.dk is not law',
-    main: { title: 'Bekendtgørelse af lov om merværdiafgift (momsloven)', cite: 'LBK nr. 209 af 27/02/2024', url: 'https://www.retsinformation.dk/api/pdf/241297', type: O, note: 'Shown as in force in a print of 1 October 2026; amended since (Lov 332/2024, Lov 1783 of 29/12/2025).', checked: CHECKED },
+    main: { title: 'Bekendtgørelse af lov om merværdiafgift (momsloven)', cite: 'LBK nr. 209 af 27/02/2024', url: 'https://www.retsinformation.dk/api/pdf/241297', type: O, note: 'Shown as in force (Gældende) in a print of 30 November 2026; amended since by Lov 332/2024, LOV 1473, 1489, 1693, 1694, 1695 and 1703 of December 2024, Lov 1783 of 29/12/2025, LOV 763 of 08/09/2026 and LOV 1001 of 17/11/2026.', checked: GV4, checkType: 'O' },
     rules: [{ title: 'Momsbekendtgørelsen', cite: 'BEK nr. 1435 af 29/11/2023', url: 'https://www.retsinformation.dk/eli/lta/2023/1435', type: O, checked: CHECKED }],
     lastAmendment: null,
     topics: {
-      retention: { art: 'Bookkeeping Act (bogføringsloven): 5 years from the end of the financial year the material relates to (no section number cleared)', url: 'https://erhvervsstyrelsen.dk/vejledning-bogfoeringsloven', checked: CHECKED },
-      einvoice: { art: 'Bookkeeping Act: digital standard bookkeeping systems must support sending and receiving e-invoices; a PDF is not an e-invoice (OIOUBL or Peppol BIS)', url: 'https://erhvervsstyrelsen.dk/vejledning-bogfoeringsloven', checked: CHECKED },
+      retention: { art: 'Bogføringsloven (Lov 700/2022) § 12(1): 5 years from the end of the financial year the material relates to (§ 12(2): not retail till rolls)', url: 'https://www.retsinformation.dk/eli/lta/2022/700', checked: GV4, checkType: 'O' },
+      einvoice: { art: 'Bogføringsloven § 15(1)(3): digital bookkeeping systems must support automatic sending and receiving of e-invoices (whether a PDF counts is not yet checked)', url: 'https://www.retsinformation.dk/eli/lta/2022/700', checked: GV4, checkType: 'O' },
     } },
   { id: 'ee', code: 'EE', name: 'Estonia', level: 'ms', lang: ['Estonian'], access: 'Free (Riigi Teataja); Estonian only',
-    main: { title: 'Käibemaksuseadus (KMS, VAT Act)', cite: 'KMS', url: 'https://www.riigiteataja.ee/akt/130122025021', type: O, note: 'One consolidated version; the address changes with every version and a later version applies from 1 January 2027.', checked: CHECKED },
+    main: { title: 'Käibemaksuseadus (KMS, VAT Act)', cite: 'KMS', url: 'https://www.riigiteataja.ee/akt/130122025021', type: O, note: 'One consolidated version; the address changes with every version and a later version applies from 1 January 2027. Whether this is the current version is not yet checked.', checked: GV4, checkType: 'S' },
     rules: [], lastAmendment: null,
     topics: {
-      content: { art: '§ 37', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
-      deadline: { art: '§ 37 (7 calendar days; EMTA guidance: intra-EU supplies by the 15th of the following month)', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
-      simplified: { art: 'EMTA handbook: simplified invoice up to EUR 160 excluding VAT (guidance, not law; check the current text)', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: CHECKED },
-      retention: { art: 'EMTA guidance: copies of issued invoices kept 7 years', url: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/vat-accounting-and-invoices', checked: CHECKED },
+      content: { art: '§ 37', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: GV4, checkType: 'S' },
+      deadline: { art: 'KMS § 37 lg 2: within 7 calendar days of the supply or of an earlier payment (the intra-EU rule is not yet checked)', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: GV4, checkType: 'S' },
+      simplified: { art: 'EUR 160 excluding VAT. Per EMTA, only for passenger transport and invoices printed by parking machines, unattended fuel-station terminals and similar devices. A till receipt is not a simplified invoice.', url: 'https://www.emta.ee/node/334/handbook/3/pdf', checked: GV4, checkType: 'S' },
+      retention: { art: 'KMS § 37: copies of issued invoices kept 7 years', url: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/vat-accounting-and-invoices', checked: GV4, checkType: 'S' },
     } },
   { id: 'fi', code: 'FI', name: 'Finland', level: 'ms', lang: ['Finnish', 'Swedish'], access: 'Free (Finlex); the English translation is outdated and unofficial',
-    main: { title: 'Arvonlisäverolaki (VAT Act)', cite: '1501/1993', url: 'https://www.finlex.fi/en/legislation/1993/1501', type: O, checked: CHECKED },
+    main: { title: 'Arvonlisäverolaki (VAT Act)', cite: '1501/1993', url: 'https://www.finlex.fi/en/legislation/1993/1501', type: O, checked: GV4, checkType: 'O' },
     rules: [], lastAmendment: null,
-    topics: { content: { art: '§ 209 e (mandatory invoice markings; § 209 b is the duty to issue an invoice)', url: 'https://www.vero.fi/en/detailed-guidance/guidance/48090/vat-invoice-requirements/', checked: CHECKED } } },
+    topics: { content: { art: '§ 209 e (mandatory invoice markings; § 209 b is the duty to issue an invoice)', url: 'https://www.finlex.fi/fi/lainsaadanto/1993/1501', checked: GV4, checkType: 'O' } } },
   { id: 'gr', code: 'GR', name: 'Greece', level: 'ms', lang: ['Greek'], access: 'Free (et.gr, aade.gr); Greek only',
-    main: { title: 'Κώδικας Φόρου Προστιθέμενης Αξίας (VAT Code)', cite: "ν. 5144/2024, ΦΕΚ Α' 162/11.10.2024", url: 'https://api.et.gr/apiFEK/1/2024/162/pdf', type: O, note: 'Gazette text of 2024; amended since (for example by ν. 5222/2025). AADE also posts a 2026 text: https://www.aade.gr/sites/default/files/2026-04/n.5144_2024.pdf', checked: CHECKED },
+    main: { title: 'Κώδικας Φόρου Προστιθέμενης Αξίας (VAT Code)', cite: "ν. 5144/2024, ΦΕΚ Α' 162/11.10.2024", url: 'https://api.et.gr/apiFEK/1/2024/162/pdf', type: O, note: 'Gazette text of 2024; amended since (for example by ν. 5222/2025). AADE also posts a 2026 text: https://www.aade.gr/sites/default/files/2026-04/n.5144_2024.pdf', checked: GV4, checkType: 'S' },
     rules: [], lastAmendment: null, topics: {} },
   { id: 'hu', code: 'HU', name: 'Hungary', level: 'ms', lang: ['Hungarian'], access: 'Free (njt.hu); Hungarian only',
-    main: { title: '2007. évi CXXVII. törvény az általános forgalmi adóról (Áfa tv.)', cite: '2007. évi CXXVII. törvény', url: 'https://njt.hu/jogszabaly/2007-127-00-00', type: O, checked: CHECKED },
+    main: { title: '2007. évi CXXVII. törvény az általános forgalmi adóról (Áfa tv.)', cite: '2007. évi CXXVII. törvény', url: 'https://njt.hu/jogszabaly/2007-127-00-00', type: O, checked: GV4, checkType: 'S' },
     rules: [{ title: '23/2014. (VI. 30.) NGM rendelet (invoicing and receipt rules; § 11/A: tax-inspection data export function of invoicing software; current status of § 11/A not checked)', cite: '23/2014. (VI. 30.) NGM', url: 'https://njt.hu/jogszabaly/2014-23-20-2X', type: O, checked: CHECKED }],
     lastAmendment: null,
     topics: {
-      content: { art: '§ 169', checked: CHECKED },
-      deadline: { art: '§ 163(1) (no later than the date of supply; other deadlines for listed cases)', checked: CHECKED },
+      content: { art: '§ 169', checked: GV4, checkType: 'S' },
+      deadline: { art: '§ 163(1) (no later than the date of supply; other deadlines for listed cases)', checked: GV4, checkType: 'S' },
     } },
   { id: 'ie', code: 'IE', name: 'Ireland', level: 'ms', lang: ['English'], access: 'Free (Irish Statute Book, Law Reform Commission)',
-    main: { title: 'Value-Added Tax Consolidation Act 2010 (No. 31 of 2010), revised text', cite: 'No. 31 of 2010', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html', type: O, checked: CHECKED },
+    main: { title: 'Value-Added Tax Consolidation Act 2010 (No. 31 of 2010), revised text', cite: 'No. 31 of 2010', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html', type: O, checked: GV4, checkType: 'O' },
     rules: [{ title: 'Value-Added Tax Regulations 2010 (Reg. 20 was substituted from 1 January 2013; the made text is not current)', cite: 'S.I. No. 639/2010', url: 'https://www.irishstatutebook.ie/eli/2010/si/639/made/en/print', type: O, checked: CHECKED }],
     lastAmendment: null,
     topics: {
-      content: { art: 'Regulation 20 of S.I. 639/2010 (as substituted)', checked: CHECKED },
-      simplified: { art: 's. 66(1) (simplified invoice for supplies of EUR 100 or less)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', checked: CHECKED },
-      retention: { art: 's. 84(1) (6 years from the date of the latest transaction)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/84/revised/en/html', checked: CHECKED },
-      einvoice: { art: 's. 66(2A) (controls on authenticity of origin, integrity of content, audit trail)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', checked: CHECKED },
+      content: { art: 'Reg. 20(2) of S.I. 639/2010 (as made)', url: 'https://www.irishstatutebook.ie/eli/2010/si/639/made/en/print', checked: GV4, checkType: 'O' },
+      simplified: { art: 's. 66(1)(b): a simplified invoice \'to the amount of € 100 or less, in respect of each such supply\', when supplying another accountable person, a public body or a person with an exempted activity', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', checked: GV4, checkType: 'O' },
+      retention: { art: 's. 84(3): 6 years from the date of the latest transaction the records relate to. Longer where the transaction is subject to an inquiry or investigation, a claim, an appeal or proceedings (s. 84). s. 84(1) is the duty to keep full and true records.', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/84/revised/en/html', checked: GV4, checkType: 'O' },
+      einvoice: { art: 's. 66(2A) (controls on authenticity of origin, integrity of content, audit trail)', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/66/revised/en/html', checked: GV4, checkType: 'O' },
     } },
   { id: 'ro', code: 'RO', name: 'Romania', level: 'ms', lang: ['Romanian'], access: 'Free (legislatie.just.ro); Romanian only',
     main: { title: 'Legea nr. 227/2015 privind Codul fiscal (Title VII, TVA)', cite: 'Legea 227/2015', url: null, type: O, checked: null },
@@ -3729,18 +3828,18 @@ const MS2 = [
     ],
     lastAmendment: { text: 'OUG 89/2025 of 23 December 2025 (applies from 1 January 2026)', checked: CHECKED },
     topics: {
-      content: { art: 'art. 319(20) (seen in ANAF compilations of 2017 to 2019; current consolidation not opened)', checked: CHECKED },
-      deadline: { art: 'art. 319(16) (the 15th of the month after the taxable event; seen in ANAF compilations of 2017 to 2019)', checked: CHECKED },
-      einvoice: { art: 'OUG 120/2021 art. 10(7) as amended by OUG 89/2025: 5 working days from issue, but no later than 5 working days from the legal issue deadline', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_89_2025.pdf', checked: CHECKED },
-      reverse: { art: 'art. 331 (both supplier and customer VAT-registered); the invoice carries "taxare inversă" (art. 319(20)(m))', checked: CHECKED },
+      content: { art: 'Cod fiscal art. 319 (mandatory content, incl. the mention \'taxare inversă\'; paragraph number not yet checked)', checked: GV4, checkType: 'S' },
+      deadline: { art: 'art. 319(16) (the 15th of the month after the taxable event; seen in ANAF compilations of 2017 to 2019)', checked: GV4, checkType: 'S' },
+      einvoice: { art: 'OUG 120/2021 as amended by OUG 89/2025: 5 working days from issue, from 1 January 2026 (article number not yet checked)', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_89_2025.pdf', checked: GV4, checkType: 'S' },
+      reverse: { art: 'art. 331 (both supplier and customer VAT-registered); the invoice carries "taxare inversă" (art. 319(20)(m))', checked: GV4, checkType: 'S' },
     } },
   { id: 'pt', code: 'PT', name: 'Portugal', level: 'ms', lang: ['Portuguese'], access: 'Free (DRE, Portal das Finanças); Portuguese only; AT has English pages (not law)',
-    main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: CHECKED },
+    main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: GV4, checkType: 'S' },
     rules: [{ title: 'Decreto-Lei n.º 28/2019, de 15 de fevereiro (invoicing software)', cite: 'DL 28/2019', url: 'https://files.dre.pt/1s/2019/02/03300/0124401256.pdf', type: O, checked: CHECKED }],
     lastAmendment: { text: 'Decreto-Lei n.º 35/2025 of 24 March 2025 (art. 53); the Portal das Finanças consolidation is updated to Lei n.º 65/2026 (content not checked)', checked: CHECKED },
     topics: {
-      deadline: { art: 'art. 36, n.º 1 (by the 5th working day after the tax becomes due)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: CHECKED },
-      simplified: { art: 'art. 40 (EUR 1,000 for retailers selling goods to non-taxable persons; EUR 100 for other supplies; excluding VAT)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', checked: CHECKED },
+      deadline: { art: 'art. 36, n.º 1 (by the 5th working day after the tax becomes due)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: GV4, checkType: 'S' },
+      simplified: { art: 'art. 40 (EUR 1,000 for retailers selling goods to non-taxable persons; EUR 100 for other supplies; excluding VAT)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', checked: GV4, checkType: 'S' },
       einvoice: { art: "art. 36, n.º 10 (an electronic invoice needs the recipient's acceptance; AT Ofício-Circulado 30211/2019)", checked: CHECKED },
       smallbiz: { art: 'art. 53 (exemption up to EUR 15,000 turnover in the previous year; ends in-year if exceeded by more than 25%, that is EUR 18,750)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx', checked: CHECKED },
     } },
@@ -3749,61 +3848,62 @@ const MS2 = [
     rules: [{ title: 'Zákon č. 385/2025 Z. z. (e-invoicing; amends 222/2004)', cite: '385/2025 Z. z.', url: null, type: O, checked: null }],
     lastAmendment: { text: 'Act 385/2025 Z. z. (promulgated 19 December 2025; per the Financial Administration)', checked: CHECKED },
     topics: {
-      content: { art: '§ 74(1)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: CHECKED },
-      deadline: { art: '§ 73 (15 days from the supply; summary invoice 15 days from the end of the month)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: CHECKED },
+      content: { art: '§ 74(1)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: GV4, checkType: 'S' },
+      deadline: { art: '§ 73 (15 days from the supply; summary invoice 15 days from the end of the month)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: GV4, checkType: 'S' },
       einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', checked: R6 },
     } },
   { id: 'si', code: 'SI', name: 'Slovenia', level: 'ms', lang: ['Slovenian'], access: 'Free (PISRS); Slovenian only',
-    main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: CHECKED },
+    main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: GV4, checkType: 'S' },
     rules: [
       { title: 'Pravilnik o izvajanju Zakona o davku na dodano vrednost', cite: 'Pravilnik ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=PRAV7542', type: O, checked: CHECKED },
       { title: 'Zakon o izmenjavi elektronskih računov in drugih elektronskih dokumentov (ZIERDED)', cite: 'Uradni list RS 85/2025', url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032', type: O, checked: CHECKED },
     ],
     lastAmendment: { text: 'ZIERDED, Uradni list RS 85/2025 (adopted 23 October 2025, published 6 November 2025, in force 6 December 2025); later ZDDV-1 amendments not checked', checked: CHECKED },
     topics: {
-      content: { art: 'art. 82', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: CHECKED },
-      simplified: { art: 'art. 83 (simplified invoice; limit not cleared)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: CHECKED },
-      reverse: { art: 'art. 76.a (invoice marking for reverse-charge supplies)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Mehanizem_obrnjene_davcne_obveznosti_v_dolocenih_sektorjih.doc', checked: CHECKED },
-      einvoice: { art: 'ZIERDED art. 28: applies from 1 January 2028, except chapter 4 from 1 April 2027', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', checked: CHECKED },
+      content: { art: 'art. 82', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: GV4, checkType: 'S' },
+      simplified: { art: 'art. 83: to final consumers regardless of amount; to taxable persons or non-taxable legal persons up to EUR 100 excluding VAT', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: GV4, checkType: 'S' },
+      reverse: { art: 'art. 76.a (invoice marking for reverse-charge supplies)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Mehanizem_obrnjene_davcne_obveznosti_v_dolocenih_sektorjih.doc', checked: GV4, checkType: 'S' },
+      einvoice: { art: 'ZIERDED: B2B e-invoicing from 1 January 2028 (article number and the chapter 4 date of 1 April 2027 not yet checked)', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', checked: GV4, checkType: 'O' },
     } },
   { id: 'se', code: 'SE', name: 'Sweden', level: 'ms', lang: ['Swedish'], access: 'Free (riksdagen.se); Swedish only; no official English translation',
-    main: { title: 'Mervärdesskattelag (2023:200)', cite: 'SFS 2023:200', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', type: O, checked: CHECKED },
+    main: { title: 'Mervärdesskattelag (2023:200)', cite: 'SFS 2023:200', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', type: O, checked: GV4, checkType: 'O' },
     rules: [{ title: 'Bokföringslag (1999:1078)', cite: 'SFS 1999:1078', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', type: O, checked: CHECKED }],
     lastAmendment: null,
     topics: {
-      content: { art: '17 kap. 24 § (25 §: items 9 to 11 may be omitted where the buyer owes the VAT)', checked: CHECKED },
-      simplified: { art: '17 kap. 26 § (up to SEK 4,000 including VAT, or where trade practice makes full content difficult); minimum content 28 §', checked: CHECKED },
-      retention: { art: 'Bokföringslagen 7 kap. 2 § (to the end of the 7th year after the calendar year in which the financial year ended)', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', checked: CHECKED },
-      smallbiz: { art: '18 kap. (exemption for small businesses; threshold not cleared)', checked: CHECKED },
+      content: { art: '17 kap. 24 § (25 §: items 9 to 11 may be omitted where the buyer owes the VAT)', checked: GV4, checkType: 'O' },
+      simplified: { art: '17 kap. 26 § (up to SEK 4,000 including VAT, or where trade practice makes full content difficult); minimum content 28 §', checked: GV4, checkType: 'O' },
+      retention: { art: 'Bokföringslagen 7 kap. 2 §: until the end of the seventh year after the end of the calendar year in which the financial year ended', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', checked: GV4, checkType: 'O' },
+      smallbiz: { art: '18 kap. (Lag 2024:942): annual domestic turnover not above SEK 120,000 in the calendar year or either of the two preceding years', checked: GV4, checkType: 'O' },
     } },
   { id: 'lv', code: 'LV', name: 'Latvia', level: 'ms', lang: ['Latvian'], access: 'Free (likumi.lv); Latvian only',
-    main: { title: 'Pievienotās vērtības nodokļa likums (VAT Act)', cite: 'PVN likums', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', type: O, checked: CHECKED },
+    main: { title: 'Pievienotās vērtības nodokļa likums (VAT Act)', cite: 'PVN likums', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', type: O, checked: GV4, checkType: 'O' },
     rules: [{ title: 'Grāmatvedības likums (Accounting Law; structured e-invoices)', cite: 'Grāmatvedības likums', url: 'https://m.likumi.lv/ta/id/324249-gramatvedibas-likums', type: O, checked: CHECKED }],
     lastAmendment: { text: 'Amendments to the Accounting Law on structured e-invoices (adopted 5 June 2025)', checked: CHECKED },
     topics: {
-      content: { art: 'art. 128 (the word "pašaprēķins" on invoices issued by the recipient under art. 130)', checked: CHECKED },
-      deadline: { art: 'art. 131 (invoice issue deadlines; art. 130 is recipient self-billing)', checked: CHECKED },
-      einvoice: { art: 'Accounting Law: structured e-invoices with budget institutions from 1 January 2026; between companies from 1 January 2028', url: 'https://likumi.lv/ta/id/356316-grozijumi-gramatvedibas-likuma', checked: CHECKED },
-      reporting: { art: 'Structured e-invoice data is sent to VID from 1 January 2026 by companies dealing with budget institutions (voluntary for others)', url: 'https://www.vid.gov.lv/lv/jaunums/mk-atbalsta-regulejumu-e-rekinu-noformesanai', checked: CHECKED },
+      content: { art: 'art. 125(1) (point 14: \'pašaprēķins\' where the recipient issues the invoice under art. 130)', checked: GV4, checkType: 'O' },
+      deadline: { art: 'art. 131 (invoice issue deadlines; art. 130 is recipient self-billing)', checked: GV4, checkType: 'O' },
+      simplified: { art: 'art. 126 (domestic transactions with a value excluding VAT of less than EUR 150)', checked: GV4, checkType: 'O' },
+      einvoice: { art: 'Accounting Law: structured e-invoices between companies from 1 January 2028 (the budget-institution start year is not yet checked)', url: 'https://likumi.lv/ta/id/356316-grozijumi-gramatvedibas-likuma', checked: GV4, checkType: 'S' },
+      reporting: { art: 'Structured e-invoice data is sent to VID from 1 January 2026 by companies dealing with budget institutions (voluntary for others)', url: 'https://www.vid.gov.lv/lv/jaunums/mk-atbalsta-regulejumu-e-rekinu-noformesanai', checked: GV4, checkType: 'S' },
     } },
   { id: 'lt', code: 'LT', name: 'Lithuania', level: 'ms', lang: ['Lithuanian'], access: 'Free (e-seimas.lrs.lt, vmi.lt); Lithuanian only',
     main: { title: 'Pridėtinės vertės mokesčio įstatymas, 5 March 2002, No IX-751', cite: 'No IX-751', url: null, type: O, checked: null },
     rules: [], lastAmendment: null,
     topics: {
-      content: { art: 'art. 80', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: CHECKED },
-      simplified: { art: 'art. 80(9) (shorter list of details); art. 79(14): cash-register receipts are not simplified invoices', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: CHECKED },
+      content: { art: 'art. 80', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: GV4, checkType: 'S' },
+      simplified: { art: 'art. 80(9) (shorter list of details; the art. 79(14) till-receipt point is not yet checked)', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: GV4, checkType: 'S' },
     } },
   { id: 'lu', code: 'LU', name: 'Luxembourg', level: 'ms', lang: ['French'], access: 'Free (pfi.public.lu); French only',
     main: { title: 'Loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée', cite: 'Loi TVA 1979', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', type: O, note: 'Informational coordinated text of 1 January 2026; the administration says the only official coordinated text dates from 1979.', checked: CHECKED },
     rules: [], lastAmendment: { text: 'Informational coordinated text of 1 January 2026', checked: CHECKED },
-    topics: { content: { art: 'art. 62 (definition of the invoice and its content, para. 3)', checked: CHECKED } } },
+    topics: { content: { art: 'art. 62(3) (definition of the invoice and its content; 2018 coordinated text, current version not checked)', checked: GV4, checkType: 'S' } } },
   { id: 'mt', code: 'MT', name: 'Malta', level: 'ms', lang: ['English', 'Maltese'], access: 'Free (legislation.mt)',
-    main: { title: 'Value Added Tax Act, Chapter 406 of the Laws of Malta', cite: 'Cap. 406', url: 'https://legislation.mt/eli/cap/406/eng/pdf', type: O, checked: CHECKED },
+    main: { title: 'Value Added Tax Act, Chapter 406 of the Laws of Malta', cite: 'Cap. 406', url: 'https://legislation.mt/eli/cap/406/eng/pdf', type: O, checked: GV4, checkType: 'O' },
     rules: [], lastAmendment: null,
     topics: {
-      content: { art: 'art. 50(5) and the Twelfth Schedule (Tax Invoice)', checked: CHECKED },
-      deadline: { art: 'art. 50(1) (time determined by the Twelfth Schedule; days not cleared)', checked: CHECKED },
-      reverse: { art: 'Twelfth Schedule: the invoice carries the words "Reverse Charge"', checked: CHECKED },
+      content: { art: 'art. 50(5) and the Twelfth Schedule (Tax Invoice)', checked: GV4, checkType: 'O' },
+      deadline: { art: 'art. 50(1) and Twelfth Schedule item 2(1)(a): by the 15th day of the month following the chargeable event or the receipt of payment, whichever is earlier', checked: GV4, checkType: 'O' },
+      reverse: { art: 'Twelfth Schedule: the invoice carries the words "Reverse Charge"', checked: GV4, checkType: 'O' },
     } }
 ];
 
@@ -3816,13 +3916,9 @@ const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 // each topic keeps its id, so deep links such as #legal-ee-deadline still open the card) until Growth files a record.
 // The citations stay in the data for that re-check. Keys: '<entry id>.main' or '<entry id>.<topic>'.
 const NO_RECORD = [
-  'bg.content', 'hr.content', 'hr.einvoice', 'cz.content', 'cz.deadline', 'cz.simplified', 'dk.main', 'dk.retention', 'dk.einvoice',
-  'ee.main', 'ee.content', 'ee.deadline', 'ee.simplified', 'ee.retention', 'fi.main', 'fi.content', 'gr.main', 'hu.main', 'hu.content',
-  'hu.deadline', 'ie.main', 'ie.content', 'ie.simplified', 'ie.retention', 'ie.einvoice', 'ro.content', 'ro.deadline', 'ro.einvoice',
-  'ro.reverse', 'pt.main', 'pt.deadline', 'pt.simplified', 'pt.einvoice', 'pt.smallbiz', 'sk.main', 'sk.content', 'sk.deadline',
-  'si.main', 'si.content', 'si.simplified', 'si.reverse', 'si.einvoice', 'se.main', 'se.content', 'se.simplified', 'se.retention',
-  'se.smallbiz', 'lv.main', 'lv.content', 'lv.deadline', 'lv.einvoice', 'lv.reporting', 'lt.content', 'lt.simplified', 'lu.main',
-  'lu.content', 'mt.main', 'mt.content', 'mt.deadline', 'mt.reverse',
+  // Still not found after growth-verification-4 batch 3: PT art. 36(10) and art. 53 (rows 26 and 27), the SK and LU main
+  // acts (M8, M12). Every other entry of the first list was cleared in batches 3 and 7.
+  'pt.einvoice', 'pt.smallbiz', 'sk.main', 'lu.main',
 ];
 NO_RECORD.forEach((key) => {
   const [id, part] = key.split('.');
@@ -3978,10 +4074,14 @@ const ucLine = (what) => `<p class="uc-line">${ucTag()} <span>${esc(what)}</span
 const ucIf = (verified, label) => (verified === true ? '' : ` ${ucTag(label)}`);
 // Pure: what the profile date stands for. drafted: the profile's lastReviewed (the date it was drafted or last edited,
 // not a check); statusChecked: the date Growth checked the B2B status, or null; type: 'O' when Growth opened the official
-// page itself, otherwise the check rests on a search extract.
-function profileStamp(drafted, statusChecked, long, type) {
+// page itself, otherwise the check rests on a search extract. dates: { datesChecked, checkType, checkDate } from the profile:
+// when the B2B status and every key date are checked, the stamp says so, with the evidence of all of them together.
+const evidence = (t) => (t === 'O' ? '' : t === 'mixed' ? ' (partly from search extracts)' : ' (search extract)');
+function profileStamp(drafted, statusChecked, long, type, dates) {
   const d = drafted ? `Profile drafted ${fmtDate(drafted, long)}` : 'Initial draft';
-  return `${d} · ${statusChecked ? `official B2B status checked ${fmtDate(statusChecked, long)}${type === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}`;
+  if (!statusChecked) return `${d} · official B2B status not yet checked`;
+  if (dates && dates.datesChecked) return `${d} · official B2B status and key dates checked ${fmtDate(dates.checkDate || statusChecked, long)}${evidence(dates.checkType)}`;
+  return `${d} · official B2B status checked ${fmtDate(statusChecked, long)}${evidence(type === 'O' ? 'O' : 'S')}`;
 }
 const CHECK_KEY = 'vida-checks';
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -4069,7 +4169,7 @@ function checklistHtml(r) {
     <ul>${r.checklist.items.map((i) => `<li>
       <input type="checkbox" id="chk-${esc(i.id)}" data-id="${esc(i.id)}"${ticks[i.id] === true ? ' checked' : ''}>
       <label for="chk-${esc(i.id)}">
-        <span class="ctext">${esc(i.text)}</span>
+        <span class="ctext">${esc(i.text)}${i.textChecked === false ? ` ${ucTag('Details not yet checked')}` : ''}</span>
         <span class="cmeta">${i.dateVerified === true
     ? `${esc(i.who)} · ${esc(longDate(i.deadline))} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}`
     : `${esc(i.who)} · ${ucTag('Date not yet checked')}`}</span>
@@ -4128,7 +4228,7 @@ function render(r, noScroll) {
     <dl class="facts">
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
       ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.formatsVerified)}</dd></div>` : ''}
-      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType))}</dd></div>
+      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType, r))}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
     <p class="pm">${esc(REVIEW_NOTE)}</p>
@@ -4143,7 +4243,7 @@ function render(r, noScroll) {
     ${r.product.matches.length ? `<ul>${r.product.matches.map((m) => `<li>
       <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}${m.checked === true || /not yet/i.test(m.rateLabel) ? '' : ` ${ucTag()}`}</span>
       ${m.basis ? `<div class="pm">${esc(m.basis)}</div>` : ''}
-      ${m.note ? `<div class="pm">${esc(m.note)}</div>` : ''}
+      ${m.note ? `<div class="pm">${esc(m.note)}${m.noteChecked === false ? ` ${ucTag()}` : ''}</div>` : ''}
       ${m.source ? `<div class="pm"><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc(m.source.title)}</a></div>` : ''}
     </li>`).join('')}</ul>` : `<p>${esc(r.product.message)}</p>`}
   </section>` : ''}
@@ -4208,14 +4308,14 @@ function render(r, noScroll) {
             ${q.note ? `<div class="rn">${esc(q.note)}${q.verified !== false && q.noteVerified === false ? ` ${ucTag()}` : ''}</div>` : ''}
           </div>
         </li>`).join('')}</ol>
-      <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard. The codes shown here are not yet checked against the standard.</p>
+      <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard. They were checked on 30 November 2026 against the EN 16931-1:2026 semantic model as reproduced in the Spanish B2B specification (Orden HAC/1028/2026); BT-72 against a search extract of the German federal mapping.</p>
     </section>
   </div>
 
   ${r.xml ? `<section id="tab-xml" class="card xml" hidden>
     ${r.nativeFormat ? `<p class="note">${esc(r.nativeFormat)}</p>` : ''}
     <p>Illustrative EN 16931 invoice in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>
-    ${ucLine('The field codes in the comments, against EN 16931.')}
+    ${ucLine('The comment codes BT-9, BT-10, BG-4, BG-7, BT-106, BT-118, BT-126, BT-131 and BT-151, against EN 16931; the specification identifier shown is the 2017 one, and the 2026 model uses urn:cen.eu:en16931:2026.')}
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
 
@@ -4366,7 +4466,7 @@ function summaryText(r, url) {
   if (v.headline) lines.push(`Headline: ${v.headline}`);
   if (Array.isArray(v.formats) && v.formats.length) lines.push(`Format: ${v.formats.join('; ')}`);
   if (v.channel) lines.push(`Channel: ${v.channel}`);
-  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true, res.statusType));
+  lines.push(profileStamp(res.lastReviewed, res.statusChecked, true, res.statusType, res));
   lines.push(`Maintained by ${MAINTAINER}. ${REVIEW_NOTE}`);
   if (url) lines.push(`Link: ${url}`);
   lines.push('', DISCLAIMER);
@@ -4457,7 +4557,7 @@ const CMP_ROWS = [
   ['Channel', (r) => esc(r.channel || 'None')],
   ['Next milestone', (r) => esc(r.nextText || 'No later dated step')],
   ['Depth', (r) => (r.depth === 'standard' ? 'Standard profile' : 'Full profile')],
-  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
+  ['Profile', (r) => `${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType, r))}${FLAG[r.flag] ? ` <span class="flag">${esc(FLAG[r.flag])}</span>` : ''}`],
   ['Sources', (r) => (r.sourceCount === 1 ? '1 source' : `${esc(r.sourceCount)} sources`)],
 ];
 function cmpMarkup(res, caption) {
@@ -4558,7 +4658,12 @@ function initCompare(opts) {
 // ---------- OSS and IOSS guide ----------
 const OSS_ROWS = [['regime', 'Scheme'], ['who', 'Who accounts for the VAT'], ['register', 'Registration'], ['ret', 'Return and payment'], ['invoice', 'Invoice'], ['rate', 'Rate']];
 const OSS_BADGE = { 'In force': 'ok', Upcoming: 'info', Proposed: 'warn' };
-const OSS_PORTAL_NOTE = 'Addresses are copied from the tax authorities\' pages as found in search results. They have not been opened by the maintainer. Check them before relying on them.';
+// What was done with each portal address (growth-verification-4 batch 4).
+const OSS_PORTAL_NOTE = {
+  O: 'The maintainer opened this page on 30 November 2026.',
+  S: 'This exact address was seen in an official search result on 30 November 2026; the page itself was not opened.',
+  none: 'Copied from the tax authority\'s pages as found in search results. The maintainer has not opened it or seen this exact address in a result. Check it before relying on it.',
+};
 
 function ossOutcomeHtml(o) {
   const rows = OSS_ROWS.map(([k, label]) => `<div data-row="${k}"><dt>${esc(label)}</dt><dd>${esc(o[k])}</dd></div>`).join('');
@@ -4567,7 +4672,7 @@ function ossOutcomeHtml(o) {
   let portal = '';
   if (o.portal) {
     portal = o.portal.url
-      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code> ${ucTag()}</p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
+      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}</p><p class="oss-fn">${esc(OSS_PORTAL_NOTE[o.portal.checkType] || OSS_PORTAL_NOTE.none)}</p>`
       : `<p class="oss-portal">No official page address has been found yet for ${esc(o.portal.name)}.</p>`;
   }
   const uc = o.verified === true ? '' : ucLine('The scheme, return dates, limits and periods in this answer, against an official source.');
@@ -6343,7 +6448,11 @@ const HUB = (function () {
   const UC = '<span class="uc">Not yet checked</span>';
   const ucIf = (verified) => (verified === true ? '' : ` ${UC}`);
   // What the profile date stands for: the drafting date, and the date the B2B status was checked (search extract).
-  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${p.statusChecked ? `official B2B status checked ${shortDate(p.statusChecked)}${p.statusType === 'O' ? '' : ' (search extract)'}` : 'official B2B status not yet checked'}`;
+  // When the B2B status and every key date are checked, it says so, with the evidence of all of them together.
+  const evidence = (t) => (t === 'O' ? '' : t === 'mixed' ? ' (partly from search extracts)' : ' (search extract)');
+  const stamp = (p) => `${p.lastReviewed ? `Profile drafted ${shortDate(p.lastReviewed)}` : 'Initial draft'} · ${!p.statusChecked ? 'official B2B status not yet checked'
+    : p.datesChecked ? `official B2B status and key dates checked ${shortDate(p.checkDate || p.statusChecked)}${evidence(p.checkType)}`
+      : `official B2B status checked ${shortDate(p.statusChecked)}${evidence(p.statusType === 'O' ? 'O' : 'S')}`}`;
   const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : null);
   const clip = (s, n) => { const t = String(s || ''); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
   const STATUS = { mandatory: 'Mandatory', phased: 'Phased in', planned: 'Planned', ondemand: 'On request', voluntary: 'Voluntary' };

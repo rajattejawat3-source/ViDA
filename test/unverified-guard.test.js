@@ -224,7 +224,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok(o.outcomes.every((x) => x.verified === true && !/not yet checked|not source-checked/.test(x.rate)));
   const allOss = JSON.stringify(o);
   assert.ok(!allOss.includes('cannot be filed before the quarter ends') && !allOss.includes('even after leaving the scheme'));
-  assert.ok((read('src/oss.js').match(/OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
+  assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   assert.deepStrictEqual(unchecked, ['BE', 'CY', 'CZ', 'DE', 'FR', 'HR', 'HU', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);

@@ -57,7 +57,7 @@ The same house rules as batches 1 and 2 apply. Checks are dated **2026-11-30**; 
   - row 3, the HR "5 working days" part
   - row 16, IE Reg. 20
   - row 36, SE BFL 7 kap. 2 §
-- I **reversed one of Research's corrections**. Row 46, the MT deadline: the law says the 15th day of the following month, not 31 days (O).
+- I **reversed one of Research's corrections**. Row 46, the MT deadline: the law says the 15th day of the following month, not 31 days (O). Research has since withdrawn its "31 days" correction (batch 7), so we now agree.
 - 11 parts of cleared rows go to "not yet checked" (section 2).
 
 **13 main acts:**
@@ -176,7 +176,7 @@ Every item below takes `checked: '2026-11-30'` and the `sourceType` shown.
 
 ### LV
 - **Row 38, content.** CLEARED WITH EDIT, O. Research's correction holds, and the open point is now settled.
-  - New text: "content: art. 125 (including the mention 'pašaprēķins' on an invoice issued by the recipient); simplified: art. 126."
+  - New text: "content: art. 125(1) (point 14: 'pašaprēķins' where the recipient issues the invoice under art. 130); simplified: art. 126 (domestic transactions under €150 excluding VAT)."
   - The article headings are: "125.pants. Nodokļa rēķins un tā saturs", "126.pants. Vienkāršotais nodokļa rēķins" and "128.pants. Nodokļa rēķina izrakstīšana atkarībā no darījuma vietas".
   - The "pašaprēķins" item is inside art. 125.
   - Source: https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums

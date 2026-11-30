@@ -1979,23 +1979,38 @@ module.exports = {
   }),
 
   BE: std({
-    vatIdExample: 'BE0123456789', suffix: 'BV', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €125 excluding VAT.',
-    b2b: { status: 'mandatory', headline: 'Structured e-invoicing has been mandatory for domestic B2B since 1 January 2026.', details: ['Applies between VAT taxable persons established in Belgium. Businesses VAT-registered in Belgium without an establishment are not covered for now.', 'Peppol BIS Billing 3.0 over Peppol is the default; another EN 16931 format is allowed only if both parties agree.', 'Not covered: supplies exempt under Article 44 of the VAT Code and businesses in bankruptcy.', 'Penalties were not applied until 31 March 2026.', 'A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, planned from 1 January 2028, and abolish the annual client listing. A committee report followed on 20 November 2026. It is a bill, not law.'], formats: ['Peppol BIS Billing 3.0 (EN 16931)'], channel: 'Peppol network' },
-    b2c: none(['Retailers generally need not issue an invoice to private individuals, with exceptions such as vehicles and building work.']),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by contract value and publication date; contracts below EUR 3,000 are exempt.', details: ['Contracts below €3,000 excluding VAT are exempt at federal level.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol, through the Mercurius platform' },
+    // Country verification BE (docs/country-verify/be-verified.md, 30 November 2026): wording below as cleared.
+    vatIdExample: 'BE0123456789', suffix: 'BV', lastReviewed: '2026-11-30',
+    simplified: 'A simplified invoice is allowed up to €100 excluding VAT (Royal Decree No. 1, art. 13). Between Belgian businesses it must also be a structured e-invoice (Peppol BIS).',
+    b2b: { status: 'mandatory', headline: 'Structured e-invoicing has been mandatory for domestic B2B since 1 January 2026.', details: ['Applies between VAT taxable persons established in Belgium. Businesses VAT-registered in Belgium without an establishment are not covered for now.', 'Peppol BIS Billing 3.0 over Peppol is the default; another EN 16931 format is allowed only if both parties agree.', 'Not covered: supplies exempt under Article 44 of the VAT Code and businesses in bankruptcy.', 'During the first three months of 2026 the FPS Finance applied no penalties for offences specific to the new obligation, provided the business could show it had taken timely and reasonable steps to comply. There was no general postponement, and this general tolerance has ended. Flexibility for self-billing ran until 30 June 2026.', 'A bill filed in the Chamber on 27 October 2026 (DOC 56 1846/001) would introduce mandatory e-reporting, planned from 1 January 2028, and abolish the annual client listing. It is a bill, not law.'], formats: ['Peppol BIS Billing 3.0 (EN 16931)'], channel: 'Peppol network' },
+    // CV-BE row 20 rejected: interim wording without the unconfirmed building-work exception; stays not yet checked.
+    b2c: none(['Retailers generally need not issue an invoice to private individuals for their private use; there are exceptions, for example for vehicles.']),
+    b2g: { status: 'mandatory',
+      headline: 'E-invoicing to public bodies is mandatory. A Royal Decree of 9 March 2022 phases it in by contract value and publication date. Contracts below EUR 3,000 excluding VAT are generally exempt, but contracting authorities can require e-invoicing below that amount, and federal contracting authorities have had to since 1 March 2024.',
+      details: [
+        'The obligation generally applies to contracts of €3,000 or more excluding VAT. Contracting authorities can require e-invoicing below that amount, and federal contracting authorities have had to since 1 March 2024.',
+        'From 1 January 2027 the FPS Finance replaces the FPS BOSA as the authority responsible for e-invoicing.',
+      ],
+      formats: ['Peppol BIS Billing 3.0'],
+      channel: 'Peppol: the central platform for public bodies (Mercurius until December 2026, then a new platform) or another Peppol solution' },
     national: [
       { label: 'Enterprise number (KBO/BCE)', value: 'KBO 0123.456.789', bt: 'BT-30', basis: 'Peppol BIS', note: 'Identifies the parties on Peppol (scheme 0208).', structuredOnly: true },
       peppolRef(['b2b', 'b2g']),
     ],
-    timeline: [{ date: 'Mar 2024', text: 'B2G e-invoicing mandatory for public contracts published from 1 March 2024 with an estimated value above €3,000 (above €30,000 since 1 May 2023).' }, { date: '1 Jan 2026', text: 'Domestic B2B e-invoicing mandatory.' }, { date: '2028 (planned)', text: 'Near real-time e-reporting.' }],
-    changes: [{ date: '2026-10-27', summary: 'E-reporting bill filed in the Chamber (DOC 56 1846/001).', type: 'O', source: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' }],
+    timeline: [
+      { date: 'Mar 2024', text: 'B2G e-invoicing mandatory for public contracts published after 1 March 2024 with a value of EUR 3,000 or more excluding VAT.' },
+      { date: '1 Jan 2026', text: 'Domestic B2B e-invoicing mandatory.' },
+      { date: '2028 (planned)', text: 'Near real-time e-reporting.' },
+    ],
+    // Type S: nobody in the programme could open the Chamber PDF (CV-BE row 7).
+    changes: [{ date: '2026-10-27', summary: 'E-reporting bill filed in the Chamber (DOC 56 1846/001).', type: 'S', source: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' }],
     sources: [
-      { title: 'Structured electronic invoices between companies are compulsory since 2026 (FPS Finance)', url: 'https://einvoice.belgium.be/en/article/structured-electronic-invoices-between-companies-are-compulsory-2026', type: 'O' },
-      { title: 'General questions on the B2B obligation (FPS Finance FAQ)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', type: 'O' },
+      { title: 'Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site)', url: 'https://einvoice.belgium.be/en/article/structured-electronic-invoices-between-companies-are-compulsory-2026', type: 'O' },
+      { title: 'General questions on the B2B obligation (FPS BOSA e-invoicing FAQ)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', type: 'O' },
       { title: 'eInvoicing in Belgium (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108877/eInvoicing+in+Belgium', type: 'O' },
-      { title: 'Chamber of Representatives: bill DOC 56 1846/001', url: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf' },
-      { title: 'Taxually: e-invoicing mandates by country 2026', url: 'https://www.taxually.com/blog/e-invoicing-mandates-by-country-2026' },
+      { title: 'Chamber of Representatives: bill DOC 56 1846/001', url: 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', type: 'S' },
+      { title: 'General questions about e-reporting (FPS BOSA e-invoicing FAQ)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-about-e-reporting', type: 'O' },
+      { title: 'Period of tolerance during the first three months of 2026 (FPS BOSA e-invoicing site)', url: 'https://einvoice.belgium.be/en/news/period-tolerance-during-first-three-months-2026', type: 'O' },
     ],
   }),
 
@@ -2014,18 +2029,20 @@ module.exports = {
   }),
 
   HR: std({
-    vatIdExample: 'HR12345678901', suffix: 'd.o.o.', lastReviewed: '2026-11-17',
-    b2b: { status: 'mandatory', headline: 'E-invoicing and real-time reporting have been mandatory for domestic B2B since 1 January 2026 (Fiscalization 2.0).', details: ['VAT-registered businesses must issue and receive e-invoices. Businesses not registered for VAT must receive them since 2026 and issue them from 1 January 2027.', 'Invoices are exchanged through information intermediaries or the tax administration’s free application, and the data is reported to the tax administration at the same time.', 'Every invoice line needs a product classification code (KPD).', 'From 1 January 2027 businesses outside the VAT system must also issue and fiscalise eRačun; the Tax Administration offers the free MIKROeRAČUN app.'], formats: ['EN 16931 with the Croatian extension (HR CIUS), in UBL or CII'], channel: 'Information intermediaries or the tax administration’s application' },
+    // Country verification HR (docs/country-verify/hr-verified.md, 30 November 2026): wording below as cleared.
+    vatIdExample: 'HR12345678901', suffix: 'd.o.o.', lastReviewed: '2026-11-30',
+    b2b: { status: 'mandatory', headline: 'E-invoicing and real-time reporting have been mandatory for domestic B2B since 1 January 2026 (Fiscalization 2.0).', details: ['Businesses established in Croatia that are registered for VAT must issue and receive e-invoices for domestic transactions. Croatian businesses and public bodies outside the VAT system have had to receive them since 1 January 2026 and must issue them from 1 January 2027. Businesses registered for VAT in Croatia without a seat, domicile or habitual residence there are not covered.', 'Invoices are exchanged between access points: the business itself or an information intermediary that meets the technical conditions. Businesses outside the VAT system may use the Tax Administration’s free MIKROeRAČUN app. Both parties report (fiscalise) the invoice data to the tax administration: the issuer when issuing, the recipient within five working days of receipt.', 'Every invoice line needs a product classification code (KPD).', 'From 1 January 2027 businesses outside the VAT system must also issue and fiscalise eRačun; the Tax Administration offers the free MIKROeRAČUN app.'], formats: ['EN 16931 with the Tax Administration’s technical specification and extensions (HR CIUS), in UBL XML'], channel: 'Access points over AS4 (the business itself or an information intermediary); the Tax Administration’s free MIKROeRAČUN app for issuers and recipients outside the VAT system' },
     b2c: none(['Sales to consumers are covered by fiscalization of receipts, which since 2026 applies to all payment methods.']),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2019.', details: [], formats: ['EN 16931 (HR CIUS)'], channel: 'Information intermediaries' },
-    national: [{ label: 'Product classification code (KPD) on each line', value: 'KPD 31.01.12', bt: 'BT-158', basis: 'Fiscalization Act (NN 89/25)', note: 'Mandatory on every line of a Croatian e-invoice.', structuredOnly: true }],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2019.', details: [], formats: ['EN 16931 (HR CIUS)'], channel: 'FINA’s central platform (Servis eRačun za državu), directly or through information intermediaries connected to it' },
+    national: [{ label: 'Product classification code (KPD) on each line', value: 'KPD 55.10.00', bt: 'BT-158', basis: 'Fiscalization Act (NN 89/25), art. 42(2)', note: 'Mandatory on every line of a Croatian e-invoice: a six-digit KPD 2025 code (not required on advance-payment invoices or credit notes). The amended KPD 2025 codes apply from 1 January 2027.', structuredOnly: true }],
     timeline: [{ date: '1 Jul 2019', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2026', text: 'B2B e-invoicing and reporting mandatory for VAT-registered businesses.' }, { date: '1 Jan 2027', text: 'Businesses not registered for VAT must also issue e-invoices.' }],
     sources: [
       { title: 'eRačun (Porezna uprava)', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O' },
-      { title: 'PEPPOL: cross-border e-invoice exchange (Fina, state agency access point; not the Peppol Authority)', url: 'https://www.fina.hr/digitalizacija-poslovanja/e-racun/peppol-prekogranicna-razmjena-e-racuna', type: 'O' },
+      // CV-HR row 19 rejected (www.fina.hr refused; no opened page links to it): not shown as official until checked.
+      { title: 'PEPPOL: cross-border e-invoice exchange (Fina, state agency access point; not the Peppol Authority)', url: 'https://www.fina.hr/digitalizacija-poslovanja/e-racun/peppol-prekogranicna-razmjena-e-racuna' },
       { title: 'eInvoicing in Croatia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108879/eInvoicing+in+Croatia', type: 'O' },
-      { title: 'Fonoa: Croatia Fiscalization 2.0', url: 'https://www.fonoa.com/resources/blog/croatia-fiscalization-2-0-compliance' },
-      { title: 'VATupdate: Croatia to implement mandatory B2B e-invoicing by 2026', url: 'https://www.vatupdate.com/2025/06/25/croatia-to-implement-mandatory-b2b-e-invoicing-by-2026-under-fiscalization-2-0-reform' },
+      { title: 'Zakon o fiskalizaciji, NN 89/2025 (Narodne novine)', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', type: 'O' },
+      { title: 'Izdavatelji i primatelji eRačuna (Porezna uprava Q&A)', url: 'https://porezna-uprava.gov.hr/hr/izdavatelji-i-primatelji-eracuna-te-obveza-izdavanja-eracuna/8048', type: 'O' },
     ],
   }),
 
@@ -2244,23 +2261,25 @@ module.exports = {
   }),
 
   PL: std({
-    vatIdExample: 'PL1234567890', currency: 'PLN', suffix: 'Sp. z o.o.', lastReviewed: '2026-11-17',
+    // Country verification PL (docs/country-verify/pl-verified.md, 30 November 2026): wording below as cleared.
+    vatIdExample: 'PL1234567890', currency: 'PLN', suffix: 'Sp. z o.o.', lastReviewed: '2026-11-30',
     simplified: 'A simplified invoice is allowed up to PLN 450 (or €100) including VAT.',
-    b2b: { status: 'mandatory', headline: 'Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.', details: ['The invoice is issued when KSeF accepts it and assigns its number.', 'Covers invoices issued under Polish rules, including exports and intra-EU supplies. Foreign businesses without a fixed establishment in Poland are excluded.', 'An invoice shared outside KSeF must carry the KSeF QR code.', 'Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.', 'The law passed by the Sejm on 6 November 2026 (Senate print 922) would apply the art. 106ni penalties from 1 January 2028; it enters into force on 31 December 2026 once enacted. The Senate and the President must still act. The obligation to use KSeF is unchanged.', 'From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Large taxpayers (2024 sales above PLN 200 million including VAT) issue from 1 February 2026, other taxpayers from 1 April 2026, and taxpayers with monthly invoiced sales of PLN 10,000 gross or less from 1 January 2027.', 'Invoices from cash registers are allowed until the end of 2026 and not from 2027.'], formats: ['FA(3) structured invoice'], channel: 'KSeF (National e-Invoicing System)' },
+    b2b: { status: 'mandatory', headline: 'Invoicing through the national system KSeF is mandatory: large taxpayers since 1 February 2026, most others since 1 April 2026, and the smallest from 1 January 2027.', details: ['An invoice sent online counts as issued on the day it is sent to KSeF and as received when KSeF assigns its number. Invoices issued in the offline modes count as issued on the date in field P_1 and must be sent to KSeF within the set time.', 'Covers invoices issued under Polish VAT rules, including invoices to foreign customers. Businesses with no seat or fixed establishment in Poland, or whose Polish fixed establishment is not involved in the supply, are excluded but may use KSeF voluntarily.', 'An invoice shared outside KSeF must carry the KSeF QR code.', 'Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.', 'The law passed by the Sejm on 6 November 2026 (Senate print 922) would apply the art. 106ni penalties from 1 January 2028; it enters into force on 31 December 2026 once enacted. The Senate and the President must still act. The obligation to use KSeF is unchanged.', 'From 1 February 2026 every taxpayer must be able to receive invoices in KSeF. Taxpayers whose 2024 sales exceeded PLN 200 million including VAT issue in KSeF from 1 February 2026, and other taxpayers from 1 April 2026. Until 31 December 2026 a taxpayer may still issue paper or electronic invoices outside KSeF as long as the invoices issued that way in a month total PLN 10,000 or less including VAT; from the invoice that crosses this amount, KSeF must be used. This exception ends on 1 January 2027.', 'Invoices from cash registers are allowed until the end of 2026 and not from 2027.'], formats: ['FA(3) structured invoice'], channel: 'KSeF (National e-Invoicing System)' },
     b2c: { status: 'voluntary', headline: 'Sales to consumers are outside the KSeF mandate.', details: ['Retail sales are recorded on a fiscal cash register; an invoice is issued on request.'], formats: ['FA(3) (optional)'], channel: 'KSeF (optional)' },
-    b2g: { status: 'mandatory', headline: 'Invoices to public bodies follow the KSeF mandate.', details: [], formats: ['FA(3) structured invoice'], channel: 'KSeF' },
+    b2g: { status: 'mandatory', headline: 'Invoices to public bodies follow the KSeF mandate.', details: [], formats: ['FA(3) structured invoice', 'EN 16931 e-invoice sent through PEF or Peppol (forwarded to KSeF)'], channel: 'KSeF; invoices sent through the public procurement platform PEF are forwarded to KSeF' },
     nativeFormat: 'Poland does not use this syntax. The legal invoice is an FA(3) XML file in KSeF, which carries the same information under different element names.',
     national: [
       { label: 'KSeF number and QR code', value: '1234567890-20261116-0A1B2C3D4E5F-01', bt: 'KSeF', basis: 'KSeF', note: 'Assigned by the system on acceptance; the QR code is needed on any copy shared outside KSeF.', only: ['b2b', 'b2g'] },
-      { label: 'Split payment annotation, where it applies', value: 'mechanizm podzielonej płatności', bt: 'FA(3) P_18A', basis: 'Polish VAT Act', note: 'Only for Annex 15 goods and services above PLN 15,000.', only: ['b2b', 'b2g'] },
+      { label: 'Split payment annotation, where it applies', value: 'mechanizm podzielonej płatności', bt: 'FA(3) P_18A', basis: 'Polish VAT Act, art. 106e ust. 1 pkt 18a', note: 'Only on invoices above PLN 15,000 in total (gross) to a taxable buyer that cover Annex 15 goods or services. Annex 15 is replaced from 1 January 2027 (Dz.U. 2026 poz. 1270).', only: ['b2b', 'b2g'] },
     ],
     timeline: [{ date: '1 Feb 2026', text: 'KSeF mandatory for large taxpayers.' }, { date: '1 Apr 2026', text: 'KSeF mandatory for most other taxpayers.' }, { date: '1 Jan 2027', text: 'KSeF mandatory for all remaining taxpayers.' }],
-    changes: [{ date: '2026-11-06', summary: 'The Sejm passed the law deferring KSeF penalties until 31 December 2027. It goes to the Senate. Not yet law.', type: 'O', source: 'https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf' }, { date: '2026-09-16', summary: 'The Ministry of Finance announced a deferral of penalties for KSeF errors until 31 December 2027. Not yet law.', type: 'P', source: null }],
+    changes: [{ date: '2026-11-06', summary: 'The Sejm passed the law deferring KSeF penalties until 31 December 2027. It goes to the Senate. Not yet law.', type: 'S', source: 'https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf' }, { date: '2026-09-16', summary: 'The Ministry of Finance announced a deferral of penalties for KSeF errors until 31 December 2027. Not yet law.', type: 'O', source: 'https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r' }],
+    // changes[0]: type S (the Senate PDF was never opened); the substance is on the Ministry page of 16 November 2026 (O), recorded in verified.js.
     sources: [
       { title: 'Podstawy prawne oraz kluczowe terminy (KSeF, Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O' },
       { title: 'eInvoicing in Poland (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108896/eInvoicing+in+Poland', type: 'O' },
-      { title: 'KPMG Poland: extension of the deferral of KSeF penalties until the end of 2027', url: 'https://kpmg.com/pl/en/insights/taxes/tax-alert-extension-of-the-deferral-of-penalties-for-errors-in-using-ksef-until-the-end-of-2027.html' },
-      { title: 'Taxually: e-invoicing deadlines 2027', url: 'https://www.taxually.com/blog/e-invoicing-deadlines-2027' },
+      { title: 'Przedłużenie odroczenia kar za błędy w stosowaniu KSeF do końca 2027 r. (Ministerstwo Finansów, 16 September 2026)', url: 'https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r', type: 'O' },
+      { title: 'Ostatni etap wdrożenia KSeF: zmiany od 1 stycznia 2027 r. (Ministerstwo Finansów, 16 November 2026)', url: 'https://www.gov.pl/web/finanse/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r', type: 'O' },
     ],
   }),
 
@@ -2485,18 +2504,97 @@ const GV4_7 = {
   SI: { simplified: recAt('S', null, 'GV4-7 C SI (FURS extract)', B7) },
   EE: { simplified: recAt('S', null, 'GV4-7 C EE (EMTA extract)', B7) },
 };
+// Country verification BE (docs/country-verify/be-verified.md), checked 30 November 2026. Rejected and not recorded: b2c.details[0]
+// (row 20), national[1] (row 24). Formats, channels and national[0] are recorded here too (rows 18, 19, 21, 22, 23).
+const CV = '2026-11-30';
+const BE_EINV = 'https://einvoice.belgium.be/en/';
+const BE_EC = `${EC}467108877/eInvoicing+in+Belgium`;
+const BE_KAMER = 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf';
+const CV_BE = {
+  BE: {
+    'b2b.status': recAt('O', `${BE_EINV}article/when-e-invoicing-mandatory`, 'CV-BE row 1', CV),
+    'b2b.details[0]': recAt('O', `${BE_EINV}FAQ/general-questions-b2b`, 'CV-BE row 15', CV),
+    'b2b.details[1]': recAt('O', BE_EC, 'CV-BE row 16', CV),
+    'b2b.details[2]': recAt('O', BE_EC, 'CV-BE row 17', CV),
+    'b2b.details[3]': recAt('O', `${BE_EINV}news/period-tolerance-during-first-three-months-2026`, 'CV-BE row 14 (as edited; "ended": FPS BOSA news title, S)', CV),
+    'b2b.details[4]': recAt('S', BE_KAMER, 'CV-BE row 8 (as edited; 2028 date S-p with EC and FAQ e-reporting, O)', CV),
+    'b2b.formats': recAt('O', BE_EC, 'CV-BE row 18', CV),
+    'b2b.channel': recAt('O', `${BE_EINV}article/structured-electronic-invoices-between-companies-are-compulsory-2026`, 'CV-BE row 19', CV),
+    'b2c.status': recAt('O', `${BE_EINV}article/when-e-invoicing-mandatory`, 'CV-BE row 2', CV),
+    'b2g.status': recAt('O', `${BE_EINV}article/e-invoicing-government`, 'CV-BE row 3 (as edited)', CV),
+    'b2g.details[0]': recAt('O', `${BE_EINV}article/e-invoicing-government`, 'CV-BE row 13 (as edited)', CV),
+    'b2g.details[1]': recAt('O', BE_EC, 'CV-BE row 22 (new detail: responsible authority from 1 January 2027)', CV),
+    'b2g.formats': recAt('O', BE_EC, 'CV-BE row 21', CV),
+    'b2g.channel': recAt('O', BE_EC, 'CV-BE row 22 (as edited)', CV),
+    simplified: recAt('S', 'https://www.ejustice.just.fgov.be/eli/arrete/1992/12/29/1992003823/justel', 'CV-BE row 12 (as edited; EUR 100 Justel extract, art. 13 RD1 in FAQ, O)', CV),
+    'national[0]': recAt('O', `${BE_EINV}FAQ/general-questions-about-peppol`, 'CV-BE row 23 (scheme 0208; BT-30 not checked)', CV),
+    'timeline[0]': recAt('O', `${BE_EINV}article/when-e-invoicing-mandatory`, 'CV-BE row 4 (as edited)', CV),
+    'timeline[1]': recAt('O', `${BE_EINV}FAQ/general-questions-b2b`, 'CV-BE row 5', CV),
+    'timeline[2]': recAt('O', BE_EC, 'CV-BE row 6', CV),
+    'changes[0]': recAt('S', BE_KAMER, 'CV-BE row 7 (type corrected to S)', CV),
+  },
+};
+// Country verification HR (docs/country-verify/hr-verified.md), checked 30 November 2026, all type O except the link-only
+// sources[0]. Rejected and not recorded: sources[1] (Fina Peppol page, row 19).
+const cvhr = (type, url, row) => ({ type, url, checked: CV, ref: `CV-HR row ${row}` });
+const PU = 'https://porezna-uprava.gov.hr/hr/';
+const ZF = 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html';
+const JN = 'https://narodne-novine.nn.hr/clanci/sluzbeni/2018_10_94_1817.html';
+const ECHR = `${EC}467108879/eInvoicing+in+Croatia`;
+const CV_HR = {
+  HR: {
+    'b2b.status': cvhr('O', `${PU}vodic-kroz-fiskalizaciju-2-0-8151/8151`, 2),
+    'b2b.details[0]': cvhr('O', `${PU}izdavatelji-i-primatelji-eracuna-te-obveza-izdavanja-eracuna/8048`, 3),
+    'b2b.details[1]': cvhr('O', ZF, 4),
+    'b2b.details[2]': cvhr('O', ZF, 5),
+    'b2b.details[3]': cvhr('O', `${PU}izdavanje-eracuna/9013`, 6),
+    'b2b.formats': cvhr('O', ZF, 7),
+    'b2b.channel': cvhr('O', 'https://narodne-novine.nn.hr/clanci/sluzbeni/2026_01_11_88.html', 8),
+    'b2c.status': cvhr('O', ECHR, 9),
+    'b2c.details[0]': cvhr('O', `${PU}fiskalizacija-racuna-u-krajnjoj-potrosnji-b2c-poslovanje/8033`, 10),
+    'b2g.status': cvhr('O', JN, 11),
+    'b2g.formats': cvhr('O', ECHR, 12),
+    'b2g.channel': cvhr('O', JN, 13),
+    'timeline[0]': cvhr('O', JN, 14),
+    'timeline[1]': cvhr('O', `${PU}vodic-kroz-fiskalizaciju-2-0-8151/8151`, 15),
+    'timeline[2]': cvhr('O', ZF, 16),
+    'national[0]': cvhr('O', `${PU}klasifikacija-proizvoda-kpd-2025/7718`, 17),
+    'sources[0]': cvhr('S', `${PU}izdavatelji-i-primatelji-eracuna-te-obveza-izdavanja-eracuna/8048`, 18),
+    'sources[2]': cvhr('O', ECHR, 20),
+  },
+};
+// Country verification PL (docs/country-verify/pl-verified.md), checked 30 November 2026, type O. The Sejm vote date and
+// Senate print no. inside b2b.details[4] and changes[0] stay S (not re-cleared).
+const ELI_VAT = 'https://eli.gov.pl/eli/DU/2004/535';
+const KSEF_ZK = 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/zakres-obowiazkowego-ksef/';
+const MF_1116 = 'https://www.gov.pl/web/finanse/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r';
+const cvpl = (url, row) => recAt('O', url, `CV-PL row ${row}`, CV);
+const CV_PL = { PL: {
+  'b2b.status': cvpl(KSEF_ZK, 1), 'b2b.details[0]': cvpl(ELI_VAT, 2), 'b2b.details[1]': cvpl(ELI_VAT, 3),
+  'b2b.details[2]': cvpl(ELI_VAT, 4), 'b2b.details[3]': cvpl('https://ksef.podatki.gov.pl/ksef-news/zasady-obowiazywania-ksef-i-przepisy-prawne/', 5),
+  'b2b.details[4]': cvpl(MF_1116, '6 (substance; Sejm date and Senate print S)'), 'b2b.details[5]': cvpl(ELI_VAT, 7),
+  'b2b.details[6]': cvpl(ELI_VAT, 8), 'b2b.formats': cvpl('https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/faktura-ustrukturyzowana-i-struktura-logiczna-fa/', 9),
+  'b2b.channel': cvpl(ELI_VAT, 10), 'b2c.details[0]': cvpl(ELI_VAT, 11),
+  'b2c.formats': cvpl('https://ksef.podatki.gov.pl/konsumenci-i-osoby-fizyczne/', 12), 'b2c.channel': cvpl('https://ksef.podatki.gov.pl/konsumenci-i-osoby-fizyczne/', 13),
+  'b2g.formats': cvpl(ELI_VAT, 14), 'b2g.channel': cvpl(KSEF_ZK, 15), simplified: cvpl(ELI_VAT, 16),
+  'timeline[0]': cvpl(KSEF_ZK, 17), 'timeline[1]': cvpl(MF_1116, 18), 'timeline[2]': cvpl(MF_1116, 19),
+  'changes[0]': cvpl(MF_1116, '20 (substance; vote date S)'),
+  'changes[1]': cvpl('https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r', 21),
+  'national[0]': cvpl('https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/numer-ksef-i-zbiorczy-identyfikator/', 22),
+  'national[1]': cvpl(ELI_VAT, 23),
+} };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { HR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
-  BE: '2026-11-29',
+  BE: '2026-11-30',
   BG: '2026-11-28',
   CY: '2026-11-29',
   CZ: '2026-11-29',
@@ -2507,7 +2605,7 @@ const STATUS_CHECKED = {
   FI: '2026-11-29',
   FR: '2026-11-29',
   GR: '2026-11-29',
-  HR: '2026-11-29',
+  HR: '2026-11-30',
   HU: '2026-11-29',
   IE: '2026-11-28',
   IT: '2026-11-29',
@@ -2516,7 +2614,7 @@ const STATUS_CHECKED = {
   LV: '2026-11-29',
   MT: '2026-11-29',
   NL: '2026-11-29',
-  PL: '2026-11-29',
+  PL: '2026-11-30',
   PT: '2026-11-29',
   RO: '2026-11-29',
   SE: '2026-11-29',
@@ -2614,10 +2712,12 @@ function b2bMap() {
 // Everything the country page shows, for one member state, as plain data (no sample-invoice or rule detail).
 // The VAT number prefix differs from the country code only for Greece (EL).
 // verified: the status and headline have a saved Growth record; detailsVerified: the same, per detail (src/verified.js).
-// Formats and channels have no record yet. Anything not verified is shown "Not yet checked" (COO audit 1).
+// formatsVerified / channelVerified: the same for the formats and the channel (recorded since the country verification,
+// e.g. CV-BE). Anything not verified is shown "Not yet checked" (COO audit 1).
 const MODE = (code, key, m) => (m && typeof m === 'object'
   ? { status: m.status || 'unknown', headline: m.headline || '', details: Array.isArray(m.details) ? m.details.slice() : [], formats: Array.isArray(m.formats) ? m.formats.slice() : [], channel: m.channel || null,
-    verified: isChecked(code, `${key}.status`), detailsVerified: (Array.isArray(m.details) ? m.details : []).map((d, i) => isChecked(code, `${key}.details[${i}]`)) }
+    verified: isChecked(code, `${key}.status`), detailsVerified: (Array.isArray(m.details) ? m.details : []).map((d, i) => isChecked(code, `${key}.details[${i}]`)),
+    formatsVerified: isChecked(code, `${key}.formats`), channelVerified: isChecked(code, `${key}.channel`) }
   : null);
 function hubData(code) {
   const c = getCountry(code);
@@ -2651,6 +2751,10 @@ M["products"] = function (module, exports, require) {
 // CELLS holds the rates for NL, DE, ES and IT. All 29 were cleared in growth-verification-4 batch 6 (30 November 2026, type O:
 // TEDB and national law, which prevails). noteChecked: false marks a note that was not confirmed; it shows "not yet
 // checked". Every other state shows "not yet source-checked".
+// PL: 8 cells cleared in CV-PL rows 46–53 (30 November 2026, type O: VAT Act Annexes 3 and 10, art. 41 ust. 12f, art. 83).
+// HR: 8 cells cleared in CV-HR rows 37–44 (30 November 2026, type O: VAT Act art. 38 as in NN 39/2022 and TEDB; air and
+// transport are fact-only cells with rate null, the 25% rate was rejected).
+// BE: 8 cells cleared in CV-BE rows 42–49 (30 November 2026, type O: TEDB vatSearch, situationOn 2026/07/01; RD No. 20 not opened).
 // IMPORTANT: content is a working draft for professional review, not legal advice.
 
 const MAX_INPUT = 200;
@@ -2680,45 +2784,69 @@ const CELLS = {
     DE: { rate: null, basis: '', note: 'The item decides: goods listed in Annex 2 of the VAT Act are taxed at 7%, others at 19%.' },
     IT: { rate: null, basis: '', note: 'Basic items such as fresh milk, vegetables and fruit are taxed at 4%. Meat, eggs, fish and honey are taxed at 10%. The item decides.' },
     ES: { rate: null, basis: '', note: 'Spain taxes basic natural foods at 4%. Other foods are taxed at other rates, so the item decides.' },
+    BE: { rate: null, basis: '', note: 'The item decides: most foodstuffs are taxed at 6% (Royal Decree No. 20, Table A) and margarine at 12%. Beers above 0.5% vol. and other drinks above 1.2% vol. are excluded from the 6% category.' },
+    HR: { rate: null, basis: '', note: 'The item decides: bread, milk, fresh meat and fish, fresh vegetables and fruit, eggs, edible oils and fats, and baby food are taxed at 5%. Food not on the reduced-rate lists of art. 38 falls under the standard 25% (art. 38(1)).' },
+    PL: { rate: null, basis: '', note: 'Most basic foods (Annex 10 items 1–18: e.g. meat, dairy, vegetables, fruit, cereals, bakery products) are taxed at 5%. Some others (Annex 3 items 1–6: e.g. sugar, sauces and condiments, other food preparations) are taxed at 8%, and the rest at 23%. The item decides.' },
   },
   restaurant: {
     NL: { rate: 9, basis: REDUCED, note: 'Drinks containing alcohol are taxed at 21%.', noteChecked: false },
     DE: { rate: 7, basis: REDUCED, note: 'Drinks are taxed at 19%.' },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED, note: 'Item 121 of the Italian rate table.', noteChecked: false },
+    BE: { rate: 12, basis: REDUCED, note: 'Drinks are excluded from the 12% rate.' },
+    HR: { rate: 13, basis: REDUCED, note: 'Covers preparing and serving food and desserts; drinks are not named in the reduced-rate point.' },
+    PL: { rate: 8, basis: REDUCED, note: 'Drinks not listed in Annex 3 or 10, unprocessed goods, and meals containing excluded items (e.g. lobster, caviar) are taxed at their own rate.' },
   },
   books: {
     NL: { rate: 9, basis: REDUCED },
     DE: { rate: 7, basis: REDUCED },
     IT: { rate: 4, basis: SUPER_REDUCED },
     ES: { rate: 4, basis: SUPER_REDUCED, note: 'The rate also applies to digital versions.' },
+    BE: { rate: 6, basis: REDUCED, note: 'Paper and digital. Some newspapers and periodicals are exempt with a right to deduct.' },
+    HR: { rate: 5, basis: REDUCED, note: 'Applies to books with professional, scientific, artistic, cultural or educational content and to textbooks; not to books made up wholly or mainly of advertising, video or music.' },
+    PL: { rate: 5, basis: REDUCED, note: 'Printed and electronic books are taxed at 5%. Newspapers and periodicals are taxed at 8%, except regional or local ones (5%).' },
   },
   medicines: {
     NL: { rate: 9, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
     ES: { rate: 4, basis: SUPER_REDUCED },
+    BE: { rate: 6, basis: REDUCED, note: 'Applies to medicinal products registered under Belgian law.' },
+    HR: { rate: 5, basis: REDUCED, note: 'Medicines approved by the competent authority.' },
+    PL: { rate: 8, basis: REDUCED, note: 'Applies to medicinal products authorised in Poland or by the EU.' },
   },
   air: {
     NL: { rate: 21, basis: STANDARD },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
     DE: { rate: null, basis: '', note: 'Special rules apply to international air passenger transport (§ 26(3) UStG: the tax may be reduced or waived where no invoice shows VAT separately).' },
+    BE: { rate: null, basis: '', note: 'International air passenger transport is exempt (VAT Code, art. 41, §1, 1°). Other passenger transport is taxed at 6%.' },
+    HR: { rate: null, basis: '', note: 'Croatia lists no reduced rate for passenger transport (VAT Act art. 38; TEDB). International passenger transport by air is exempt (art. 43(2)).' },
+    PL: { rate: null, basis: '', note: 'Domestic air passenger transport is taxed at 8%. Flights to or from a place outside Poland are international transport, taxed at 0%.' },
   },
   transport: {
     NL: { rate: 9, basis: REDUCED, note: 'Hiring a bus with a driver is taxed at 21%.', noteChecked: false },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
     DE: { rate: null, basis: '', note: 'Rail passenger transport is taxed at 7%. Other local transport is taxed at 7% within a municipality or up to 50 km. For other cases the rate has not been source-checked.' },
+    BE: { rate: 6, basis: REDUCED },
+    HR: { rate: null, basis: '', note: 'Croatia lists no reduced rate for passenger transport (VAT Act art. 38; TEDB). International passenger transport is exempt, except by road and rail (art. 43(2)), so international ferry journeys are exempt.' },
+    PL: { rate: 8, basis: REDUCED, note: 'Covers rail, urban and suburban, taxi, other land, sea and inland water passenger transport. International carriage of passengers by sea, air or rail is taxed at 0%.' },
   },
   accommodation: {
     ES: { rate: 10, basis: REDUCED },
     NL: { rate: 21, basis: STANDARD, note: 'Applies since 1 January 2026.', noteChecked: false },
     DE: { rate: 7, basis: REDUCED, note: '7% for short-term accommodation (§ 12(2) no. 11 UStG). Services not directly part of the letting, even if included in the price, are taxed at 19%.' },
+    BE: { rate: 12, basis: REDUCED },
+    HR: { rate: 13, basis: REDUCED },
+    PL: { rate: 8, basis: REDUCED },
   },
   culture: {
     NL: { rate: 9, basis: REDUCED },
     DE: { rate: 7, basis: REDUCED },
     ES: { rate: 10, basis: REDUCED },
+    BE: { rate: 6, basis: REDUCED, note: 'Bodies recognised by the government whose revenues only cover their operating costs can be exempt (VAT Code, art. 44, §2, 7° and 9°).' },
+    HR: { rate: 5, basis: REDUCED, note: 'Tickets for cinemas, concerts, sporting and cultural events. Cultural services of cultural institutions and public bodies may be exempt (art. 39(1)(n)).' },
+    PL: { rate: 8, basis: REDUCED, note: 'Admission only. Cultural services of public bodies and registered cultural institutions are exempt (art. 43 ust. 1 pkt 33).' },
   },
 };
 
@@ -2793,11 +2921,11 @@ module.exports = {
     { id: 'fr-5', text: "Add the customer's SIREN, the operation category and the VAT-on-debits option to your invoice data.", who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, check: { type: 'S', url: null, checked: '2026-11-29', ref: 'GV4-2 fr-5 (economie.gouv.fr)' }, source: 'Ministry of Economy and Finance (legal citation not yet checked)' },
   ],
   PL: [
-    { id: 'pl-1', text: 'Be able to receive invoices in KSeF.', who: 'All taxpayers', scope: 'b2b', deadline: '2026-02-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-2', text: 'Issue invoices in KSeF.', who: 'Taxpayers with 2024 sales above PLN 200 million', scope: 'b2b', deadline: '2026-02-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-3', text: 'Issue invoices in KSeF.', who: 'Other taxpayers', scope: 'b2b', deadline: '2026-04-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-4', text: 'Issue invoices in KSeF.', who: 'Taxpayers with monthly invoiced sales of PLN 10,000 gross or less', scope: 'b2b', deadline: '2027-01-01', checked: true, source: 'KSeF official guidance (Ministry of Finance)' },
-    { id: 'pl-5', text: 'Check invoices before sending them. Penalties for KSeF errors (art. 106ni) apply from 1 January 2027 under current law. A law deferring them to 1 January 2028 passed the Sejm on 6 November 2026 (Senate print no. 922); it is not yet in force.', who: 'All taxpayers', scope: 'b2b', deadline: '2027-01-01', checked: true, check: { type: 'S', url: 'https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf', checked: '2026-11-29', ref: 'GV4-2 pl-5' }, source: 'KSeF official guidance (Ministry of Finance); Senate print no. 922' },
+    { id: 'pl-1', text: 'Be able to receive invoices in KSeF.', who: 'All taxpayers', scope: 'b2b', deadline: '2026-02-01', checked: true, check: { type: 'O', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/zakres-obowiazkowego-ksef/', checked: '2026-11-30', ref: 'CV-PL row 28' }, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-2', text: 'Issue invoices in KSeF.', who: 'Taxpayers with 2024 sales above PLN 200 million', scope: 'b2b', deadline: '2026-02-01', checked: true, check: { type: 'O', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/zakres-obowiazkowego-ksef/', checked: '2026-11-30', ref: 'CV-PL row 29' }, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-3', text: 'Issue invoices in KSeF.', who: 'Other taxpayers', scope: 'b2b', deadline: '2026-04-01', checked: true, check: { type: 'O', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/zakres-obowiazkowego-ksef/', checked: '2026-11-30', ref: 'CV-PL row 30' }, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-4', text: 'Issue invoices in KSeF.', who: 'Taxpayers still using the 2026 exceptions: invoices outside KSeF up to PLN 10,000 a month including VAT, or invoices from cash registers', scope: 'b2b', deadline: '2027-01-01', checked: true, check: { type: 'O', url: 'https://www.gov.pl/web/finanse/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r', checked: '2026-11-30', ref: 'CV-PL row 31' }, source: 'KSeF official guidance (Ministry of Finance)' },
+    { id: 'pl-5', text: 'Check invoices before sending them. Penalties for KSeF errors (art. 106ni) apply from 1 January 2027 under current law. A law deferring them to 1 January 2028 passed the Sejm on 6 November 2026 (Senate print no. 922); it is not yet in force.', who: 'All taxpayers', scope: 'b2b', deadline: '2027-01-01', checked: true, check: { type: 'S', url: 'https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf', checked: '2026-11-29', ref: 'GV4-2 pl-5', also: { type: 'O', url: 'https://www.gov.pl/web/finanse/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r', checked: '2026-11-30', ref: 'CV-PL row 32 (substance; Sejm date and print no. stay S)' } }, source: 'KSeF official guidance (Ministry of Finance); Senate print no. 922' },
   ],
   RO: [
     { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: '2026-01-01', checked: true, check: { type: 'S', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', checked: '2026-11-29', ref: 'GV4-2 ro-1' }, source: 'Emergency Ordinance 89/2025' },
@@ -2915,7 +3043,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     };
   } else {
     const m = c[customer];
-    verdict = { ...m, verified: isChecked(state, `${customer}.status`), detailsVerified: (m.details || []).map((d, i) => isChecked(state, `${customer}.details[${i}]`)), formatsVerified: false };
+    verdict = { ...m, verified: isChecked(state, `${customer}.status`), detailsVerified: (m.details || []).map((d, i) => isChecked(state, `${customer}.details[${i}]`)),
+      formatsVerified: isChecked(state, `${customer}.formats`), channelVerified: isChecked(state, `${customer}.channel`) };
   }
 
   // structured = an EN 16931 e-invoice is mandatory or the normal route for this case
@@ -2979,12 +3108,14 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     add('payment', 'Payment instructions: payment means code and account', 'EN 16931', 'BT-81, BT-84', 'en16931', crossBorder ? 'Required when payment details are given. Whether ViDA adds payment details to the mandatory invoice content from 1 July 2030 is not yet checked.' : 'Required when payment details are given.');
   }
   if (c.national) {
-    for (const f of c.national) {
+    for (const [fi, f] of c.national.entries()) {
       if (crossBorder && !f.crossBorder) continue;
       if (f.structuredOnly && !structured) continue;
       if (f.only && !f.only.includes(customer)) continue;
-      // National fields have no saved record: the whole field is "not yet checked".
-      R.push({ n: R.length + 1, key: `nat${R.length}`, label: f.label, basis: f.basis, bt: f.bt, scope: 'national', note: f.note, value: f.value, local: f.local || null, verified: false, codeVerified: false, noteVerified: false });
+      // National fields are "not yet checked" unless the field has a record (country verification, e.g. CV-BE row 23). Their
+      // field codes are never recorded so far.
+      const nv = isChecked(state, `national[${fi}]`);
+      R.push({ n: R.length + 1, key: `nat${R.length}`, label: f.label, basis: f.basis, bt: f.bt, scope: 'national', note: f.note, value: f.value, local: f.local || null, verified: nv, codeVerified: false, noteVerified: nv });
     }
   }
 
@@ -3267,8 +3398,9 @@ const PORTALS = {
   SE: 'https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/startingandrunningaswedishbusiness/declaringtaxesbusinesses/vat/applytoreportdistancesalesthroughonestopshoposs.4.1997e70d1848dabbac92128.html',
 };
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
-// exact addresses in official search results (S). The other 14 addresses are not yet checked.
-const PORTAL_CHECK = { IT: 'O', PL: 'O', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S' };
+// exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
+// addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O).
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -3540,15 +3672,15 @@ const NODES = [
   { id: 'be-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'BE',
     title: 'Belgium: B2B e-invoicing mandatory', text: 'Structured B2B e-invoicing via Peppol applies to invoices issued from 1 January 2026.',
     who: ['Businesses established in Belgium'], legal: [{ cite: 'VAT Code, art. 53, §2bis', lib: 'be' }], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', type: 'O', conf: 'high', label: 'Belgian federal e-invoicing page' }, checked: CHECKED },
+    source: { url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', type: 'O', conf: 'high', label: 'Belgian federal e-invoicing page' }, checked: '2026-11-30', verifiedBy: 'CV-BE row 10 (O)' },
   { id: 'hr-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'HR',
-    title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses on 1 January 2026. Other businesses follow on 1 January 2027.',
+    title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses established in Croatia on 1 January 2026. Other Croatian businesses have had to receive them since then and must issue them from 1 January 2027.',
     who: ['Businesses established in Croatia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    // The 1 January 2026 start was cleared from the Commission Croatia page in growth-verification-4 batch 2 (O).
-    source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6, verifiedBy: 'GV4-2 hr-2026 (EC HR, O)' },
+    // CV-HR row 23 (O): text and source as the country verification gives them.
+    source: { label: 'Porezna uprava: Vodič kroz Fiskalizaciju 2.0', url: 'https://porezna-uprava.gov.hr/hr/vodic-kroz-fiskalizaciju-2-0-8151/8151', type: 'O', conf: 'high' }, checked: '2026-11-30', verifiedBy: 'CV-HR row 23 (O)' },
   { id: 'pl-2026', date: '2026-02-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'PL',
     title: 'Poland: KSeF for large taxpayers', text: 'KSeF issuing started on 1 February 2026 for large taxpayers and on 1 April 2026 for others. The smallest taxpayers follow on 1 January 2027.',
-    who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'KSeF: podstawy prawne oraz kluczowe terminy (Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O', conf: 'high' }, checked: GV3 },
+    who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'KSeF: podstawy prawne oraz kluczowe terminy (Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O', conf: 'high' }, checked: '2026-11-30', verifiedBy: 'CV-PL row 33 (K-PP, K-ET, O)' },
   { id: 'gr-2026', date: '2026-03-02', lane: 'ms', kind: 'ms', status: 'in-force', code: 'GR',
     title: 'Greece: B2B e-invoicing for large businesses', text: 'Large businesses started on 2 March 2026. All other businesses started on 2 November 2026, with a transition period to 31 January 2027.',
     who: ['Businesses established in Greece'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'AADE press release, 30 September 2026', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', type: 'O', conf: 'high' }, checked: GV3 },
@@ -3733,13 +3865,38 @@ const MS = [
       smallbiz: { art: 'arts. 293 B and 293 B ter', checked: CHECKED },
     } },
   { id: 'pl', code: 'PL', name: 'Poland', level: 'ms', lang: ['Polish'], access: 'Free; Polish only',
-    main: { title: 'Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (VAT Act)', cite: 'Dz.U. 2025 poz. 775 (consolidated text, since amended)',
-      url: 'https://eli.gov.pl/eli/DU/2004/535', type: O, note: 'A newer consolidation may exist.', checked: CHECKED },
-    rules: [], lastAmendment: null, topics: {} },
+    // Country verification PL (CV-PL rows 34 to 45, 30 November 2026, all O; text from Dz.U. 2026 poz. 1263).
+    main: { title: 'Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (VAT Act)', cite: 'Dz.U. 2026 poz. 1263 (consolidated text of 1 September 2026, law as at 26 August 2026; since amended by Dz.U. 2026 poz. 1270, 1446 and 1509)',
+      url: 'https://eli.gov.pl/eli/DU/2004/535', type: O, checked: GV4, checkType: 'O' },
+    rules: [], lastAmendment: null,
+    topics: {
+      content: { art: 'art. 106e ust. 1', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      deadline: { art: 'art. 106i ust. 1 (by the 15th day of the month after the supply); a KSeF invoice counts as issued on the day it is sent (art. 106na ust. 1)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      simplified: { art: 'art. 106e ust. 5 pkt 3 and ust. 6 (up to PLN 450 or EUR 100)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      retention: { art: 'arts. 112 and 112a (until the tax liability becomes time-barred)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      einvoice: { art: 'arts. 106ga (duty to issue structured invoices in KSeF, exclusions in ust. 2), 106gb (issue and receipt in KSeF; QR code in ust. 5; PEF and Peppol invoices in ust. 7) and 106na (date of issue and receipt); transitional arts. 145l–145n', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      reverse: { art: 'art. 17 ust. 1 pkt 4 and 5 and ust. 1a (buyer accounts for VAT when the supplier is not established in Poland); invoice wording "odwrotne obciążenie" (art. 106e ust. 1 pkt 18); temporary domestic reverse charge for gas, electricity and emission allowances to 31 December 2026 (art. 145e)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      rates: { art: 'art. 41 ust. 1, 2 and 2a with art. 146ef ust. 1 (23%, 8% for Annex 3, 5% for Annex 10)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      oss: { art: 'Dział XII: rozdział 6a (union scheme, arts. 130a–130d), rozdział 7 (non-union scheme, from art. 131), rozdział 9 (import scheme, arts. 138a–138h)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      smallbiz: { art: 'art. 113 ust. 1 (exemption up to PLN 240,000 of sales a year); art. 113a (cross-border SME scheme)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      reporting: { art: 'art. 109 ust. 3b with art. 99 ust. 11c (monthly VAT records sent electronically with the return, JPK_VAT)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+      penalties: { art: 'art. 106ni (KSeF penalties of up to 100% of the VAT on the invoice, or up to 18.7% of the total where no VAT is shown; in force from 1 January 2027; a bill not yet in force would defer them to 1 January 2028); art. 106e ust. 12 (30% for a missing split-payment annotation)', url: 'https://eli.gov.pl/eli/DU/2004/535', checked: GV4, checkType: 'O' },
+    } },
   { id: 'be', code: 'BE', name: 'Belgium', level: 'ms', lang: ['Dutch', 'French'], access: 'Free; no official English text',
     main: { title: 'BTW-Wetboek / Code de la taxe sur la valeur ajoutée (VAT Code)', cite: 'VAT Code', url: null, type: O, checked: null },
     rules: [], lastAmendment: null,
-    topics: { einvoice: { art: 'art. 53, §2bis (B2B e-invoicing via Peppol for invoices issued from 1 January 2026)', url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', checked: CHECKED } } },
+    // Country verification BE (CV-BE rows 9, 26, 28, 30, 31, 33, 34, 35; 30 November 2026). main, deadline, retention and oss
+    // stay not yet checked (rows 25, 27, 29, 32). reporting: the FAQ (its url) is O; the bill date in the text is S (row 7).
+    topics: {
+      einvoice: { art: 'art. 53, §2bis (B2B e-invoicing via Peppol for invoices issued from 1 January 2026)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', checked: GV4, checkType: 'O' },
+      content: { art: 'Royal Decree No. 1, art. 5, §1, 9° (total VAT stated in the national currency); the other particulars were not seen', url: 'https://einvoice.belgium.be/en/FAQ/specific-questions-about-e-invoicing', checked: GV4, checkType: 'O' },
+      simplified: { art: 'Royal Decree No. 1, art. 13 (1°: invoice not above EUR 100 excluding VAT); from 2026 also in Peppol BIS between Belgian businesses', url: 'https://einvoice.belgium.be/en/FAQ/specific-questions-about-e-invoicing', checked: GV4, checkType: 'S' },
+      reverse: { art: 'Royal Decree No. 1, art. 20, §3 (mandatory particulars where the reverse charge applies; the invoice must at least state "reverse charge"); the charging article was not seen', url: 'https://einvoice.belgium.be/en/FAQ/specific-questions-about-e-invoicing', checked: GV4, checkType: 'O' },
+      rates: { art: 'Royal Decree No. 20 of 20 July 1970: art. 1, §1 (21%), Table A (6%), Table B (12%)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4, checkType: 'O' },
+      smallbiz: { art: 'Exemption scheme for small businesses with annual turnover up to EUR 25,000; e-invoicing applies to them too (article not seen)', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-b2b', checked: GV4, checkType: 'O' },
+      reporting: { art: 'No e-reporting in force; bill DOC 56 1846/001 (filed 27 October 2026) would introduce it from 1 January 2028 and abolish the annual client listing', url: 'https://einvoice.belgium.be/en/FAQ/general-questions-about-e-reporting', checked: GV4, checkType: 'O' },
+      penalties: { art: 'Royal Decree No. 41 (1987), Annex Table C (proportional fine); Royal Decree No. 44 (2012), Annex section 2, heading I, A and B; C added by the Royal Decree of 8 July 2025, art. 5: EUR 1,500 / 3,000 / 5,000 for lacking the technical means to issue and receive structured e-invoices', url: 'https://einvoice.belgium.be/en/FAQ/specific-questions-about-e-invoicing', checked: GV4, checkType: 'O' },
+    } },
   { id: 'at', code: 'AT', name: 'Austria', level: 'ms', lang: ['German'], access: 'Free; German only',
     main: { title: 'Umsatzsteuergesetz 1994 (UStG 1994)', cite: 'BGBl. 663/1994', url: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873', type: O, note: 'RIS consolidated version of 22 October 2026.', checked: CHECKED },
     rules: [], lastAmendment: null,
@@ -3757,15 +3914,25 @@ const MS2 = [
     rules: [], lastAmendment: null,
     topics: { content: { art: 'art. 114(1)', url: 'https://www.minfin.bg/upload/933/ZAKON_za_danyk_vyrhu_dobavenata_stojnost.pdf', checked: GV4, checkType: 'S' } } },
   { id: 'hr', code: 'HR', name: 'Croatia', level: 'ms', lang: ['Croatian'], access: 'Free (Narodne novine); Croatian only',
-    main: { title: 'Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 115/2016, 39/2022, 113/2022, 114/2023, 151/2025)', cite: 'NN 73/2013', url: null, type: O, checked: null },
+    // Country verification HR (CV-HR rows 24 to 35, 30 November 2026, all O).
+    main: { title: 'Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 148/2013, 143/2014, 115/2016, 106/2018, 121/2019, 138/2020, 39/2022, 113/2022, 33/2023, 114/2023, 35/2024, 152/2024, 52/2025, 151/2025, 32/2026 and 48/2026; 99/2013 and 153/2013 are Constitutional Court decisions)', cite: 'NN 73/2013', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2013_06_73_1451.html', type: O, note: 'Original 2013 text; Narodne novine publishes no consolidated version. The Tax Administration lists the amendments at porezna-uprava.gov.hr/hr/porez-na-doda-nu-vrijednost/4579.', checked: GV4, checkType: 'O' },
     rules: [
       { title: 'Pravilnik o porezu na dodanu vrijednost', cite: 'NN 79/2013', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2013_06_79_1633.html', type: O, checked: CHECKED },
       { title: 'Zakon o fiskalizaciji', cite: 'NN 89/2025', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', type: O, checked: CHECKED },
     ],
-    lastAmendment: { text: 'Zakon o fiskalizaciji, NN 89/2025 (13 June 2025)', checked: CHECKED },
+    lastAmendment: { text: 'Zakon o dopuni Zakona o porezu na dodanu vrijednost, NN 48/2026 (8 May 2026)', checked: GV4 },
     topics: {
       content: { art: 'art. 79', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2013_06_73_1451.html', checked: GV4, checkType: 'O' },
+      deadline: { art: 'art. 78(3) (paragraph 4 before renumbering by NN 39/2022): no later than the 15th day of the month after the month of the chargeable event, for exempt intra-EU supplies of goods (art. 41(1)) and for services where the customer pays the VAT under Art. 196 of the VAT Directive', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2022_03_39_478.html', checked: GV4, checkType: 'O' },
+      simplified: { art: 'art. 79(12) (as amended by NN 152/2024, from 1 January 2025): simplified invoice allowed up to EUR 100, for documents treated as invoices under art. 78(7), or under the small business scheme (art. 90)', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2024_12_152_2508.html', checked: GV4, checkType: 'O' },
+      retention: { art: 'VAT Act art. 82(4) and (5): keep invoices for the periods set by the General Tax Act (10 years for real-estate documents); Zakon o fiskalizaciji NN 89/2025, art. 35(1): issued and received eRačuni kept in original form for 6 years from the end of the year of issue', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', checked: GV4, checkType: 'O' },
       einvoice: { art: 'Zakon o fiskalizaciji NN 89/2025, arts. 48(4) and 80: businesses outside the VAT system receive and fiscalise e-invoices from 1 January 2026 and issue them from 1 January 2027; recipients fiscalise within 5 working days', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', checked: GV4, checkType: 'O' },
+      reverse: { art: 'art. 75(2) (supplier not established and not VAT-registered in Croatia) and art. 75(3) (domestic reverse charge: construction services, waste and scrap, opted real estate, real estate sold in enforcement, emission allowances, reinforcing steel and other listed supplies)', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2013_06_73_1451.html', checked: GV4, checkType: 'O' },
+      rates: { art: 'art. 38 (text of NN 39/2022, amended by NN 113/2022, 33/2023, 35/2024, 152/2024, 52/2025 and 32/2026): 25% standard; 13% and 5% reduced (paragraphs 3 and 2); temporary 5% on natural gas, district heating and firewood until 31 March 2027 (paragraphs 4 and 5); 0% on supply and installation of solar panels (paragraph 6); art. 38.a (NN 48/2026): the Government may set the rate on excise energy products by decree', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2022_03_39_478.html', checked: GV4, checkType: 'O' },
+      oss: { art: 'arts. 118 to 125.ho (special schemes): non-Union scheme arts. 119 to 125; Union scheme arts. 125.a to 125.h; import scheme arts. 125.ha to 125.hk; special arrangement for import VAT arts. 125.hl to 125.ho (art. 125.hp deleted by NN 113/2022). In force 1 July 2021 (NN 138/2020)', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2020_12_138_2626.html', checked: GV4, checkType: 'O' },
+      smallbiz: { art: 'art. 90 (replaced by NN 152/2024, from 1 January 2025): exemption for taxpayers established in Croatia with annual domestic turnover up to EUR 60,000; a taxpayer established in another member state may use it if its EU turnover is up to EUR 100,000 and its Croatian supplies are up to EUR 60,000 (art. 90(2)); cross-border exemption identification number = OIB + "EX" (art. 90(5) and (6)); procedure in arts. 90.a to 90.i', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2024_12_152_2508.html', checked: GV4, checkType: 'O' },
+      reporting: { art: 'Zakon o fiskalizaciji NN 89/2025, arts. 47 to 53: issuer and recipient fiscalise every eRačun (issuer when issuing, recipient within 5 working days); eReporting of supplies where no eRačun could be issued (art. 51); rejections (recipient, art. 52) and payments (issuer, art. 53) reported by the 20th of the following month. In force 1 January 2026', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', checked: GV4, checkType: 'O' },
+      penalties: { art: 'Zakon o fiskalizaciji NN 89/2025, arts. 71 to 73: a legal person that does not issue, receive or fiscalise an eRačun is fined EUR 3,980 to 66,360 (art. 71(1)(3)); late or incorrect fiscalisation of an eRačun, EUR 2,650 to 66,360 (art. 72(1)(9)); a missing or wrong KPD code, EUR 1,320 to 26,540 (art. 73(1)(18)). VAT Act penalty articles not yet checked', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', checked: GV4, checkType: 'O' },
     } },
   { id: 'cy', code: 'CY', name: 'Cyprus', level: 'ms', lang: ['Greek'], access: 'Free (cylaw.org); Greek only; the Tax Department publishes English guidance, not law',
     main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: null, type: O, checked: null },
@@ -4227,7 +4394,7 @@ function render(r, noScroll) {
     ${v.details.length ? `<ul>${v.details.map((d, i) => `<li>${esc(d)}${ucIf((v.detailsVerified || [])[i])}</li>`).join('')}</ul>` : ''}
     <dl class="facts">
       ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
-      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.formatsVerified)}</dd></div>` : ''}
+      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.channelVerified === undefined ? v.formatsVerified : v.channelVerified)}</dd></div>` : ''}
       <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType, r))}</dd></div>
       <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
     </dl>
@@ -4519,7 +4686,8 @@ function initShare(opts) {
 
 // ---------- compare member states ----------
 const FLAG = { old: 'Drafted more than 90 days ago', unreviewed: 'Initial draft, not yet source-checked' };
-const SOURCE_TYPE = { O: 'Official', P: 'Professional firm' };
+// S: an official source seen only in a search extract (for example the Belgian Chamber bill, CV-BE row 7).
+const SOURCE_TYPE = { O: 'Official', S: 'Official (search extract)', P: 'Professional firm' };
 let openFullResult = () => {};
 const viewHooks = {};
 
@@ -6482,9 +6650,9 @@ const HUB = (function () {
 
   function modeHtml(key, long, short, m, skipHead) {
     if (!m) return '';
-    // Formats and channels have no saved check yet; statuses and details carry their own flags.
+    // Statuses, details, formats and channels carry their own flags (verified only with a record).
     const details = (m.details || []).length ? `<ul class="hb-details">${m.details.map((d, i) => `<li>${h(d)}${ucIf((m.detailsVerified || [])[i])}</li>`).join('')}</ul>` : '';
-    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}${ucIf(false)}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}${ucIf(false)}</dd></div>` : ''].join('');
+    const facts = [(m.formats || []).length ? `<div><dt>Formats</dt><dd>${h(m.formats.join(', '))}${ucIf(m.formatsVerified)}</dd></div>` : '', m.channel ? `<div><dt>Channel</dt><dd>${h(m.channel)}${ucIf(m.channelVerified)}</dd></div>` : ''].join('');
     return `<section class="hb-mode" aria-labelledby="hb-${key}-h"><header><span class="hb-modekey">${h(short)}</span><span class="hb-pillwrap">${pill(m.status)}${ucIf(m.verified)}</span></header>`
       + `<h3 id="hb-${key}-h">${h(long)}</h3>${skipHead ? '' : `<p class="hb-modehead">${h(m.headline)}</p>`}${details}${facts ? `<dl class="hb-facts">${facts}</dl>` : ''}</section>`;
   }
@@ -6758,7 +6926,7 @@ const UP = (function () {
   const iso = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : null);
   const shortDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : ''; };
   const KINDS = { change: 'Member-state change', library: 'Legal library check' };
-  const SRC = { O: 'Official source', P: 'Professional firm' };
+  const SRC = { O: 'Official source', S: 'Official source (search extract)', P: 'Professional firm' };
 
   // hub: [hubData]; legal: library data; rowList: LG.rowList. Returns [{ kind, date, code, name, text, route, src }], newest first.
   function feedItems(hub, legal, rowList) {

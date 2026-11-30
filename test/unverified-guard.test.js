@@ -56,6 +56,8 @@ const REWORDED = {
   'LV.simplified': { gone: [] },
   // country verification BE (CV-BE row 12): the simplified limit is EUR 100, not EUR 125
   'BE.simplified': { gone: ['allowed up to €125 excluding VAT'] },
+  // country verification HR (CV-HR row 3)
+  'HR.b2b.details[0]': { gone: ['Businesses not registered for VAT must receive them since 2026 and issue them from 1 January 2027.'] },
 };
 // Wordings removed by the audit that must not reappear in what the app shows (sources lists are titles, not claims).
 // Real Decreto 238/2026 may be cited again since growth-verification-4 batch 1 opened it on BOE.
@@ -224,7 +226,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   for (const it of D.filter((x) => x.area === 'legal-further')) assert.ok(L.EU_FURTHER.includes(it.text), it.where);
   assert.ok(read('public/legal.js').includes('Further EU instruments (not yet checked)'));
   const o = assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: 'DE', dest: 'NL' });
-  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 13 portals stay unchecked
+  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 12 portals stay unchecked (BE and HR cleared in country verifications)
   const OSS = require('../src/oss');
   assert.ok(o.outcomes.every((x) => x.verified === true && !/not yet checked|not source-checked/.test(x.rate)));
   const allOss = JSON.stringify(o);
@@ -232,7 +234,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   // BE was seen with its official title in the country verification (CV-BE row 41, S)
-  assert.deepStrictEqual(unchecked, ['CY', 'CZ', 'DE', 'FR', 'HR', 'HU', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SK']);
+  assert.deepStrictEqual(unchecked, ['CY', 'CZ', 'DE', 'FR', 'HU', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -319,4 +321,32 @@ test('CV-BE: cleared items carry their record, rejected ones keep "Not yet check
   assert.strictEqual(c.sources.find((s) => s.url.includes('dekamer.be')).type, 'S');
   assert.ok(!JSON.stringify(c).includes('taxually') && !JSON.stringify(c).includes('committee report') && !JSON.stringify(c).includes('exempt at federal level'));
   assert.ok(c.simplified.includes('€100 excluding VAT'));
+});
+
+test('CV-HR: cleared items carry their record, the rejected Fina link is not official (docs/country-verify/hr-verified.md)', () => {
+  const p = hubData('HR');
+  assert.ok(p.b2b.verified && p.b2c.verified && p.b2g.verified && p.b2b.detailsVerified.every(Boolean) && p.b2c.detailsVerified.every(Boolean));
+  assert.ok(p.b2b.formatsVerified && p.b2b.channelVerified && p.b2g.formatsVerified && p.b2g.channelVerified && p.timeline.every((t) => t.verified));
+  assert.ok(!p.b2b.formats.join(' ').includes('CII'), 'CII not found for B2B');
+  const c = getCountry('HR');
+  assert.strictEqual(c.national[0].value, 'KPD 55.10.00');
+  const nat = assess({ state: 'HR', sector: 'wholesale', placeOfSupply: 'HR', customer: 'b2b' }).requirements.filter((q) => q.scope === 'national');
+  assert.ok(nat[0].verified && !nat[0].codeVerified);
+  // HR-83: the Fina Peppol page stays not yet checked, so it is not listed as official
+  const fina = c.sources.find((s) => s.url.includes('fina.hr'));
+  assert.ok(fina && fina.type !== 'O');
+  const html = HUB.hubHtml(p, {});
+  assert.ok(html.indexOf('fina.hr') > html.indexOf('Other sources'));
+  assert.ok(!JSON.stringify(c.sources).includes('fonoa') && !JSON.stringify(c.sources).includes('vatupdate'));
+  // legal: deadline is art. 78(3); every topic checked (O)
+  const hr = L.ENTRIES.find((e) => e.id === 'hr');
+  assert.ok(hr.topics.deadline.art.startsWith('art. 78(3)') && hr.main.checkType === 'O');
+  for (const t of ['content', 'deadline', 'simplified', 'retention', 'reverse', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties']) assert.strictEqual(hr.topics[t].checkType, 'O', t);
+  // transport cells: rate null, no 25% (CV-HR rows 41 and 42)
+  for (const d of ['flight', 'bus ticket']) {
+    const m = classify(d, 'HR').matches[0];
+    assert.ok(m.rate === null && !/25%/.test(m.note) && m.note.includes('art. 43(2)'), d);
+  }
+  assert.strictEqual(require('../src/oss').PORTAL_CHECK.HR, 'O');
+  assert.ok(hasRecord('HR', 'national[0]') && hasRecord('HR', 'b2g.channel') && !hasRecord('HR', 'sources[1]'));
 });

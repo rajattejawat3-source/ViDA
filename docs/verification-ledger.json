@@ -582,7 +582,7 @@
   "key": "standardRate",
   "text": "Standard rate 25%",
   "state": "O",
-  "ref": "GV4-1 §1.6 TEDB"
+  "ref": "CV-HR row 1 (VAT Act art. 38(1); TEDB)"
  },
  {
   "id": "HR-66",
@@ -591,25 +591,25 @@
   "key": "b2b.status",
   "text": "B2B mandatory: E-invoicing and real-time reporting have been mandatory for domestic B2B since 1 January 2026 (Fiscalization 2.0).",
   "state": "O",
-  "ref": "GV4-1 row 5"
+  "ref": "CV-HR row 2"
  },
  {
   "id": "HR-67",
   "scope": "HR",
   "area": "detail",
   "key": "b2b.details[0]",
-  "text": "VAT-registered businesses must issue and receive e-invoices. Businesses not registered for VAT must receive them since 2026 and issue them from 1 January 2027.",
-  "state": "L",
-  "ref": null
+  "text": "Businesses established in Croatia that are registered for VAT must issue and receive e-invoices for domestic transactions. Croatian businesses and public bodies outside the VAT system have had to receive them since 1 January 2026 and must issue them from 1 January 2027. Businesses registered for VAT",
+  "state": "O",
+  "ref": "CV-HR row 3 (cleared with edit)"
  },
  {
   "id": "HR-68",
   "scope": "HR",
   "area": "detail",
   "key": "b2b.details[1]",
-  "text": "Invoices are exchanged through information intermediaries or the tax administration’s free application, and the data is reported to the tax administration at the same time.",
-  "state": "L",
-  "ref": null
+  "text": "Invoices are exchanged between access points: the business itself or an information intermediary that meets the technical conditions. Businesses outside the VAT system may use the Tax Administration’s free MIKROeRAČUN app. Both parties report (fiscalise) the invoice data to the tax administration: t",
+  "state": "O",
+  "ref": "CV-HR row 4 (cleared with edit)"
  },
  {
   "id": "HR-69",
@@ -617,8 +617,8 @@
   "area": "detail",
   "key": "b2b.details[2]",
   "text": "Every invoice line needs a product classification code (KPD).",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-HR row 5"
  },
  {
   "id": "HR-70",
@@ -626,26 +626,26 @@
   "area": "detail",
   "key": "b2b.details[3]",
   "text": "From 1 January 2027 businesses outside the VAT system must also issue and fiscalise eRačun; the Tax Administration offers the free MIKROeRAČUN app.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-HR row 6 (S to O)"
  },
  {
   "id": "HR-71",
   "scope": "HR",
   "area": "format",
   "key": "b2b.formats",
-  "text": "EN 16931 with the Croatian extension (HR CIUS), in UBL or CII",
-  "state": "L",
-  "ref": null
+  "text": "EN 16931 with the Tax Administration’s technical specification and extensions (HR CIUS), in UBL XML",
+  "state": "O",
+  "ref": "CV-HR row 7 (cleared with edit: CII removed)"
  },
  {
   "id": "HR-72",
   "scope": "HR",
   "area": "channel",
   "key": "b2b.channel",
-  "text": "Information intermediaries or the tax administration’s application",
-  "state": "L",
-  "ref": null
+  "text": "Access points over AS4 (the business itself or an information intermediary); the Tax Administration’s free MIKROeRAČUN app for issuers and recipients outside the VAT system",
+  "state": "O",
+  "ref": "CV-HR row 8 (cleared with edit)"
  },
  {
   "id": "HR-73",
@@ -654,7 +654,7 @@
   "key": "b2c.status",
   "text": "B2C voluntary: No e-invoicing mandate for sales to consumers.",
   "state": "O",
-  "ref": "GV4-1 row 6"
+  "ref": "CV-HR row 9"
  },
  {
   "id": "HR-74",
@@ -662,8 +662,8 @@
   "area": "detail",
   "key": "b2c.details[0]",
   "text": "Sales to consumers are covered by fiscalization of receipts, which since 2026 applies to all payment methods.",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-HR row 10"
  },
  {
   "id": "HR-75",
@@ -672,7 +672,7 @@
   "key": "b2g.status",
   "text": "B2G mandatory: E-invoicing to public bodies has been mandatory since 1 July 2019.",
   "state": "O",
-  "ref": "GV4-1 row 7"
+  "ref": "CV-HR row 11"
  },
  {
   "id": "HR-76",
@@ -680,17 +680,17 @@
   "area": "format",
   "key": "b2g.formats",
   "text": "EN 16931 (HR CIUS)",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-HR row 12"
  },
  {
   "id": "HR-77",
   "scope": "HR",
   "area": "channel",
   "key": "b2g.channel",
-  "text": "Information intermediaries",
-  "state": "L",
-  "ref": null
+  "text": "FINA’s central platform (Servis eRačun za državu), directly or through information intermediaries connected to it",
+  "state": "O",
+  "ref": "CV-HR row 13 (cleared with edit)"
  },
  {
   "id": "HR-78",
@@ -699,7 +699,7 @@
   "key": "timeline[0]",
   "text": "1 Jul 2019: B2G e-invoicing mandatory.",
   "state": "O",
-  "ref": "GV4-2 HR.timeline[0]"
+  "ref": "CV-HR row 14"
  },
  {
   "id": "HR-79",
@@ -708,7 +708,7 @@
   "key": "timeline[1]",
   "text": "1 Jan 2026: B2B e-invoicing and reporting mandatory for VAT-registered businesses.",
   "state": "O",
-  "ref": "GV4-2 HR.timeline[1]"
+  "ref": "CV-HR row 15"
  },
  {
   "id": "HR-80",
@@ -716,17 +716,17 @@
   "area": "key-date",
   "key": "timeline[2]",
   "text": "1 Jan 2027: Businesses not registered for VAT must also issue e-invoices.",
-  "state": "S",
-  "ref": "GV1-3"
+  "state": "O",
+  "ref": "CV-HR row 16 (S to O)"
  },
  {
   "id": "HR-81",
   "scope": "HR",
   "area": "national-field",
   "key": "national[0]",
-  "text": "Product classification code (KPD) on each line (BT-158; Fiscalization Act (NN 89/25)): Mandatory on every line of a Croatian e-invoice.",
-  "state": "L",
-  "ref": null
+  "text": "Product classification code (KPD) on each line (BT-158; Fiscalization Act (NN 89/25), art. 42(2)): Mandatory on every line of a Croatian e-invoice: a six-digit KPD 2025 code (not required on advance-payment invoices or credit notes). The amended KPD 2025 codes apply from 1 January 2027.",
+  "state": "O",
+  "ref": "CV-HR row 17 (cleared with edit: basis, note, example KPD 55.10.00; BT-158 code not recorded)"
  },
  {
   "id": "HR-82",
@@ -735,7 +735,7 @@
   "key": "sources[0]",
   "text": "eRačun (Porezna uprava) <https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun>",
   "state": "S",
-  "ref": "GV3 §1 cleared link (search result)"
+  "ref": "CV-HR row 18 (link only: address and title seen on an opened page)"
  },
  {
   "id": "HR-83",
@@ -743,8 +743,8 @@
   "area": "source",
   "key": "sources[1]",
   "text": "PEPPOL: cross-border e-invoice exchange (Fina, state agency access point; not the Peppol Authority) <https://www.fina.hr/digitalizacija-poslovanja/e-racun/peppol-prekogranicna-razmjena-e-racuna>",
-  "state": "S",
-  "ref": "GV3 §1 cleared link (search result)"
+  "state": "L",
+  "ref": "CV-HR row 19 REJECTED: www.fina.hr refused, no opened page links to it; shown under \"Other sources (not yet verified as official)\""
  },
  {
   "id": "HR-84",
@@ -752,26 +752,26 @@
   "area": "source",
   "key": "sources[2]",
   "text": "eInvoicing in Croatia (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108879/eInvoicing+in+Croatia>",
-  "state": "S",
-  "ref": "GV3 §1 cleared link (search result)"
+  "state": "O",
+  "ref": "CV-HR row 20 (S to O)"
  },
  {
   "id": "HR-85",
   "scope": "HR",
   "area": "source",
   "key": "sources[3]",
-  "text": "Fonoa: Croatia Fiscalization 2.0 <https://www.fonoa.com/resources/blog/croatia-fiscalization-2-0-compliance>",
-  "state": "L",
-  "ref": "shown as \"Other sources (not yet verified as official)\""
+  "text": "Zakon o fiskalizaciji, NN 89/2025 (Narodne novine) <https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html>",
+  "state": "O",
+  "ref": "CV-HR row 21 (Fonoa (vendor) replaced)"
  },
  {
   "id": "HR-86",
   "scope": "HR",
   "area": "source",
   "key": "sources[4]",
-  "text": "VATupdate: Croatia to implement mandatory B2B e-invoicing by 2026 <https://www.vatupdate.com/2025/06/25/croatia-to-implement-mandatory-b2b-e-invoicing-by-2026-under-fiscalization-2-0-reform>",
-  "state": "L",
-  "ref": "shown as \"Other sources (not yet verified as official)\""
+  "text": "Izdavatelji i primatelji eRačuna (Porezna uprava Q&A) <https://porezna-uprava.gov.hr/hr/izdavatelji-i-primatelji-eracuna-te-obveza-izdavanja-eracuna/8048>",
+  "state": "O",
+  "ref": "CV-HR row 22 (VATupdate (vendor) replaced)"
  },
  {
   "id": "CY-87",
@@ -6889,9 +6889,9 @@
   "scope": "HR",
   "area": "timeline-node",
   "key": "hr-2026",
-  "text": "2026-01-01 [in-force] Croatia: e-invoicing and reporting for VAT-registered businesses: Issuing and receiving e-invoices became mandatory for VAT-registered businesses on 1 January 2026. Other businesses follow on 1 January 2027.",
+  "text": "2026-01-01 [in-force] Croatia: e-invoicing and reporting for VAT-registered businesses: Issuing and receiving e-invoices became mandatory for VAT-registered businesses established in Croatia on 1 January 2026. Other Croatian businesses have had to receive them since then and must issue them from 1 J",
   "state": "O",
-  "ref": "GV4-2"
+  "ref": "CV-HR row 23 (text and source as given)"
  },
  {
   "id": "PL-767",
@@ -8266,9 +8266,9 @@
   "scope": "HR",
   "area": "legal-act",
   "key": "hr.main",
-  "text": "Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 115/2016, 39/2022, 113/2022, 114/2023, 151/2025) NN 73/2013 <>",
-  "state": "L",
-  "ref": null
+  "text": "Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 148/2013, 143/2014, 115/2016, 106/2018, 121/2019, 138/2020, 39/2022, 113/2022, 33/2023, 114/2023, 35/2024, 152/2024, 52/2025, 151/2025, 32/2026 and 48/2026; 99/2013 and 153/2013 are Constitutional Court decisions) (NN 73/2013)",
+  "state": "O",
+  "ref": "CV-HR row 24 (cleared with edit: amendment list, url, NN 48/2026)"
  },
  {
   "id": "HR-920",
@@ -8277,34 +8277,34 @@
   "key": "hr.content",
   "text": "art. 79",
   "state": "O",
-  "ref": "GV4-3/7"
+  "ref": "CV-HR row 25"
  },
  {
   "id": "HR-921",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.deadline",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 78(3) (paragraph 4 before renumbering by NN 39/2022): no later than the 15th day of the month after the month of the chargeable event, for exempt intra-EU supplies of goods (art. 41(1)) and for services where the customer pays the VAT under Art. 196 of the VAT Directive",
+  "state": "O",
+  "ref": "CV-HR row 26 (cleared with edit)"
  },
  {
   "id": "HR-922",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.simplified",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 79(12) (as amended by NN 152/2024, from 1 January 2025): simplified invoice allowed up to EUR 100, for documents treated as invoices under art. 78(7), or under the small business scheme (art. 90)",
+  "state": "O",
+  "ref": "CV-HR row 27 (cleared with edit)"
  },
  {
   "id": "HR-923",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.retention",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "VAT Act art. 82(4) and (5): keep invoices for the periods set by the General Tax Act (10 years for real-estate documents); Zakon o fiskalizaciji NN 89/2025, art. 35(1): issued and received eRačuni kept in original form for 6 years from the end of the year of issue",
+  "state": "O",
+  "ref": "CV-HR row 28 (cleared with edit)"
  },
  {
   "id": "HR-924",
@@ -8313,61 +8313,61 @@
   "key": "hr.einvoice",
   "text": "Zakon o fiskalizaciji NN 89/2025, arts. 48(4) and 80: businesses outside the VAT system receive and fiscalise e-invoices from 1 January 2026 and issue them from 1 January 2027; recipients fiscalise within 5 working days",
   "state": "O",
-  "ref": "GV4-3/7"
+  "ref": "CV-HR row 29"
  },
  {
   "id": "HR-925",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.reverse",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 75(2) (supplier not established and not VAT-registered in Croatia) and art. 75(3) (domestic reverse charge: construction services, waste and scrap, opted real estate, real estate sold in enforcement, emission allowances, reinforcing steel and other listed supplies)",
+  "state": "O",
+  "ref": "CV-HR row 30 (cleared with edit)"
  },
  {
   "id": "HR-926",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.rates",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 38 (text of NN 39/2022, amended by NN 113/2022, 33/2023, 35/2024, 152/2024, 52/2025 and 32/2026): 25% standard; 13% and 5% reduced (paragraphs 3 and 2); temporary 5% on natural gas, district heating and firewood until 31 March 2027 (paragraphs 4 and 5); 0% on supply and installation of solar pa",
+  "state": "O",
+  "ref": "CV-HR row 31 (cleared with edit)"
  },
  {
   "id": "HR-927",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.oss",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "arts. 118 to 125.ho (special schemes): non-Union scheme arts. 119 to 125; Union scheme arts. 125.a to 125.h; import scheme arts. 125.ha to 125.hk; special arrangement for import VAT arts. 125.hl to 125.ho (art. 125.hp deleted by NN 113/2022). In force 1 July 2021 (NN 138/2020)",
+  "state": "O",
+  "ref": "CV-HR row 32 (cleared with edit)"
  },
  {
   "id": "HR-928",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.smallbiz",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "art. 90 (replaced by NN 152/2024, from 1 January 2025): exemption for taxpayers established in Croatia with annual domestic turnover up to EUR 60,000; a taxpayer established in another member state may use it if its EU turnover is up to EUR 100,000 and its Croatian supplies are up to EUR 60,000 (art",
+  "state": "O",
+  "ref": "CV-HR row 33 (cleared with edit)"
  },
  {
   "id": "HR-929",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.reporting",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Zakon o fiskalizaciji NN 89/2025, arts. 47 to 53: issuer and recipient fiscalise every eRačun (issuer when issuing, recipient within 5 working days); eReporting of supplies where no eRačun could be issued (art. 51); rejections (recipient, art. 52) and payments (issuer, art. 53) reported by the 20th ",
+  "state": "O",
+  "ref": "CV-HR row 34 (cleared with edit)"
  },
  {
   "id": "HR-930",
   "scope": "HR",
   "area": "legal-row",
   "key": "hr.penalties",
-  "text": "(Not yet checked)",
-  "state": "L",
-  "ref": null
+  "text": "Zakon o fiskalizaciji NN 89/2025, arts. 71 to 73: a legal person that does not issue, receive or fiscalise an eRačun is fined EUR 3,980 to 66,360 (art. 71(1)(3)); late or incorrect fiscalisation of an eRačun, EUR 2,650 to 66,360 (art. 72(1)(9)); a missing or wrong KPD code, EUR 1,320 to 26,540 (art.",
+  "state": "O",
+  "ref": "CV-HR row 35 (cleared with edit)"
  },
  {
   "id": "CY-931",
@@ -10607,8 +10607,8 @@
   "area": "oss-portal",
   "key": "PORTALS.HR",
   "text": "OSS portal address",
-  "state": "L",
-  "ref": null
+  "state": "O",
+  "ref": "CV-HR row 36"
  },
  {
   "id": "CY-1180",
@@ -11164,72 +11164,72 @@
   "scope": "HR",
   "area": "product-rate",
   "key": "food.HR",
-  "text": "food: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "food: see note (The item decides: bread, milk, fresh meat and fish, fresh vegetables and fruit, eggs, edible oils and fats, and baby food are taxed at 5%. Food not on the reduced-rate lists of art. 38 falls under the standard 25% (art. 38(1)).)",
+  "state": "O",
+  "ref": "CV-HR row 37 (cleared with edit)"
  },
  {
   "id": "HR-1240",
   "scope": "HR",
   "area": "product-rate",
   "key": "restaurant.HR",
-  "text": "restaurant: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "restaurant: 13% (Covers preparing and serving food and desserts; drinks are not named in the reduced-rate point.)",
+  "state": "O",
+  "ref": "CV-HR row 38 (cleared with edit)"
  },
  {
   "id": "HR-1241",
   "scope": "HR",
   "area": "product-rate",
   "key": "books.HR",
-  "text": "books: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "books: 5% (Applies to books with professional, scientific, artistic, cultural or educational content and to textbooks; not to books made up wholly or mainly of advertising, video or music.)",
+  "state": "O",
+  "ref": "CV-HR row 39 (cleared with edit)"
  },
  {
   "id": "HR-1242",
   "scope": "HR",
   "area": "product-rate",
   "key": "medicines.HR",
-  "text": "medicines: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "medicines: 5% (Medicines approved by the competent authority.)",
+  "state": "O",
+  "ref": "CV-HR row 40 (cleared with edit)"
  },
  {
   "id": "HR-1243",
   "scope": "HR",
   "area": "product-rate",
   "key": "air.HR",
-  "text": "air: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "air: see note (Croatia lists no reduced rate for passenger transport (VAT Act art. 38; TEDB). International passenger transport by air is exempt (art. 43(2)).)",
+  "state": "O",
+  "ref": "CV-HR row 41 (fact-only cell; the 25% rate was rejected)"
  },
  {
   "id": "HR-1244",
   "scope": "HR",
   "area": "product-rate",
   "key": "transport.HR",
-  "text": "transport: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "transport: see note (Croatia lists no reduced rate for passenger transport (VAT Act art. 38; TEDB). International passenger transport is exempt, except by road and rail (art. 43(2)), so international ferry journeys are exempt.)",
+  "state": "O",
+  "ref": "CV-HR row 42 (fact-only cell; the 25% rate was rejected)"
  },
  {
   "id": "HR-1245",
   "scope": "HR",
   "area": "product-rate",
   "key": "accommodation.HR",
-  "text": "accommodation: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "accommodation: 13%",
+  "state": "O",
+  "ref": "CV-HR row 43 (cleared with edit)"
  },
  {
   "id": "HR-1246",
   "scope": "HR",
   "area": "product-rate",
   "key": "culture.HR",
-  "text": "culture: not yet source-checked",
-  "state": "L",
-  "ref": null
+  "text": "culture: 5% (Tickets for cinemas, concerts, sporting and cultural events. Cultural services of cultural institutions and public bodies may be exempt (art. 39(1)(n)).)",
+  "state": "O",
+  "ref": "CV-HR row 44 (cleared with edit)"
  },
  {
   "id": "CY-1247",

@@ -24,7 +24,7 @@ Owner of this file: COO. Started 30 November 2026 on `main` at 167b731. Machine-
 | | O | S | U | L | Items |
 |---|---|---|---|---|---|
 | **Before the programme (30 Nov 2026, 167b731)** | 188 | 393 | 0 | 866 | 1447 |
-| **Current (after BE, 30 Nov 2026)** | 224 | 388 | 0 | 837 | 1449 |
+| **Current (after BE and HR, 30 Nov 2026)** | 257 | 384 | 0 | 808 | 1449 |
 | After the programme | to be filled per country | | | | |
 
 Goal per country: every S item becomes O, or is re-confirmed and flagged where only an extract exists. Every L item becomes O, CORRECTED, or stays L with a reason (NOT FOUND, or a blocked host).
@@ -34,7 +34,7 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 | Wave | Scope | Items | O | S | U | L | Research file | Verification file | Result line sent to main |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | BE Belgium | 51 | 39 | 6 | 0 | 6 | docs/country-verify/be-research.md | docs/country-verify/be-verified.md | 43 cleared (37 O, 6 S), 6 rejected; applied in the app on team-updates-11 |
-| 1 | HR Croatia | 44 | 9 | 5 | 0 | 30 | not started | not started | – |
+| 1 | HR Croatia | 44 | 42 | 1 | 0 | 1 | docs/country-verify/hr-research.md | docs/country-verify/hr-verified.md | 43 cleared (42 O, 1 S), 1 rejected; applied in the app on team-updates-11 |
 | 1 | PL Poland | 57 | 4 | 16 | 0 | 37 | not started | not started | – |
 | 2 | DE Germany | 85 | 13 | 22 | 0 | 50 | not started | not started | – |
 | 2 | ES Spain | 89 | 19 | 18 | 0 | 52 | not started | not started | – |
@@ -87,13 +87,13 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 |---|---|---|---|---|
 | rate | 27 | 0 | 0 | 0 |
 | status | 44 | 37 | 0 | 0 |
-| detail | 8 | 20 | 0 | 103 |
-| format | 2 | 0 | 0 | 51 |
-| channel | 2 | 0 | 0 | 49 |
+| detail | 13 | 19 | 0 | 99 |
+| format | 4 | 0 | 0 | 49 |
+| channel | 4 | 0 | 0 | 47 |
 | simplified | 4 | 6 | 0 | 10 |
-| key-date | 26 | 48 | 0 | 3 |
-| national-field | 1 | 0 | 0 | 36 |
-| source | 5 | 84 | 0 | 54 |
+| key-date | 27 | 47 | 0 | 3 |
+| national-field | 2 | 0 | 0 | 35 |
+| source | 8 | 82 | 0 | 53 |
 | change | 2 | 9 | 0 | 1 |
 | checklist | 7 | 23 | 0 | 0 |
 | rule | 0 | 0 | 0 | 30 |
@@ -102,14 +102,14 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 | airline | 0 | 0 | 0 | 4 |
 | timeline-node | 4 | 29 | 0 | 0 |
 | vida-timeline | 0 | 5 | 0 | 0 |
-| legal-act | 6 | 18 | 0 | 10 |
-| legal-row | 27 | 61 | 0 | 229 |
+| legal-act | 7 | 18 | 0 | 9 |
+| legal-row | 36 | 61 | 0 | 220 |
 | legal-further | 0 | 0 | 0 | 11 |
 | glossary | 0 | 30 | 0 | 0 |
-| oss-portal | 2 | 9 | 0 | 16 |
+| oss-portal | 3 | 9 | 0 | 15 |
 | oss-rule | 4 | 1 | 0 | 0 |
 | oss-upcoming | 1 | 6 | 0 | 0 |
-| product-rate | 37 | 0 | 0 | 179 |
+| product-rate | 45 | 0 | 0 | 171 |
 | en16931 | 15 | 1 | 0 | 0 |
 | engine | 0 | 1 | 0 | 0 |
 
@@ -175,54 +175,56 @@ Verified on 30 November 2026 (docs/country-verify/be-verified.md): 43 cleared (3
 | BE-1448 | detail | `b2g.details[1]` | O | CV-BE row 22 (new detail: responsible authority from 1 January 2027) | From 1 January 2027 the FPS Finance replaces the FPS BOSA as the authority responsible for e-invoicing. |
 | BE-1449 | source | `sources[5]` | O | CV-BE row 40 (replacement for Taxually) | Period of tolerance during the first three months of 2026 (FPS BOSA e-invoicing site) <https://einvoice.belgi… |
 
-### HR Croatia (wave 1): 44 items: O 9, S 5, U 0, L 30
+### HR Croatia (wave 1): 44 items: O 42, S 1, U 0, L 1
+
+Verified on 30 November 2026 (docs/country-verify/hr-verified.md): 43 cleared (42 O, 1 S), 1 rejected (HR-83, the Fina Peppol page; it stays L).
 
 | id | Area | Key | State | Ref | Text |
 |---|---|---|---|---|---|
-| HR-65 | rate | `standardRate` | O | GV4-1 §1.6 TEDB | Standard rate 25% |
-| HR-66 | status | `b2b.status` | O | GV4-1 row 5 | B2B mandatory: E-invoicing and real-time reporting have been mandatory for domestic B2B since 1 January 202… |
-| HR-67 | detail | `b2b.details[0]` | L |  | VAT-registered businesses must issue and receive e-invoices. Businesses not registered for VAT must receive… |
-| HR-68 | detail | `b2b.details[1]` | L |  | Invoices are exchanged through information intermediaries or the tax administration’s free application, and… |
-| HR-69 | detail | `b2b.details[2]` | L |  | Every invoice line needs a product classification code (KPD). |
-| HR-70 | detail | `b2b.details[3]` | S | GV1-3 | From 1 January 2027 businesses outside the VAT system must also issue and fiscalise eRačun; the Tax Adminis… |
-| HR-71 | format | `b2b.formats` | L |  | EN 16931 with the Croatian extension (HR CIUS), in UBL or CII |
-| HR-72 | channel | `b2b.channel` | L |  | Information intermediaries or the tax administration’s application |
-| HR-73 | status | `b2c.status` | O | GV4-1 row 6 | B2C voluntary: No e-invoicing mandate for sales to consumers. |
-| HR-74 | detail | `b2c.details[0]` | L |  | Sales to consumers are covered by fiscalization of receipts, which since 2026 applies to all payment methods. |
-| HR-75 | status | `b2g.status` | O | GV4-1 row 7 | B2G mandatory: E-invoicing to public bodies has been mandatory since 1 July 2019. |
-| HR-76 | format | `b2g.formats` | L |  | EN 16931 (HR CIUS) |
-| HR-77 | channel | `b2g.channel` | L |  | Information intermediaries |
-| HR-78 | key-date | `timeline[0]` | O | GV4-2 HR.timeline[0] | 1 Jul 2019: B2G e-invoicing mandatory. |
-| HR-79 | key-date | `timeline[1]` | O | GV4-2 HR.timeline[1] | 1 Jan 2026: B2B e-invoicing and reporting mandatory for VAT-registered businesses. |
-| HR-80 | key-date | `timeline[2]` | S | GV1-3 | 1 Jan 2027: Businesses not registered for VAT must also issue e-invoices. |
-| HR-81 | national-field | `national[0]` | L |  | Product classification code (KPD) on each line (BT-158; Fiscalization Act (NN 89/25)): Mandatory on every l… |
-| HR-82 | source | `sources[0]` | S | GV3 §1 cleared link (search result) | eRačun (Porezna uprava) <https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun> |
-| HR-83 | source | `sources[1]` | S | GV3 §1 cleared link (search result) | PEPPOL: cross-border e-invoice exchange (Fina, state agency access point; not the Peppol Authority) <https:… |
-| HR-84 | source | `sources[2]` | S | GV3 §1 cleared link (search result) | eInvoicing in Croatia (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGI… |
-| HR-85 | source | `sources[3]` | L | shown as "Other sources (not yet verified as official)" | Fonoa: Croatia Fiscalization 2.0 <https://www.fonoa.com/resources/blog/croatia-fiscalization-2-0-compliance> |
-| HR-86 | source | `sources[4]` | L | shown as "Other sources (not yet verified as official)" | VATupdate: Croatia to implement mandatory B2B e-invoicing by 2026 <https://www.vatupdate.com/2025/06/25/cro… |
-| HR-766 | timeline-node | `hr-2026` | O | GV4-2 | 2026-01-01 [in-force] Croatia: e-invoicing and reporting for VAT-registered businesses: Issuing and receivi… |
-| HR-919 | legal-act | `hr.main` | L |  | Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 115/2016, 39/2022, 113/2022, 114/… |
-| HR-920 | legal-row | `hr.content` | O | GV4-3/7 | art. 79 |
-| HR-921 | legal-row | `hr.deadline` | L |  | (Not yet checked) |
-| HR-922 | legal-row | `hr.simplified` | L |  | (Not yet checked) |
-| HR-923 | legal-row | `hr.retention` | L |  | (Not yet checked) |
-| HR-924 | legal-row | `hr.einvoice` | O | GV4-3/7 | Zakon o fiskalizaciji NN 89/2025, arts. 48(4) and 80: businesses outside the VAT system receive and fiscali… |
-| HR-925 | legal-row | `hr.reverse` | L |  | (Not yet checked) |
-| HR-926 | legal-row | `hr.rates` | L |  | (Not yet checked) |
-| HR-927 | legal-row | `hr.oss` | L |  | (Not yet checked) |
-| HR-928 | legal-row | `hr.smallbiz` | L |  | (Not yet checked) |
-| HR-929 | legal-row | `hr.reporting` | L |  | (Not yet checked) |
-| HR-930 | legal-row | `hr.penalties` | L |  | (Not yet checked) |
-| HR-1179 | oss-portal | `PORTALS.HR` | L |  | OSS portal address |
-| HR-1239 | product-rate | `food.HR` | L |  | food: not yet source-checked |
-| HR-1240 | product-rate | `restaurant.HR` | L |  | restaurant: not yet source-checked |
-| HR-1241 | product-rate | `books.HR` | L |  | books: not yet source-checked |
-| HR-1242 | product-rate | `medicines.HR` | L |  | medicines: not yet source-checked |
-| HR-1243 | product-rate | `air.HR` | L |  | air: not yet source-checked |
-| HR-1244 | product-rate | `transport.HR` | L |  | transport: not yet source-checked |
-| HR-1245 | product-rate | `accommodation.HR` | L |  | accommodation: not yet source-checked |
-| HR-1246 | product-rate | `culture.HR` | L |  | culture: not yet source-checked |
+| HR-65 | rate | `standardRate` | O | CV-HR row 1 (VAT Act art. 38(1); TEDB) | Standard rate 25% |
+| HR-66 | status | `b2b.status` | O | CV-HR row 2 | B2B mandatory: E-invoicing and real-time reporting have been mandatory for domestic B2B since 1 January 2026 … |
+| HR-67 | detail | `b2b.details[0]` | O | CV-HR row 3 (cleared with edit) | Businesses established in Croatia that are registered for VAT must issue and receive e-invoices for domestic … |
+| HR-68 | detail | `b2b.details[1]` | O | CV-HR row 4 (cleared with edit) | Invoices are exchanged between access points: the business itself or an information intermediary that meets t… |
+| HR-69 | detail | `b2b.details[2]` | O | CV-HR row 5 | Every invoice line needs a product classification code (KPD). |
+| HR-70 | detail | `b2b.details[3]` | O | CV-HR row 6 (S to O) | From 1 January 2027 businesses outside the VAT system must also issue and fiscalise eRačun; the Tax Administr… |
+| HR-71 | format | `b2b.formats` | O | CV-HR row 7 (cleared with edit: CII removed) | EN 16931 with the Tax Administration’s technical specification and extensions (HR CIUS), in UBL XML |
+| HR-72 | channel | `b2b.channel` | O | CV-HR row 8 (cleared with edit) | Access points over AS4 (the business itself or an information intermediary); the Tax Administration’s free MI… |
+| HR-73 | status | `b2c.status` | O | CV-HR row 9 | B2C voluntary: No e-invoicing mandate for sales to consumers. |
+| HR-74 | detail | `b2c.details[0]` | O | CV-HR row 10 | Sales to consumers are covered by fiscalization of receipts, which since 2026 applies to all payment methods. |
+| HR-75 | status | `b2g.status` | O | CV-HR row 11 | B2G mandatory: E-invoicing to public bodies has been mandatory since 1 July 2019. |
+| HR-76 | format | `b2g.formats` | O | CV-HR row 12 | EN 16931 (HR CIUS) |
+| HR-77 | channel | `b2g.channel` | O | CV-HR row 13 (cleared with edit) | FINA’s central platform (Servis eRačun za državu), directly or through information intermediaries connected t… |
+| HR-78 | key-date | `timeline[0]` | O | CV-HR row 14 | 1 Jul 2019: B2G e-invoicing mandatory. |
+| HR-79 | key-date | `timeline[1]` | O | CV-HR row 15 | 1 Jan 2026: B2B e-invoicing and reporting mandatory for VAT-registered businesses. |
+| HR-80 | key-date | `timeline[2]` | O | CV-HR row 16 (S to O) | 1 Jan 2027: Businesses not registered for VAT must also issue e-invoices. |
+| HR-81 | national-field | `national[0]` | O | CV-HR row 17 (cleared with edit: basis, note, example KPD 55.10.00; BT-158 code not recorded) | Product classification code (KPD) on each line (BT-158; Fiscalization Act (NN 89/25), art. 42(2)): Mandatory … |
+| HR-82 | source | `sources[0]` | S | CV-HR row 18 (link only: address and title seen on an opened page) | eRačun (Porezna uprava) <https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun> |
+| HR-83 | source | `sources[1]` | L | CV-HR row 19 REJECTED: www.fina.hr refused, no opened page links to it; shown under "Other sources (not yet verified as official)" | PEPPOL: cross-border e-invoice exchange (Fina, state agency access point; not the Peppol Authority) <https://… |
+| HR-84 | source | `sources[2]` | O | CV-HR row 20 (S to O) | eInvoicing in Croatia (European Commission) <https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITA… |
+| HR-85 | source | `sources[3]` | O | CV-HR row 21 (Fonoa (vendor) replaced) | Zakon o fiskalizaciji, NN 89/2025 (Narodne novine) <https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1… |
+| HR-86 | source | `sources[4]` | O | CV-HR row 22 (VATupdate (vendor) replaced) | Izdavatelji i primatelji eRačuna (Porezna uprava Q&A) <https://porezna-uprava.gov.hr/hr/izdavatelji-i-primate… |
+| HR-766 | timeline-node | `hr-2026` | O | CV-HR row 23 (text and source as given) | 2026-01-01 [in-force] Croatia: e-invoicing and reporting for VAT-registered businesses: Issuing and receiving… |
+| HR-919 | legal-act | `hr.main` | O | CV-HR row 24 (cleared with edit: amendment list, url, NN 48/2026) | Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 148/2013, 143/2014, 115/2016, 106/2… |
+| HR-920 | legal-row | `hr.content` | O | CV-HR row 25 | art. 79 |
+| HR-921 | legal-row | `hr.deadline` | O | CV-HR row 26 (cleared with edit) | art. 78(3) (paragraph 4 before renumbering by NN 39/2022): no later than the 15th day of the month after the … |
+| HR-922 | legal-row | `hr.simplified` | O | CV-HR row 27 (cleared with edit) | art. 79(12) (as amended by NN 152/2024, from 1 January 2025): simplified invoice allowed up to EUR 100, for d… |
+| HR-923 | legal-row | `hr.retention` | O | CV-HR row 28 (cleared with edit) | VAT Act art. 82(4) and (5): keep invoices for the periods set by the General Tax Act (10 years for real-estat… |
+| HR-924 | legal-row | `hr.einvoice` | O | CV-HR row 29 | Zakon o fiskalizaciji NN 89/2025, arts. 48(4) and 80: businesses outside the VAT system receive and fiscalise… |
+| HR-925 | legal-row | `hr.reverse` | O | CV-HR row 30 (cleared with edit) | art. 75(2) (supplier not established and not VAT-registered in Croatia) and art. 75(3) (domestic reverse char… |
+| HR-926 | legal-row | `hr.rates` | O | CV-HR row 31 (cleared with edit) | art. 38 (text of NN 39/2022, amended by NN 113/2022, 33/2023, 35/2024, 152/2024, 52/2025 and 32/2026): 25% st… |
+| HR-927 | legal-row | `hr.oss` | O | CV-HR row 32 (cleared with edit) | arts. 118 to 125.ho (special schemes): non-Union scheme arts. 119 to 125; Union scheme arts. 125.a to 125.h; … |
+| HR-928 | legal-row | `hr.smallbiz` | O | CV-HR row 33 (cleared with edit) | art. 90 (replaced by NN 152/2024, from 1 January 2025): exemption for taxpayers established in Croatia with a… |
+| HR-929 | legal-row | `hr.reporting` | O | CV-HR row 34 (cleared with edit) | Zakon o fiskalizaciji NN 89/2025, arts. 47 to 53: issuer and recipient fiscalise every eRačun (issuer when is… |
+| HR-930 | legal-row | `hr.penalties` | O | CV-HR row 35 (cleared with edit) | Zakon o fiskalizaciji NN 89/2025, arts. 71 to 73: a legal person that does not issue, receive or fiscalise an… |
+| HR-1179 | oss-portal | `PORTALS.HR` | O | CV-HR row 36 | OSS portal address |
+| HR-1239 | product-rate | `food.HR` | O | CV-HR row 37 (cleared with edit) | food: see note (The item decides: bread, milk, fresh meat and fish, fresh vegetables and fruit, eggs, edible … |
+| HR-1240 | product-rate | `restaurant.HR` | O | CV-HR row 38 (cleared with edit) | restaurant: 13% (Covers preparing and serving food and desserts; drinks are not named in the reduced-rate poi… |
+| HR-1241 | product-rate | `books.HR` | O | CV-HR row 39 (cleared with edit) | books: 5% (Applies to books with professional, scientific, artistic, cultural or educational content and to t… |
+| HR-1242 | product-rate | `medicines.HR` | O | CV-HR row 40 (cleared with edit) | medicines: 5% (Medicines approved by the competent authority.) |
+| HR-1243 | product-rate | `air.HR` | O | CV-HR row 41 (fact-only cell; the 25% rate was rejected) | air: see note (Croatia lists no reduced rate for passenger transport (VAT Act art. 38; TEDB). International p… |
+| HR-1244 | product-rate | `transport.HR` | O | CV-HR row 42 (fact-only cell; the 25% rate was rejected) | transport: see note (Croatia lists no reduced rate for passenger transport (VAT Act art. 38; TEDB). Internati… |
+| HR-1245 | product-rate | `accommodation.HR` | O | CV-HR row 43 (cleared with edit) | accommodation: 13% |
+| HR-1246 | product-rate | `culture.HR` | O | CV-HR row 44 (cleared with edit) | culture: 5% (Tickets for cinemas, concerts, sporting and cultural events. Cultural services of cultural insti… |
 
 ### PL Poland (wave 1): 57 items: O 4, S 16, U 0, L 37
 

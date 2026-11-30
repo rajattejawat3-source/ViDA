@@ -163,8 +163,37 @@ const CV_BE = {
     'changes[0]': recAt('S', BE_KAMER, 'CV-BE row 7 (type corrected to S)', CV),
   },
 };
+// Country verification HR (docs/country-verify/hr-verified.md), checked 30 November 2026, all type O except the link-only
+// sources[0]. Rejected and not recorded: sources[1] (Fina Peppol page, row 19).
+const cvhr = (type, url, row) => ({ type, url, checked: CV, ref: `CV-HR row ${row}` });
+const PU = 'https://porezna-uprava.gov.hr/hr/';
+const ZF = 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html';
+const JN = 'https://narodne-novine.nn.hr/clanci/sluzbeni/2018_10_94_1817.html';
+const ECHR = `${EC}467108879/eInvoicing+in+Croatia`;
+const CV_HR = {
+  HR: {
+    'b2b.status': cvhr('O', `${PU}vodic-kroz-fiskalizaciju-2-0-8151/8151`, 2),
+    'b2b.details[0]': cvhr('O', `${PU}izdavatelji-i-primatelji-eracuna-te-obveza-izdavanja-eracuna/8048`, 3),
+    'b2b.details[1]': cvhr('O', ZF, 4),
+    'b2b.details[2]': cvhr('O', ZF, 5),
+    'b2b.details[3]': cvhr('O', `${PU}izdavanje-eracuna/9013`, 6),
+    'b2b.formats': cvhr('O', ZF, 7),
+    'b2b.channel': cvhr('O', 'https://narodne-novine.nn.hr/clanci/sluzbeni/2026_01_11_88.html', 8),
+    'b2c.status': cvhr('O', ECHR, 9),
+    'b2c.details[0]': cvhr('O', `${PU}fiskalizacija-racuna-u-krajnjoj-potrosnji-b2c-poslovanje/8033`, 10),
+    'b2g.status': cvhr('O', JN, 11),
+    'b2g.formats': cvhr('O', ECHR, 12),
+    'b2g.channel': cvhr('O', JN, 13),
+    'timeline[0]': cvhr('O', JN, 14),
+    'timeline[1]': cvhr('O', `${PU}vodic-kroz-fiskalizaciju-2-0-8151/8151`, 15),
+    'timeline[2]': cvhr('O', ZF, 16),
+    'national[0]': cvhr('O', `${PU}klasifikacija-proizvoda-kpd-2025/7718`, 17),
+    'sources[0]': cvhr('S', `${PU}izdavatelji-i-primatelji-eracuna-te-obveza-izdavanja-eracuna/8048`, 18),
+    'sources[2]': cvhr('O', ECHR, 20),
+  },
+};
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -185,7 +214,7 @@ const STATUS_CHECKED = {
   FI: '2026-11-29',
   FR: '2026-11-29',
   GR: '2026-11-29',
-  HR: '2026-11-29',
+  HR: '2026-11-30',
   HU: '2026-11-29',
   IE: '2026-11-28',
   IT: '2026-11-29',

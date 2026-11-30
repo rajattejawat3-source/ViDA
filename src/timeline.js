@@ -155,10 +155,10 @@ const NODES = [
     who: ['Businesses established in Belgium'], legal: [{ cite: 'VAT Code, art. 53, §2bis', lib: 'be' }], actions: [], tools: ['einvoicing'], edges: [],
     source: { url: 'https://einvoice.belgium.be/en/article/when-e-invoicing-mandatory', type: 'O', conf: 'high', label: 'Belgian federal e-invoicing page' }, checked: '2026-11-30', verifiedBy: 'CV-BE row 10 (O)' },
   { id: 'hr-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'HR',
-    title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses on 1 January 2026. Other businesses follow on 1 January 2027.',
+    title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses established in Croatia on 1 January 2026. Other Croatian businesses have had to receive them since then and must issue them from 1 January 2027.',
     who: ['Businesses established in Croatia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    // The 1 January 2026 start was cleared from the Commission Croatia page in growth-verification-4 batch 2 (O).
-    source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6, verifiedBy: 'GV4-2 hr-2026 (EC HR, O)' },
+    // CV-HR row 23 (O): text and source as the country verification gives them.
+    source: { label: 'Porezna uprava: Vodič kroz Fiskalizaciju 2.0', url: 'https://porezna-uprava.gov.hr/hr/vodic-kroz-fiskalizaciju-2-0-8151/8151', type: 'O', conf: 'high' }, checked: '2026-11-30', verifiedBy: 'CV-HR row 23 (O)' },
   { id: 'pl-2026', date: '2026-02-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'PL',
     title: 'Poland: KSeF for large taxpayers', text: 'KSeF issuing started on 1 February 2026 for large taxpayers and on 1 April 2026 for others. The smallest taxpayers follow on 1 January 2027.',
     who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'KSeF: podstawy prawne oraz kluczowe terminy (Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O', conf: 'high' }, checked: GV3 },

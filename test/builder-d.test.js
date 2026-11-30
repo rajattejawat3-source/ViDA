@@ -37,7 +37,11 @@ const cvOpened = () => {
   const urls = new Set();
   fs.readdirSync(dir).filter((f) => /-verified\.md$/.test(f)).forEach((f) => {
     const t = fs.readFileSync(path.join(dir, f), 'utf8');
-    const sec = t.slice(t.indexOf('### Pages I opened'), t.indexOf('### Blocked'));
+    const m = /^#+ (?:Pages|Sources) I opened.*$/m.exec(t);
+    if (!m) return;
+    const rest = t.slice(m.index + m[0].length);
+    const next = /^#+ /m.exec(rest);
+    const sec = next ? rest.slice(0, next.index) : rest;
     (sec.match(/https:\/\/[^\s|)]+/g) || []).forEach((u) => urls.add(u));
   });
   return urls;
@@ -46,6 +50,8 @@ const cvOpened = () => {
 const RETITLED = {
   BE: ['Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site)', 'General questions on the B2B obligation (FPS BOSA e-invoicing FAQ)'],
 };
+// GV3 links a country verification rejected: kept in place but no longer type O (CV-HR row 19: the Fina Peppol page).
+const REJECTED_LINKS = { HR: [1] };
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
   const cleared = clearedLinks();
@@ -58,14 +64,14 @@ test('D-1: every cleared official link is in its profile, as type O, in the clea
     links.forEach((l, i) => {
       assert.strictEqual(src[i].title, (RETITLED[code] && RETITLED[code][i]) || l.title, `${code} ${i}`);
       assert.strictEqual(src[i].url, l.url, `${code} ${i}`);
-      assert.strictEqual(src[i].type, 'O', `${code} ${i}`);
+      assert.strictEqual(src[i].type, (REJECTED_LINKS[code] || []).includes(i) ? undefined : 'O', `${code} ${i}`);
     });
     // Only links with a verification record carry type O (GV3 cleared links, or an address opened in GV4 or a country
     // verification), and no link
     // appears twice.
     src.filter((s) => s.type === 'O').forEach((s) => assert.ok(links.some((l) => l.url === s.url) || gv4.has(s.url) || cv.has(s.url), `${code} ${s.url}`));
     assert.strictEqual(new Set(src.map((s) => s.url)).size, src.length, code);
-    assert.deepStrictEqual(hubData(code).sources.slice(0, links.length).map((s) => s.type), links.map(() => 'O'));
+    assert.deepStrictEqual(hubData(code).sources.slice(0, links.length).map((s) => s.type), links.map((l, i) => ((REJECTED_LINKS[code] || []).includes(i) ? null : 'O')));
   }
 });
 

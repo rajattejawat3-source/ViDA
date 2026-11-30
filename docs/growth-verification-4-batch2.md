@@ -48,14 +48,22 @@ Items from these hosts rest on S (my own search extracts or Research's extracts)
 
 All checks are dated **2026-11-29**.
 
+## Addendum (30 Nov 2026)
+
+After the owner approved access to the national legislation databases, I re-opened two items:
+- **DK.changes[0]:** retsinformation.dk XML. Upgraded from CLEARED WITH EDIT to CLEARED, type O.
+- **MT.timeline[0]:** legislation.mt. Upgraded from S to O.
+
+DK 2005 (BEK 991/2004) stays S. The retsinformation record shows only its metadata (issued 7 Oct 2004, now historic), not the 1 Feb 2005 date. The counts below include these changes.
+
 ## Counts (58 rows)
 
 **By verdict:**
-- CLEARED: 38
-- CLEARED WITH EDIT: 18
+- CLEARED: 39
+- CLEARED WITH EDIT: 17
 - NOT CLEARED, relabel "not yet checked": 2. These are BG.timeline[1], because only P supports it, and PT.timeline[2].
 
-**Partly cleared:** 9 cleared rows also have a part to relabel "not yet checked" (section 2). The 2 not-cleared rows are listed there too.
+**Partly cleared:** 8 cleared rows also have a part to relabel "not yet checked" (section 2). The 2 not-cleared rows are listed there too.
 
 **Research's NOT FOUND list:**
 - Now found and cleared (7 of 10):
@@ -64,12 +72,12 @@ All checks are dated **2026-11-29**.
   - PT ATCUD 2023
   - it-1 and it-3 (both now O)
   - PT 8 Oct PDF rule: substance only
-  - DK order: issue date only
-- Still not found: PT QES 2027, the DK order's effective date, si-2028 chapter 4, and the PL 16 Sep date.
+  - DK order: issue date and effective date (O, addendum of 30 Nov)
+- Still not found: PT QES 2027, si-2028 chapter 4, and the PL 16 Sep date.
 
 **By source type:**
-- O: 35 cleared rows rest on pages I opened.
-- S: 21 rest on search extracts, mainly from the blocked national hosts above.
+- O: 37 cleared rows rest on pages I opened (DK.changes[0] and MT.timeline[0] were upgraded in the 30 Nov addendum).
+- S: 19 rest on search extracts, mainly from the blocked national hosts above.
 - No row rests on P or V alone.
 
 **Reversal of batch 1.** NL.timeline[0] (1 Jan 2017) and NL.timeline[1] (18 Apr 2019) are now CLEARED from national sources (S). In batch 1, row 33 I had relabelled them against the Commission page, which gives "1 November 2019". National law prevails, so the batch 1 relabel note for these two dates is withdrawn.
@@ -122,7 +130,7 @@ Official text (O):
 |---|---|---|---|
 | BG SAF-T | FOUND. Edit (section 3). | NRA SAF-T documents page; MoF report on the VAT Act amendment | S |
 | DK 2005 | FOUND. BEK no. 991 of 2004 (under Act 1203/2003 on public payments) required B2G invoices in OIOXML from 1 Feb 2005. | https://www.retsinformation.dk/eli/lta/2004/991 | S |
-| DK order date | Issue date 22 Sep 2026 FOUND (S, Research). Effective date "29 Sep 2026" NOT FOUND. | erhvervsstyrelsen.dk | S |
+| DK order date | FOUND (addendum, 30 Nov). BEK nr. 811 of 22 Sep 2026, published in Lovtidende A on 28 Sep 2026. § 2(1): "Bekendtgørelsen træder i kraft den 29. september 2026." Some items apply later: § 1 no. 6 from 1 Mar 2027 and no. 7 from 1 Jan 2028. | https://www.retsinformation.dk/eli/lta/2026/811 | O |
 | PT ATCUD 2023 | FOUND. Portaria 195/2020, art. 4: ATCUD mandatory on all invoices from 1 Jan 2023. QR code required on documents from certified software. | https://diariodarepublica.pt/dr/detalhe/portaria/195-2020-140210523 ; AT FAQ | S |
 | PT QES 2027 | NOT FOUND | – | – |
 | PT 8 Oct bill text | Substance FOUND: "até 31 de dezembro de 2027 são aceites faturas em ficheiro PDF" (OE2027 bill text on the parliament site). The 8 Oct date is not confirmed. Keep "bill". | https://app.parlamento.pt/OE2027/HTML/OrcamentoEstado2027.html | S |
@@ -202,9 +210,10 @@ Every item below takes `checked: '2026-11-29'` plus the `sourceType` shown. "EC 
 - **DK.timeline[0]** (CLEARED, S): "2005: B2G e-invoicing mandatory (OIOXML, from 1 Feb 2005)".
   - Source: https://www.retsinformation.dk/eli/lta/2004/991
 - **DK.timeline[1]** (CLEARED, O): EC DK.
-- **DK.changes[0]** (CLEARED WITH EDIT, S):
-  - Entry: "2026-09-22: Order no. 811 of 22 September 2026 issued".
-  - The "took effect 29 Sep" part is "not yet checked".
+- **DK.changes[0]** (CLEARED, O; addendum 30 Nov): "2026-09-29: Order 811/2026 took effect" is correct as shown.
+  - Quote: "Bekendtgørelsen træder i kraft den 29. september 2026."
+  - Optional addition: "some requirements apply from 1 Mar 2027 and 1 Jan 2028".
+  - Source: https://www.retsinformation.dk/eli/lta/2026/811 (XML: …/811/xml)
 
 **EE**
 - **EE.timeline[0]** (CLEARED, O): EC EE.
@@ -252,8 +261,9 @@ Every item below takes `checked: '2026-11-29'` plus the `sourceType` shown. "EC 
 - **LU.timeline[0]** (CLEARED, O): EC LU.
 
 **MT**
-- **MT.timeline[0]** (CLEARED, S): Act III of 2026, assented 10 Mar 2026.
-  - Sources: https://legislation.mt/eli/act/2026/3/eng and the MTCA explanatory notes.
+- **MT.timeline[0]** (CLEARED, O; addendum 30 Nov): Act III of 2026, "Budget Measures Implementation Act, 2026, Government Gazette of Malta No. 21,599 – 10.03.2026". The act amends Cap. 406.
+  - The 1 Jan 2027 start rests on the MTCA notes (S).
+  - Source: https://legislation.mt/eli/act/2026/3/eng
 
 **NL**
 - **NL.timeline[0]** (CLEARED, S): 1 Jan 2017, Logius.
@@ -292,7 +302,7 @@ Every item below takes `checked: '2026-11-29'` plus the `sourceType` shown. "EC 
 2. **pl-5:** "Senate adopted / awaiting the President". Only V supports it. Do not ship it.
 3. **si-2028:** "chapter 4 applies from 1 April 2027".
 4. **BG.timeline[1]:** "1 Jul 2028 (bill)". Only P (EY) and a news agency support it. Keep the existing "2028 (bill)" label marked "not yet checked". NOT CLEARED.
-5. **DK.changes[0]:** the effective date "29 Sep 2026".
+5. (withdrawn in the addendum: DK.changes[0] effective date now cleared, O.)
 6. **HU.timeline[0]:** the day "1 Jul".
 7. **IT.timeline[0]:** the day "6" and the list "ministries, tax agencies and social security bodies".
 8. **IT.timeline[3]:** "cross-border data reported through SdI".

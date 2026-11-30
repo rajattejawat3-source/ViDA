@@ -607,7 +607,12 @@ function initCompare(opts) {
 // ---------- OSS and IOSS guide ----------
 const OSS_ROWS = [['regime', 'Scheme'], ['who', 'Who accounts for the VAT'], ['register', 'Registration'], ['ret', 'Return and payment'], ['invoice', 'Invoice'], ['rate', 'Rate']];
 const OSS_BADGE = { 'In force': 'ok', Upcoming: 'info', Proposed: 'warn' };
-const OSS_PORTAL_NOTE = 'Addresses are copied from the tax authorities\' pages as found in search results. They have not been opened by the maintainer. Check them before relying on them.';
+// What was done with each portal address (growth-verification-4 batch 4).
+const OSS_PORTAL_NOTE = {
+  O: 'The maintainer opened this page on 30 November 2026.',
+  S: 'This exact address was seen in an official search result on 30 November 2026; the page itself was not opened.',
+  none: 'Copied from the tax authority\'s pages as found in search results. The maintainer has not opened it or seen this exact address in a result. Check it before relying on it.',
+};
 
 function ossOutcomeHtml(o) {
   const rows = OSS_ROWS.map(([k, label]) => `<div data-row="${k}"><dt>${esc(label)}</dt><dd>${esc(o[k])}</dd></div>`).join('');
@@ -616,7 +621,7 @@ function ossOutcomeHtml(o) {
   let portal = '';
   if (o.portal) {
     portal = o.portal.url
-      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code> ${ucTag()}</p><p class="oss-fn">${esc(OSS_PORTAL_NOTE)}</p>`
+      ? `<p class="oss-portal">Official page of the tax authority (${esc(o.portal.name)}): <code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}</p><p class="oss-fn">${esc(OSS_PORTAL_NOTE[o.portal.checkType] || OSS_PORTAL_NOTE.none)}</p>`
       : `<p class="oss-portal">No official page address has been found yet for ${esc(o.portal.name)}.</p>`;
   }
   const uc = o.verified === true ? '' : ucLine('The scheme, return dates, limits and periods in this answer, against an official source.');

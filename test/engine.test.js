@@ -642,12 +642,12 @@ test('OSS: invalid input returns an error and never throws', () => {
 
 test('OSS: rate marker, sources, portals and upcoming', () => {
   // growth-verification-4 batch 1: all 27 standard rates were checked against the TEDB, so no rate is marked (DK, SK and RO
-  // lost their "not source-checked" label) and the TEDB is cited; the scheme verdicts are still unverified.
+  // lost their "not source-checked" label) and the TEDB is cited; growth-verification-4 batch 4 cleared the scheme verdicts.
   for (const d of ['DK', 'SK', 'RO', 'NL', 'DE', 'ES', 'IT', 'FR']) {
     const o = oss({ dest: d }).outcomes[0];
     assert.ok(!/not yet checked|not source-checked/.test(o.rate) && o.sources.some((x) => x.includes('TEDB')), d);
   }
-  for (const d of ['DK', 'NL']) assert.strictEqual(oss({ dest: d }).outcomes[0].verified, false, d);
+  for (const d of ['DK', 'NL']) assert.strictEqual(oss({ dest: d }).outcomes[0].verified, true, d);
   const r = oss({ over10k: 'unsure' });
   for (const o of r.outcomes) {
     assert.ok(Array.isArray(o.sources) && o.sources.every((s) => typeof s === 'string' && !s.startsWith('http')));

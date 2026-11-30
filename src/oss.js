@@ -12,17 +12,19 @@ const RATE_UNCHECKED = [];
 const RATE_SRC = 'Commission Taxes in Europe Database (TEDB), standard rates checked 29 November 2026';
 const ERR = { error: 'Choose a value for every question.' };
 
-const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. A return cannot be filed before the quarter ends. Payment is due with the return.';
-const RETURN_Q_SRC = 'Commission, Declare and pay in OSS; OSS Guide, July 2026';
-const THRESHOLD_NOTE = { text: 'The €10,000 limit is one EU-wide total of distance sales of goods and telecommunications, broadcasting and electronic services to consumers. It counts sales in the current and the previous calendar year, excludes VAT, and applies only to suppliers established in one member state. It does not apply to suppliers outside the EU or to imports. Below the limit you may choose to apply the destination state\'s rules.', source: 'Commission OSS Guide, July 2026; Commission place of taxation page' };
-const CORRECTIONS_NOTE = { text: 'Corrections to a return are made through your member state of identification for up to three years after the original return was due. After that they are handled with the consumption state under its national rules.', source: 'Commission OSS Guide, July 2026' };
-const RECORDS_NOTE = { text: 'Keep OSS records for 10 years from the end of the year of the transaction, even after leaving the scheme.', source: 'Commission, Record keeping and audits' };
-const EXCLUSION_NOTE = { text: 'If you do not answer reminders within 10 days in three consecutive return periods, you can be excluded from the schemes in all member states for two years.', source: 'Commission, Deregistration and exclusion' };
+// OSS rule texts and sources as cleared in growth-verification-4 batch 4 (checked 30 November 2026). The Commission OSS
+// portal and its July 2026 Guide could not be opened, so sources naming them say "(search extract)".
+const RETURN_Q = 'Quarterly return to your member state of identification, due by the end of the month after the quarter: 30 April, 31 July, 31 October and 31 January. The date does not move for weekends or public holidays. Payment is due with the return.';
+const RETURN_Q_SRC = 'Commission, Declare and pay in OSS (search extract)';
+const THRESHOLD_NOTE = { text: 'The €10,000 limit is one EU-wide total of distance sales of goods and telecommunications, broadcasting and electronic services to consumers. It counts sales in the current and the previous calendar year, excludes VAT, and applies only to suppliers established in one member state. It does not apply to suppliers outside the EU or to imports. Below the limit you may choose to apply the destination state\'s rules.', source: 'Commission Explanatory Notes on VAT e-commerce rules (Sept 2020), section 3.2.7; Art. 59c(1) VAT Directive' };
+const CORRECTIONS_NOTE = { text: 'Corrections to a return are made through your member state of identification for up to three years after the original return was due. After that they are handled with the consumption state under its national rules.', source: 'Revenue TDM (Union scheme); podatki.gov.pl OSS page' };
+const RECORDS_NOTE = { text: 'Keep OSS records for 10 years from the end of the year of the transaction.', source: 'Commission Explanatory Notes on VAT e-commerce rules (Sept 2020); Art. 63c VAT Implementing Regulation' };
+const EXCLUSION_NOTE = { text: 'If you get reminders for three consecutive return periods and do not file within 10 days of each, you are excluded from the schemes you use and cannot use any of the three schemes for two years. The same applies to unpaid VAT, unless the unpaid amount for each period is under €100.', source: 'Commission OSS Guide (search extract)' };
 const plain = (text) => ({ text, source: null });
 
 // Tax authority pages, as found in search results. Not opened by the maintainer. First listed address per state.
 const PORTALS = {
-  AT: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/umsaetze-mit-auslandsbezug/Umsatzsteuer-One-Stop-Shop.html',
+  AT: 'https://www.usp.gv.at/en/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/umsaetze-mit-auslandsbezug/Umsatzsteuer-One-Stop-Shop.html',
   BE: 'https://financien.belgium.be/sites/default/files/downloads/165-oss-registratie.pdf',
   HR: 'https://porezna-uprava.gov.hr/hr/pdvoss/4693',
   CY: 'https://www.gov.cy/mof-tax/en/documents/paneyropaikes-platformes/monoapeythyntiki-thyrida-oss-ioss/',
@@ -44,14 +46,17 @@ const PORTALS = {
   PL: 'https://podatki.gov.pl/pozostale/tax-free-vat-refund-vap-oss-i-ioss/punkt-kompleksowej-obslugi-oss-i-ioss',
   PT: 'https://www.portaldasfinancas.gov.pt/oss/',
   SK: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/osob-uprava-uplatnenia-dph',
-  ES: 'https://sede.agenciatributaria.gob.es/Sede/iva/iva-comercio-electronico/cuestiones-generales.html',
-  SE: 'https://www.skatteverket.se/foretag/moms/deklareramoms/ansokomattredovisadistansforsaljningionestopshoposs.4.5b35a6251761e691420b58e.html',
+  ES: 'https://sede.agenciatributaria.gob.es/Sede/en_gb/iva/iva-comercio-electronico/cuestiones-generales.html',
+  SE: 'https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/startingandrunningaswedishbusiness/declaringtaxesbusinesses/vat/applytoreportdistancesalesthroughonestopshoposs.4.1997e70d1848dabbac92128.html',
 };
+// growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
+// exact addresses in official search results (S). The other 14 addresses are not yet checked.
+const PORTAL_CHECK = { IT: 'O', PL: 'O', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
   { date: 'Since 1 November 2026', status: 'In force', text: 'A Union handling fee of €2 per item applies to goods sold in distance sales and released for free circulation. This is a customs charge, not VAT.', source: 'Commission Delegated Regulation (EU) 2026/2152' },
-  { date: '1 January 2027', status: 'Upcoming', text: 'ViDA clarifications to the OSS and IOSS rules take effect. Supplies of gas, electricity, heating and cooling to consumers are treated as intra-EU distance sales for the Union OSS until 30 June 2028. The Commission has revised its OSS Guide for that date.', source: 'Commission OSS Guide, July 2026' },
+  { date: '1 January 2027', status: 'Upcoming', text: 'ViDA clarifications to the OSS and IOSS rules take effect. Supplies of gas, electricity, heating and cooling to consumers are treated as intra-EU distance sales for the Union OSS until 30 June 2028. The Commission has revised its OSS Guide for that date.', source: 'Commission OSS Guide, July 2026 (search extract)' },
   { date: '30 June 2028 and 30 June 2029', status: 'Upcoming', text: 'Call-off stock: only goods dispatched on or before 30 June 2028 can be covered by a call-off stock arrangement, and the call-off stock rule ceases to apply on 30 June 2029.', source: 'Directive (EU) 2025/516' },
   { date: '1 July 2028', status: 'Upcoming', text: 'Single VAT registration, including the wider OSS, starts: the reverse charge becomes mandatory for supplies by non-identified suppliers, and a new OSS scheme covers transfers of own goods. The deemed-supplier rule for short-term accommodation and passenger transport by road platforms also starts. Member states may delay the platform rule to 1 January 2030.', source: 'European Commission, VAT in the Digital Age; Finnish Tax Administration' },
   { date: '1 July 2028', status: 'Upcoming', text: 'For distance sales of imported goods under the special scheme, the supplier or the deemed-supplier platform, not the customer, is liable for import VAT.', source: 'Council Directive (EU) 2025/1539' },
@@ -70,9 +75,9 @@ const destRate = (code) => `${rateText('Destination standard rate', code)} Check
 function make(fields, notes, extraSources) {
   const sources = [];
   for (const s of [...(extraSources || []), ...notes.map((n) => n.source)]) if (s && !sources.includes(s)) sources.push(s);
-  // verified: false on every outcome. The scheme verdicts, return dates, limits and periods rest on research that has no
-  // saved Growth record (COO audit 1, D164 to D168 and D198), and the portal addresses were never opened (D199).
-  return { ...fields, notes: notes.map((n) => n.text), sources, verified: false };
+  // verified: the scheme verdicts, return dates, limits and periods were cleared in growth-verification-4 batch 4 (Commission
+  // Explanatory Notes opened, O; OSS portal extracts, S). Portal addresses carry their own checkType.
+  return { ...fields, notes: notes.map((n) => n.text), sources, verified: true };
 }
 const na = 'Not applicable';
 
@@ -99,12 +104,12 @@ function assessOss(input) {
   if (n.dest && !countryOf(dest)) return { ...ERR };
 
   const notes = [];
-  const withPortal = (o) => (eu ? { ...o, portal: { code: home, name: getCountry(home).name, url: Object.hasOwn(PORTALS, home) ? PORTALS[home] : null } } : o);
+  const withPortal = (o) => (eu ? { ...o, portal: { code: home, name: getCountry(home).name, url: Object.hasOwn(PORTALS, home) ? PORTALS[home] : null, checkType: Object.hasOwn(PORTAL_CHECK, home) ? PORTAL_CHECK[home] : null } } : o);
   let outcomes;
 
   if (customer === 'business') {
     outcomes = [make({ regime: 'Not an OSS case', who: 'Not applicable', register: na, ret: na, invoice: na, rate: na },
-      [plain('The OSS and IOSS cover sales to consumers only. Sales to businesses follow the normal VAT rules for supplies between businesses, which this guide does not cover.')], ['Commission OSS Guide, July 2026'])];
+      [plain('The OSS and IOSS cover sales to consumers only. Sales to businesses follow the normal VAT rules for supplies between businesses, which this guide does not cover.')], ['Commission OSS Guide, July 2026 (search extract)'])];
   } else if (what === 'import-gt150') {
     outcomes = [make({ regime: 'No IOSS: import VAT at the border', who: 'Collected when the goods enter the EU', register: 'No OSS or IOSS registration applies.', ret: na, invoice: na, rate: na },
       [plain('The IOSS is limited to consignments of up to €150. Import VAT and customs duty are collected at the border for higher values.')])];
@@ -159,4 +164,4 @@ function assessOss(input) {
   return { outcomes, upcoming: UPCOMING.map((u) => ({ ...u })), notes };
 }
 
-module.exports = { assessOss, needs, PORTALS, RATE_UNCHECKED };
+module.exports = { assessOss, needs, PORTALS, PORTAL_CHECK, RATE_UNCHECKED };

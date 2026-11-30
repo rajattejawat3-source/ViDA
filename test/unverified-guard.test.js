@@ -219,8 +219,16 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   for (const it of D.filter((x) => x.area === 'legal-further')) assert.ok(L.EU_FURTHER.includes(it.text), it.where);
   assert.ok(read('public/legal.js').includes('Further EU instruments (not yet checked)'));
   const o = assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: 'DE', dest: 'NL' });
-  assert.ok(o.outcomes.every((x) => x.verified === false && !/not yet checked|not source-checked/.test(x.rate)));
-  assert.ok(read('public/render.js').includes('<code>${esc(o.portal.url)}</code> ${ucTag()}'));
+  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 14 portals stay unchecked
+  const OSS = require('../src/oss');
+  assert.ok(o.outcomes.every((x) => x.verified === true && !/not yet checked|not source-checked/.test(x.rate)));
+  const allOss = JSON.stringify(o);
+  assert.ok(!allOss.includes('cannot be filed before the quarter ends') && !allOss.includes('even after leaving the scheme'));
+  assert.ok((read('src/oss.js').match(/OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
+  const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
+  assert.deepStrictEqual(unchecked, ['BE', 'CY', 'CZ', 'DE', 'FR', 'HR', 'HU', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SK']);
+  for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
+  assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
     for (const m of classify(d, st).matches) assert.strictEqual(m.checked, false, `${d} ${st}`);
   }

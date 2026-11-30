@@ -118,7 +118,7 @@ function checklistHtml(r) {
     <ul>${r.checklist.items.map((i) => `<li>
       <input type="checkbox" id="chk-${esc(i.id)}" data-id="${esc(i.id)}"${ticks[i.id] === true ? ' checked' : ''}>
       <label for="chk-${esc(i.id)}">
-        <span class="ctext">${esc(i.text)}</span>
+        <span class="ctext">${esc(i.text)}${i.textChecked === false ? ` ${ucTag('Details not yet checked')}` : ''}</span>
         <span class="cmeta">${i.dateVerified === true
     ? `${esc(i.who)} · ${esc(longDate(i.deadline))} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}`
     : `${esc(i.who)} · ${ucTag('Date not yet checked')}`}</span>

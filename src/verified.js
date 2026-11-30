@@ -16,7 +16,8 @@ const ITEMS = {
   DE: ['b2b.status', 'b2b.details[2]', 'b2b.details[3]', 'b2b.details[6]', 'timeline[1]', 'timeline[3]', 'timeline[4]'],
   DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]'],
   EE: ['b2b.status', 'timeline[1]', 'timeline[2]'],
-  ES: ['b2c.details[1]', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'timeline[4]', 'changes[0]', 'b2b.status', 'b2b.details[0]'],
+  // ES timeline indices moved up by one when the 20 Apr 2026 entry came back (GV4-2).
+  ES: ['b2c.details[1]', 'timeline[2]', 'timeline[3]', 'timeline[4]', 'timeline[5]', 'changes[0]', 'b2b.status', 'b2b.details[0]'],
   FI: ['b2b.details[0]', 'b2c.status', 'b2g.status', 'b2b.status'],
   FR: ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'timeline[1]', 'timeline[2]'],
   GR: ['b2b.status', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'changes[0]'],
@@ -75,6 +76,54 @@ const RECORDS = {
   },
   SE: { 'b2c.status': ec(467108902, 'Sweden', 43), 'b2g.status': ec(467108902, 'Sweden', 44) },
 };
+
+// growth-verification-4 batch 2 (dated items, checked 29 November 2026; DK.changes[0] and MT.timeline[0] re-opened on
+// 30 November). type 'S': a search extract only (url null where the report names no address).
+const recAt = (type, url, ref, checked) => ({ type, url: url || null, checked: checked || GV4_DATE, ref });
+const LOGIUS = 'https://www.logius.nl/actueel/e-facturatie-europees-formaat-verplicht-vanaf-18-april';
+const GV4_2 = {
+  BE: { 'timeline[0]': recAt('S', 'https://efactuur.belgium.be/nl/news/algemene-verplichting-elektronisch-factureren-aan-de-overheid', 'GV4-2 BE.timeline[0]'),
+    'timeline[2]': recAt('S', 'https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', 'GV4-2 BE.timeline[2]') },
+  BG: { 'timeline[0]': recAt('S', null, 'GV4-2 BG.timeline[0] (NRA SAF-T documents page; MoF report)') },
+  DE: { 'timeline[0]': recAt('O', 'https://www.gesetze-im-internet.de/erechv/BJNR355500017.html', 'GV4-2 DE.timeline[0]'),
+    'timeline[2]': recAt('O', 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', 'GV4-2 DE.timeline[2]') },
+  DK: { 'timeline[0]': recAt('S', 'https://www.retsinformation.dk/eli/lta/2004/991', 'GV4-2 DK.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108882/eInvoicing+in+Denmark`, 'GV4-2 DK.timeline[1]'),
+    'changes[0]': recAt('O', 'https://www.retsinformation.dk/eli/lta/2026/811', 'GV4-2 DK.changes[0] (addendum)', '2026-11-30') },
+  EE: { 'timeline[0]': recAt('O', `${EC}467108883/eInvoicing+in+Estonia`, 'GV4-2 EE.timeline[0]') },
+  ES: { 'timeline[0]': recAt('O', 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-13722', 'GV4-2 ES.timeline[0]'),
+    'timeline[1]': recAt('O', BOE_RD, 'GV4-2 ES.timeline[1] (derived date)'),
+    'changes[1]': recAt('O', 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-20587', 'GV4-2 ES.changes[1] (derived dates)') },
+  FI: { 'timeline[0]': recAt('S', null, 'GV4-2 FI.timeline[0] (date: State Treasury extract; content: EC FI, O)') },
+  FR: { 'timeline[0]': recAt('O', `${EC}467108885/eInvoicing+in+France`, 'GV4-2 FR.timeline[0]') },
+  HR: { 'timeline[0]': recAt('O', `${EC}467108879/eInvoicing+in+Croatia`, 'GV4-2 HR.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108879/eInvoicing+in+Croatia`, 'GV4-2 HR.timeline[1]') },
+  HU: { 'timeline[0]': recAt('O', `${EC}467108888/eInvoicing+in+Hungary`, 'GV4-2 HU.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108888/eInvoicing+in+Hungary`, 'GV4-2 HU.timeline[1]'),
+    'timeline[2]': recAt('O', `${EC}467108888/eInvoicing+in+Hungary`, 'GV4-2 HU.timeline[2]') },
+  IT: { 'timeline[0]': recAt('O', `${EC}467108890/eInvoicing+in+Italy`, 'GV4-2 IT.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108890/eInvoicing+in+Italy`, 'GV4-2 IT.timeline[1]'),
+    'timeline[3]': recAt('O', 'https://www.agenziaentrate.gov.it/portale/documents/20143/5718712/Circolare_n_32_Regime+forfetario_05_12_2023.pdf/23d1370d-6bba-0eb7-70b8-d1d24d5a1c0f', 'GV4-2 IT.timeline[3]'),
+    'timeline[5]': recAt('O', null, 'GV4-2 IT.timeline[5] (SdI technical specifications 1.10, change log)') },
+  LT: { 'timeline[0]': recAt('O', `${EC}467108892/eInvoicing+in+Lithuania`, 'GV4-2 LT.timeline[0]'),
+    'timeline[1]': recAt('O', `${EC}467108892/eInvoicing+in+Lithuania`, 'GV4-2 LT.timeline[1]') },
+  LU: { 'timeline[0]': recAt('O', `${EC}467108893/eInvoicing+in+Luxembourg`, 'GV4-2 LU.timeline[0]') },
+  MT: { 'timeline[0]': recAt('O', 'https://legislation.mt/eli/act/2026/3/eng', 'GV4-2 MT.timeline[0] (addendum; 1 Jan 2027 start: MTCA notes, S)', '2026-11-30') },
+  // National law (Stb. 2018, 321; Logius) prevails over the Commission page's 1 November 2019 (GV4-2 focus answer 3).
+  NL: { 'timeline[0]': recAt('S', LOGIUS, 'GV4-2 NL.timeline[0]'), 'timeline[1]': recAt('S', 'https://zoek.officielebekendmakingen.nl/stb-2018-321.html', 'GV4-2 NL.timeline[1]'),
+    'timeline[4]': recAt('S', null, 'GV4-2 NL.timeline[4] (Rijksoverheid, 11 Sep 2026)'),
+    'b2g.status': recAt('S', LOGIUS, 'GV4-2 focus answer 3 (replaces GV4-1 row 33)'), 'b2g.details[0]': recAt('S', 'https://zoek.officielebekendmakingen.nl/stb-2018-321.html', 'GV4-2 focus answer 3') },
+  PT: { 'timeline[0]': recAt('O', `${EC}467108897/eInvoicing+in+Portugal`, 'GV4-2 PT.timeline[0] (Commission summary)'),
+    'timeline[1]': recAt('S', 'https://diariodarepublica.pt/dr/detalhe/portaria/195-2020-140210523', 'GV4-2 PT.timeline[1]'),
+    'changes[0]': recAt('S', 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352', 'GV4-2 PT.changes[0]'),
+    'changes[1]': recAt('S', 'https://app.parlamento.pt/OE2027/HTML/OrcamentoEstado2027.html', 'GV4-2 PT.changes[1] (date not yet checked)') },
+  RO: { 'timeline[4]': recAt('S', 'https://legislatie.just.ro/Public/DetaliiDocument/305817', 'GV4-2 RO.timeline[4]') },
+  SE: { 'timeline[0]': recAt('O', `${EC}467108902/eInvoicing+in+Sweden`, 'GV4-2 SE.timeline[0]'),
+    'timeline[1]': recAt('S', 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269', 'GV4-2 SE.timeline[1]') },
+  SI: { 'timeline[0]': recAt('O', `${EC}467108900/eInvoicing+in+Slovenia`, 'GV4-2 SI.timeline[0]') },
+};
+// Later batches take precedence over earlier ones for the same key.
+Object.keys(GV4_2).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...GV4_2[cc] }; });
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };

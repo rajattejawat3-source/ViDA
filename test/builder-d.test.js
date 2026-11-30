@@ -74,8 +74,9 @@ test('D-2: corrections cleared in growth-verification-3', () => {
   assert.ok(text('EE').includes('real-time VAT reporting system'));
   const it = getCountry('IT');
   assert.ok(it.timeline.some((t) => t.date === '20 Nov 2026' && t.text === 'FatturaPA technical specifications version 1.10 published, usable from 11 January 2027.'));
-  assert.ok(it.timeline.some((t) => t.text === 'FatturaPA technical specifications version 1.9.1 in use until 1.10 applies.'));
-  assert.ok(!text('IT').includes('RF21') && !text('IT').includes('10/2026'), 'held back until the PDF is opened');
+  // growth-verification-4 batch 2 opened the 1.10 specification (O): the 1.9.1 entry now names both versions and RF21.
+  assert.ok(it.timeline.some((t) => t.date === '31 Mar 2026' && t.text.includes('replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21 for flat-rate taxpayers)')));
+  assert.ok(!text('IT').includes('15 May 2026') && !text('IT').includes('10/2026'), 'D.Lgs 10/2026 detail still held back');
   assert.ok(getCountry('NL').b2b.details.some((d) => d.includes('KOR businesses with turnover up to €20,000 a year are exempt from e-invoicing and reporting, also after July 2030')));
   for (const code of ['DK', 'EE', 'IT', 'NL']) assert.strictEqual(getCountry(code).lastReviewed, '2026-11-29', code);
   // The six timeline nodes now cite a cleared official source.

@@ -64,7 +64,7 @@ const EU = [
     topics: { platforms: { art: 'Art. 9 (not applicable to payment-only, listing-only or redirect-only services, or to cost-sharing for road passenger transport); Art. 9c (VAT number given once)', checked: R6 } } },
   { id: 'eu-customs-reg', code: 'EU', level: 'eu', name: 'Low-value parcels Regulation', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
     main: { title: 'Council Regulation (EU) 2026/382 of 11 February 2026 (customs duty on low-value consignments)', cite: 'Regulation (EU) 2026/382, OJ 18 February 2026',
-      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item in consignments up to EUR 150, from 1 July 2026 until 1 July 2028.', checked: CHECKED },
+      url: ELI + 'reg/2026/382/oj', type: O, note: 'Customs duty, not VAT: EUR 3 per item in consignments up to EUR 150, from 1 July 2026 until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit (Art. 5(78) Union Customs Code).', checked: CHECKED },
     topics: { oss: { art: 'Flat customs duty of EUR 3 (customs, not VAT)', checked: CHECKED } } },
   { id: 'eu-en16931', code: 'EU', level: 'eu', name: 'EN 16931 reference', lang: ['all EU languages'], access: 'Free (EUR-Lex); the standard itself is a CEN standard, not law',
     main: { title: 'Commission Implementing Decision (EU) 2017/1870 of 16 October 2017 (reference of EN 16931-1:2017 and the syntax list)', cite: 'Decision (EU) 2017/1870, OJ L 266',

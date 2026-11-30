@@ -554,16 +554,16 @@ test('checklist: status and days to go', () => {
   assert.strictEqual(es1.daysTo, 323);
   assert.ok(!r.checklist.items.some((i) => i.id === 'es-6'));
   const g = assess({ state: 'ES', sector: 'services', customer: 'b2g', placeOfSupply: 'ES', today: '2026-11-17' });
-  // COO audit 1 (R8): es-6 and nl-2 have no saved record, so they carry no deadline or status ("date not yet checked").
+  // growth-verification-4 batch 2 cleared es-6 and nl-2 (COO audit R8 had removed their dates): deadline and status are back.
   const es6 = g.checklist.items.find((i) => i.id === 'es-6');
-  assert.strictEqual(es6.status, null);
-  assert.strictEqual(es6.deadline, null);
-  assert.strictEqual(es6.dateVerified, false);
+  assert.strictEqual(es6.status, 'In force');
+  assert.strictEqual(es6.deadline, '2015-01-15');
+  assert.strictEqual(es6.dateVerified, true);
   assert.strictEqual(es6.daysTo, null);
   assert.strictEqual(es1.dateVerified, true);
   const nl = assess({ state: 'NL', sector: 'services', customer: 'b2b', placeOfSupply: 'NL', today: '2026-11-17' });
   assert.strictEqual(nl.checklist.items[0].status, 'Planned');
-  assert.strictEqual(nl.checklist.items[1].status, null);
+  assert.strictEqual(nl.checklist.items[1].status, 'In force');
 });
 
 test('built page contains the checklist code', () => {

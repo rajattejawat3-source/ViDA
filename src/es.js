@@ -98,9 +98,10 @@ module.exports = {
     services: { b2b: ['Professionals invoicing Spanish businesses usually also show the income tax withholding (retención de IRPF), which is not part of the VAT invoice requirements.'] },
   },
 
-  changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 ties the VERI*FACTU software deadline to the end of the second Real Decreto 238/2026 period, that is before 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.', type: 'O', source: null }],
+  changes: [{ date: '2026-11-25', summary: 'Real Decreto-ley 43/2026 ties the VERI*FACTU software deadline to the end of the second Real Decreto 238/2026 period, that is before 6 October 2028.', type: 'O', source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701' }, { date: '2026-10-05', summary: 'Order HAC/1028/2026 published in the BOE. B2B e-invoicing therefore applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others (dates derived from Real Decreto 238/2026: 12 and 24 months after the Order took effect).', type: 'O', source: null }],
   timeline: [
     { date: '15 Jan 2015', text: 'E-invoicing to public administrations mandatory (Facturae via FACe).' },
+    { date: '20 Apr 2026', text: 'Real Decreto 238/2026 in force, 20 days after publication on 31 Mar 2026 (derived date).' },
     { date: '6 Oct 2026', text: 'Order HAC/1028/2026 on the public e-invoicing solution in force.' },
     { date: '6 Oct 2027', text: 'B2B e-invoicing mandatory for businesses with turnover above €8 million.' },
     { date: '6 Oct 2028', text: 'B2B e-invoicing mandatory for all other businesses.' },

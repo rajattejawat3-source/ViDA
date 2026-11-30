@@ -35,7 +35,7 @@ module.exports = {
   },
   b2g: {
     status: 'mandatory',
-    headline: 'Suppliers to central government must send structured e-invoices; all public bodies must be able to receive EN 16931 e-invoices since 1 November 2019.',
+    headline: 'E-invoicing is mandatory for suppliers to central government, for contracts concluded from 1 January 2017.',
     details: [
       'All Dutch contracting authorities, including municipalities and provinces, have had to be able to receive and process e-invoices since 18 April 2019. Whether a supplier must send them depends on the contract or the authority’s purchasing terms.',
       'The invoice must follow NLCIUS, the Dutch application of EN 16931. A PDF is not an e-invoice.',

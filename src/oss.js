@@ -49,7 +49,7 @@ const PORTALS = {
 };
 
 const UPCOMING = [
-  { date: 'Since 1 July 2026', status: 'In force', text: 'A flat customs duty of €3 applies per item in consignments of up to €150, until 1 July 2028. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382' },
+  { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
   { date: 'Since 1 November 2026', status: 'In force', text: 'A Union handling fee of €2 per item applies to goods sold in distance sales and released for free circulation. This is a customs charge, not VAT.', source: 'Commission Delegated Regulation (EU) 2026/2152' },
   { date: '1 January 2027', status: 'Upcoming', text: 'ViDA clarifications to the OSS and IOSS rules take effect. Supplies of gas, electricity, heating and cooling to consumers are treated as intra-EU distance sales for the Union OSS until 30 June 2028. The Commission has revised its OSS Guide for that date.', source: 'Commission OSS Guide, July 2026' },
   { date: '30 June 2028 and 30 June 2029', status: 'Upcoming', text: 'Call-off stock: only goods dispatched on or before 30 June 2028 can be covered by a call-off stock arrangement, and the call-off stock rule ceases to apply on 30 June 2029.', source: 'Directive (EU) 2025/516' },

@@ -106,7 +106,7 @@ module.exports = {
   timeline: [
     { date: '27 Nov 2020', text: 'E-invoicing mandatory for suppliers to federal authorities.' },
     { date: '1 Jan 2025', text: 'All domestic businesses must be able to receive e-invoices; “e-invoice” redefined as a structured EN 16931 file.' },
-    { date: '31 Dec 2026', text: 'End of the general transition period for paper and PDF invoices.' },
+    { date: '31 Dec 2026', text: 'End of the general transition period for paper and PDF invoices. Extended to 31 Dec 2027 for issuers with prior-year turnover up to €800,000 and for EDI invoices.' },
     { date: '1 Jan 2027', text: 'Issuing mandatory for suppliers with 2026 turnover above €800,000.' },
     { date: '1 Jan 2028', text: 'Issuing mandatory for all domestic B2B supplies.' },
   ],

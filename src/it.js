@@ -109,12 +109,12 @@ module.exports = {
   },
 
   timeline: [
-    { date: '6 Jun 2014', text: 'E-invoicing mandatory for suppliers to ministries, tax agencies and social security bodies.' },
+    { date: 'Jun 2014', text: 'B2G e-invoicing mandatory for all central government authorities.' },
     { date: '31 Mar 2015', text: 'E-invoicing mandatory for suppliers to all public administrations.' },
     { date: '1 Jan 2019', text: 'E-invoicing through SdI mandatory for domestic B2B and B2C.' },
-    { date: '1 Jul 2022', text: 'Cross-border transaction data reported through SdI; first group of flat-rate taxpayers brought in.' },
+    { date: '1 Jul 2022', text: 'Flat-rate taxpayers with revenue above €25,000 brought into e-invoicing.' },
     { date: '1 Jan 2024', text: 'All flat-rate taxpayers brought in.' },
-    { date: '15 May 2026', text: 'FatturaPA technical specifications version 1.9.1 in use until 1.10 applies.' },
+    { date: '31 Mar 2026', text: 'FatturaPA technical specifications 1.9.1 (dated 31 Mar 2026), replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21 for flat-rate taxpayers).' },
     { date: '20 Nov 2026', text: 'FatturaPA technical specifications version 1.10 published, usable from 11 January 2027.' },
   ],
   sources: [

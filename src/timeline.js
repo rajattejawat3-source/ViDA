@@ -53,8 +53,9 @@ const NODES = [
     source: DIR, checked: R6 },
   { id: 'customs-flat-duty', date: '2026-07-01', lane: 'all', kind: 'eu', status: 'in-force',
     title: 'EUR 3 customs duty on low-value parcels',
-    text: 'A flat customs duty of €3 applies per item in consignments of up to €150, until 1 July 2028. The Commission must assess readiness by 1 December 2027. This is customs duty, not VAT.',
-    who: ['Importers and online shoppers'], legal: [{ cite: 'Regulation (EU) 2026/382', lib: 'eu-customs-reg' }],
+    text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. The Commission must assess readiness by 1 December 2027. This is customs duty, not VAT.',
+    // 'Item' per Art. 5(78) UCC, from the Commission customs guidance (growth-verification-4 batch 2, focus answer 2, O).
+    who: ['Importers and online shoppers'], legal: [{ cite: 'Regulation (EU) 2026/382', lib: 'eu-customs-reg' }, { cite: 'Art. 5(78) Union Customs Code (definition of item); Commission Customs Guidance on EUR 3 customs duty, section 5.2' }],
     actions: [], tools: ['oss'], edges: [{ to: 'ioss-150-proposal', kind: 'chronological' }],
     source: { url: EUR + 'reg/2026/382/oj', type: 'O', conf: 'high', label: 'EUR-Lex: Regulation (EU) 2026/382' }, checked: CHECKED },
   { id: 'handling-fee-2026', date: '2026-11-01', lane: 'all', kind: 'eu', status: 'in-force',
@@ -156,9 +157,8 @@ const NODES = [
   { id: 'hr-2026', date: '2026-01-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'HR',
     title: 'Croatia: e-invoicing and reporting for VAT-registered businesses', text: 'Issuing and receiving e-invoices became mandatory for VAT-registered businesses on 1 January 2026. Other businesses follow on 1 January 2027.',
     who: ['Businesses established in Croatia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6,
-    // COO audit 1 (R7): the source cleared the 1 January 2027 extension only.
-    unverified: 'the 1 January 2026 start for VAT-registered businesses' },
+    // The 1 January 2026 start was cleared from the Commission Croatia page in growth-verification-4 batch 2 (O).
+    source: { label: 'Porezna uprava: eRačun', url: 'https://porezna.gov.hr/fiskalizacija/bezgotovinski-racuni/eracun', type: 'O', conf: 'high' }, checked: R6, verifiedBy: 'GV4-2 hr-2026 (EC HR, O)' },
   { id: 'pl-2026', date: '2026-02-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'PL',
     title: 'Poland: KSeF for large taxpayers', text: 'KSeF issuing started on 1 February 2026 for large taxpayers and on 1 April 2026 for others. The smallest taxpayers follow on 1 January 2027.',
     who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'KSeF: podstawy prawne oraz kluczowe terminy (Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O', conf: 'high' }, checked: GV3 },
@@ -173,11 +173,11 @@ const NODES = [
     title: 'Germany: issuing for businesses above €800,000', text: 'Businesses whose 2026 turnover exceeded €800,000 must issue e-invoices from 1 January 2027.',
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'BMF: Fragen und Antworten zur E-Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O', conf: 'high' }, checked: GV3 },
   { id: 'si-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SI',
-    title: 'Slovenia: e-invoicing act applies', text: 'The act on the exchange of e-invoices (Uradni list RS 85/2025, adopted 23 October 2025) applies from 1 January 2028, except chapter 4, which applies from 1 April 2027.',
+    title: 'Slovenia: e-invoicing act applies', text: 'ZIERDED: mandatory B2B e-invoicing from 1 January 2028.',
     who: ['Taxable persons established in Slovenia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
     source: { url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', type: 'O', conf: 'high', label: 'PISRS: ZIERDED' }, checked: CHECKED,
-    // COO audit 1 (R7): 1 January 2028 is checked; the rest rests on secondary sources.
-    unverified: 'chapter 4 from 1 April 2027, and the adoption and publication details' },
+    // growth-verification-4 batch 2: the 1 January 2028 start is cleared (EC SI, O); chapter 4 is not found.
+    unverified: 'chapter 4 of the act applies from 1 April 2027' },
   { id: 'sk-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SK',
     title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies. All taxable persons must be able to receive e-invoices from 1 January 2027.',
     who: ['Taxable persons established in Slovakia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],

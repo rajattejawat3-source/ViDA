@@ -170,8 +170,8 @@ test('new views are routed and titled', () => {
   const { viewTitle } = require('../public/render.js');
   assert.strictEqual(routeFromHash('whats-new'), 'whats-new');
   assert.strictEqual(routeFromHash('how-we-check'), 'how-we-check');
-  assert.strictEqual(viewTitle('how-we-check'), 'How we check · ViDA Guide');
-  assert.strictEqual(viewTitle('nope'), 'ViDA timeline · ViDA Guide');
+  assert.strictEqual(viewTitle('how-we-check'), 'How we check · ViDA Updates');
+  assert.strictEqual(viewTitle('nope'), 'ViDA timeline · ViDA Updates');
 });
 
 // ---- D-9: search quality ----

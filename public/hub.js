@@ -71,7 +71,7 @@ const HUB = (function () {
       ? `<section class="hb-sec"><h2>Key dates</h2><ol class="hb-dates">${p.timeline.map((t) => {
         // A date without a saved check gets no calendar link (COO audit 1, R8).
         const iso = isoFromShort(t.date), future = iso && (!c.today || iso >= c.today) && t.verified === true;
-        const cal = future ? calFor(`${p.name}: ${t.text}`.slice(0, 180), iso, `${t.text}\n\nFrom the ViDA Guide (${p.name}). Check the official sources before relying on this date.`) : '';
+        const cal = future ? calFor(`${p.name}: ${t.text}`.slice(0, 180), iso, `${t.text}\n\nFrom ViDA Updates (${p.name}). Check the official sources before relying on this date.`) : '';
         return `<li><span class="hb-date">${h(t.date)}</span><span>${h(t.text)}${ucIf(t.verified)}${cal ? `<br>${cal}` : ''}</span></li>`;
       }).join('')}</ol></section>` : '';
     const steps = (c.steps || []).length
@@ -303,7 +303,7 @@ function initHub(o) {
       next: i < codes.length - 1 ? byCode[codes[i + 1]] : null,
     });
     if (typeof glossMark === 'function') glossMark(out);
-    try { document.title = `${byCode[code].name} · Member states · ViDA Guide`; } catch (e) { /* title not settable */ }
+    try { document.title = `${byCode[code].name} · Member states · ViDA Updates`; } catch (e) { /* title not settable */ }
     const head = out.querySelector('.hb-name');
     if (head) { try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); } }
   }

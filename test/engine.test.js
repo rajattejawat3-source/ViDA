@@ -574,7 +574,7 @@ test('built page contains the checklist code', () => {
 test('maintainer label appears in the summary and the built page', () => {
   const { summaryText } = require('../public/render.js');
   const text = summaryText(assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' }), '');
-  assert.ok(text.includes('Maintained by ViDA Guide.') && !text.includes('Rajat'));
+  assert.ok(text.includes('Maintained by ViDA Updates.') && !text.includes('Rajat'));
   assert.ok(text.includes('Anything marked "Not yet checked" has no saved check against an official source yet.'));
 });
 

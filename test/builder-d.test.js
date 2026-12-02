@@ -129,12 +129,12 @@ test('D-3: brand in footers and meta, the owner named only on the legal notice',
   const R = require('../public/render.js');
   assert.strictEqual(R.routeFromHash('#legal-notice'), 'legal-notice');
   assert.strictEqual(R.VIEW_IDS['legal-notice'], 'view-legal-notice');
-  assert.strictEqual(R.viewTitle('legal-notice'), 'Legal notice · ViDA Guide');
+  assert.strictEqual(R.viewTitle('legal-notice'), 'Legal notice · ViDA Updates');
   assert.strictEqual(R.routeFromHash('#legal-nl'), 'legal', 'the legal library family still routes');
   const html = read('public/index.html');
   const v = html.slice(html.indexOf('id="view-legal-notice"'), html.indexOf('id="view-privacy"'));
   const paras = v.match(/<p>[^<]*<\/p>/g);
-  assert.deepStrictEqual(paras, ['<p>Publisher: Rajat Tejawat.</p>', '<p>The ViDA Guide is working guidance for VAT professionals, not legal advice.</p>', "<p>Contact details will be added when the site's own domain is set up.</p>"]);
+  assert.deepStrictEqual(paras, ['<p>Publisher: Rajat Tejawat.</p>', '<p>ViDA Updates is working guidance for VAT professionals, not legal advice.</p>', "<p>Contact details will be added when the site's own domain is set up.</p>"]);
   assert.ok(html.includes('<a href="#legal-notice">Legal notice</a>'));
   // Nowhere else in the app, the scripts or the data.
   const rest = html.replace(v, '');
@@ -209,12 +209,12 @@ test('D-7: the footer date is the latest checked date in the loaded data, from o
   const data = { timeline: T, legal: L, glossary: G, hub: hubAll() };
   // growth-verification-4 batch 3 checked legal-library rows on 30 November 2026.
   assert.strictEqual(R.latestChecked(data), '2026-11-30');
-  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 30 Nov 2026. Maintained by ViDA Guide.');
+  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 30 Nov 2026. Maintained by ViDA Updates.');
   // pure and defensive; a profile's drafting date (lastReviewed) is not a check and is ignored (COO audit 1)
   assert.strictEqual(R.latestChecked({ timeline: { NODES: [{ checked: '2026-11-18' }, { checked: null }, { checked: 'soon' }] }, hub: [{ statusChecked: '2026-11-20', lastReviewed: '2026-12-01' }], legal: { ENTRIES: [{ rows: { a: { checked: '2026-11-19' } } }] } }), '2026-11-20');
   assert.strictEqual(R.latestChecked({ glossary: { TERMS: [{ checked: '2026-13-01' }] } }), null);
   assert.strictEqual(R.latestChecked(null), null);
-  assert.strictEqual(R.footLine(null), 'Maintained by ViDA Guide.');
+  assert.strictEqual(R.footLine(null), 'Maintained by ViDA Updates.');
   // no fixed date is left in the code, and both versions pass the computed date to the router
   assert.ok(!read('public/render.js').includes('Content last checked on 17 November 2026'));
   assert.ok(read('public/app.js').includes('initRouter({ lastChecked: latestChecked({ timeline, legal, glossary, hub })'));

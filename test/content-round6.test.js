@@ -83,7 +83,7 @@ test('glossary deep links: route, term target, and the view and wiring exist in 
   assert.strictEqual(GL.termTarget('glossary-b2g-e-invoicing', ids), 'b2g-e-invoicing');
   for (const h of ['glossary', 'glossary-nope', 'glossary-<b>', null, 5, {}, 'glossary-' + 'a'.repeat(200)]) assert.strictEqual(GL.termTarget(h, ids), null, String(h).slice(0, 20));
   const v = view('view-glossary');
-  assert.ok(v.includes('<p class="eyebrow">ViDA Guide</p>') && v.includes('<h1 class="hometitle">Glossary</h1>') && v.includes('id="gl-q"') && v.includes('id="gl-list"'));
+  assert.ok(v.includes('<p class="eyebrow">ViDA Updates</p>') && v.includes('<h1 class="hometitle">Glossary</h1>') && v.includes('id="gl-q"') && v.includes('id="gl-list"'));
   assert.ok(indexHtml.includes('data-route="glossary"'));
   assert.ok(indexHtml.indexOf('<script src="glossary.js"></script>') > 0 && indexHtml.indexOf('<script src="glossary.js"></script>') < indexHtml.indexOf('<script src="app.js"></script>'));
   assert.ok(read('server.js').includes("app.get('/api/glossary', auth,"));

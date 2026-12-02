@@ -125,7 +125,7 @@ const navMarkup = between('<!-- nav:start -->', '<!-- nav:end -->').replace('ari
 const viewsMarkup = between('<!-- views:start -->', '<!-- views:end -->');
 const disclaimer = index.slice(index.indexOf('<p class="disclaimer">'), index.indexOf('</p>', index.indexOf('<p class="disclaimer">')) + 4);
 
-const html = `<title>ViDA E-Invoicing Guide</title>
+const html = `<title>ViDA Updates</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>${inlineFontCss()}
 ${tokens}${css}</style>

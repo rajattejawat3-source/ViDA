@@ -34,11 +34,11 @@ test('routing: role pages and privacy have their own hashes; role routes share o
     assert.strictEqual(R.routeFromHash(`#${r}`), r);
     assert.strictEqual(R.routeFromHash(`#${r.toUpperCase()}`), r);
     assert.ok(R.ROUTES.includes(r));
-    assert.ok(R.viewTitle(r).endsWith(' · ViDA Guide') && !R.viewTitle(r).startsWith('ViDA timeline'), r);
+    assert.ok(R.viewTitle(r).endsWith(' · ViDA Updates') && !R.viewTitle(r).startsWith('ViDA timeline'), r);
   }
   for (const r of R.ROLE_ROUTES) assert.strictEqual(R.VIEW_IDS[r], 'view-roles');
   assert.strictEqual(R.VIEW_IDS.privacy, 'view-privacy');
-  assert.strictEqual(R.viewTitle('for-software'), 'For software vendors · ViDA Guide');
+  assert.strictEqual(R.viewTitle('for-software'), 'For software vendors · ViDA Updates');
   // nothing else moved: scenarios, glossary terms and unknown hashes route as before
   assert.strictEqual(R.routeFromHash('#nl-wholesale-nl-b2b'), 'einvoicing');
   assert.strictEqual(R.routeFromHash('#glossary-b2g-e-invoicing'), 'glossary');

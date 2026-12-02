@@ -12,8 +12,8 @@ const siteUrl = (process.env.SITE_URL || 'https://rajattejawat3-source.github.io
 const outDir = process.env.SITE_OUT ? path.resolve(process.env.SITE_OUT) : path.join(root, 'site');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = (name) => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const TITLE = 'ViDA Guide: e-invoicing, OSS and VAT law for all 27 EU member states';
-const DESC = 'VAT in the Digital Age (ViDA) timeline, e-invoicing requirements by EU member state, OSS and IOSS guide, and a library of VAT law citations. Maintained by ViDA Guide.';
+const TITLE = 'ViDA Updates: e-invoicing, OSS and VAT law for all 27 EU member states';
+const DESC = 'VAT in the Digital Age (ViDA) timeline, e-invoicing requirements by EU member state, OSS and IOSS guide, and a library of VAT law citations. Maintained by ViDA Updates.';
 const ICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1d3c9e"/><text x="16" y="21.5" font-size="14" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">ViDA</text></svg>')}`;
 
 // 1. the app, built as a fragment with copy-link pointing at the site address
@@ -27,10 +27,10 @@ const bodyBits = fragment.slice(cut);
 
 // The social-sharing image (public/og.png, 1200 x 630, rendered by scripts/og-image.js) is copied to the site root.
 const OG_IMAGE = `${siteUrl}og.png`;
-const OG_ALT = 'ViDA Guide: Every ViDA deadline, rule and law, in one place';
+const OG_ALT = 'ViDA Updates: Every ViDA deadline, rule and law, in one place';
 const social = (url, title, desc) => `<meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="ViDA Guide"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ViDA Updates"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(OG_IMAGE)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(OG_ALT)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(OG_IMAGE)}"><meta name="twitter:image:alt" content="${esc(OG_ALT)}">
 <link rel="icon" href="${ICON}">`;
@@ -41,7 +41,7 @@ const home = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(TITLE)}</title>
 ${social(siteUrl, TITLE, DESC)}
-${jsonLd({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ViDA Guide', url: siteUrl, description: DESC, inLanguage: 'en' })}
+${jsonLd({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ViDA Updates', url: siteUrl, description: DESC, inLanguage: 'en' })}
 ${headBits}</head><body>
 ${bodyBits}
 <noscript><p style="padding:16px">This guide needs JavaScript. Static pages for each member state are available from the <a href="${siteUrl}country/">country index</a>.</p></noscript>
@@ -69,9 +69,9 @@ const shell = (url, title, desc, bodyHtml, extra = '') => `<!doctype html>
 <title>${esc(title)}</title>
 ${social(url, title, desc)}
 ${extra}<style>${CSS}</style></head><body>
-<header><a href="${siteUrl}">ViDA Guide</a> &nbsp;/&nbsp; <a href="${siteUrl}country/">Countries</a></header>
+<header><a href="${siteUrl}">ViDA Updates</a> &nbsp;/&nbsp; <a href="${siteUrl}country/">Countries</a></header>
 <main>${bodyHtml}</main>
-<footer><p>${esc(DISCLAIMER)}</p><p>Maintained by ViDA Guide. Check dates reflect search extracts of official pages, not a personal sign-off. <a href="${siteUrl}#legal-notice">Legal notice</a></p></footer>
+<footer><p>${esc(DISCLAIMER)}</p><p>Maintained by ViDA Updates. Check dates reflect search extracts of official pages, not a personal sign-off. <a href="${siteUrl}#legal-notice">Legal notice</a></p></footer>
 </body></html>
 `;
 // COO audit 1: anything without a saved check says so in plain text (m is hubData's mode, with verified flags).
@@ -81,7 +81,7 @@ const mode = (label, m) => (m && m.headline ? `<div class="card"><h2>${esc(label
 const countryPage = (c) => {
   const p = c.p, url = `${siteUrl}country/${c.slug}/`, hd = hubData(c.code);
   const b2b = p.b2b || {};
-  const title = `E-invoicing in ${c.name}: B2B, B2C and B2G requirements | ViDA Guide`;
+  const title = `E-invoicing in ${c.name}: B2B, B2C and B2G requirements | ViDA Updates`;
   const desc = `${c.name}: ${b2b.headline || 'e-invoicing requirements'} Timeline, formats and official sources.`.slice(0, 300);
   const tl = hd.timeline.length ? `<h2>Key dates</h2><ul>${hd.timeline.map((t) => `<li><strong>${esc(t.date)}</strong>: ${esc(t.text + nyc(t.verified))}</li>`).join('')}</ul>` : '';
   const src = (p.sources || []).length ? `<h2>Sources</h2><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.title)}</a></li>`).join('')}</ul>` : '';
@@ -91,9 +91,9 @@ const countryPage = (c) => {
 ${mode('Business to business (B2B)', hd.b2b)}${mode('Business to consumer (B2C)', hd.b2c)}${mode('Business to government (B2G)', hd.b2g)}${tl}${src}
 <p><a class="cta" href="${siteUrl}#legal-${c.code.toLowerCase()}">VAT law citations for ${esc(c.name)}</a></p>
 <p><a href="${siteUrl}#country-${c.code.toLowerCase()}">Open ${esc(c.name)} in the interactive guide</a> for key dates, law citations, the sample invoice and the numbered requirements.</p>`;
-  return shell(url, title, desc, body, (unverified(p) ? NOINDEX : '') + jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ViDA Guide', url: siteUrl } }));
+  return shell(url, title, desc, body, (unverified(p) ? NOINDEX : '') + jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ViDA Updates', url: siteUrl } }));
 };
-const indexPage = shell(`${siteUrl}country/`, 'E-invoicing requirements by EU member state | ViDA Guide', 'E-invoicing requirements for each of the 27 EU member states.',
+const indexPage = shell(`${siteUrl}country/`, 'E-invoicing requirements by EU member state | ViDA Updates', 'E-invoicing requirements for each of the 27 EU member states.',
   `<h1>E-invoicing by EU member state</h1><p class="lead">B2B, B2C and B2G requirements for all 27 member states, with key dates and official sources.</p><ul class="grid">${countries.map((c) => `<li><a href="${siteUrl}country/${c.slug}/">${esc(c.name)}</a></li>`).join('')}</ul>`);
 
 // 3. write everything
@@ -102,7 +102,7 @@ const write = (rel, text) => { const f = path.join(outDir, rel); fs.mkdirSync(pa
 write('index.html', home);
 write('country/index.html', indexPage);
 countries.forEach((c) => write(`country/${c.slug}/index.html`, countryPage(c)));
-write('404.html', shell(`${siteUrl}404.html`, 'Page not found | ViDA Guide', 'Page not found.', `<h1>Page not found</h1><p><a href="${siteUrl}">Go to the ViDA Guide</a></p>`));
+write('404.html', shell(`${siteUrl}404.html`, 'Page not found | ViDA Updates', 'Page not found.', `<h1>Page not found</h1><p><a href="${siteUrl}">Go to the ViDA Updates</a></p>`));
 const day = new Date().toISOString().slice(0, 10);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[siteUrl, `${siteUrl}country/`, ...countries.filter((c) => !unverified(c.p)).map((c) => `${siteUrl}country/${c.slug}/`)].map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);

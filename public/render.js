@@ -17,7 +17,7 @@ function setResult(html, showBar) {
 }
 
 // ---------- readiness checklist (ticks are kept in this browser only; storage may be unavailable) ----------
-const MAINTAINER = 'ViDA Guide';
+const MAINTAINER = 'ViDA Updates';
 const REVIEW_NOTE = 'Anything marked "Not yet checked" has no saved check against an official source yet. Checks so far rest on search extracts of official pages.';
 // COO audit 1: one marker for anything shown without a saved check against an official source.
 const UC = 'Not yet checked';
@@ -929,7 +929,7 @@ function initNav(go) {
 const VIEW_TITLES = { home: 'ViDA timeline', einvoicing: 'Country guide', compare: 'Compare countries', oss: 'OSS and IOSS guide', 'platform-economy': 'Platform economy',
   legal: 'Legal library', 'law-compare': 'Compare EU and national law', countries: 'Member states', country: 'Member states', 'whats-new': "What's new", 'how-we-check': 'How we check', glossary: 'Glossary',
   privacy: 'Privacy', 'legal-notice': 'Legal notice', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
-const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Guide`;
+const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Updates`;
 
 // opts: { lastChecked: ISO date for the view footers (latestChecked()), run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
 //         legal(hash): scrolls the legal view to the card named by the hash, glossary(hash): scrolls to the term named by the hash }

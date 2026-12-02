@@ -166,7 +166,7 @@ const TL = (function () {
     }).join('');
     const s = n.source;
     const url = s && safeUrl(s.url);
-    const cal = n.status !== 'in-force' && n.status !== 'proposed' ? `<p class="tl-cal">${calHtml(`ViDA: ${n.title}`, n.date, `${n.text || ''}\n\nFrom the ViDA Guide timeline. Check the official sources before relying on this date.`)}</p>` : '';
+    const cal = n.status !== 'in-force' && n.status !== 'proposed' ? `<p class="tl-cal">${calHtml(`ViDA: ${n.title}`, n.date, `${n.text || ''}\n\nFrom the ViDA Updates timeline. Check the official sources before relying on this date.`)}</p>` : '';
     const source = s
       ? `<p class="tl-source">Source: ${url ? `<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(s.label || url)}</a>` : h(s.label || 'Not recorded')}. ${h(SRC_TYPE[s.type] || 'Source type not recorded')}, confidence ${h(s.conf || 'not recorded')}. Last checked ${h(shortDate(n.checked))}.</p>`
       : `<p class="tl-source">Source: not yet recorded for this step. Last checked ${h(shortDate(n.checked))}.</p>`;
@@ -285,7 +285,7 @@ const TL = (function () {
     return (list || []).map((m) => {
       const titles = m.items.map((x) => x.title);
       const calTitle = `ViDA: ${titles[0]}${titles.length > 1 ? ` (+${titles.length - 1} more)` : ''}`;
-      const details = `${titles.join('\n')}\n\nFrom the ViDA Guide timeline. Check the official sources before relying on this date.`;
+      const details = `${titles.join('\n')}\n\nFrom the ViDA Updates timeline. Check the official sources before relying on this date.`;
       return `<div class="hn-card"><span class="hn-days">${m.days === 0 ? 'Today' : m.days}</span><span class="hn-unit">${m.days === 0 ? '' : m.days === 1 ? 'day to go' : 'days to go'}</span>`
         + `<div class="hn-body"><span class="hn-date">${h(longDate(m.date))}</span><ul class="hn-steps">${m.items.map((x) => `<li><button type="button" class="hn-step" data-id="${h(x.id)}">${h(x.title)}</button></li>`).join('')}</ul>`
         + `${calHtml(calTitle, m.date, details)}</div></div>`;

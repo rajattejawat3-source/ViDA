@@ -1,4 +1,4 @@
-# ViDA Guide
+# ViDA Updates
 
 A guide for VAT professionals to the EU's VAT in the Digital Age (ViDA) rules. Maintained by Rajat Tejawat.
 Content is working guidance, not legal advice. Every country profile shows when it was last checked against sources.

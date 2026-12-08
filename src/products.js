@@ -18,14 +18,14 @@ const SOURCES = {};
 
 // Single words match on word boundaries; phrases (with a space) match as substrings.
 const CATEGORIES = [
-  { id: 'food', name: 'Food and non-alcoholic drinks', keywords: ['food', 'bread', 'milk', 'vegetables', 'fruit', 'groceries', 'non-alcoholic drink', 'juice'] },
-  { id: 'restaurant', name: 'Restaurant meals', keywords: ['restaurant', 'meal', 'lunch', 'dinner', 'breakfast'] },
-  { id: 'books', name: 'Books and newspapers', keywords: ['book', 'books', 'ebook', 'e-book', 'newspaper'] },
-  { id: 'medicines', name: 'Medicines for human use', keywords: ['medicine', 'medicines', 'medication'] },
-  { id: 'air', name: 'Air passenger transport', keywords: ['flight', 'flights', 'airline', 'air ticket', 'plane ticket'] },
+  { id: 'food', name: 'Food and non-alcoholic drinks', keywords: ['food', 'foodstuff', 'bread', 'milk', 'vegetable', 'vegetables', 'fruit', 'groceries', 'grocery', 'non-alcoholic drink', 'juice', 'apple', 'banana', 'orange', 'potato', 'potatoes', 'tomato', 'tomatoes', 'cheese', 'butter', 'yoghurt', 'yogurt', 'egg', 'meat', 'beef', 'pork', 'chicken', 'fish', 'rice', 'pasta', 'flour', 'cereal', 'baby food'] },
+  { id: 'restaurant', name: 'Restaurant meals', keywords: ['restaurant', 'meal', 'lunch', 'dinner', 'breakfast', 'restaurant service', 'catering'] },
+  { id: 'books', name: 'Books and newspapers', keywords: ['book', 'ebook', 'e-book', 'newspaper', 'novel', 'textbook', 'magazine', 'periodical'] },
+  { id: 'medicines', name: 'Medicines for human use', keywords: ['medicine', 'medication', 'pharmaceutical', 'prescription drug', 'paracetamol', 'ibuprofen'] },
+  { id: 'air', name: 'Air passenger transport', keywords: ['flight', 'airline ticket', 'air ticket', 'plane ticket', 'air fare', 'airfare'] },
   { id: 'transport', name: 'Other passenger transport (bus, train, taxi, ferry)', keywords: ['bus ticket', 'train ticket', 'rail ticket', 'taxi', 'ferry', 'bus', 'train'] },
-  { id: 'accommodation', name: 'Accommodation', keywords: ['hotel', 'accommodation', 'lodging', 'hostel', 'guest house', 'bed and breakfast'] },
-  { id: 'culture', name: 'Cultural admission', keywords: ['concert', 'theatre', 'theater', 'museum'] },
+  { id: 'accommodation', name: 'Accommodation', keywords: ['hotel', 'hotel room', 'hotel stay', 'accommodation', 'lodging', 'hostel', 'guest house', 'bed and breakfast'] },
+  { id: 'culture', name: 'Cultural admission', keywords: ['concert', 'theatre', 'theater', 'museum', 'exhibition', 'opera'] },
 ];
 
 // Cleared cells: CELLS[category][state] = { rate, basis, note, noteChecked, source }.
@@ -104,7 +104,8 @@ const CELLS = {
 const NO_MATCH = 'No category in the current table matched this description. Check the VAT treatment of the item manually.';
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const matches = (text, kw) => (kw.includes(' ') ? text.includes(kw) : new RegExp(`(^|[^a-z0-9])${escapeRe(kw)}($|[^a-z0-9])`).test(text));
+// A keyword matches as a whole word or phrase, also in a simple plural ("book" matches "books", "potato" matches "potatoes").
+const matches = (text, kw) => new RegExp(`(^|[^a-z0-9])${escapeRe(kw)}(s|es)?($|[^a-z0-9])`).test(text);
 
 function classify(description, stateCode, countryName) {
   const input = String(description == null ? '' : description).trim().slice(0, MAX_INPUT).trim();
@@ -128,4 +129,12 @@ function classify(description, stateCode, countryName) {
   return { input, matches: found, message: found.length ? null : NO_MATCH };
 }
 
-module.exports = { classify, MAX_INPUT };
+// Splits what the user typed into separate items, one invoice line each: "books, apples; hotel stay" gives three.
+// Commas, semicolons, new lines and " + " separate items; at most MAX_ITEMS are kept.
+const MAX_ITEMS = 6;
+function splitItems(description) {
+  return String(description == null ? '' : description).slice(0, MAX_INPUT).split(/[,;\n]+|\s\+\s/)
+    .map((t) => t.trim()).filter(Boolean).slice(0, MAX_ITEMS);
+}
+
+module.exports = { classify, splitItems, MAX_INPUT, MAX_ITEMS };

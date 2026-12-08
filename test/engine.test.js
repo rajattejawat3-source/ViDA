@@ -226,7 +226,9 @@ test('classify: cleared rates and non-matches', () => {
   assert.deepStrictEqual(rate('hotel stay', 'DE'), [7]);
   assert.deepStrictEqual(rate('restaurant meal', 'ES'), [10]);
   assert.deepStrictEqual(classify('bookkeeping services', 'NL').matches, []);
-  assert.ok(classify('novel', 'NL').message.startsWith('No category in the current table matched'));
+  assert.ok(classify('office chair', 'NL').message.startsWith('No category in the current table matched'));
+  assert.deepStrictEqual(rate('novel', 'NL'), [9], 'novels are books');
+  assert.deepStrictEqual(rate('apples', 'NL'), [9], 'plural of a food keyword');
   const unchecked = classify('hotel stay', 'FR', 'France').matches[0];
   assert.strictEqual(unchecked.checked, false);
   assert.strictEqual(unchecked.rate, null);
@@ -280,20 +282,26 @@ test('a single domestic product match changes the sample; several matches do not
   assert.strictEqual(one.invoice.lines.length, 1);
   assert.deepStrictEqual([one.invoice.lines[0].desc, one.invoice.lines[0].qty, one.invoice.lines[0].unit, one.invoice.lines[0].price], ['hotel stay', 1, 'item', 100]);
   assert.strictEqual(one.invoice.rate, 21);
-  assert.ok(one.notes.includes('The sample invoice uses the rate for the product description you entered.'));
+  assert.ok(one.notes.some((n) => n.startsWith('The sample invoice has one line for each item you entered')));
   const nine = assess({ ...base, description: 'restaurant meal' });
   assert.strictEqual(nine.invoice.rate, 9);
   assert.strictEqual(nine.invoice.vat, 9);
+  // one item matching two categories: the item stays on the invoice at the standard rate, with the reason
   const two = assess({ ...base, description: 'hotel and restaurant meal' });
   assert.strictEqual(two.product.matches.length, 2);
-  assert.strictEqual(two.invoice.lines.length, 2);
-  assert.ok(!two.notes.some((n) => n.includes('product description you entered')));
-  const none = assess({ ...base, description: 'novel' });
-  assert.strictEqual(none.invoice.lines.length, 2);
-  const cross = assess({ ...base, placeOfSupply: 'DE', description: 'hotel stay' });
-  assert.strictEqual(cross.invoice.lines.length, 2);
+  assert.strictEqual(two.invoice.lines.length, 1);
+  assert.strictEqual(two.invoice.lines[0].rate, 21);
+  assert.strictEqual(two.invoice.lines[0].rateSource, 'ambiguous');
+  // nothing matched: the entered item is still the invoice line, at the standard rate
+  const none = assess({ ...base, description: 'office chair' });
+  assert.deepStrictEqual([none.invoice.lines.length, none.invoice.lines[0].desc, none.invoice.lines[0].rate], [1, 'office chair', 21]);
+  // a cross-border sale of goods to a consumer uses the destination's rate
+  const cross = assess({ ...base, placeOfSupply: 'DE', description: 'books' });
+  assert.strictEqual(cross.product.country, 'Germany');
+  assert.strictEqual(cross.invoice.lines[0].rate, 7);
+  // the table says the item decides: standard rate, with the reason on the line
   const nullRate = assess({ ...base, state: 'ES', placeOfSupply: 'ES', description: 'groceries' });
-  assert.strictEqual(nullRate.invoice.lines.length, 2);
+  assert.deepStrictEqual([nullRate.invoice.lines.length, nullRate.invoice.lines[0].rate, nullRate.invoice.lines[0].rateSource], [1, 21, 'item-decides']);
   assert.strictEqual(assess(base).product.matches.length, 0);
   const cases = [['NL', 'books', 9], ['NL', 'medicines', 9], ['NL', 'taxi', 9], ['NL', 'concert', 9], ['DE', 'newspaper', 7], ['DE', 'theatre', 7], ['IT', 'book', 4], ['IT', 'medicine', 10], ['ES', 'hotel', 10], ['ES', 'museum', 10]];
   for (const [state, description, rate] of cases) {
@@ -301,8 +309,10 @@ test('a single domestic product match changes the sample; several matches do not
     assert.strictEqual(r.invoice.lines.length, 1, `${state} ${description}`);
     assert.strictEqual(r.invoice.rate, rate, `${state} ${description}`);
   }
-  for (const [state, description] of [['DE', 'bread'], ['IT', 'food']]) {
-    assert.strictEqual(assess({ ...base, state, placeOfSupply: state, description }).invoice.lines.length, 2);
+  // where the item decides the rate, the entered item stays on the invoice at the standard rate with the reason
+  for (const [state, description, std] of [['DE', 'bread', 19], ['IT', 'food', 22]]) {
+    const r = assess({ ...base, state, placeOfSupply: state, description });
+    assert.deepStrictEqual([r.invoice.lines.length, r.invoice.lines[0].rate, r.invoice.lines[0].rateSource], [1, std, 'item-decides'], state);
   }
 });
 
@@ -761,3 +771,25 @@ test('Poland and Portugal reflect the November 2026 legislative status', () => {
   assert.strictEqual(require('../src/engine').recentChanges(1)[0].date, '2026-11-25'); // Spain, RDL 43/2026
 });
 
+
+test('several items: one line each, own rate, VAT breakdown per rate, also in the UBL file', () => {
+  const r = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2b', description: 'books, office chair; apples' });
+  assert.deepStrictEqual(r.invoice.lines.map((l) => [l.desc, l.rate]), [['books', 9], ['office chair', 21], ['apples', 9]]);
+  assert.strictEqual(r.invoice.rate, null);
+  assert.strictEqual(r.invoice.mixedRates, true);
+  assert.deepStrictEqual(r.invoice.breakdown, [{ rate: 21, net: 100, vat: 21 }, { rate: 9, net: 200, vat: 18 }]);
+  assert.deepStrictEqual([r.invoice.net, r.invoice.vat, r.invoice.gross], [300, 39, 339]);
+  assert.strictEqual((r.xml.match(/<cac:TaxSubtotal>/g) || []).length, 2);
+  assert.ok(r.xml.includes('<cbc:Percent>9</cbc:Percent>') && r.xml.includes('<cbc:Percent>21</cbc:Percent>'));
+  // cross-border B2B stays reverse-charged whatever the items are
+  const b2b = assess({ state: 'NL', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', description: 'books, apples' });
+  assert.ok(b2b.invoice.lines.every((l) => l.rate === 0));
+  // a country with no checked product rates shows the standard rate and says why
+  const fr = assess({ state: 'FR', sector: 'retail', placeOfSupply: 'FR', customer: 'b2c', description: 'books' });
+  assert.strictEqual(fr.invoice.lines[0].rate, 20);
+  assert.match(fr.invoice.lines[0].rateNote, /not yet checked/);
+  // no description: the sector's sample lines at one rate, as before
+  const plain = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' });
+  assert.strictEqual(plain.invoice.rate, 21);
+  assert.strictEqual(plain.invoice.breakdown.length, 1);
+});

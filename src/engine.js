@@ -1,7 +1,7 @@
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
 const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE } = require('./countries');
-const { classify } = require('./products');
+const { classify, splitItems } = require('./products');
 const CHECKLISTS = require('./checklists');
 
 const SECTORS = {
@@ -21,7 +21,7 @@ const SECTORS = {
 const ART48 = 'Passenger transport is taxed where the transport takes place, in proportion to the distance (Art. 48 VAT Directive).';
 const ART148 = 'Fuel, aircraft and related services for airlines operating chiefly on international routes are exempt (Art. 148 VAT Directive).';
 const SAMPLE_DOMESTIC = 'The sample invoice shows the supplier’s domestic treatment.';
-const PRODUCT_NOTE = 'The sample invoice uses the rate for the product description you entered.';
+const PRODUCT_NOTE = 'The sample invoice has one line for each item you entered, each with the VAT rate for its category.';
 
 const CUSTOMER_TYPES = { b2b: 'Business (B2B)', b2c: 'Consumer (B2C)', b2g: 'Public body (B2G)' };
 const SERVICE_SECTORS = ['services', 'construction', 'hospitality'];
@@ -59,9 +59,21 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   const airline = (isAirline && c.airline) || {};
   const reverseCharge = crossBorder && customer !== 'b2c' && !isAirline;
   const airlineIntl = [ART48, ...(airline.international ? [airline.international] : []), SAMPLE_DOMESTIC];
-  const product = classify(description, state, c.name);
-  const single = product.matches.length === 1 ? product.matches[0] : null;
-  const productRate = !crossBorder && single && typeof single.rate === 'number' ? single.rate : null;
+  // Product treatment. Each entered item is classified in the member state whose rate applies: the destination for a
+  // cross-border sale of goods to a consumer, otherwise the supplier's state (a cross-border B2B supply is reverse-charged).
+  const goodsToConsumerAbroad = crossBorder && customer === 'b2c' && !isService && !isAirline;
+  const rateState = goodsToConsumerAbroad ? pos : c;
+  const items = splitItems(description).map((text) => ({ text, cls: classify(text, rateState.code, rateState.name) }));
+  const allMatches = [];
+  items.forEach((it) => it.cls.matches.forEach((m) => { if (!allMatches.some((x) => x.id === m.id)) allMatches.push(m); }));
+  const product = {
+    input: String(description == null ? '' : description).trim().slice(0, 200).trim(),
+    country: rateState.name,
+    items: items.map((it) => ({ input: it.text, matches: it.cls.matches, message: it.cls.message })),
+    matches: allMatches,
+    message: allMatches.length ? null : (items.length ? items[0].cls.message : null),
+  };
+  const hasItems = items.length > 0;
 
   // ---- verdict ----
   // Every verdict line carries whether a saved Growth record covers it (verified). Engine lines the COO audit found
@@ -112,13 +124,33 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   // ---- sample invoice ----
   // Cross-border B2C services are normally taxed in the supplier's state; goods (distance sales) in the destination state.
   const airlineRate = typeof airline.domesticRate === 'number' ? airline.domesticRate : c.standardRate;
-  const rate = productRate !== null ? productRate
-    : isAirline ? airlineRate
-      : reverseCharge ? 0 : (crossBorder && !(isService && customer === 'b2c') ? pos.standardRate : c.standardRate);
+  const baseRate = isAirline ? airlineRate
+    : reverseCharge ? 0 : (crossBorder && !(isService && customer === 'b2c') ? pos.standardRate : c.standardRate);
+  const baseVerified = reverseCharge || !(isAirline && typeof airline.domesticRate === 'number');
+  // One line per entered item, each with its own rate: the verified reduced rate when exactly one category matched and
+  // the table gives a single rate; otherwise the base rate, with a note saying why.
+  const itemLine = (it) => {
+    if (reverseCharge) return { desc: it.text, rate: 0, rateSource: 'reverse', rateNote: null, rateVerified: true };
+    const ms = it.cls.matches, one = ms.length === 1 ? ms[0] : null;
+    if (one && typeof one.rate === 'number') return { desc: it.text, rate: one.rate, rateSource: 'product', rateNote: `${one.name}: ${one.rate}% in ${rateState.name}`, rateVerified: true };
+    const why = one ? (one.checked ? `${one.name}: the rate in ${rateState.name} depends on the exact item, so the standard rate is shown` : `${one.name}: the reduced rate for ${rateState.name} is not yet checked, so the standard rate is shown`)
+      : ms.length > 1 ? 'More than one category matched; enter the items separately (comma between them)'
+        : 'No reduced-rate category matched, so the standard rate is shown';
+    return { desc: it.text, rate: baseRate, rateSource: one ? (one.checked ? 'item-decides' : 'unchecked') : (ms.length > 1 ? 'ambiguous' : 'no-match'), rateNote: why, rateVerified: baseVerified };
+  };
   const sectorLines = (c.sectorLines && c.sectorLines[sector]) || sec.lines;
-  const invLines = (productRate !== null ? [[product.input, 1, 'item', 100.0]] : sectorLines).map(([desc, qty, unit, price], i) => ({ id: i + 1, desc, qty, unit, price, net: round2(qty * price) }));
-  const net = round2(invLines.reduce((s, l) => s + l.net, 0));
-  const vat = round2(net * rate / 100);
+  const invLines = (hasItems
+    ? items.map((it) => Object.assign({ qty: 1, unit: 'item', price: 100.0 }, itemLine(it)))
+    : sectorLines.map(([desc, qty, unit, price]) => ({ desc, qty, unit, price, rate: baseRate, rateSource: 'sector', rateNote: null, rateVerified: baseVerified })))
+    .map((l, i) => Object.assign(l, { id: i + 1, net: round2(l.qty * l.price) }));
+  const productRate = invLines.some((l) => l.rateSource === 'product') ? true : null;
+  // VAT breakdown per rate (EN 16931 BG-23): one taxable amount and one VAT amount for each rate on the invoice.
+  const byRate = {};
+  invLines.forEach((l) => { byRate[l.rate] = byRate[l.rate] || { rate: l.rate, net: 0 }; byRate[l.rate].net = round2(byRate[l.rate].net + l.net); });
+  const breakdown = Object.values(byRate).sort((a, b) => b.rate - a.rate).map((g) => ({ rate: g.rate, net: g.net, vat: round2(g.net * g.rate / 100) }));
+  const net = round2(invLines.reduce((s2, l) => s2 + l.net, 0));
+  const vat = round2(breakdown.reduce((s2, g) => s2 + g.vat, 0));
+  const rate = breakdown.length === 1 ? breakdown[0].rate : null;
   const buyerVat = pos.vatIdExample.replace(/1/, '9');
   const buyerAddress = (!crossBorder && c.sample && c.sample.buyerAddress) || `25 Market Road, 2000 BB Town, ${pos.name}`;
   const invoice = {
@@ -129,11 +161,11 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     buyer: customer === 'b2c'
       ? { name: 'J. Consumer', address: buyerAddress, vatId: null, country: placeOfSupply }
       : { name: customer === 'b2g' ? ((!crossBorder && c.sample && c.sample.publicBuyer) || 'Municipality of Town') : ((!crossBorder && c.sample && c.sample.businessBuyer) || 'Customer Trading Ltd'), address: buyerAddress, vatId: buyerVat, country: placeOfSupply },
-    lines: invLines, rate, net, vat, gross: round2(net + vat),
+    lines: invLines, rate, breakdown, mixedRates: breakdown.length > 1, net, vat, gross: round2(net + vat),
     // Standard rates are checked against the Commission's TEDB (GV4-1) and product cells against TEDB and national law
     // (GV4-6); airline domestic rates from the profile have no record yet and stay "not yet checked". A reverse-charge or
     // exempt line shows 0% and states no national rate.
-    rateVerified: reverseCharge || productRate !== null || !(isAirline && typeof airline.domesticRate === 'number'),
+    rateVerified: invLines.every((l) => l.rateVerified),
     vatCategory: reverseCharge ? (isService ? 'AE' : 'K') : 'S',
     exemptionText: reverseCharge
       ? (isService ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' : 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)')
@@ -186,13 +218,13 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   const notes = [], notesVerified = [];
   const note = (text, verified) => { notes.push(text); notesVerified.push(verified !== false); };
   const sn = !crossBorder && c.sectorNotes && c.sectorNotes[sector];
-  if (sn) [...(sn.all || []), ...(sn[customer] || [])].filter((n) => productRate === null || !n.startsWith('The sample uses items taxed')).forEach((n) => note(n, false));
+  if (sn) [...(sn.all || []), ...(sn[customer] || [])].filter((n) => !hasItems || !n.startsWith('The sample uses items taxed')).forEach((n) => note(n, false));
   if (isAirline) {
     if (!crossBorder) note(ART48, false);
     note(ART148, false);
-    if (typeof airline.domesticRate !== 'number' && productRate === null) note(`The domestic rate for passenger air transport in ${c.name} has not been source-checked yet; the sample invoice uses the standard rate.`);
+    if (typeof airline.domesticRate !== 'number' && !hasItems) note(`The domestic rate for passenger air transport in ${c.name} has not been source-checked yet; the sample invoice uses the standard rate.`);
   }
-  if (productRate !== null) note(PRODUCT_NOTE);
+  if (hasItems && !reverseCharge) note(PRODUCT_NOTE);
   // Cross-border B2C goods: the sample uses the destination rate, which applies only above the EUR 10,000 EU-wide limit.
   if (crossBorder && customer === 'b2c' && !isService && sector !== 'airlines' && productRate === null) {
     note(`The sample invoice assumes EU-wide cross-border sales to consumers above €10,000, so it uses the ${pos.name} rate. Below the limit, the ${c.name} rate may be charged instead.`, false);
@@ -359,16 +391,16 @@ ${party(inv.buyer)}
   </cac:PaymentMeans>
   <cac:TaxTotal>
     <cbc:TaxAmount currencyID="${cur}">${m(inv.vat)}</cbc:TaxAmount>          <!-- BT-110 -->
-    <cac:TaxSubtotal>
-      <cbc:TaxableAmount currencyID="${cur}">${m(inv.net)}</cbc:TaxableAmount>  <!-- BT-116 -->
-      <cbc:TaxAmount currencyID="${cur}">${m(inv.vat)}</cbc:TaxAmount>        <!-- BT-117 -->
+${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) => `    <cac:TaxSubtotal>
+      <cbc:TaxableAmount currencyID="${cur}">${m(g.net)}</cbc:TaxableAmount>  <!-- BT-116 -->
+      <cbc:TaxAmount currencyID="${cur}">${m(g.vat)}</cbc:TaxAmount>        <!-- BT-117 -->
       <cac:TaxCategory>
         <cbc:ID>${inv.vatCategory}</cbc:ID>                                   <!-- BT-118 -->
-        <cbc:Percent>${inv.rate}</cbc:Percent>                                <!-- BT-119 -->${inv.exemptionText ? `
+        <cbc:Percent>${g.rate}</cbc:Percent>                                <!-- BT-119 -->${inv.exemptionText ? `
         <cbc:TaxExemptionReason>${x(inv.exemptionText)}</cbc:TaxExemptionReason>  <!-- BT-120 -->` : ''}
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:TaxCategory>
-    </cac:TaxSubtotal>
+    </cac:TaxSubtotal>`).join('\n')}
   </cac:TaxTotal>
   <cac:LegalMonetaryTotal>
     <cbc:LineExtensionAmount currencyID="${cur}">${m(inv.net)}</cbc:LineExtensionAmount>   <!-- BT-106 -->
@@ -384,7 +416,7 @@ ${inv.lines.map((l) => `  <cac:InvoiceLine>
       <cbc:Name>${x(l.desc)}</cbc:Name>                                       <!-- BT-153 -->
       <cac:ClassifiedTaxCategory>
         <cbc:ID>${inv.vatCategory}</cbc:ID>                                   <!-- BT-151 -->
-        <cbc:Percent>${inv.rate}</cbc:Percent>                                <!-- BT-152 -->
+        <cbc:Percent>${l.rate}</cbc:Percent>                                <!-- BT-152 -->
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:ClassifiedTaxCategory>
     </cac:Item>

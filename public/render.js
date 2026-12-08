@@ -158,10 +158,10 @@ function bindChecklist(r) {
 
 // Pure: one sample invoice line. The labels in .ln-k are shown only below 520 px, where each line is
 // stacked as the description, then quantity x price, VAT and net (the column headers then sit above as a key).
-const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}</td>`
+const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}${l.rateNote && l.rateSource !== 'product' ? `<span class="ln-why">${esc(l.rateNote)}</span>` : ''}</td>`
   + `<td class="r ln-q">${esc(l.qty)} ${esc(l.unit)}</td>`
   + `<td class="r ln-p"><span class="ln-k" aria-hidden="true">× </span>${esc(money(l.price, inv.currency))}</td>`
-  + `<td class="r ln-v"><span class="ln-k">VAT </span>${esc(inv.rate)}%</td>`
+  + `<td class="r ln-v"><span class="ln-k">VAT </span>${esc(l.rate == null ? inv.rate : l.rate)}%</td>`
   + `<td class="r ln-n"><span class="ln-k">Net </span>${esc(money(l.net, inv.currency))}</td></tr>`;
 
 function render(r, noScroll) {
@@ -192,7 +192,8 @@ function render(r, noScroll) {
 
   ${r.product && r.product.input ? `<section class="card products">
     <h3>Product treatment</h3>
-    <p class="pm">Description entered: ${esc(r.product.input)}</p>
+    <p class="pm">Description entered: ${esc(r.product.input)}${r.product.country ? ` · rates for ${esc(r.product.country)}` : ''}</p>
+    ${r.product.items && r.product.items.length > 1 ? `<ul class="pitems">${r.product.items.map((it) => `<li><span class="pn">${esc(it.input)}</span><span class="pr">${it.matches.length === 1 ? esc(`${it.matches[0].name}: ${it.matches[0].rateLabel}`) : it.matches.length ? 'More than one category matched' : 'No category matched'}</span></li>`).join('')}</ul>` : ''}
     ${r.product.matches.length ? `<ul>${r.product.matches.map((m) => `<li>
       <span class="pn">${esc(m.name)}</span><span class="pr">${esc(m.rateLabel)}${m.checked === true || /not yet/i.test(m.rateLabel) ? '' : ` ${ucTag()}`}</span>
       ${m.basis ? `<div class="pm">${esc(m.basis)}</div>` : ''}
@@ -239,11 +240,12 @@ function render(r, noScroll) {
         <tbody>${inv.lines.map(invoiceLineHtml(inv)).join('')}</tbody>
       </table>
       <table class="totals">
-        <tr><th>Taxable amount at ${inv.rate}% ${mk('taxable')}</th><td>${money(inv.net, inv.currency)}</td></tr>
-        <tr><th>VAT ${mk('vatAmount')}</th><td>${money(inv.vat, inv.currency)}</td></tr>
+        ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g, i) => `<tr><th>Taxable amount at ${esc(g.rate)}% ${i ? '' : mk('taxable')}</th><td>${money(g.net, inv.currency)}</td></tr>
+        <tr><th>VAT at ${esc(g.rate)}% ${i ? '' : mk('vatAmount')}</th><td>${money(g.vat, inv.currency)}</td></tr>`).join('')}
+        ${inv.breakdown && inv.breakdown.length > 1 ? `<tr><th>Total VAT</th><td>${money(inv.vat, inv.currency)}</td></tr>` : ''}
         <tr class="grand"><th>Total due ${mk('totals')}</th><td>${money(inv.gross, inv.currency)}</td></tr>
       </table>
-      ${inv.rateVerified === true ? '' : `<p class="inv-note inv-uc">VAT rate ${esc(inv.rate)}%: ${ucTag()}</p>`}
+      ${inv.rateVerified === true ? '' : `<p class="inv-note inv-uc">VAT rate ${esc(inv.rate == null ? (inv.lines.filter((l) => !l.rateVerified).map((l) => `${l.rate}%`)[0] || '') : inv.rate)}%: ${ucTag()}</p>`.replace('%%', '%')}
       ${inv.exemptionText ? `<p class="inv-note">${esc(inv.exemptionText)} ${mk('exemption')}</p>` : ''}
       <p class="inv-note">Payment by credit transfer to IBAN ${esc(inv.iban)}, reference ${esc(inv.payRef)} ${mk('payment')}</p>
       ${national.length ? `<div class="inv-national"><h4>National fields</h4>${national.map((q) => `<p>${esc(q.label)}: <strong>${esc(q.value)}</strong> ${mk(q.key)}</p>`).join('')}</div>` : ''}

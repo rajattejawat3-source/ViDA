@@ -147,10 +147,11 @@ test('cross-border wording for services', () => {
 
 test('review dates, language and UBL codes', () => {
   // Every profile has now been source-checked once; a profile that has not must carry null, not a date.
-  // DK, EE, IT and NL were corrected after growth-verification-3 (29 November 2026); BE, HR and PL in the country verification (30 November).
+  // DK, EE, IT and NL were corrected after growth-verification-3 (29 November 2026); BE, HR and PL in the country verification
+  // (30 November); MT in the country verification of 8 December.
   const UPDATED = ['DK', 'EE', 'IT', 'NL'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, code === 'MT' ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');

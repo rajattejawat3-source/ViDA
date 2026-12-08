@@ -375,3 +375,20 @@ test('CV-PL: cleared items carry their record; penalties stay current law from 1
   assert.ok(classify('flight', 'PL').matches[0].rate === null && classify('food', 'PL').matches[0].note.includes('Annex 10'));
   assert.ok(require('../src/checklists').PL.filter((i) => i.id !== 'pl-5').every((i) => i.check && i.check.type === 'O'));
 });
+
+test('CV-MT: cleared items carry their record; unopened and rejected sources are not type O (docs/country-verify/mt-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const mt = require('../src/others.js').MT;
+  ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'b2c.status', 'b2g.status', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'simplified', 'sources[1]']
+    .forEach((k) => { const r = V.record('MT', k); assert.ok(r && r.type === 'O' && r.checked === '2026-12-08' && /^CV-MT row \d+$/.test(r.ref), k); });
+  assert.strictEqual(V.record('MT', 'sources[0]'), null);
+  assert.strictEqual(mt.sources[0].type, undefined);
+  assert.ok(!mt.sources.some((s) => /fiskaly/i.test(s.url)), 'vendor source removed (CV-MT row 12)');
+  assert.deepStrictEqual(mt.b2g.formats, ['EN 16931 (Peppol BIS Billing 3.0, UBL)']);
+  assert.ok(!mt.b2g.details.join(' ').includes('Individual authorities'), 'unsourced receiveOnly sentence not shown for MT');
+  const lib = require('../src/legal.js').ENTRIES.find((e) => e.code === 'MT');
+  ['simplified', 'retention', 'einvoice', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties'].forEach((k) => assert.strictEqual(lib.topics[k].checkType, 'O', k));
+  assert.ok(lib.topics.penalties.art.includes('knowingly'), 'art. 77(g) requires knowledge');
+  // MT-1360 rejected: the restaurant cell stays not source-checked.
+  assert.ok(!JSON.stringify(require('../src/products.js').CELLS.restaurant.MT || {}).includes('CV-MT'));
+});

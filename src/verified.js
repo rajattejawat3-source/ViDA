@@ -212,15 +212,26 @@ const CV_PL = { PL: {
   'national[0]': cvpl('https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/numer-ksef-i-zbiorczy-identyfikator/', 22),
   'national[1]': cvpl(ELI_VAT, 23),
 } };
+// Country verification MT (docs/country-verify/mt-verified.md), checked 8 December 2026, type O. sources[0] (finance.gov.mt,
+// bot check) stays not opened (row 10).
+const EC_MT = 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108894/eInvoicing+in+Malta';
+const MT_VATA = 'https://legislation.mt/eli/cap/406/eng/pdf';
+const MT_LN404 = 'https://legislation.mt/eli/ln/2018/404/eng/pdf';
+const cvmt = (url, row) => recAt('O', url, `CV-MT row ${row}`, '2026-12-08');
+const CV_MT = { MT: {
+  'b2b.status': cvmt(EC_MT, 1), 'b2b.details[0]': cvmt(MT_VATA, 2), 'b2b.details[1]': cvmt('https://legislation.mt/eli/act/2026/3/eng/pdf', 3),
+  'b2c.status': cvmt(EC_MT, 4), 'b2g.status': cvmt(MT_LN404, 5), 'b2g.details[0]': cvmt(MT_LN404, 6),
+  'b2g.formats': cvmt(EC_MT, 7), 'b2g.channel': cvmt(EC_MT, 8), simplified: cvmt(MT_VATA, 9), 'sources[1]': cvmt(EC_MT, 11),
+} };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
   BE: '2026-11-30',
@@ -241,7 +252,7 @@ const STATUS_CHECKED = {
   LT: '2026-11-29',
   LU: '2026-11-29',
   LV: '2026-11-29',
-  MT: '2026-11-29',
+  MT: '2026-12-08',
   NL: '2026-11-29',
   PL: '2026-11-30',
   PT: '2026-11-29',

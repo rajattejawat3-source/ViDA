@@ -298,16 +298,20 @@ module.exports = {
   }),
 
   MT: std({
-    vatIdExample: 'MT12345678', suffix: 'Ltd', lastReviewed: '2026-11-17',
+    // Country verification MT (docs/country-verify/mt-verified.md, 8 December 2026): wording below as cleared.
+    vatIdExample: 'MT12345678', suffix: 'Ltd', lastReviewed: '2026-12-08',
     simplified: 'A simplified invoice is allowed up to €100.',
     b2b: { status: 'voluntary', headline: 'No domestic B2B e-invoicing mandate.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.', 'Malta has enacted its ViDA measures (Budget Measures Implementation Act 2026). Their commencement on 1 January 2027 covers the ViDA changes that apply EU-wide from that date, not e-invoicing.'], formats: [], channel: null },
     b2c: none(),
-    b2g: receiveOnly(),
+    // The shared receiveOnly() text is not used for MT: CV-MT rows 6 to 8 cleared Malta-specific wording.
+    b2g: { ...receiveOnly(), details: ['Under the Electronic Invoicing in Public Procurement Regulations, 2018 (L.N. 404 of 2018, transposing Directive 2014/55/EU), contracting authorities must receive and process EN 16931 e-invoices under contracts above the EU thresholds. Suppliers may still send a paper invoice.'], formats: ['EN 16931 (Peppol BIS Billing 3.0, UBL)'], channel: 'Peppol network (no central B2G platform)' },
     timeline: [{ date: '10 Mar 2026', text: 'ViDA measures enacted, commencing 1 January 2027.' }],
     sources: [
-      { title: 'e-Invoicing (Ministry for Finance)', url: 'https://finance.gov.mt/resources/einvoicing/', type: 'O' },
+      // Not opened: finance.gov.mt shows a bot check (CV-MT row 10), so it is no longer type O (search extract only).
+      { title: 'e-Invoicing (Ministry for Finance)', url: 'https://finance.gov.mt/resources/einvoicing/' },
       { title: 'eInvoicing in Malta (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108894/eInvoicing+in+Malta', type: 'O' },
-      { title: 'Fiskaly: e-invoicing mandates in Europe 2026', url: 'https://www.fiskaly.com/blog/e-invoicing-mandates-in-europe-2026' },
+      { title: 'Value Added Tax Act, Chapter 406', url: 'https://legislation.mt/eli/cap/406/eng/pdf', type: 'O' },
+      { title: 'Electronic Invoicing in Public Procurement Regulations, 2018 (L.N. 404 of 2018)', url: 'https://legislation.mt/eli/ln/2018/404/eng/pdf', type: 'O' },
     ],
   }),
 

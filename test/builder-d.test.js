@@ -50,8 +50,9 @@ const cvOpened = () => {
 const RETITLED = {
   BE: ['Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site)', 'General questions on the B2B obligation (FPS BOSA e-invoicing FAQ)'],
 };
-// GV3 links a country verification rejected: kept in place but no longer type O (CV-HR row 19: the Fina Peppol page).
-const REJECTED_LINKS = { HR: [1] };
+// GV3 links a country verification did not keep as O: kept in place but no longer type O (CV-HR row 19: the Fina Peppol
+// page; CV-MT row 10: finance.gov.mt shows a bot check, so the page was never opened).
+const REJECTED_LINKS = { HR: [1], MT: [0] };
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
   const cleared = clearedLinks();
@@ -207,9 +208,9 @@ test('D-6: How we check says how checks were made so far', () => {
 test('D-7: the footer date is the latest checked date in the loaded data, from one pure helper used by both versions', () => {
   const R = require('../public/render.js');
   const data = { timeline: T, legal: L, glossary: G, hub: hubAll() };
-  // growth-verification-4 batch 3 checked legal-library rows on 30 November 2026.
-  assert.strictEqual(R.latestChecked(data), '2026-11-30');
-  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 30 Nov 2026. Maintained by ViDA Updates.');
+  // The Malta country verification checked legal-library rows on 8 December 2026.
+  assert.strictEqual(R.latestChecked(data), '2026-12-08');
+  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 8 Dec 2026. Maintained by ViDA Updates.');
   // pure and defensive; a profile's drafting date (lastReviewed) is not a check and is ignored (COO audit 1)
   assert.strictEqual(R.latestChecked({ timeline: { NODES: [{ checked: '2026-11-18' }, { checked: null }, { checked: 'soon' }] }, hub: [{ statusChecked: '2026-11-20', lastReviewed: '2026-12-01' }], legal: { ENTRIES: [{ rows: { a: { checked: '2026-11-19' } } }] } }), '2026-11-20');
   assert.strictEqual(R.latestChecked({ glossary: { TERMS: [{ checked: '2026-13-01' }] } }), null);

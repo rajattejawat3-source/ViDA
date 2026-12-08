@@ -82,3 +82,16 @@ test('K and AE on one invoice: the user is told to check the platform or split t
   assert.strictEqual(r.notesVerified[i], false);
   assert.ok(!assess({ ...xb, sector: 'services', customer: 'b2b', description: 'tax advice' }).notes.some((n) => n.includes('category K')));
 });
+
+test('concise result: at-a-glance facts and folded sections', () => {
+  const { glance, fold } = require('../public/render.js');
+  const r = assess({ ...xb, sector: 'services', customer: 'b2b', description: 'tax advice, books' });
+  const g = glance(r, '2026-12-08');
+  assert.strictEqual(g.vat, 'reverse charge + exempt goods');
+  assert.match(g.total, /200\.00/);
+  assert.ok(g.next === null || /\d{4}$/.test(g.next.date));
+  const d = assess({ state: 'NL', placeOfSupply: 'NL', sector: 'retail', customer: 'b2c', description: 'books, chair' });
+  assert.strictEqual(glance(d, '2026-12-08').vat, '9% and 21%');
+  assert.strictEqual(fold('T', 'h', ''), '');
+  assert.ok(fold('<T>', 'h', '<p>x</p>').includes('&lt;T&gt;'));
+});

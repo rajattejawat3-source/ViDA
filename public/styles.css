@@ -1045,3 +1045,29 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 .ed-lines select { font-size: 13px; padding: 8px 6px; }
 .ed-lines td:nth-child(5) { width: 190px; }
 @media (max-width: 520px) { .ed-lines td:nth-child(5) { grid-column: 1 / -1; } }
+
+/* ---------- concise result: at a glance, folded sections ---------- */
+.glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+.glance > div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.glance dt { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.glance dd { margin: 4px 0 0; font-size: 18px; font-weight: 650; line-height: 1.25; }
+.gl-sub { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.vd { margin: 10px 0 0; padding-left: 20px; }
+.vd li { margin: 4px 0; }
+.more { margin-top: 10px; }
+.more > summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 14px; }
+.more[open] > summary { margin-bottom: 8px; }
+.folds { margin: 16px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
+.fold { border-top: 1px solid var(--line); }
+.fold:first-child { border-top: 0; }
+.fold > summary { cursor: pointer; list-style: none; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "▸"; color: var(--brand); width: 12px; }
+.fold[open] > summary::before { content: "▾"; }
+.fold > summary:hover { background: var(--bg); }
+.fold-t { font-weight: 650; }
+.fold-h { color: var(--muted); font-size: 14px; }
+.fold > section.card { border: 0; border-radius: 0; margin: 0; padding: 0 18px 16px; box-shadow: none; }
+.fold > section.card > h3:first-child { display: none; }
+@media (max-width: 520px) { .glance dd { font-size: 16px; } .fold > summary { padding: 12px 14px; } .fold > section.card { padding: 0 14px 14px; } }
+@media print { .fold > section.card { display: block !important; } }

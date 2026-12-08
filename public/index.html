@@ -262,7 +262,7 @@
     </div>
     <div id="view-einvoicing" class="view" hidden>
       <header class="viewhead"><p class="eyebrow">E-invoicing</p><h1 class="hometitle">Country guide</h1>
-        <p class="lead">Choose the member state of the business, its sector, the place of supply and the type of customer. The guide shows whether e-invoicing is mandatory and a sample invoice with every requirement marked.</p></header>
+        <p class="lead">Pick a case. See whether e-invoicing is mandatory, the VAT treatment and a sample invoice with every requirement marked.</p></header>
       <form id="selector" class="card selector">
         <label>Member state of the business <select id="state"></select></label>
         <label>Business sector <select id="sector"></select></label>
@@ -280,7 +280,7 @@
       </div>
       <details id="editor" class="card editor" hidden>
         <summary><span class="ed-title">Edit the invoice</span> <span class="ed-sub">Your own details and lines, with live totals and VAT number checks</span></summary>
-        <p class="pm">Nothing you type here is saved or put in the share link. Empty fields keep the sample value. Lines entered here replace the description field above.</p>
+        <p class="pm">Not saved and not shared. Empty fields keep the sample value; lines here replace the description above.</p>
         <div class="ed-actions"><button type="button" id="ed-sample" class="secondary">Start from the sample</button> <button type="button" id="ed-clear" class="link">Clear all</button></div>
         <fieldset class="ed-grid"><legend>Invoice</legend>
           <label>Invoice number <input data-f="number" maxlength="40" autocomplete="off" placeholder="INV-2026-1042"></label>
@@ -307,7 +307,7 @@
         <fieldset><legend>Lines</legend>
           <div class="ed-tablewrap"><table class="ed-lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price excl. VAT</th><th>Goods or services</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="ed-lines"></tbody></table></div>
           <button type="button" id="ed-add" class="secondary">Add a line</button>
-          <p class="pm">Auto decides goods or services from the description (or the sector), then the place of supply and the VAT rate follow from it. Choose the type yourself where Auto gets it wrong. Up to 20 lines.</p>
+          <p class="pm">Auto picks goods or services from the description; change it if it’s wrong. Up to 20 lines.</p>
         </fieldset>
         <div id="ed-issues" class="ed-result" aria-live="polite"></div>
       </details>

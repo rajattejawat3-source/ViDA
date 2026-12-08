@@ -192,33 +192,32 @@ function treatmentHtml(inv) {
   </section>`;
 }
 
+// Pure: a folded section. The section keeps its own markup (and its own first heading, hidden inside the fold).
+const fold = (title, hint, inner, open) => (inner ? `<details class="fold"${open ? ' open' : ''}><summary><span class="fold-t">${esc(title)}</span>${hint ? `<span class="fold-h">${esc(hint)}</span>` : ''}</summary>${inner}</details>` : '');
+
+// Pure: the four facts at the top of a result: e-invoicing status, VAT on this invoice, total due and the next
+// checked date (only dates with a saved check, in the future of `today`).
+const TL_MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+function glance(r, today) {
+  const inv = r.invoice;
+  const charged = (inv.breakdown || []).filter((g) => g.category === 'S' || g.category == null);
+  const rates = [...new Set(charged.map((g) => g.rate))].sort((a, b) => a - b);
+  const none = (inv.breakdown || []).filter((g) => g.category === 'K' || g.category === 'AE').map((g) => (g.category === 'K' ? 'exempt goods' : 'reverse charge'));
+  const vat = [rates.length ? `${rates.join('% and ')}%` : '', ...none].filter(Boolean).join(' + ') || '—';
+  const now = today || new Date().toISOString().slice(0, 10);
+  const iso = (d) => { const m = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(String(d).trim()); return m && Object.hasOwn(TL_MON, m[2]) ? `${m[3]}-${String(TL_MON[m[2]] + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
+  const next = (r.timeline || []).filter((t) => t.verified === true && iso(t.date) && iso(t.date) > now).sort((a, b) => (iso(a.date) < iso(b.date) ? -1 : 1))[0] || null;
+  return { status: STATUS[r.verdict.status] || r.verdict.status, vat, total: money(inv.gross, inv.currency), next: next ? { date: next.date, text: next.text, scope: next.scope } : null };
+}
+
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
   const num = Object.fromEntries(r.requirements.map((q) => [q.key, q.n]));
   const mk = (key) => (num[key] ? `<button class="mk" data-n="${num[key]}" aria-label="Requirement ${num[key]}">${num[key]}</button>` : '');
   const national = r.requirements.filter((q) => q.scope === 'national');
   const s = r.selection;
-
-  setResult(`
-  <section class="card verdict st-${esc(v.status)}">
-    <div class="crumbs">${esc(s.state)} · ${esc(s.sector)} · supplied in ${esc(s.placeOfSupply)} · ${esc(s.customer)}</div>
-    <span class="badge">${esc(STATUS[v.status])}</span>
-    <h2 id="result-h" tabindex="-1">${esc(v.headline)}</h2>
-    ${v.verified === true ? '' : ucLine('This status and headline, against an official source.')}
-    ${v.details.length ? `<ul>${v.details.map((d, i) => `<li>${esc(d)}${ucIf((v.detailsVerified || [])[i])}</li>`).join('')}</ul>` : ''}
-    <dl class="facts">
-      ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
-      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.channelVerified === undefined ? v.formatsVerified : v.channelVerified)}</dd></div>` : ''}
-      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType, r))}</dd></div>
-      <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
-    </dl>
-    <p class="pm">${esc(REVIEW_NOTE)}</p>
-    ${r.notes.map((n, i) => `<p class="note">${esc(n)}${ucIf((r.notesVerified || [])[i])}</p>`).join('')}
-  </section>
-
-  ${checklistHtml(r)}
-
-  ${r.product && r.product.input ? `<section class="card products">
+  const g = glance(r);
+  const productHtml = r.product && r.product.input ? `<section class="card products">
     <h3>Product treatment</h3>
     <p class="pm">Description entered: ${esc(r.product.input)}${r.product.country ? ` · rates for ${esc(r.product.country)}` : ''}</p>
     ${r.product.items && r.product.items.length > 1 ? `<ul class="pitems">${r.product.items.map((it) => `<li><span class="pn">${esc(it.input)}</span><span class="pr">${it.matches.length === 1 ? esc(`${it.matches[0].name}: ${it.matches[0].rateLabel}`) : it.matches.length ? 'More than one category matched' : 'No category matched'}</span></li>`).join('')}</ul>` : ''}
@@ -228,9 +227,32 @@ function render(r, noScroll) {
       ${m.note ? `<div class="pm">${esc(m.note)}${m.noteChecked === false ? ` ${ucTag()}` : ''}</div>` : ''}
       ${m.source ? `<div class="pm"><a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc(m.source.title)}</a></div>` : ''}
     </li>`).join('')}</ul>` : `<p>${esc(r.product.message)}</p>`}
-  </section>` : ''}
+  </section>` : '';
 
-  ${treatmentHtml(inv)}
+  setResult(`
+  <section class="card verdict st-${esc(v.status)}">
+    <div class="crumbs">${esc(s.state)} · ${esc(s.sector)} · supplied in ${esc(s.placeOfSupply)} · ${esc(s.customer)}</div>
+    <span class="badge">${esc(STATUS[v.status])}</span>
+    <h2 id="result-h" tabindex="-1">${esc(v.headline)}</h2>
+    ${v.verified === true ? '' : ucLine('This status and headline, against an official source.')}
+    <dl class="glance">
+      <div><dt>VAT on this invoice</dt><dd>${esc(g.vat)}</dd></div>
+      <div><dt>Total due</dt><dd>${esc(g.total)}</dd></div>
+      <div><dt>Next date</dt><dd>${g.next ? `${esc(g.next.date)}<span class="gl-sub">${esc(g.next.scope)}</span>` : 'None checked'}</dd></div>
+    </dl>
+    ${v.details.length ? `<ul class="vd">${v.details.slice(0, 2).map((d, i) => `<li>${esc(d)}${ucIf((v.detailsVerified || [])[i])}</li>`).join('')}</ul>` : ''}
+    ${v.details.length > 2 ? `<details class="more"><summary>${v.details.length - 2} more ${v.details.length - 2 === 1 ? 'point' : 'points'}</summary><ul class="vd">${v.details.slice(2).map((d, i) => `<li>${esc(d)}${ucIf((v.detailsVerified || [])[i + 2])}</li>`).join('')}</ul></details>` : ''}
+    <details class="more"><summary>Format, channel and notes${r.notes.length ? ` (${r.notes.length})` : ''}</summary>
+    <dl class="facts">
+      ${v.formats && v.formats.length ? `<div><dt>Format</dt><dd>${v.formats.map(esc).join('<br>')}${ucIf(v.formatsVerified)}</dd></div>` : ''}
+      ${v.channel ? `<div><dt>Channel</dt><dd>${esc(v.channel)}${ucIf(v.channelVerified === undefined ? v.formatsVerified : v.channelVerified)}</dd></div>` : ''}
+      <div><dt>Profile</dt><dd>${esc(profileStamp(r.lastReviewed, r.statusChecked, false, r.statusType, r))}</dd></div>
+      <div><dt>Maintained by</dt><dd>${esc(MAINTAINER)}</dd></div>
+    </dl>
+    <p class="pm">${esc(REVIEW_NOTE)}</p>
+    ${r.notes.map((n, i) => `<p class="note">${esc(n)}${ucIf((r.notesVerified || [])[i])}</p>`).join('')}
+    </details>
+  </section>
 
   <div class="tabs" role="tablist">
     <button role="tab" class="tab on" data-tab="visual">Sample invoice</button>
@@ -305,17 +327,21 @@ function render(r, noScroll) {
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
 
-  ${r.rules.length ? `<section class="card">
+  <div class="folds">
+  ${fold('VAT treatment by line', `${inv.lines.length} ${inv.lines.length === 1 ? 'line' : 'lines'}${inv.mixedNature ? ', goods and services' : ''}: where each is taxed and who pays`, treatmentHtml(inv))}
+  ${fold('Product rates', r.product && r.product.country ? `Rate categories looked up for ${r.product.country}` : '', productHtml)}
+  ${fold(`Readiness checklist${r.checklist ? ` for ${s.state}` : ''}`, r.checklist && r.checklist.items ? `${r.checklist.items.length} ${r.checklist.items.length === 1 ? 'step' : 'steps'}, ticks saved in this browser` : '', checklistHtml(r))}
+  ${fold(r.rulesTitle || 'National invoicing rules', r.rules.length ? `${r.rules.length} rules` : '', r.rules.length ? `<section class="card">
     <h3>${esc(r.rulesTitle)}</h3>
     ${ucLine('These rules, rates and legal bases, against an official source.')}
     <dl class="rules">${r.rules.map((x) => `<div><dt>${esc(x.title)}</dt><dd>${esc(x.text)}${x.law ? `<span class="law">Basis: ${esc(x.law)}</span>` : ''}</dd></div>`).join('')}</dl>
-  </section>` : ''}
-
-  <section class="card">
+  </section>` : '')}
+  ${fold('Timeline and sources', `${r.timeline.length} dates${r.sources.length ? `, ${r.sources.length} official sources` : ''}`, `<section class="card">
     <h3>Timeline</h3>
     <ul class="timeline">${r.timeline.map((t) => `<li><span class="when">${esc(t.date)}</span><span class="who">${esc(t.scope)}</span><span>${esc(t.text)}${ucIf(t.verified)}</span></li>`).join('')}</ul>
     ${r.sources.length ? `<h3>Sources</h3><ul class="sources">${r.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
-  </section>`, true);
+  </section>`)}
+  </div>`, true);
   lastResult = r;
 
   bindChecklist(r);
@@ -1017,4 +1043,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { treatmentHtml, lineTag, edCount, latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+if (typeof module !== 'undefined') module.exports = { glance, fold, treatmentHtml, lineTag, edCount, latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };

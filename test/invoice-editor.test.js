@@ -92,3 +92,15 @@ test('server: /api/vies exists behind sign-in with its own limit; /api/assess pa
   assert.ok(src.includes('rest-api/check-vat-number'));
   assert.ok(/edit: b\.edit && typeof b\.edit === 'object'/.test(src));
 });
+
+test('VAT number formats: all 28 VIES prefixes have a Growth-cleared format (docs/vat-number-formats-verified.md)', () => {
+  const { FORMATS, PREFIX } = require('../src/vatnum');
+  const doc = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'docs', 'vat-number-formats-verified.md'), 'utf8');
+  assert.strictEqual(PREFIX.length, 28);
+  assert.deepStrictEqual(Object.keys(FORMATS).sort(), PREFIX.slice().sort());
+  for (const [p, f] of Object.entries(FORMATS)) { assert.strictEqual(f.check, `VF-${p}`); assert.ok(doc.includes(`${p}: { re: ${f.re}`), p); }
+  const ok = ['ATU12345678', 'BE0123456789', 'DE123456789', 'EL123456789', 'FRAB123456789', 'NL004495445B01', 'ES12345678Z', 'ESA1234567B', 'IE1234567WA', 'RO12', 'XIGD123', 'SE123456789012'];
+  const bad = ['ATU1234567', 'BE2123456789', 'DE1234567890', 'ES123456789', 'RO1', 'SE12345678901', 'CY123456789'];
+  ok.forEach((x) => assert.strictEqual(checkVatId(x).status, 'ok', x));
+  bad.forEach((x) => assert.strictEqual(checkVatId(x).status, 'invalid', x));
+});

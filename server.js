@@ -142,7 +142,7 @@ app.post('/api/vies', auth, viesLimit, async (req, res) => {
   const { normalise, PREFIX } = require('./src/vatnum');
   const n = normalise((req.body || {}).vatId);
   const cc = n.slice(0, 2), num = n.slice(2);
-  if (!PREFIX.includes(cc) || !/^[A-Z0-9]{2,14}$/.test(num)) return res.status(400).json({ error: 'Enter a VAT number that starts with a member state prefix, for example DE123456789.' });
+  if (!PREFIX.includes(cc) || !/^[A-Z0-9+*]{2,12}$/.test(num)) return res.status(400).json({ error: 'Enter a VAT number that starts with a member state prefix, for example DE123456789.' });
   try {
     const r = await fetch('https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

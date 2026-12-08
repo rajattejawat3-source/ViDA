@@ -54,7 +54,7 @@ const ED = (function () {
     else if (vies && vies.vatId) {
       parts.push(vies.valid
         ? `<span class="ed-vies ed-vies-ok">VIES: valid${vies.name ? `, ${h(vies.name)}` : ''}${vies.address ? `, ${h(vies.address)}` : ''}${vies.requestDate ? ` (checked ${h(String(vies.requestDate).slice(0, 10))})` : ''}</span>`
-        : `<span class="ed-vies ed-vies-bad">VIES: not valid for intra-EU supplies on ${h(String(vies.requestDate || '').slice(0, 10) || 'today')}</span>`);
+        : `<span class="ed-vies ed-vies-bad">VIES: not valid for cross-border transactions on ${h(String(vies.requestDate || '').slice(0, 10) || 'today')}</span>`);
     }
     return parts.join(' ');
   }
@@ -136,7 +136,7 @@ function initEditor(o) {
     b.replaceWith(a);
   });
   q('#ed-vies-note').textContent = o.vies
-    ? 'Check in VIES sends only the VAT number to the European Commission’s VIES service. A valid answer confirms the number is registered for intra-EU supplies; it is not a check of the name or address.'
+    ? 'Check in VIES sends only the VAT number to the European Commission’s VIES service. A valid answer means the number is recorded today as valid in the issuing member state’s (or Northern Ireland’s) database for cross-border transactions within the EU. On its own it does not confirm the customer’s name or address, and it does not in itself give a right to exempt an intra-Community supply from VAT.'
     : 'This version cannot ask VIES directly. Check in VIES opens the European Commission’s VIES page in a new tab, where you enter the number yourself.';
   setLines([]);
 

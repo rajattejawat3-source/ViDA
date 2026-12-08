@@ -73,7 +73,7 @@ test('editor UI helpers: edit object, sample round trip, issue list and VAT stat
   const e = ED.editFrom({ number: ' 1 ', 'buyer.vatId': 'DE1' }, [{ desc: 'a', qty: 2, unit: 'pcs', price: '3' }, { desc: '' }]);
   assert.strictEqual(e.number, '1');
   assert.strictEqual(e.buyer.vatId, 'DE1');
-  assert.deepStrictEqual(e.lines, [{ desc: 'a', qty: '2', unit: 'pcs', price: '3' }]);
+  assert.deepStrictEqual(e.lines, [{ desc: 'a', qty: '2', unit: 'pcs', price: '3', kind: '' }]);
   const r = assess(base);
   const v = ED.valuesFrom(r.invoice);
   const again = assess({ ...base, edit: ED.editFrom(v.values, v.lines) });

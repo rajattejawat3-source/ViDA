@@ -1,6 +1,7 @@
 // Invoice editor: the details a user types in (invoice number, dates, the parties and the lines) are cleaned here and
 // checked against the invoice requirements. Pure functions, used by the engine; nothing is stored or sent anywhere.
 const { checkVatId } = require('./vatnum');
+const { KINDS } = require('./supply');
 
 const MAX_LINES = 20;
 const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40 };
@@ -44,7 +45,8 @@ function cleanEdit(edit) {
     const qty = num(o.qty, 0.0001, 1e6), price = num(o.price, 0, 1e9);
     if (o.qty != null && String(o.qty).trim() !== '' && qty == null) bad.push({ field: `lines[${i}].qty`, message: `Line ${i + 1}: the quantity must be a number above 0 and up to 1,000,000.` });
     if (o.price != null && String(o.price).trim() !== '' && price == null) bad.push({ field: `lines[${i}].price`, message: `Line ${i + 1}: the unit price must be a number from 0 to 1,000,000,000.` });
-    out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price });
+    const kind = str(o.kind, 12);
+    out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price, kind: Object.hasOwn(KINDS, kind) ? kind : null });
   });
   const any = out.number || out.reference || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
     || ['name', 'address', 'vatId'].some((k) => out.seller[k] || out.buyer[k]);

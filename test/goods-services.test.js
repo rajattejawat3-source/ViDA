@@ -1,0 +1,71 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { assess } = require('../src/engine');
+const { kindOf, treat, RULES, KINDS } = require('../src/supply');
+const { treatmentHtml } = require('../public/render.js');
+
+const xb = { state: 'NL', placeOfSupply: 'DE' };
+const lines = (o) => assess(o).invoice.lines.map((l) => [l.desc, l.kind, l.category, l.rate]);
+
+test('owner case: consulting to a business in another member state is a reverse-charged service, never an exempt supply', () => {
+  for (const sector of ['services', 'wholesale', 'retail', 'manufacturing']) {
+    const r = assess({ ...xb, sector, customer: 'b2b', description: 'VAT consulting' });
+    const l = r.invoice.lines[0];
+    assert.deepStrictEqual([l.kind, l.category, l.rate, l.charged, l.payer], ['services', 'AE', 0, false, 'customer'], sector);
+    assert.ok(!/exempt/i.test(r.invoice.exemptionText), sector);
+    assert.match(l.treatment.note, /^Not an exemption/);
+  }
+});
+
+test('goods and services on one invoice: each line its own category, the breakdown and the UBL split by category', () => {
+  const r = assess({ ...xb, sector: 'services', customer: 'b2b', description: 'tax advice, books' });
+  assert.deepStrictEqual(r.invoice.lines.map((l) => [l.kind, l.category]), [['services', 'AE'], ['goods', 'K']]);
+  assert.strictEqual(r.invoice.mixedNature, true);
+  assert.deepStrictEqual(r.invoice.breakdown.map((g) => g.category).sort(), ['AE', 'K']);
+  assert.strictEqual(r.invoice.mentions.length, 2);
+  assert.ok(r.requirements.find((q) => q.key === 'exemption').label.includes('Reverse charge'));
+  assert.strictEqual((r.xml.match(/<cac:TaxSubtotal>/g) || []).length, 2);
+  assert.ok(r.xml.includes('<cbc:ID>K</cbc:ID>') && r.xml.includes('<cbc:ID>AE</cbc:ID>'));
+  assert.ok(r.notes.some((n) => n.startsWith('This invoice has both goods and services')));
+});
+
+test('consumers abroad: services at the supplier’s rate, goods and electronic services at the destination rate, place-bound services where performed', () => {
+  assert.deepStrictEqual(lines({ ...xb, sector: 'services', customer: 'b2c', description: 'tax advice, books, software subscription, hotel stay, car hire, dinner' }), [
+    ['tax advice', 'services', 'S', 21], ['books', 'goods', 'S', 7], ['software subscription', 'electronic', 'S', 19],
+    ['hotel stay', 'property', 'S', 7], ['car hire', 'hire', 'S', 19], ['dinner', 'restaurant', 'S', 7],
+  ].map((x) => x));
+});
+
+test('place-bound services to businesses abroad are taxed there, not reverse-charged under the general rule', () => {
+  const r = assess({ ...xb, sector: 'services', customer: 'b2b', description: 'conference ticket, renovation, car hire' });
+  assert.ok(r.invoice.lines.every((l) => l.category === 'S' && l.rate === 19 && l.taxState === 'DE'));
+  assert.ok(r.invoice.lines.every((l) => /Not an exemption and not the general reverse charge/.test(l.treatment.note)));
+});
+
+test('domestic supplies: every kind is taxed in the supplier’s state', () => {
+  const r = assess({ state: 'NL', placeOfSupply: 'NL', sector: 'services', customer: 'b2b', description: 'consulting, books, conference ticket' });
+  assert.ok(r.invoice.lines.every((l) => l.treatment.ruleId === 'domestic' && l.category === 'S'));
+  assert.deepStrictEqual(r.invoice.lines.map((l) => l.rate), [21, 9, 21]);
+});
+
+test('the editor can set what a line is; Auto uses category, keywords, then the sector', () => {
+  const r = assess({ ...xb, sector: 'wholesale', customer: 'b2b', edit: { lines: [{ desc: 'Widget', kind: 'services' }, { desc: 'Widget' }, { desc: 'Widget', kind: 'nonsense' }] } });
+  assert.deepStrictEqual(r.invoice.lines.map((l) => [l.kind, l.kindHow]), [['services', 'chosen'], ['goods', 'sector'], ['goods', 'sector']]);
+  assert.strictEqual(kindOf('books', 'services', 'books', null).how, 'category');
+  assert.deepStrictEqual([kindOf('VAT compliance retainer', 'retail', null, null).kind, kindOf('VAT compliance retainer', 'retail', null, null).how], ['services', 'keyword']);
+  assert.strictEqual(kindOf('apples', 'services', null, null).kind, 'services'); // no category given: the sector decides
+  assert.strictEqual(kindOf('application form', 'retail', null, null).kind, 'goods'); // no partial-word matches
+});
+
+test('every rule names its articles and stays "not yet checked" until Growth clears it', () => {
+  const ctx = (customer, crossBorder) => ({ customer, crossBorder, supplier: { code: 'NL', name: 'Netherlands' }, customerState: { code: 'DE', name: 'Germany' } });
+  for (const k of Object.keys(KINDS)) for (const c of ['b2b', 'b2c']) for (const x of [true, false]) {
+    const t = treat(k, ctx(c, x));
+    assert.ok(Object.hasOwn(RULES, t.ruleId), `${k} ${c} ${x}`);
+    assert.strictEqual(t.verified, RULES[t.ruleId].verified === true);
+    assert.match(t.basis, /^Art\. /);
+  }
+  for (const [id, r] of Object.entries(RULES)) if (r.verified === true) assert.match(String(r.check), /^PS-/, id);
+  const html = treatmentHtml(assess({ ...xb, sector: 'services', customer: 'b2b', description: '<b>consulting</b>' }).invoice);
+  assert.ok(html.includes('&lt;b&gt;consulting') && !html.includes('<b>consulting'));
+});

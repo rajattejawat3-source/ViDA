@@ -158,7 +158,11 @@ function bindChecklist(r) {
 
 // Pure: one sample invoice line. The labels in .ln-k are shown only below 520 px, where each line is
 // stacked as the description, then quantity x price, VAT and net (the column headers then sit above as a key).
-const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}${l.rateNote && l.rateSource !== 'product' ? `<span class="ln-why">${esc(l.rateNote)}</span>` : ''}</td>`
+// Short tag for a line's treatment: goods or services, and no VAT where the customer pays it or the supply is exempt.
+const KIND_TAG = { goods: 'Goods', services: 'Services', property: 'Services, property', passenger: 'Passenger transport', event: 'Services, event', restaurant: 'Services, restaurant', hire: 'Services, hire', electronic: 'Services, electronic' };
+const CAT_TAG = { K: 'exempt intra-Community supply', AE: 'reverse charge' };
+const lineTag = (l) => (l.kind ? `${KIND_TAG[l.kind] || l.kind}${CAT_TAG[l.category] ? ` · ${CAT_TAG[l.category]}` : ''}${l.charged && l.taxState ? ` · ${l.taxState} VAT` : ''}` : '');
+const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}${l.kind ? `<span class="ln-kind">${esc(lineTag(l))}</span>` : ''}${l.rateNote && l.rateSource !== 'product' ? `<span class="ln-why">${esc(l.rateNote)}</span>` : ''}</td>`
   + `<td class="r ln-q">${esc(l.qty)} ${esc(l.unit)}</td>`
   + `<td class="r ln-p"><span class="ln-k" aria-hidden="true">× </span>${esc(money(l.price, inv.currency))}</td>`
   + `<td class="r ln-v"><span class="ln-k">VAT </span>${esc(l.rate == null ? inv.rate : l.rate)}%</td>`
@@ -169,6 +173,24 @@ const edCount = (issues) => {
   const e = issues.filter((i) => i.level === 'error').length, w = issues.length - e;
   return [e ? `${e} ${e === 1 ? 'field' : 'fields'} missing or wrong` : '', w ? `${w} to check` : ''].filter(Boolean).join(', ') + '.';
 };
+
+// Pure: the "VAT treatment by line" card: each line's kind (goods or services), place-of-supply rule, VAT category,
+// who pays, articles and caveat. Rules without a Growth record are marked "not yet checked".
+const WHO = { supplier: 'The supplier charges the VAT', customer: 'The customer accounts for the VAT' };
+function treatmentHtml(inv) {
+  const ls = (inv.lines || []).filter((l) => l.treatment);
+  if (!ls.length) return '';
+  return `<section class="card treat">
+    <h3>VAT treatment by line</h3>
+    <p class="pm">Each line is treated as goods or services and follows its own place-of-supply rule.${inv.mixedNature ? ' This invoice has both.' : ''} In the editor you can change what a line is.</p>
+    <ol class="treat-list">${ls.map((l) => `<li>
+      <p class="treat-h"><span class="pn">${esc(l.desc)}</span> <span class="treat-kind">${esc(l.kindName)}${l.kindHow === 'sector' ? ' (from the sector)' : l.kindHow === 'chosen' ? ' (your choice)' : ''}</span></p>
+      <p>${esc(l.treatment.rule)}.${l.treatment.verified === true ? '' : ` ${ucTag()}`}</p>
+      <p class="pm">${esc(WHO[l.payer] || '')}${l.category === 'S' ? ` · ${esc(l.rate)}%` : ` · no VAT on the invoice (category ${esc(l.category)})`}${l.mention ? ` · invoice wording: “${esc(l.mention)}”` : ''} · ${esc(l.treatment.basis)}</p>
+      ${l.treatment.note ? `<p class="pm">${esc(l.treatment.note)}</p>` : ''}
+    </li>`).join('')}</ol>
+  </section>`;
+}
 
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
@@ -208,6 +230,8 @@ function render(r, noScroll) {
     </li>`).join('')}</ul>` : `<p>${esc(r.product.message)}</p>`}
   </section>` : ''}
 
+  ${treatmentHtml(inv)}
+
   <div class="tabs" role="tablist">
     <button role="tab" class="tab on" data-tab="visual">Sample invoice</button>
     ${r.xml ? `<button role="tab" class="tab" data-tab="xml">${r.nativeFormat ? 'EN 16931 view (UBL)' : 'Structured file (UBL)'}</button>` : ''}
@@ -246,14 +270,14 @@ function render(r, noScroll) {
         <tbody>${inv.lines.map(invoiceLineHtml(inv)).join('')}</tbody>
       </table>
       <table class="totals">
-        ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g, i) => `<tr><th>Taxable amount at ${esc(g.rate)}% ${i ? '' : mk('taxable')}</th><td>${money(g.net, inv.currency)}</td></tr>
-        <tr><th>VAT at ${esc(g.rate)}% ${i ? '' : mk('vatAmount')}</th><td>${money(g.vat, inv.currency)}</td></tr>`).join('')}
+        ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g, i) => `<tr><th>Taxable amount${CAT_TAG[g.category] ? `, ${esc(CAT_TAG[g.category])}` : ''} at ${esc(g.rate)}% ${i ? '' : mk('taxable')}</th><td>${money(g.net, inv.currency)}</td></tr>
+        <tr><th>VAT${CAT_TAG[g.category] ? `, ${esc(CAT_TAG[g.category])}` : ''} at ${esc(g.rate)}% ${i ? '' : mk('vatAmount')}</th><td>${money(g.vat, inv.currency)}</td></tr>`).join('')}
         ${inv.breakdown && inv.breakdown.length > 1 ? `<tr><th>Total VAT</th><td>${money(inv.vat, inv.currency)}</td></tr>` : ''}
         <tr class="grand"><th>Total due ${mk('totals')}</th><td>${money(inv.gross, inv.currency)}</td></tr>
       </table>
       ${inv.rateVerified === true ? '' : `<p class="inv-note inv-uc">VAT rate ${esc(inv.rate == null ? (inv.lines.filter((l) => !l.rateVerified).map((l) => `${l.rate}%`)[0] || '') : inv.rate)}%: ${ucTag()}</p>`.replace('%%', '%')}
       ${r.check && r.check.issues.length ? `<p class="inv-note inv-uc">${esc(edCount(r.check.issues))} See “Edit the invoice” above.</p>` : ''}
-      ${inv.exemptionText ? `<p class="inv-note">${esc(inv.exemptionText)} ${mk('exemption')}</p>` : ''}
+      ${(inv.mentions || (inv.exemptionText ? [inv.exemptionText] : [])).map((m, i) => `<p class="inv-note">${esc(m)} ${i ? '' : mk('exemption')}</p>`).join('')}
       <p class="inv-note">Payment by credit transfer to IBAN ${esc(inv.iban)}, reference ${esc(inv.payRef)} ${mk('payment')}</p>
       ${national.length ? `<div class="inv-national"><h4>National fields</h4>${national.map((q) => `<p>${esc(q.label)}: <strong>${esc(q.value)}</strong> ${mk(q.key)}</p>`).join('')}</div>` : ''}
     </section>
@@ -993,4 +1017,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { edCount, latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+if (typeof module !== 'undefined') module.exports = { treatmentHtml, lineTag, edCount, latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };

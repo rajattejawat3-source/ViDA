@@ -43,7 +43,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;
 
-const mods = ['nl', 'de', 'es', 'it', 'others', 'verified', 'countries', 'products', 'checklists', 'vatnum', 'invoice-edit', 'engine', 'oss', 'timeline', 'legal', 'glossary'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
+const mods = ['nl', 'de', 'es', 'it', 'others', 'verified', 'countries', 'products', 'checklists', 'vatnum', 'supply', 'invoice-edit', 'engine', 'oss', 'timeline', 'legal', 'glossary'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
 // The published page's address, used by "Copy link". Override with PUBLIC_URL (an empty value disables it).
 const DEFAULT_PUBLIC_URL = 'https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy';
 const publicUrl = process.env.PUBLIC_URL !== undefined ? process.env.PUBLIC_URL : DEFAULT_PUBLIC_URL;

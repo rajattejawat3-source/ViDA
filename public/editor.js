@@ -5,6 +5,8 @@ const ED = (function () {
   const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MAX_LINES = 20;
   const VIES_URL = 'https://ec.europa.eu/taxation_customs/vies/#/vat-validation';
+  // What a line is: decided automatically from its description, or chosen here (src/supply.js KINDS).
+  const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)'], ['property', 'Services: immovable property'], ['passenger', 'Passenger transport'], ['event', 'Services: event admission'], ['restaurant', 'Services: restaurant, catering'], ['hire', 'Services: short-term hire of transport'], ['electronic', 'Services: electronic, telecom, broadcasting']];
   const FIELDS = ['number', 'reference', 'issueDate', 'supplyDate', 'dueDate', 'seller.name', 'seller.address', 'seller.vatId', 'buyer.name', 'buyer.address', 'buyer.vatId'];
 
   // Pure: the edit object from field values ({ 'seller.name': '...' }) and lines ([{ desc, qty, unit, price }]).
@@ -18,7 +20,7 @@ const ED = (function () {
       if (b) out[a][b] = val; else out[a] = val;
     });
     out.lines = (lines || []).filter((l) => l && String(l.desc || '').trim()).slice(0, MAX_LINES)
-      .map((l) => ({ desc: String(l.desc).trim(), qty: String(l.qty ?? '').trim(), unit: String(l.unit ?? '').trim(), price: String(l.price ?? '').trim() }));
+      .map((l) => ({ desc: String(l.desc).trim(), qty: String(l.qty ?? '').trim(), unit: String(l.unit ?? '').trim(), price: String(l.price ?? '').trim(), kind: KINDS.some((k) => k[0] && k[0] === l.kind) ? l.kind : '' }));
     const any = out.lines.length || FIELDS.some((k) => { const [a, b] = k.split('.'); return b ? out[a][b] : out[a]; });
     return any ? out : null;
   }
@@ -31,7 +33,7 @@ const ED = (function () {
       values: { number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
         'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '',
         'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '' },
-      lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price) })),
+      lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price), kind: l.kindHow === 'chosen' ? l.kind : '' })),
     };
   }
 
@@ -59,7 +61,7 @@ const ED = (function () {
     return parts.join(' ');
   }
 
-  return { h, editFrom, valuesFrom, issuesHtml, vatStatusHtml, MAX_LINES, VIES_URL, FIELDS };
+  return { KINDS, h, editFrom, valuesFrom, issuesHtml, vatStatusHtml, MAX_LINES, VIES_URL, FIELDS };
 })();
 
 // o: { run(), vies(vatId) -> Promise<{ vatId, valid, name, address, requestDate } | { error }> | null, sample() -> invoice }
@@ -77,12 +79,13 @@ function initEditor(o) {
     <td><input data-l="qty" inputmode="decimal" value="${ED.h(l.qty)}" aria-label="Quantity" placeholder="1"></td>
     <td><input data-l="unit" maxlength="12" value="${ED.h(l.unit)}" aria-label="Unit" placeholder="item"></td>
     <td><input data-l="price" inputmode="decimal" value="${ED.h(l.price)}" aria-label="Unit price excluding VAT" placeholder="0.00"></td>
+    <td><select data-l="kind" aria-label="Goods or services">${ED.KINDS.map(([v, n]) => `<option value="${v}"${v === (l.kind || '') ? ' selected' : ''}>${ED.h(n)}</option>`).join('')}</select></td>
     <td><button type="button" class="link ed-del" aria-label="Remove this line">Remove</button></td></tr>`;
   const readLines = () => Array.from(body.querySelectorAll('tr')).map((tr) => {
     const g = (k) => tr.querySelector(`[data-l="${k}"]`).value;
-    return { desc: g('desc'), qty: g('qty'), unit: g('unit'), price: g('price') };
+    return { desc: g('desc'), qty: g('qty'), unit: g('unit'), price: g('price'), kind: g('kind') };
   });
-  const setLines = (lines) => { body.innerHTML = (lines.length ? lines : [{ desc: '', qty: '', unit: '', price: '' }]).map(lineRow).join(''); syncAdd(); };
+  const setLines = (lines) => { body.innerHTML = (lines.length ? lines : [{ desc: '', qty: '', unit: '', price: '', kind: '' }]).map(lineRow).join(''); syncAdd(); };
   const syncAdd = () => { q('#ed-add').disabled = body.querySelectorAll('tr').length >= ED.MAX_LINES; };
   const values = () => Object.fromEntries(ED.FIELDS.map((k) => [k, field(k).value]));
   const edit = () => ED.editFrom(values(), readLines());
@@ -94,6 +97,7 @@ function initEditor(o) {
   });
   const changed = () => { clearTimeout(timer); timer = setTimeout(() => o.run(), 300); };
 
+  box.addEventListener('change', (e) => { if (e.target.dataset.l === 'kind') changed(); });
   box.addEventListener('input', (e) => {
     const f = e.target.dataset.f;
     if (f === 'seller.vatId') vies.seller = null;
@@ -103,7 +107,7 @@ function initEditor(o) {
   box.addEventListener('click', async (e) => {
     const t = e.target;
     if (t.classList.contains('ed-del')) { t.closest('tr').remove(); if (!body.querySelector('tr')) setLines([]); syncAdd(); changed(); return; }
-    if (t.id === 'ed-add') { body.insertAdjacentHTML('beforeend', lineRow({ desc: '', qty: '', unit: '', price: '' })); syncAdd(); body.querySelector('tr:last-child input').focus(); return; }
+    if (t.id === 'ed-add') { body.insertAdjacentHTML('beforeend', lineRow({ desc: '', qty: '', unit: '', price: '', kind: '' })); syncAdd(); body.querySelector('tr:last-child input').focus(); return; }
     if (t.id === 'ed-sample') {
       const v = ED.valuesFrom(await o.sample());
       ED.FIELDS.forEach((k) => { field(k).value = v.values[k] || ''; });

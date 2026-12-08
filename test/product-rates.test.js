@@ -159,7 +159,7 @@ test('classify without a date uses today; a bad date falls back to today', () =>
 test('mixed invoice for Finland: books, apples at the cleared 13.5%', () => {
   const r = assess({ state: 'FI', sector: 'retail', placeOfSupply: 'FI', customer: 'b2c', description: 'books, apples', today: DAY });
   assert.deepStrictEqual(r.invoice.lines.map((l) => [l.desc, l.rate, l.rateSource]), [['books', 13.5, 'product'], ['apples', 13.5, 'product']]);
-  assert.deepStrictEqual(r.invoice.breakdown, [{ rate: 13.5, net: 200, vat: 27 }]);
+  assert.deepStrictEqual(r.invoice.breakdown, [{ rate: 13.5, category: 'S', reason: null, net: 200, vat: 27 }]);
   assert.strictEqual(r.invoice.rateVerified, true);
   assert.deepStrictEqual(r.product.matches.map((m) => [m.id, m.check.ref]), [['books', 'PR-A row 36'], ['food', 'PR-A row 34']]);
   // with an item that matches nothing, the standard 25.5% line sits next to the 13.5% lines

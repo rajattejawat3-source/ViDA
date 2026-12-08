@@ -1011,7 +1011,7 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 .ed-fmt-invalid, .ed-vies-bad, .ed-vies-err { color: var(--err); border-color: currentColor; }
 .ed-fmt-unchecked { color: var(--warn); border-color: currentColor; }
 .ed-tablewrap { overflow-x: auto; }
-.ed-lines { width: 100%; border-collapse: collapse; min-width: 560px; }
+.ed-lines { width: 100%; border-collapse: collapse; min-width: 760px; }
 .ed-lines th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 6px 6px 0; }
 .ed-lines td { padding: 0 6px 6px 0; }
 .ed-lines td:nth-child(2), .ed-lines td:nth-child(3) { width: 80px; }
@@ -1033,3 +1033,15 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
   .ed-lines td:last-child { grid-column: 1 / -1; }
 }
 @media print { .editor { display: none !important; } }
+
+/* ---------- goods and services by line ---------- */
+.ln-kind { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.treat-list { margin: 8px 0 0; padding-left: 20px; }
+.treat-list li { padding: 8px 0; border-top: 1px solid var(--line); }
+.treat-list li:first-child { border-top: 0; }
+.treat-list p { margin: 2px 0; overflow-wrap: anywhere; }
+.treat-h .pn { font-weight: 600; }
+.treat-kind { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-left: 6px; }
+.ed-lines select { font-size: 13px; padding: 8px 6px; }
+.ed-lines td:nth-child(5) { width: 190px; }
+@media (max-width: 520px) { .ed-lines td:nth-child(5) { grid-column: 1 / -1; } }

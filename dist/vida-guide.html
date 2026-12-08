@@ -1020,7 +1020,7 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 .ed-fmt-invalid, .ed-vies-bad, .ed-vies-err { color: var(--err); border-color: currentColor; }
 .ed-fmt-unchecked { color: var(--warn); border-color: currentColor; }
 .ed-tablewrap { overflow-x: auto; }
-.ed-lines { width: 100%; border-collapse: collapse; min-width: 560px; }
+.ed-lines { width: 100%; border-collapse: collapse; min-width: 760px; }
 .ed-lines th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 6px 6px 0; }
 .ed-lines td { padding: 0 6px 6px 0; }
 .ed-lines td:nth-child(2), .ed-lines td:nth-child(3) { width: 80px; }
@@ -1042,6 +1042,18 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
   .ed-lines td:last-child { grid-column: 1 / -1; }
 }
 @media print { .editor { display: none !important; } }
+
+/* ---------- goods and services by line ---------- */
+.ln-kind { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.treat-list { margin: 8px 0 0; padding-left: 20px; }
+.treat-list li { padding: 8px 0; border-top: 1px solid var(--line); }
+.treat-list li:first-child { border-top: 0; }
+.treat-list p { margin: 2px 0; overflow-wrap: anywhere; }
+.treat-h .pn { font-weight: 600; }
+.treat-kind { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-left: 6px; }
+.ed-lines select { font-size: 13px; padding: 8px 6px; }
+.ed-lines td:nth-child(5) { width: 190px; }
+@media (max-width: 520px) { .ed-lines td:nth-child(5) { grid-column: 1 / -1; } }
 
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
@@ -1312,9 +1324,9 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
         </div>
         <p id="ed-vies-note" class="pm"></p>
         <fieldset><legend>Lines</legend>
-          <div class="ed-tablewrap"><table class="ed-lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price excl. VAT</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="ed-lines"></tbody></table></div>
+          <div class="ed-tablewrap"><table class="ed-lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price excl. VAT</th><th>Goods or services</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="ed-lines"></tbody></table></div>
           <button type="button" id="ed-add" class="secondary">Add a line</button>
-          <p class="pm">The VAT rate of each line comes from its description, the same way as the description field. Up to 20 lines.</p>
+          <p class="pm">Auto decides goods or services from the description (or the sector), then the place of supply and the VAT rate follow from it. Choose the type yourself where Auto gets it wrong. Up to 20 lines.</p>
         </fieldset>
         <div id="ed-issues" class="ed-result" aria-live="polite"></div>
       </details>
@@ -3413,10 +3425,124 @@ M["vatnum"] = function (module, exports, require) {
 })(typeof window !== 'undefined' ? window : this);
 
 };
+M["supply"] = function (module, exports, require) {
+// Goods or services, line by line: what each invoice line is, where it is taxed, whose VAT applies, who pays it and what
+// the invoice must say. Pure data plus two functions; the engine applies the result to each line.
+// IMPORTANT: content is a working draft for professional review, not legal advice. Every rule carries `verified`; until a
+// Growth record clears it (docs/place-of-supply-verified.md) the app shows it as "not yet checked".
+
+// The kinds of supply a line can be. `nature` is goods or services; the rest select the place-of-supply rule.
+const KINDS = {
+  goods: { nature: 'goods', name: 'Goods' },
+  services: { nature: 'services', name: 'Services (general rule)' },
+  property: { nature: 'services', name: 'Services connected with immovable property' },
+  passenger: { nature: 'services', name: 'Passenger transport' },
+  event: { nature: 'services', name: 'Admission to events, cultural and similar activities' },
+  restaurant: { nature: 'services', name: 'Restaurant and catering services' },
+  hire: { nature: 'services', name: 'Short-term hire of a means of transport' },
+  electronic: { nature: 'services', name: 'Telecommunications, broadcasting and electronic services' },
+};
+
+// Words that mark a line as a service of a given kind. Checked in this order; the first kind with a match wins.
+// Product categories from src/products.js map to a kind first (CATEGORY_KIND), then these keywords, then the sector.
+const KEYWORDS = [
+  ['electronic', ['software licence', 'software license', 'saas', 'subscription', 'streaming', 'download', 'e-book download', 'cloud', 'hosting', 'web hosting', 'online course', 'telecom', 'telecommunications', 'broadband', 'mobile plan', 'broadcasting']],
+  ['hire', ['car hire', 'car rental', 'vehicle hire', 'vehicle rental', 'van hire', 'van rental', 'boat hire', 'bike hire', 'bicycle hire']],
+  ['property', ['construction', 'building works', 'renovation', 'installation works', 'architect', 'architectural', 'surveying', 'property management', 'real estate', 'estate agent', 'site supervision', 'demolition', 'roofing', 'plumbing works', 'room hire', 'venue hire', 'hotel', 'accommodation']],
+  ['passenger', ['passenger transport', 'air ticket', 'flight', 'train ticket', 'bus ticket', 'taxi', 'ferry']],
+  ['event', ['admission', 'entrance ticket', 'concert ticket', 'conference ticket', 'congress fee', 'trade fair', 'exhibition ticket', 'seminar ticket', 'festival']],
+  ['restaurant', ['restaurant', 'catering', 'meal', 'lunch', 'dinner', 'breakfast']],
+  ['services', ['consulting', 'consultancy', 'consultant', 'advice', 'advisory', 'tax advice', 'tax compliance', 'vat compliance', 'vat return', 'audit', 'assurance', 'accounting', 'bookkeeping', 'payroll', 'legal', 'legal services', 'translation', 'training', 'coaching', 'design', 'marketing', 'advertising', 'recruitment', 'software development', 'development', 'programming', 'it support', 'support', 'maintenance', 'repair', 'cleaning', 'freight', 'haulage', 'transport of goods', 'courier', 'commission', 'brokerage', 'licence fee', 'license fee', 'royalty', 'royalties', 'hours', 'fee', 'fees', 'service', 'services', 'travel expenses', 'research', 'engineering', 'testing', 'inspection', 'storage', 'warehousing']],
+];
+const CATEGORY_KIND = { food: 'goods', books: 'goods', medicines: 'goods', restaurant: 'restaurant', air: 'passenger', transport: 'passenger', accommodation: 'property', culture: 'event' };
+// A sector's sample lines, and lines nothing else classifies, take the sector's kind.
+const SECTOR_KIND = { retail: 'goods', wholesale: 'goods', manufacturing: 'goods', ecommerce: 'goods', services: 'services', construction: 'property', hospitality: 'property', airlines: 'passenger' };
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const has = (text, kw) => new RegExp(`(^|[^a-z0-9])${escapeRe(kw)}(s|es)?($|[^a-z0-9])`).test(text);
+
+// text: the line description; categoryId: the one product category it matched (or null); chosen: a kind picked by the
+// user in the editor ('auto' or empty = decide here). Returns { kind, nature, name, how: 'chosen' | 'category' | 'keyword' | 'sector', word }.
+function kindOf(text, sector, categoryId, chosen) {
+  const out = (kind, how, word) => ({ kind, nature: KINDS[kind].nature, name: KINDS[kind].name, how, word: word || null });
+  if (chosen && Object.hasOwn(KINDS, chosen)) return out(chosen, 'chosen');
+  if (categoryId && Object.hasOwn(CATEGORY_KIND, categoryId)) return out(CATEGORY_KIND[categoryId], 'category');
+  const t = String(text || '').toLowerCase();
+  for (const [kind, words] of KEYWORDS) {
+    const w = words.find((k) => has(t, k));
+    if (w) return out(kind, 'keyword', w);
+  }
+  return out(Object.hasOwn(SECTOR_KIND, sector) ? SECTOR_KIND[sector] : 'goods', 'sector');
+}
+
+// The treatment of one line. ctx: { customer: 'b2b'|'b2c'|'b2g', crossBorder, supplier: country, customerState: country }.
+// Returns {
+//   taxState: the country whose VAT applies (null = none charged on this invoice),
+//   category: EN 16931 VAT category code (S standard or reduced rate, K intra-Community supply, AE reverse charge),
+//   charge: true when the supplier charges VAT on the invoice, payer: 'supplier' | 'customer',
+//   mention: invoice wording required for the line (or null), rule: short place-of-supply rule, basis: article(s),
+//   note: a caveat for the line (or null), ruleId: key in RULES (for the verification record) }.
+// For services tied to a place (property, events, restaurant, short-term hire) the place is taken to be the customer's
+// member state chosen in the form; the note says so.
+function treat(kind, ctx) {
+  const { customer, crossBorder, supplier, customerState } = ctx;
+  const b2b = customer !== 'b2c';
+  const r = (id, o) => ({ ruleId: id, note: null, mention: null, ...o, verified: RULES[id].verified });
+  const domestic = { taxState: supplier, category: 'S', charge: true, payer: 'supplier' };
+  if (!crossBorder) return r('domestic', { ...domestic, rule: `Supplied in ${supplier.name}: ${supplier.name} VAT`, basis: RULES.domestic.basis });
+  switch (kind) {
+    case 'goods':
+      return b2b
+        ? r('goods-b2b', { taxState: null, category: 'K', charge: false, payer: 'customer', rule: `Intra-Community supply of goods: exempt in ${supplier.name}; the customer accounts for the acquisition in ${customerState.name}`, basis: RULES['goods-b2b'].basis, mention: 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)', note: 'The exemption needs the customer’s valid VAT number from another member state and the goods to leave the supplier’s state; the supply goes in the recapitulative statement.' })
+        : r('goods-b2c', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `Distance sale of goods: taxed in ${customerState.name}, where the transport ends`, basis: RULES['goods-b2c'].basis, note: `Below EUR 10,000 a year of EU cross-border sales to consumers, ${supplier.name} VAT may be charged instead. Above it, ${customerState.name} VAT, declared through the Union OSS or a local registration.` });
+    case 'services':
+      return b2b
+        ? r('services-b2b', { taxState: null, category: 'AE', charge: false, payer: 'customer', rule: `General rule for business customers: taxed in ${customerState.name}, where the customer is established; the customer accounts for the VAT`, basis: RULES['services-b2b'].basis, mention: 'Reverse charge', note: 'Not an exemption: the service is taxed in the customer’s state, and the customer pays that VAT. The supply goes in the recapitulative statement.' })
+        : r('services-b2c', { ...domestic, rule: `General rule for consumers: taxed in ${supplier.name}, where the supplier is established`, basis: RULES['services-b2c'].basis });
+    case 'electronic':
+      return b2b
+        ? r('services-b2b', { taxState: null, category: 'AE', charge: false, payer: 'customer', rule: `General rule for business customers: taxed in ${customerState.name}; the customer accounts for the VAT`, basis: RULES['services-b2b'].basis, mention: 'Reverse charge', note: 'Not an exemption: the customer pays the VAT of its own state. The supply goes in the recapitulative statement.' })
+        : r('electronic-b2c', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `Electronic, telecommunications or broadcasting service to a consumer: taxed in ${customerState.name}, where the customer lives`, basis: RULES['electronic-b2c'].basis, note: `Below EUR 10,000 a year of these services and distance sales of goods to other member states, ${supplier.name} VAT may be charged instead. Above it, ${customerState.name} VAT through the Union OSS.` });
+    case 'passenger':
+      return r('passenger', { ...domestic, rule: 'Passenger transport: taxed where the transport takes place, in proportion to the distance covered in each state', basis: RULES.passenger.basis, note: `The sample charges ${supplier.name} VAT as if the whole journey were there; split the price by distance where it crosses borders.` });
+    case 'property':
+    case 'event':
+    case 'restaurant':
+    case 'hire': {
+      const what = { property: 'where the property is located', event: 'where the event takes place', restaurant: 'where the service is physically carried out', hire: 'where the means of transport is put at the customer’s disposal' }[kind];
+      return r(kind, { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `${KINDS[kind].name}: taxed ${what} (taken to be ${customerState.name})`, basis: RULES[kind].basis,
+        note: b2b ? `Not an exemption and not the general reverse charge. ${customerState.name} VAT applies; whether the supplier registers there or ${customerState.name} makes the customer pay it depends on ${customerState.name}’s rules.${kind === 'hire' ? ' Long-term hire follows other rules.' : ''}`
+          : `${customerState.name} VAT applies; the supplier declares it through the Union OSS or a registration in ${customerState.name}.${kind === 'hire' ? ' Long-term hire to a consumer is taxed where the customer lives.' : ''}` });
+    }
+    default:
+      return treat('goods', ctx);
+  }
+}
+
+// One entry per rule: the articles it rests on and its verification. verified stays false until Growth clears the rule
+// against the official text (record ids PS-…).
+const RULES = {
+  domestic: { basis: 'Art. 2, 31 and 45 VAT Directive (supply within one member state)', verified: false, check: null },
+  'goods-b2b': { basis: 'Art. 138, 226 and 262 VAT Directive', verified: false, check: null },
+  'goods-b2c': { basis: 'Art. 33 and 59c VAT Directive', verified: false, check: null },
+  'services-b2b': { basis: 'Art. 44, 196, 226(11a) and 262 VAT Directive', verified: false, check: null },
+  'services-b2c': { basis: 'Art. 45 VAT Directive', verified: false, check: null },
+  'electronic-b2c': { basis: 'Art. 58 and 59c VAT Directive', verified: false, check: null },
+  passenger: { basis: 'Art. 48 VAT Directive', verified: false, check: null },
+  property: { basis: 'Art. 47 VAT Directive', verified: false, check: null },
+  event: { basis: 'Art. 53 (business customers) and 54 (consumers) VAT Directive', verified: false, check: null },
+  restaurant: { basis: 'Art. 55 VAT Directive', verified: false, check: null },
+  hire: { basis: 'Art. 56 VAT Directive', verified: false, check: null },
+};
+
+module.exports = { KINDS, kindOf, treat, RULES, SECTOR_KIND };
+
+};
 M["invoice-edit"] = function (module, exports, require) {
 // Invoice editor: the details a user types in (invoice number, dates, the parties and the lines) are cleaned here and
 // checked against the invoice requirements. Pure functions, used by the engine; nothing is stored or sent anywhere.
 const { checkVatId } = require('./vatnum');
+const { KINDS } = require('./supply');
 
 const MAX_LINES = 20;
 const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40 };
@@ -3460,7 +3586,8 @@ function cleanEdit(edit) {
     const qty = num(o.qty, 0.0001, 1e6), price = num(o.price, 0, 1e9);
     if (o.qty != null && String(o.qty).trim() !== '' && qty == null) bad.push({ field: `lines[${i}].qty`, message: `Line ${i + 1}: the quantity must be a number above 0 and up to 1,000,000.` });
     if (o.price != null && String(o.price).trim() !== '' && price == null) bad.push({ field: `lines[${i}].price`, message: `Line ${i + 1}: the unit price must be a number from 0 to 1,000,000,000.` });
-    out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price });
+    const kind = str(o.kind, 12);
+    out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price, kind: Object.hasOwn(KINDS, kind) ? kind : null });
   });
   const any = out.number || out.reference || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
     || ['name', 'address', 'vatId'].some((k) => out.seller[k] || out.buyer[k]);
@@ -3510,6 +3637,7 @@ const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType,
 const { classify, splitItems } = require('./products');
 const CHECKLISTS = require('./checklists');
 const { cleanEdit, checkInvoice } = require('./invoice-edit');
+const SUPPLY = require('./supply');
 
 const SECTORS = {
   retail: { name: 'Retail', defaultCustomer: 'b2c', lines: [['Office chair, model Ergo 200', 2, 'pcs', 149.0], ['Desk lamp, LED', 4, 'pcs', 24.5]] },
@@ -3527,6 +3655,8 @@ const SECTORS = {
 // { domesticRate, domesticBasis, international }.
 const ART48 = 'Passenger transport is taxed where the transport takes place, in proportion to the distance (Art. 48 VAT Directive).';
 const ART148 = 'Fuel, aircraft and related services for airlines operating chiefly on international routes are exempt (Art. 148 VAT Directive).';
+// Invoice wording for a line that carries no VAT (BT-120), by EN 16931 VAT category.
+const MENTION = { K: 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)', AE: 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' };
 const SAMPLE_DOMESTIC = 'The sample invoice shows the supplier’s domestic treatment.';
 const PRODUCT_NOTE = 'The sample invoice has one line for each item you entered, each with the VAT rate for its category.';
 
@@ -3565,22 +3695,29 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   const isService = SERVICE_SECTORS.includes(sector);
   const isAirline = sector === 'airlines';
   const airline = (isAirline && c.airline) || {};
-  const reverseCharge = crossBorder && customer !== 'b2c' && !isAirline;
   const airlineIntl = [ART48, ...(airline.international ? [airline.international] : []), SAMPLE_DOMESTIC];
-  // Product treatment. Each entered item is classified in the member state whose rate applies: the destination for a
-  // cross-border sale of goods to a consumer, otherwise the supplier's state (a cross-border B2B supply is reverse-charged).
-  const goodsToConsumerAbroad = crossBorder && customer === 'b2c' && !isService && !isAirline;
-  const rateState = goodsToConsumerAbroad ? pos : c;
-  // Lines typed in the invoice editor replace the description field; each line is classified the same way.
+  // Goods or services, line by line (src/supply.js): each line gets its kind (chosen in the editor, from its product
+  // category, from keywords or from the sector), then its treatment: whose VAT applies, the VAT category, who pays and
+  // the invoice wording. Its reduced rate is looked up in the member state whose VAT applies.
   const ed = cleanEdit(edit);
   const editLines = ed && ed.lines.length ? ed.lines : null;
-  const items = (editLines ? editLines.map((l) => l.desc) : splitItems(description)).map((text) => ({ text, cls: classify(text, rateState.code, rateState.name, today) }));
+  const sctx = { customer, crossBorder, supplier: c, customerState: pos };
+  const lineCase = (text, chosen) => {
+    const first = classify(text, c.code, c.name, today);
+    const kind = isAirline && !chosen ? SUPPLY.kindOf('', sector, null, 'passenger') : SUPPLY.kindOf(text, sector, first.matches.length === 1 ? first.matches[0].id : null, chosen);
+    const t = SUPPLY.treat(kind.kind, sctx);
+    const rs = t.taxState || c;
+    return { text, kind, t, rateState: rs, cls: rs.code === c.code ? first : classify(text, rs.code, rs.name, today) };
+  };
+  const items = (editLines ? editLines.map((l) => ({ text: l.desc, chosen: l.kind })) : splitItems(description).map((text) => ({ text, chosen: null })))
+    .map((x) => lineCase(x.text, x.chosen));
   const allMatches = [];
   items.forEach((it) => it.cls.matches.forEach((m) => { if (!allMatches.some((x) => x.id === m.id)) allMatches.push(m); }));
+  const itemStates = [...new Set(items.map((it) => it.rateState.name))];
   const product = {
     input: editLines ? editLines.map((l) => l.desc).join(', ') : String(description == null ? '' : description).trim().slice(0, 200).trim(),
-    country: rateState.name,
-    items: items.map((it) => ({ input: it.text, matches: it.cls.matches, message: it.cls.message })),
+    country: itemStates.length === 1 ? itemStates[0] : (itemStates.length ? itemStates.join(' and ') : c.name),
+    items: items.map((it) => ({ input: it.text, matches: it.cls.matches, message: it.cls.message, kind: it.kind.kind, kindName: it.kind.name, country: it.rateState.name })),
     matches: allMatches,
     message: allMatches.length ? null : (items.length ? items[0].cls.message : null),
   };
@@ -3633,35 +3770,47 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   const structured = customer !== 'b2c' || (!crossBorder && verdict.status === 'mandatory');
 
   // ---- sample invoice ----
-  // Cross-border B2C services are normally taxed in the supplier's state; goods (distance sales) in the destination state.
   const airlineRate = typeof airline.domesticRate === 'number' ? airline.domesticRate : c.standardRate;
-  const baseRate = isAirline ? airlineRate
-    : reverseCharge ? 0 : (crossBorder && !(isService && customer === 'b2c') ? pos.standardRate : c.standardRate);
-  const baseVerified = reverseCharge || !(isAirline && typeof airline.domesticRate === 'number');
-  // One line per entered item, each with its own rate: the verified reduced rate when exactly one category matched and
-  // the table gives a single rate; otherwise the base rate, with a note saying why.
+  const airlineVerified = !(isAirline && typeof airline.domesticRate === 'number');
+  // The treatment fields every line carries, from src/supply.js.
+  const treatFields = (kind, t) => ({ kind: kind.kind, kindName: kind.name, kindHow: kind.how, nature: kind.nature, category: t.category, charged: t.charge, payer: t.payer,
+    taxState: t.taxState ? t.taxState.code : null, mention: t.mention, treatment: { rule: t.rule, basis: t.basis, note: t.note, verified: t.verified, ruleId: t.ruleId } });
+  // One line per entered item, each with its own treatment and rate: no VAT where the customer accounts for it or the
+  // supply is exempt; otherwise the verified reduced rate of the state whose VAT applies when exactly one category
+  // matched with a single rate, else that state's standard rate, with a note saying why.
   const itemLine = (it) => {
-    if (reverseCharge) return { desc: it.text, rate: 0, rateSource: 'reverse', rateNote: null, rateVerified: true };
-    const ms = it.cls.matches, one = ms.length === 1 ? ms[0] : null;
-    if (one && typeof one.rate === 'number') return { desc: it.text, rate: one.rate, rateSource: 'product', rateNote: `${one.name}: ${one.rate}% in ${rateState.name}`, rateVerified: true };
-    const why = one ? (one.checked ? `${one.name}: the rate in ${rateState.name} depends on the exact item, so the standard rate is shown` : `${one.name}: the reduced rate for ${rateState.name} is not yet checked, so the standard rate is shown`)
+    const base = { desc: it.text, ...treatFields(it.kind, it.t) };
+    if (!it.t.charge) return { ...base, rate: 0, rateSource: 'reverse', rateNote: null, rateVerified: true };
+    if (isAirline && it.kind.kind === 'passenger') return { ...base, rate: airlineRate, rateSource: 'sector', rateNote: null, rateVerified: airlineVerified };
+    const rs = it.rateState, ms = it.cls.matches, one = ms.length === 1 ? ms[0] : null;
+    if (one && typeof one.rate === 'number') return { ...base, rate: one.rate, rateSource: 'product', rateNote: `${one.name}: ${one.rate}% in ${rs.name}`, rateVerified: true };
+    const why = one ? (one.checked ? `${one.name}: the rate in ${rs.name} depends on the exact item, so the standard rate is shown` : `${one.name}: the reduced rate for ${rs.name} is not yet checked, so the standard rate is shown`)
       : ms.length > 1 ? 'More than one category matched; enter the items separately (comma between them)'
-        : 'No reduced-rate category matched, so the standard rate is shown';
-    return { desc: it.text, rate: baseRate, rateSource: one ? (one.checked ? 'item-decides' : 'unchecked') : (ms.length > 1 ? 'ambiguous' : 'no-match'), rateNote: why, rateVerified: baseVerified };
+        : `No reduced-rate category matched, so the ${rs.name} standard rate is shown`;
+    return { ...base, rate: rs.standardRate, rateSource: one ? (one.checked ? 'item-decides' : 'unchecked') : (ms.length > 1 ? 'ambiguous' : 'no-match'), rateNote: why, rateVerified: true };
   };
   const sectorLines = (c.sectorLines && c.sectorLines[sector]) || sec.lines;
+  const sectorKind = SUPPLY.kindOf('', sector, null, null);
+  const sectorT = SUPPLY.treat(sectorKind.kind, sctx);
+  const sectorRate = !sectorT.charge ? 0 : isAirline ? airlineRate : (sectorT.taxState || c).standardRate;
   const invLines = (hasItems
     ? items.map((it, i) => Object.assign({ qty: 1, unit: 'item', price: 100.0 }, editLines ? { qty: editLines[i].qty, unit: editLines[i].unit, price: editLines[i].price } : {}, itemLine(it)))
-    : sectorLines.map(([desc, qty, unit, price]) => ({ desc, qty, unit, price, rate: baseRate, rateSource: 'sector', rateNote: null, rateVerified: baseVerified })))
+    : sectorLines.map(([desc, qty, unit, price]) => ({ desc, qty, unit, price, ...treatFields(sectorKind, sectorT), rate: sectorRate, rateSource: sectorT.charge ? 'sector' : 'reverse', rateNote: null, rateVerified: !sectorT.charge || airlineVerified })))
     .map((l, i) => Object.assign(l, { id: i + 1, net: round2(l.qty * l.price) }));
+  // reverseCharge: at least one line where the customer accounts for the VAT or the supply is an exempt intra-Community
+  // supply; the customer's VAT number is then mandatory.
+  const reverseCharge = invLines.some((l) => l.category === 'K' || l.category === 'AE');
+  const hasK = invLines.some((l) => l.category === 'K'), hasAE = invLines.some((l) => l.category === 'AE');
   const productRate = invLines.some((l) => l.rateSource === 'product') ? true : null;
   // VAT breakdown per rate (EN 16931 BG-23): one taxable amount and one VAT amount for each rate on the invoice.
   const byRate = {};
-  invLines.forEach((l) => { byRate[l.rate] = byRate[l.rate] || { rate: l.rate, net: 0 }; byRate[l.rate].net = round2(byRate[l.rate].net + l.net); });
-  const breakdown = Object.values(byRate).sort((a, b) => b.rate - a.rate).map((g) => ({ rate: g.rate, net: g.net, vat: round2(g.net * g.rate / 100) }));
+  // One group per VAT category and rate (an exempt intra-Community supply and a reverse-charged service are both 0% but
+  // separate groups, each with its own wording).
+  invLines.forEach((l) => { const k = `${l.category}|${l.rate}`; byRate[k] = byRate[k] || { rate: l.rate, category: l.category, net: 0, reason: l.category === 'S' ? null : MENTION[l.category] }; byRate[k].net = round2(byRate[k].net + l.net); });
+  const breakdown = Object.values(byRate).sort((a, b) => b.rate - a.rate || a.category.localeCompare(b.category)).map((g) => ({ rate: g.rate, category: g.category, reason: g.reason, net: g.net, vat: round2(g.net * g.rate / 100) }));
   const net = round2(invLines.reduce((s2, l) => s2 + l.net, 0));
   const vat = round2(breakdown.reduce((s2, g) => s2 + g.vat, 0));
-  const rate = breakdown.length === 1 ? breakdown[0].rate : null;
+  const rate = new Set(breakdown.map((g) => g.rate)).size === 1 ? breakdown[0].rate : null;
   const buyerVat = pos.vatIdExample.replace(/1/, '9');
   const buyerAddress = (!crossBorder && c.sample && c.sample.buyerAddress) || `25 Market Road, 2000 BB Town, ${pos.name}`;
   const invoice = {
@@ -3677,10 +3826,10 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
     // (GV4-6); airline domestic rates from the profile have no record yet and stay "not yet checked". A reverse-charge or
     // exempt line shows 0% and states no national rate.
     rateVerified: invLines.every((l) => l.rateVerified),
-    vatCategory: reverseCharge ? (isService ? 'AE' : 'K') : 'S',
-    exemptionText: reverseCharge
-      ? (isService ? 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' : 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)')
-      : null,
+    vatCategory: breakdown.length === 1 ? breakdown[0].category : null,
+    mentions: [hasK ? MENTION.K : null, hasAE ? MENTION.AE : null].filter(Boolean),
+    exemptionText: [hasK ? MENTION.K : null, hasAE ? MENTION.AE : null].filter(Boolean).join(' · ') || null,
+    mixedNature: new Set(invLines.map((l) => l.nature)).size > 1,
     iban: (c.sample && c.sample.iban) || `${state}00 BANK 0123 4567 89`,
     payRef: 'INV-2026-1042',
   };
@@ -3717,7 +3866,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   add('rate', 'VAT rate applied', 'Art. 226 VAT Directive', 'BT-119, BT-152', 'vat');
   add('taxable', 'Taxable amount per rate or exemption', 'Art. 226 VAT Directive', 'BT-116', 'vat');
   add('vatAmount', 'VAT amount payable', 'Art. 226 VAT Directive', 'BT-117, BT-110', 'vat');
-  if (reverseCharge) add('exemption', isService ? 'The words “Reverse charge”' : 'Reference to the exemption for the intra-Community supply', isService ? 'Art. 226(11a)' : 'Art. 226 VAT Directive', 'BT-120, BT-121', 'vat');
+  if (reverseCharge) add('exemption', hasK && hasAE ? 'Reference to the exemption for the goods, and the words “Reverse charge” for the services' : hasAE ? 'The words “Reverse charge”' : 'Reference to the exemption for the intra-Community supply', hasAE ? (hasK ? 'Art. 226 VAT Directive; Art. 226(11a)' : 'Art. 226(11a)') : 'Art. 226 VAT Directive', 'BT-120, BT-121', 'vat');
   if (structured) {
     add('spec', 'Specification identifier, invoice type code and currency code', 'EN 16931', 'BT-24, BT-3, BT-5', 'en16931', 'These identify the standard and profile the file follows; they have no place on a paper invoice.');
     add('totals', 'Document totals: net, VAT, gross and amount due', 'EN 16931', 'BT-109, BT-110, BT-112, BT-115', 'en16931');
@@ -3751,14 +3900,14 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   }
   if (hasItems && !reverseCharge) note(PRODUCT_NOTE);
   // Cross-border B2C goods: the sample uses the destination rate, which applies only above the EUR 10,000 EU-wide limit.
-  if (crossBorder && customer === 'b2c' && !isService && sector !== 'airlines' && productRate === null) {
+  if (invLines.some((l) => l.treatment.ruleId === 'goods-b2c') && productRate === null) {
     note(`The sample invoice assumes EU-wide cross-border sales to consumers above €10,000, so it uses the ${pos.name} rate. Below the limit, the ${c.name} rate may be charged instead.`, false);
   }
   if (customer === 'b2c' && c.simplified && !crossBorder) note(c.simplified, isChecked(state, 'simplified'));
   const eTags = 'The requirements tagged “E-invoice standard”, and national fields that cite an e-invoice format, apply only if you send a structured e-invoice; they are not needed on a paper or PDF invoice.';
   if (structured && verdict.status === 'phased') note(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);
   else if (structured && verdict.status !== 'mandatory' && !(crossBorder && (state === 'IT' || state === 'PL'))) note(`E-invoicing is not mandatory for this supply today. ${eTags}`);
-  if (reverseCharge && (sector === 'construction' || sector === 'hospitality')) note('Services connected with immovable property are taxed where the property is located, and the local rules of that member state decide who accounts for the VAT. The sample shows the general reverse-charge treatment.');
+  if (invoice.mixedNature) note('This invoice has both goods and services. Each line follows its own place-of-supply rule, shown under the line, and the VAT breakdown has one group per VAT category and rate.', false);
   if (sector === 'retail' && customer === 'b2c') note('The sample shows a full VAT invoice so that every requirement is visible; in practice a retailer usually issues a receipt or simplified invoice to consumers.');
   if (sector === 'construction' && !crossBorder && customer === 'b2b' && !sn) note('Many member states apply a domestic reverse charge to construction and subcontracting. If it applies, no VAT is charged and the invoice must say “Reverse charge”.');
   if (c.depth === 'standard') {
@@ -3920,9 +4069,9 @@ ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) =>
       <cbc:TaxableAmount currencyID="${cur}">${m(g.net)}</cbc:TaxableAmount>  <!-- BT-116 -->
       <cbc:TaxAmount currencyID="${cur}">${m(g.vat)}</cbc:TaxAmount>        <!-- BT-117 -->
       <cac:TaxCategory>
-        <cbc:ID>${inv.vatCategory}</cbc:ID>                                   <!-- BT-118 -->
-        <cbc:Percent>${g.rate}</cbc:Percent>                                <!-- BT-119 -->${inv.exemptionText ? `
-        <cbc:TaxExemptionReason>${x(inv.exemptionText)}</cbc:TaxExemptionReason>  <!-- BT-120 -->` : ''}
+        <cbc:ID>${g.category || inv.vatCategory}</cbc:ID>                                   <!-- BT-118 -->
+        <cbc:Percent>${g.rate}</cbc:Percent>                                <!-- BT-119 -->${g.reason ? `
+        <cbc:TaxExemptionReason>${x(g.reason)}</cbc:TaxExemptionReason>  <!-- BT-120 -->` : ''}
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:TaxCategory>
     </cac:TaxSubtotal>`).join('\n')}
@@ -3940,7 +4089,7 @@ ${inv.lines.map((l) => `  <cac:InvoiceLine>
     <cac:Item>
       <cbc:Name>${x(l.desc)}</cbc:Name>                                       <!-- BT-153 -->
       <cac:ClassifiedTaxCategory>
-        <cbc:ID>${inv.vatCategory}</cbc:ID>                                   <!-- BT-151 -->
+        <cbc:ID>${l.category || inv.vatCategory}</cbc:ID>                                   <!-- BT-151 -->
         <cbc:Percent>${l.rate}</cbc:Percent>                                <!-- BT-152 -->
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:ClassifiedTaxCategory>
@@ -4988,7 +5137,11 @@ function bindChecklist(r) {
 
 // Pure: one sample invoice line. The labels in .ln-k are shown only below 520 px, where each line is
 // stacked as the description, then quantity x price, VAT and net (the column headers then sit above as a key).
-const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}${l.rateNote && l.rateSource !== 'product' ? `<span class="ln-why">${esc(l.rateNote)}</span>` : ''}</td>`
+// Short tag for a line's treatment: goods or services, and no VAT where the customer pays it or the supply is exempt.
+const KIND_TAG = { goods: 'Goods', services: 'Services', property: 'Services, property', passenger: 'Passenger transport', event: 'Services, event', restaurant: 'Services, restaurant', hire: 'Services, hire', electronic: 'Services, electronic' };
+const CAT_TAG = { K: 'exempt intra-Community supply', AE: 'reverse charge' };
+const lineTag = (l) => (l.kind ? `${KIND_TAG[l.kind] || l.kind}${CAT_TAG[l.category] ? ` · ${CAT_TAG[l.category]}` : ''}${l.charged && l.taxState ? ` · ${l.taxState} VAT` : ''}` : '');
+const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}${l.kind ? `<span class="ln-kind">${esc(lineTag(l))}</span>` : ''}${l.rateNote && l.rateSource !== 'product' ? `<span class="ln-why">${esc(l.rateNote)}</span>` : ''}</td>`
   + `<td class="r ln-q">${esc(l.qty)} ${esc(l.unit)}</td>`
   + `<td class="r ln-p"><span class="ln-k" aria-hidden="true">× </span>${esc(money(l.price, inv.currency))}</td>`
   + `<td class="r ln-v"><span class="ln-k">VAT </span>${esc(l.rate == null ? inv.rate : l.rate)}%</td>`
@@ -4999,6 +5152,24 @@ const edCount = (issues) => {
   const e = issues.filter((i) => i.level === 'error').length, w = issues.length - e;
   return [e ? `${e} ${e === 1 ? 'field' : 'fields'} missing or wrong` : '', w ? `${w} to check` : ''].filter(Boolean).join(', ') + '.';
 };
+
+// Pure: the "VAT treatment by line" card: each line's kind (goods or services), place-of-supply rule, VAT category,
+// who pays, articles and caveat. Rules without a Growth record are marked "not yet checked".
+const WHO = { supplier: 'The supplier charges the VAT', customer: 'The customer accounts for the VAT' };
+function treatmentHtml(inv) {
+  const ls = (inv.lines || []).filter((l) => l.treatment);
+  if (!ls.length) return '';
+  return `<section class="card treat">
+    <h3>VAT treatment by line</h3>
+    <p class="pm">Each line is treated as goods or services and follows its own place-of-supply rule.${inv.mixedNature ? ' This invoice has both.' : ''} In the editor you can change what a line is.</p>
+    <ol class="treat-list">${ls.map((l) => `<li>
+      <p class="treat-h"><span class="pn">${esc(l.desc)}</span> <span class="treat-kind">${esc(l.kindName)}${l.kindHow === 'sector' ? ' (from the sector)' : l.kindHow === 'chosen' ? ' (your choice)' : ''}</span></p>
+      <p>${esc(l.treatment.rule)}.${l.treatment.verified === true ? '' : ` ${ucTag()}`}</p>
+      <p class="pm">${esc(WHO[l.payer] || '')}${l.category === 'S' ? ` · ${esc(l.rate)}%` : ` · no VAT on the invoice (category ${esc(l.category)})`}${l.mention ? ` · invoice wording: “${esc(l.mention)}”` : ''} · ${esc(l.treatment.basis)}</p>
+      ${l.treatment.note ? `<p class="pm">${esc(l.treatment.note)}</p>` : ''}
+    </li>`).join('')}</ol>
+  </section>`;
+}
 
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
@@ -5038,6 +5209,8 @@ function render(r, noScroll) {
     </li>`).join('')}</ul>` : `<p>${esc(r.product.message)}</p>`}
   </section>` : ''}
 
+  ${treatmentHtml(inv)}
+
   <div class="tabs" role="tablist">
     <button role="tab" class="tab on" data-tab="visual">Sample invoice</button>
     ${r.xml ? `<button role="tab" class="tab" data-tab="xml">${r.nativeFormat ? 'EN 16931 view (UBL)' : 'Structured file (UBL)'}</button>` : ''}
@@ -5076,14 +5249,14 @@ function render(r, noScroll) {
         <tbody>${inv.lines.map(invoiceLineHtml(inv)).join('')}</tbody>
       </table>
       <table class="totals">
-        ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g, i) => `<tr><th>Taxable amount at ${esc(g.rate)}% ${i ? '' : mk('taxable')}</th><td>${money(g.net, inv.currency)}</td></tr>
-        <tr><th>VAT at ${esc(g.rate)}% ${i ? '' : mk('vatAmount')}</th><td>${money(g.vat, inv.currency)}</td></tr>`).join('')}
+        ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g, i) => `<tr><th>Taxable amount${CAT_TAG[g.category] ? `, ${esc(CAT_TAG[g.category])}` : ''} at ${esc(g.rate)}% ${i ? '' : mk('taxable')}</th><td>${money(g.net, inv.currency)}</td></tr>
+        <tr><th>VAT${CAT_TAG[g.category] ? `, ${esc(CAT_TAG[g.category])}` : ''} at ${esc(g.rate)}% ${i ? '' : mk('vatAmount')}</th><td>${money(g.vat, inv.currency)}</td></tr>`).join('')}
         ${inv.breakdown && inv.breakdown.length > 1 ? `<tr><th>Total VAT</th><td>${money(inv.vat, inv.currency)}</td></tr>` : ''}
         <tr class="grand"><th>Total due ${mk('totals')}</th><td>${money(inv.gross, inv.currency)}</td></tr>
       </table>
       ${inv.rateVerified === true ? '' : `<p class="inv-note inv-uc">VAT rate ${esc(inv.rate == null ? (inv.lines.filter((l) => !l.rateVerified).map((l) => `${l.rate}%`)[0] || '') : inv.rate)}%: ${ucTag()}</p>`.replace('%%', '%')}
       ${r.check && r.check.issues.length ? `<p class="inv-note inv-uc">${esc(edCount(r.check.issues))} See “Edit the invoice” above.</p>` : ''}
-      ${inv.exemptionText ? `<p class="inv-note">${esc(inv.exemptionText)} ${mk('exemption')}</p>` : ''}
+      ${(inv.mentions || (inv.exemptionText ? [inv.exemptionText] : [])).map((m, i) => `<p class="inv-note">${esc(m)} ${i ? '' : mk('exemption')}</p>`).join('')}
       <p class="inv-note">Payment by credit transfer to IBAN ${esc(inv.iban)}, reference ${esc(inv.payRef)} ${mk('payment')}</p>
       ${national.length ? `<div class="inv-national"><h4>National fields</h4>${national.map((q) => `<p>${esc(q.label)}: <strong>${esc(q.value)}</strong> ${mk(q.key)}</p>`).join('')}</div>` : ''}
     </section>
@@ -5823,7 +5996,7 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { edCount, latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+if (typeof module !== 'undefined') module.exports = { treatmentHtml, lineTag, edCount, latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
 
 // Invoice editor: the user's own invoice details and lines, recalculated as they type. Nothing typed here is saved or
 // put in the share link; it stays in this page. VAT numbers get a format check from the engine (result.check) and, where
@@ -5832,6 +6005,8 @@ const ED = (function () {
   const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MAX_LINES = 20;
   const VIES_URL = 'https://ec.europa.eu/taxation_customs/vies/#/vat-validation';
+  // What a line is: decided automatically from its description, or chosen here (src/supply.js KINDS).
+  const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)'], ['property', 'Services: immovable property'], ['passenger', 'Passenger transport'], ['event', 'Services: event admission'], ['restaurant', 'Services: restaurant, catering'], ['hire', 'Services: short-term hire of transport'], ['electronic', 'Services: electronic, telecom, broadcasting']];
   const FIELDS = ['number', 'reference', 'issueDate', 'supplyDate', 'dueDate', 'seller.name', 'seller.address', 'seller.vatId', 'buyer.name', 'buyer.address', 'buyer.vatId'];
 
   // Pure: the edit object from field values ({ 'seller.name': '...' }) and lines ([{ desc, qty, unit, price }]).
@@ -5845,7 +6020,7 @@ const ED = (function () {
       if (b) out[a][b] = val; else out[a] = val;
     });
     out.lines = (lines || []).filter((l) => l && String(l.desc || '').trim()).slice(0, MAX_LINES)
-      .map((l) => ({ desc: String(l.desc).trim(), qty: String(l.qty ?? '').trim(), unit: String(l.unit ?? '').trim(), price: String(l.price ?? '').trim() }));
+      .map((l) => ({ desc: String(l.desc).trim(), qty: String(l.qty ?? '').trim(), unit: String(l.unit ?? '').trim(), price: String(l.price ?? '').trim(), kind: KINDS.some((k) => k[0] && k[0] === l.kind) ? l.kind : '' }));
     const any = out.lines.length || FIELDS.some((k) => { const [a, b] = k.split('.'); return b ? out[a][b] : out[a]; });
     return any ? out : null;
   }
@@ -5858,7 +6033,7 @@ const ED = (function () {
       values: { number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
         'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '',
         'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '' },
-      lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price) })),
+      lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price), kind: l.kindHow === 'chosen' ? l.kind : '' })),
     };
   }
 
@@ -5886,7 +6061,7 @@ const ED = (function () {
     return parts.join(' ');
   }
 
-  return { h, editFrom, valuesFrom, issuesHtml, vatStatusHtml, MAX_LINES, VIES_URL, FIELDS };
+  return { KINDS, h, editFrom, valuesFrom, issuesHtml, vatStatusHtml, MAX_LINES, VIES_URL, FIELDS };
 })();
 
 // o: { run(), vies(vatId) -> Promise<{ vatId, valid, name, address, requestDate } | { error }> | null, sample() -> invoice }
@@ -5904,12 +6079,13 @@ function initEditor(o) {
     <td><input data-l="qty" inputmode="decimal" value="${ED.h(l.qty)}" aria-label="Quantity" placeholder="1"></td>
     <td><input data-l="unit" maxlength="12" value="${ED.h(l.unit)}" aria-label="Unit" placeholder="item"></td>
     <td><input data-l="price" inputmode="decimal" value="${ED.h(l.price)}" aria-label="Unit price excluding VAT" placeholder="0.00"></td>
+    <td><select data-l="kind" aria-label="Goods or services">${ED.KINDS.map(([v, n]) => `<option value="${v}"${v === (l.kind || '') ? ' selected' : ''}>${ED.h(n)}</option>`).join('')}</select></td>
     <td><button type="button" class="link ed-del" aria-label="Remove this line">Remove</button></td></tr>`;
   const readLines = () => Array.from(body.querySelectorAll('tr')).map((tr) => {
     const g = (k) => tr.querySelector(`[data-l="${k}"]`).value;
-    return { desc: g('desc'), qty: g('qty'), unit: g('unit'), price: g('price') };
+    return { desc: g('desc'), qty: g('qty'), unit: g('unit'), price: g('price'), kind: g('kind') };
   });
-  const setLines = (lines) => { body.innerHTML = (lines.length ? lines : [{ desc: '', qty: '', unit: '', price: '' }]).map(lineRow).join(''); syncAdd(); };
+  const setLines = (lines) => { body.innerHTML = (lines.length ? lines : [{ desc: '', qty: '', unit: '', price: '', kind: '' }]).map(lineRow).join(''); syncAdd(); };
   const syncAdd = () => { q('#ed-add').disabled = body.querySelectorAll('tr').length >= ED.MAX_LINES; };
   const values = () => Object.fromEntries(ED.FIELDS.map((k) => [k, field(k).value]));
   const edit = () => ED.editFrom(values(), readLines());
@@ -5921,6 +6097,7 @@ function initEditor(o) {
   });
   const changed = () => { clearTimeout(timer); timer = setTimeout(() => o.run(), 300); };
 
+  box.addEventListener('change', (e) => { if (e.target.dataset.l === 'kind') changed(); });
   box.addEventListener('input', (e) => {
     const f = e.target.dataset.f;
     if (f === 'seller.vatId') vies.seller = null;
@@ -5930,7 +6107,7 @@ function initEditor(o) {
   box.addEventListener('click', async (e) => {
     const t = e.target;
     if (t.classList.contains('ed-del')) { t.closest('tr').remove(); if (!body.querySelector('tr')) setLines([]); syncAdd(); changed(); return; }
-    if (t.id === 'ed-add') { body.insertAdjacentHTML('beforeend', lineRow({ desc: '', qty: '', unit: '', price: '' })); syncAdd(); body.querySelector('tr:last-child input').focus(); return; }
+    if (t.id === 'ed-add') { body.insertAdjacentHTML('beforeend', lineRow({ desc: '', qty: '', unit: '', price: '', kind: '' })); syncAdd(); body.querySelector('tr:last-child input').focus(); return; }
     if (t.id === 'ed-sample') {
       const v = ED.valuesFrom(await o.sample());
       ED.FIELDS.forEach((k) => { field(k).value = v.values[k] || ''; });

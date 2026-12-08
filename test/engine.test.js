@@ -134,12 +134,15 @@ test('cross-border wording for services', () => {
   const b2g = assess({ state: 'NL', sector: 'services', placeOfSupply: 'DE', customer: 'b2g' });
   assert.ok(b2g.verdict.details.some((d) => d.includes('supplied to a public body that is a taxable person')));
   assert.ok(!b2g.verdict.details.some((d) => d.includes('B2B service')));
-  const immovable = 'Services connected with immovable property are taxed where the property is located';
+  // Services connected with immovable property (construction, hospitality samples) are taxed where the property is, not
+  // reverse-charged under the general rule (src/supply.js; the line carries the rule and its caveat).
   for (const sector of ['construction', 'hospitality']) {
-    assert.ok(assess({ state: 'NL', sector, placeOfSupply: 'DE', customer: 'b2b' }).notes.some((n) => n.startsWith(immovable)), sector);
-    assert.ok(!assess({ state: 'NL', sector, placeOfSupply: 'NL', customer: 'b2b' }).notes.some((n) => n.startsWith(immovable)), sector);
+    const x = assess({ state: 'NL', sector, placeOfSupply: 'DE', customer: 'b2b' });
+    assert.ok(x.invoice.lines.every((l) => l.kind === 'property' && l.category === 'S' && l.rate === 19 && /where the property is located/.test(l.treatment.rule)), sector);
+    assert.ok(x.invoice.lines.every((l) => /Not an exemption and not the general reverse charge/.test(l.treatment.note)), sector);
+    assert.ok(assess({ state: 'NL', sector, placeOfSupply: 'NL', customer: 'b2b' }).invoice.lines.every((l) => l.treatment.ruleId === 'domestic'), sector);
   }
-  assert.ok(!assess({ state: 'NL', sector: 'services', placeOfSupply: 'DE', customer: 'b2b' }).notes.some((n) => n.startsWith(immovable)));
+  assert.ok(assess({ state: 'NL', sector: 'services', placeOfSupply: 'DE', customer: 'b2b' }).invoice.lines.every((l) => l.category === 'AE'));
 });
 
 test('review dates, language and UBL codes', () => {
@@ -778,7 +781,7 @@ test('several items: one line each, own rate, VAT breakdown per rate, also in th
   assert.deepStrictEqual(r.invoice.lines.map((l) => [l.desc, l.rate]), [['books', 9], ['office chair', 21], ['apples', 9]]);
   assert.strictEqual(r.invoice.rate, null);
   assert.strictEqual(r.invoice.mixedRates, true);
-  assert.deepStrictEqual(r.invoice.breakdown, [{ rate: 21, net: 100, vat: 21 }, { rate: 9, net: 200, vat: 18 }]);
+  assert.deepStrictEqual(r.invoice.breakdown, [{ rate: 21, category: 'S', reason: null, net: 100, vat: 21 }, { rate: 9, category: 'S', reason: null, net: 200, vat: 18 }]);
   assert.deepStrictEqual([r.invoice.net, r.invoice.vat, r.invoice.gross], [300, 39, 339]);
   assert.strictEqual((r.xml.match(/<cac:TaxSubtotal>/g) || []).length, 2);
   assert.ok(r.xml.includes('<cbc:Percent>9</cbc:Percent>') && r.xml.includes('<cbc:Percent>21</cbc:Percent>'));

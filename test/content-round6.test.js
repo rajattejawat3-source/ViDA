@@ -125,7 +125,8 @@ test('Art 226 and Art 222: the content row is checked, requirement bases drop un
   assert.ok(LG.lawCompare(L, 'content', ['nl']).eu.some((x) => x.id === 'eu-vat-dir'));
   assert.ok(vat.topics.deadline.art.includes('the 1 July 2028 version not yet checked'));
   const de = L.ENTRIES.find((e) => e.id === 'de');
-  assert.strictEqual(de.topics.deadline.checked, '2026-11-28');
+  // re-opened in the country verification (CV-DE row 61, 8 December 2026)
+  assert.strictEqual(de.topics.deadline.checked, '2026-12-08');
   const ten = 'From 1 July 2030 the invoice must be a structured EN 16931 e-invoice, issued no later than 10 days after the chargeable event, and its data reported digitally.';
   for (const customer of ['b2b', 'b2g']) assert.ok(assess({ state: 'NL', sector: 'wholesale', placeOfSupply: 'DE', customer }).verdict.details.includes(ten), customer);
   assert.ok(!read('src/engine.js').includes('within 10 days of the chargeable event'));

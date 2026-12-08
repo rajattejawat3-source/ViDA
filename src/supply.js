@@ -83,7 +83,7 @@ function treat(kind, ctx) {
     case 'hire': {
       const what = { property: 'where the property is located', event: 'where the event takes place', restaurant: 'where the service is physically carried out', hire: 'where the means of transport is put at the customer’s disposal' }[kind];
       return r(kind, { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `${KINDS[kind].name}: taxed ${what} (taken to be ${customerState.name})`, basis: RULES[kind].basis,
-        note: b2b ? `Not an exemption and not the general reverse charge. ${customerState.name} VAT applies; whether the supplier registers there or ${customerState.name} makes the customer pay it depends on ${customerState.name}’s rules.${kind === 'hire' ? ' Long-term hire follows other rules.' : ''}`
+        note: b2b ? `Not an exemption and not the general reverse charge. ${customerState.name} VAT applies; whether the supplier registers there or ${customerState.name} makes the customer pay it depends on ${customerState.name}’s rules, and the invoice then follows ${customerState.name}’s invoicing rules unless the customer pays the VAT. It does not go in the recapitulative statement.${kind === 'hire' ? ' Long-term hire follows other rules.' : ''}`
           : `${customerState.name} VAT applies; the supplier declares it through the Union OSS or a registration in ${customerState.name}.${kind === 'hire' ? ' Long-term hire to a consumer is taxed where the customer lives.' : ''}` });
     }
     default:

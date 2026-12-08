@@ -274,6 +274,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   const eTags = 'The requirements tagged “E-invoice standard”, and national fields that cite an e-invoice format, apply only if you send a structured e-invoice; they are not needed on a paper or PDF invoice.';
   if (structured && verdict.status === 'phased') note(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);
   else if (structured && verdict.status !== 'mandatory' && !(crossBorder && (state === 'IT' || state === 'PL'))) note(`E-invoicing is not mandatory for this supply today. ${eTags}`);
+  // Research (place-of-supply-research.md, open item): EN 16931 business rules may not allow K and AE lines on one invoice.
+  if (hasK && hasAE) note('This invoice has an exempt intra-Community supply of goods (category K) and a reverse-charged service (category AE). Check that your e-invoicing platform accepts both categories on one invoice; otherwise issue separate invoices for the goods and the services.', false);
   if (invoice.mixedNature) note('This invoice has both goods and services. Each line follows its own place-of-supply rule, shown under the line, and the VAT breakdown has one group per VAT category and rate.', false);
   if (sector === 'retail' && customer === 'b2c') note('The sample shows a full VAT invoice so that every requirement is visible; in practice a retailer usually issues a receipt or simplified invoice to consumers.');
   if (sector === 'construction' && !crossBorder && customer === 'b2b' && !sn) note('Many member states apply a domestic reverse charge to construction and subcontracting. If it applies, no VAT is charged and the invoice must say “Reverse charge”.');

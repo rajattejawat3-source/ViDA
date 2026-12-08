@@ -74,3 +74,11 @@ test('editor check: a cross-border B2B invoice with a customer VAT number from t
   const r = assess({ ...xb, sector: 'services', customer: 'b2b', edit: { buyer: { name: 'X', address: 'Y', vatId: 'NL004495445B01' } } });
   assert.ok(r.check.issues.some((i) => /from Netherlands, the supplier’s own member state/.test(i.message)));
 });
+
+test('K and AE on one invoice: the user is told to check the platform or split the invoice (not yet checked)', () => {
+  const r = assess({ ...xb, sector: 'services', customer: 'b2b', description: 'tax advice, books' });
+  const i = r.notes.findIndex((n) => n.includes('category K') && n.includes('category AE'));
+  assert.ok(i >= 0);
+  assert.strictEqual(r.notesVerified[i], false);
+  assert.ok(!assess({ ...xb, sector: 'services', customer: 'b2b', description: 'tax advice' }).notes.some((n) => n.includes('category K')));
+});

@@ -1071,3 +1071,13 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 .fold > section.card > h3:first-child { display: none; }
 @media (max-width: 520px) { .glance dd { font-size: 16px; } .fold > summary { padding: 12px 14px; } .fold > section.card { padding: 0 14px 14px; } }
 @media print { .fold > section.card { display: block !important; } }
+.reqfold > summary { cursor: pointer; list-style: none; }
+.reqfold > summary::-webkit-details-marker { display: none; }
+.reqfold > summary h3 { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.reqfold > summary h3::before { content: "▸"; color: var(--brand); }
+.reqfold[open] > summary h3::before { content: "▾"; }
+.reqcount { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.pl-more { margin: 4px 0 8px; }
+.pl-more > summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 14px; }
+.pl-more[open] > summary { margin-bottom: 4px; }
+@media print { .reqfold > ol, .pl-more > .pl-text { display: block !important; } }

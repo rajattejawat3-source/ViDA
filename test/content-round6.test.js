@@ -163,5 +163,6 @@ test('items held back in growth-verification-2 section 2 do not appear in the ap
   ];
   for (const b of banned) assert.ok(!all.includes(b), b);
   // Art. 226 point numbers other than 4, 7a and 11a were not seen point by point.
-  assert.ok(!/226\((?!4\)|7a\)|11a\))/.test(all.replace(/CELEX:[^"' ]+/g, '')));
+  // 226(11) was then seen verbatim in place-of-supply verification PS-2 (8 December 2026, type O).
+  assert.ok(!/226\((?!4\)|7a\)|11a\)|11\))/.test(all.replace(/CELEX:[^"' ]+/g, '')));
 });

@@ -23,7 +23,7 @@ const SECTORS = {
 const ART48 = 'Passenger transport is taxed where the transport takes place, in proportion to the distance (Art. 48 VAT Directive).';
 const ART148 = 'Fuel, aircraft and related services for airlines operating chiefly on international routes are exempt (Art. 148 VAT Directive).';
 // Invoice wording for a line that carries no VAT (BT-120), by EN 16931 VAT category.
-const MENTION = { K: 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)', AE: 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' };
+const MENTION = { K: 'Exempt intra-Community supply of goods (Art. 138(1) Directive 2006/112/EC)', AE: 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' };
 const SAMPLE_DOMESTIC = 'The sample invoice shows the supplier’s domestic treatment.';
 const PRODUCT_NOTE = 'The sample invoice has one line for each item you entered, each with the VAT rate for its category.';
 
@@ -274,8 +274,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   const eTags = 'The requirements tagged “E-invoice standard”, and national fields that cite an e-invoice format, apply only if you send a structured e-invoice; they are not needed on a paper or PDF invoice.';
   if (structured && verdict.status === 'phased') note(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);
   else if (structured && verdict.status !== 'mandatory' && !(crossBorder && (state === 'IT' || state === 'PL'))) note(`E-invoicing is not mandatory for this supply today. ${eTags}`);
-  // Research (place-of-supply-research.md, open item): EN 16931 business rules may not allow K and AE lines on one invoice.
-  if (hasK && hasAE) note('This invoice has an exempt intra-Community supply of goods (category K) and a reverse-charged service (category AE). Check that your e-invoicing platform accepts both categories on one invoice; otherwise issue separate invoices for the goods and the services.', false);
+  // PS-12: EN 16931 allows K and AE lines on one invoice (one VAT breakdown group each); national CIUS rules were not checked.
+  if (hasK && hasAE) note('This invoice has an exempt intra-Community supply of goods (category K) and a reverse-charged service (category AE). The EN 16931 rules allow both on one invoice, with one VAT breakdown group each; it then needs both VAT numbers, the delivery date or invoicing period and the deliver-to country. National e-invoice formats may add restrictions.', true);
   if (invoice.mixedNature) note('This invoice has both goods and services. Each line follows its own place-of-supply rule, shown under the line, and the VAT breakdown has one group per VAT category and rate.', false);
   if (sector === 'retail' && customer === 'b2c') note('The sample shows a full VAT invoice so that every requirement is visible; in practice a retailer usually issues a receipt or simplified invoice to consumers.');
   if (sector === 'construction' && !crossBorder && customer === 'b2b' && !sn) note('Many member states apply a domestic reverse charge to construction and subcontracting. If it applies, no VAT is charged and the invoice must say “Reverse charge”.');
@@ -427,7 +427,9 @@ ${party(inv.seller)}
 ${party(inv.buyer)}
     </cac:Party>
   </cac:AccountingCustomerParty>
-  <cac:Delivery><cbc:ActualDeliveryDate>${inv.supplyDate}</cbc:ActualDeliveryDate></cac:Delivery>  <!-- BT-72 -->
+  <cac:Delivery><cbc:ActualDeliveryDate>${inv.supplyDate}</cbc:ActualDeliveryDate>${(inv.breakdown || []).some((g) => g.category === 'K') ? `
+    <cac:DeliveryLocation><cac:Address><cac:Country><cbc:IdentificationCode>${inv.buyer.country}</cbc:IdentificationCode></cac:Country></cac:Address></cac:DeliveryLocation>  <!-- BT-80 -->
+  ` : ''}</cac:Delivery>  <!-- BT-72 -->
   <cac:PaymentMeans>
     <cbc:PaymentMeansCode>${cur === 'EUR' ? 58 : 30}</cbc:PaymentMeansCode>                           <!-- BT-81 -->
     <cac:PayeeFinancialAccount><cbc:ID>${x(inv.iban.replace(/ /g, ''))}</cbc:ID></cac:PayeeFinancialAccount>  <!-- BT-84 -->
@@ -440,6 +442,7 @@ ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) =>
       <cac:TaxCategory>
         <cbc:ID>${g.category || inv.vatCategory}</cbc:ID>                                   <!-- BT-118 -->
         <cbc:Percent>${g.rate}</cbc:Percent>                                <!-- BT-119 -->${g.reason ? `
+        <cbc:TaxExemptionReasonCode>${g.category === 'K' ? 'VATEX-EU-IC' : 'VATEX-EU-AE'}</cbc:TaxExemptionReasonCode>  <!-- BT-121 -->
         <cbc:TaxExemptionReason>${x(g.reason)}</cbc:TaxExemptionReason>  <!-- BT-120 -->` : ''}
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:TaxCategory>

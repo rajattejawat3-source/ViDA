@@ -1080,6 +1080,16 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 .fold > section.card > h3:first-child { display: none; }
 @media (max-width: 520px) { .glance dd { font-size: 16px; } .fold > summary { padding: 12px 14px; } .fold > section.card { padding: 0 14px 14px; } }
 @media print { .fold > section.card { display: block !important; } }
+.reqfold > summary { cursor: pointer; list-style: none; }
+.reqfold > summary::-webkit-details-marker { display: none; }
+.reqfold > summary h3 { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.reqfold > summary h3::before { content: "▸"; color: var(--brand); }
+.reqfold[open] > summary h3::before { content: "▾"; }
+.reqcount { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.pl-more { margin: 4px 0 8px; }
+.pl-more > summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 14px; }
+.pl-more[open] > summary { margin-bottom: 4px; }
+@media print { .reqfold > ol, .pl-more > .pl-text { display: block !important; } }
 
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
@@ -3455,7 +3465,7 @@ M["supply"] = function (module, exports, require) {
 // Goods or services, line by line: what each invoice line is, where it is taxed, whose VAT applies, who pays it and what
 // the invoice must say. Pure data plus two functions; the engine applies the result to each line.
 // IMPORTANT: content is a working draft for professional review, not legal advice. Every rule carries `verified`; until a
-// Growth record clears it (docs/place-of-supply-verified.md) the app shows it as "not yet checked".
+// Growth record clears it. All eleven rules were cleared on 8 December 2026 (docs/place-of-supply-verified.md, PS-1 to PS-11, type O) the app shows it as "not yet checked".
 
 // The kinds of supply a line can be. `nature` is goods or services; the rest select the place-of-supply rule.
 const KINDS = {
@@ -3513,33 +3523,48 @@ function kindOf(text, sector, categoryId, chosen) {
 function treat(kind, ctx) {
   const { customer, crossBorder, supplier, customerState } = ctx;
   const b2b = customer !== 'b2c';
-  const r = (id, o) => ({ ruleId: id, note: null, mention: null, ...o, verified: RULES[id].verified });
+  const S = supplier.name, C = customerState.name;
+  const r = (id, o) => ({ ruleId: id, note: null, mention: null, basis: RULES[id].basis, ...o, verified: RULES[id].verified });
   const domestic = { taxState: supplier, category: 'S', charge: true, payer: 'supplier' };
-  if (!crossBorder) return r('domestic', { ...domestic, rule: `Supplied in ${supplier.name}: ${supplier.name} VAT`, basis: RULES.domestic.basis });
+  // Wording below is as cleared by Growth (docs/place-of-supply-verified.md, PS-1 to PS-14).
+  const placeB2B = `Not an exemption and not the general reverse charge. ${C} VAT applies. Until 30 June 2028, whether the supplier registers there or ${C} makes the customer pay the VAT depends on ${C}’s rules. From 1 July 2028 the customer must pay it if the supplier is neither established nor VAT-registered in ${C} and the customer is VAT-registered there. The invoice follows ${C}’s invoicing rules, or the supplier’s own state’s rules where the customer pays the VAT. It goes in the recapitulative statement only from 1 July 2028, and only where the customer pays the VAT.`;
+  const placeB2C = `${C} VAT applies; the supplier declares it through a registration in ${C} or, where it applies, the Union OSS.`;
+  if (!crossBorder) return r('domestic', { ...domestic, rule: `Supplied in ${S}: ${S} VAT` });
   switch (kind) {
     case 'goods':
       return b2b
-        ? r('goods-b2b', { taxState: null, category: 'K', charge: false, payer: 'customer', rule: `Intra-Community supply of goods: exempt in ${supplier.name}; the customer accounts for the acquisition in ${customerState.name}`, basis: RULES['goods-b2b'].basis, mention: 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)', note: 'The exemption needs the customer’s valid VAT number from another member state and the goods to leave the supplier’s state; the supply goes in the recapitulative statement.' })
-        : r('goods-b2c', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `Distance sale of goods: taxed in ${customerState.name}, where the transport ends`, basis: RULES['goods-b2c'].basis, note: `Below EUR 10,000 a year of EU cross-border sales to consumers, ${supplier.name} VAT may be charged instead. Above it, ${customerState.name} VAT, declared through the Union OSS or a local registration.` });
+        ? r('goods-b2b', { taxState: null, category: 'K', charge: false, payer: 'customer', rule: `Intra-Community supply of goods: exempt in ${S}; the customer accounts for the acquisition in ${C}`, mention: 'Exempt intra-Community supply of goods (Art. 138(1) Directive 2006/112/EC)',
+          note: 'The exemption applies only if the customer is a taxable person (or a non-taxable legal person acting as such) identified for VAT in a member state other than the one where transport begins, has given that VAT number to the supplier, and the goods are dispatched or transported to another member state. The supply must be correctly reported in the recapitulative statement; otherwise the exemption is lost unless the supplier can duly justify the shortcoming.' })
+        : r('goods-b2c', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `Distance sale of goods: taxed in ${C}, where the transport ends`,
+          note: `If the supplier is established only in ${S} and its total distance sales of goods and telecommunications, broadcasting and electronic services to consumers in other member states stayed within EUR 10,000 (excluding VAT) both last year and so far this year, the sale is taxed in ${S} instead, unless the supplier has opted for taxation in ${C}. Once the threshold is passed, ${C} VAT applies from then on, declared through the Union OSS or a registration in ${C}. From 1 January 2027 only goods dispatched from ${S} count, and a supplier registered in the Union OSS is treated as having opted.` });
     case 'services':
       return b2b
-        ? r('services-b2b', { taxState: null, category: 'AE', charge: false, payer: 'customer', rule: `General rule for business customers: taxed in ${customerState.name}, where the customer is established; the customer accounts for the VAT`, basis: RULES['services-b2b'].basis, mention: 'Reverse charge', note: 'Not an exemption: the service is taxed in the customer’s state, and the customer pays that VAT. The supply goes in the recapitulative statement.' })
-        : r('services-b2c', { ...domestic, rule: `General rule for consumers: taxed in ${supplier.name}, where the supplier is established`, basis: RULES['services-b2c'].basis });
+        ? r('services-b2b', { taxState: null, category: 'AE', charge: false, payer: 'customer', rule: `General rule for business customers: taxed in ${C}, where the customer is established; the customer accounts for the VAT`, mention: 'Reverse charge',
+          note: `Not an exemption: the service is taxed in the customer’s state, and the customer pays that VAT. The supply goes in the recapitulative statement, unless the service is exempt in ${C}. The invoice follows ${S}’s invoicing rules.` })
+        : r('services-b2c', { ...domestic, rule: `General rule for consumers: taxed in ${S}, where the supplier is established` });
     case 'electronic':
       return b2b
-        ? r('services-b2b', { taxState: null, category: 'AE', charge: false, payer: 'customer', rule: `General rule for business customers: taxed in ${customerState.name}; the customer accounts for the VAT`, basis: RULES['services-b2b'].basis, mention: 'Reverse charge', note: 'Not an exemption: the customer pays the VAT of its own state. The supply goes in the recapitulative statement.' })
-        : r('electronic-b2c', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `Electronic, telecommunications or broadcasting service to a consumer: taxed in ${customerState.name}, where the customer lives`, basis: RULES['electronic-b2c'].basis, note: `Below EUR 10,000 a year of these services and distance sales of goods to other member states, ${supplier.name} VAT may be charged instead. Above it, ${customerState.name} VAT through the Union OSS.` });
+        ? r('services-b2b', { taxState: null, category: 'AE', charge: false, payer: 'customer', rule: `General rule for business customers: taxed in ${C}; the customer accounts for the VAT`, mention: 'Reverse charge',
+          note: `Not an exemption: the customer pays the VAT of its own state. The supply goes in the recapitulative statement, unless the service is exempt in ${C}. The invoice follows ${S}’s invoicing rules.` })
+        : r('electronic-b2c', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `Electronic, telecommunications or broadcasting service to a consumer: taxed in ${C}, where the customer is established, has a permanent address or usually resides`,
+          note: `If the supplier is established only in ${S} and its total of these services and distance sales of goods to consumers in other member states stayed within EUR 10,000 (excluding VAT) both last year and so far this year, ${S} VAT applies instead, unless the supplier has opted for taxation in ${C}. Once the threshold is passed, ${C} VAT applies from then on, declared through the Union OSS or a registration in ${C}. From 1 January 2027 a supplier registered in the Union OSS is treated as having opted.` });
     case 'passenger':
-      return r('passenger', { ...domestic, rule: 'Passenger transport: taxed where the transport takes place, in proportion to the distance covered in each state', basis: RULES.passenger.basis, note: `The sample charges ${supplier.name} VAT as if the whole journey were there; split the price by distance where it crosses borders.` });
+      return r('passenger', { ...domestic, rule: 'Passenger transport: taxed where the transport takes place, in proportion to the distance covered in each state',
+        note: `The sample charges ${S} VAT as if the whole journey took place there. Where the journey crosses borders, each member state taxes the part of the price for the distance covered in its territory.` });
     case 'property':
+      return r('property', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `${KINDS.property.name}: taxed where the property is located (taken to be ${C})`, note: b2b ? placeB2B : placeB2C });
     case 'event':
+      return b2b
+        ? r('event', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `Admission to an event for a business customer: taxed where the event actually takes place (taken to be ${C})`,
+          note: `Covers admission (and services ancillary to admission) with physical attendance only; virtual attendance and other event services to a business customer follow the general rule (reverse charge). ${placeB2B}` })
+        : r('event', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `${KINDS.event.name}: taxed where the event takes place (taken to be ${C})`,
+          note: `${placeB2C} If the activity is streamed or otherwise offered virtually, it is taxed where the consumer is established, has a permanent address or usually resides.` });
     case 'restaurant':
-    case 'hire': {
-      const what = { property: 'where the property is located', event: 'where the event takes place', restaurant: 'where the service is physically carried out', hire: 'where the means of transport is put at the customer’s disposal' }[kind];
-      return r(kind, { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `${KINDS[kind].name}: taxed ${what} (taken to be ${customerState.name})`, basis: RULES[kind].basis,
-        note: b2b ? `Not an exemption and not the general reverse charge. ${customerState.name} VAT applies; whether the supplier registers there or ${customerState.name} makes the customer pay it depends on ${customerState.name}’s rules, and the invoice then follows ${customerState.name}’s invoicing rules unless the customer pays the VAT. It does not go in the recapitulative statement.${kind === 'hire' ? ' Long-term hire follows other rules.' : ''}`
-          : `${customerState.name} VAT applies; the supplier declares it through the Union OSS or a registration in ${customerState.name}.${kind === 'hire' ? ' Long-term hire to a consumer is taxed where the customer lives.' : ''}` });
-    }
+      return r('restaurant', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `${KINDS.restaurant.name}: taxed where the service is physically carried out (taken to be ${C})`,
+        note: `${b2b ? placeB2B : placeB2C} On board ships, aircraft or trains during intra-Community passenger transport, Art. 57 applies instead.` });
+    case 'hire':
+      return r('hire', { taxState: customerState, category: 'S', charge: true, payer: 'supplier', rule: `Short-term hire of a means of transport (up to 30 days; vessels 90 days): taxed where the means of transport is actually put at the customer’s disposal (taken to be ${C})`,
+        note: b2b ? `${placeB2B} Long-term hire follows other rules.` : `${placeB2C} Long-term hire to a consumer is taxed where the customer is established, has a permanent address or usually resides (pleasure boats: special rule).` });
     default:
       return treat('goods', ctx);
   }
@@ -3547,18 +3572,19 @@ function treat(kind, ctx) {
 
 // One entry per rule: the articles it rests on and its verification. verified stays false until Growth clears the rule
 // against the official text (record ids PS-…).
+const V = (check) => ({ verified: true, check, type: 'O', checked: '2026-12-08' });
 const RULES = {
-  domestic: { basis: 'Art. 2, 31 and 45 VAT Directive (supply within one member state)', verified: false, check: null },
-  'goods-b2b': { basis: 'Art. 138, 226 and 262 VAT Directive', verified: false, check: null },
-  'goods-b2c': { basis: 'Art. 33 and 59c VAT Directive', verified: false, check: null },
-  'services-b2b': { basis: 'Art. 44, 196, 226(11a) and 262 VAT Directive', verified: false, check: null },
-  'services-b2c': { basis: 'Art. 45 VAT Directive', verified: false, check: null },
-  'electronic-b2c': { basis: 'Art. 58 and 59c VAT Directive', verified: false, check: null },
-  passenger: { basis: 'Art. 48 VAT Directive', verified: false, check: null },
-  property: { basis: 'Art. 47 VAT Directive', verified: false, check: null },
-  event: { basis: 'Art. 53 (business customers) and 54 (consumers) VAT Directive', verified: false, check: null },
-  restaurant: { basis: 'Art. 55 VAT Directive', verified: false, check: null },
-  hire: { basis: 'Art. 56 VAT Directive', verified: false, check: null },
+  domestic: { basis: 'Art. 2(1)(a) and (c), 31 and 32 (goods), 44 and 45 (services) VAT Directive (supply within one member state)', ...V('PS-1') },
+  'goods-b2b': { basis: 'Art. 40, 138(1) and (1a), 226(11) and 262(1)(a) VAT Directive', ...V('PS-2') },
+  'goods-b2c': { basis: 'Art. 33(a) and 59c VAT Directive', ...V('PS-3') },
+  'services-b2b': { basis: 'Art. 44, 196, 226(11a) and 262 VAT Directive', ...V('PS-4') },
+  'services-b2c': { basis: 'Art. 45 VAT Directive', ...V('PS-5') },
+  'electronic-b2c': { basis: 'Art. 58 and 59c VAT Directive', ...V('PS-6') },
+  passenger: { basis: 'Art. 48 VAT Directive', ...V('PS-7') },
+  property: { basis: 'Art. 47 VAT Directive (with Art. 194, 219a and 262)', ...V('PS-8') },
+  event: { basis: 'Art. 53 (business customers) and 54 (consumers) VAT Directive', ...V('PS-9') },
+  restaurant: { basis: 'Art. 55 VAT Directive', ...V('PS-10') },
+  hire: { basis: 'Art. 56 VAT Directive', ...V('PS-11') },
 };
 
 module.exports = { KINDS, kindOf, treat, RULES, SECTOR_KIND };
@@ -3686,7 +3712,7 @@ const SECTORS = {
 const ART48 = 'Passenger transport is taxed where the transport takes place, in proportion to the distance (Art. 48 VAT Directive).';
 const ART148 = 'Fuel, aircraft and related services for airlines operating chiefly on international routes are exempt (Art. 148 VAT Directive).';
 // Invoice wording for a line that carries no VAT (BT-120), by EN 16931 VAT category.
-const MENTION = { K: 'Exempt intra-Community supply of goods (Art. 138 VAT Directive)', AE: 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' };
+const MENTION = { K: 'Exempt intra-Community supply of goods (Art. 138(1) Directive 2006/112/EC)', AE: 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' };
 const SAMPLE_DOMESTIC = 'The sample invoice shows the supplier’s domestic treatment.';
 const PRODUCT_NOTE = 'The sample invoice has one line for each item you entered, each with the VAT rate for its category.';
 
@@ -3937,8 +3963,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   const eTags = 'The requirements tagged “E-invoice standard”, and national fields that cite an e-invoice format, apply only if you send a structured e-invoice; they are not needed on a paper or PDF invoice.';
   if (structured && verdict.status === 'phased') note(`Until issuing e-invoices becomes mandatory for the supplier: ${eTags[0].toLowerCase()}${eTags.slice(1)}`);
   else if (structured && verdict.status !== 'mandatory' && !(crossBorder && (state === 'IT' || state === 'PL'))) note(`E-invoicing is not mandatory for this supply today. ${eTags}`);
-  // Research (place-of-supply-research.md, open item): EN 16931 business rules may not allow K and AE lines on one invoice.
-  if (hasK && hasAE) note('This invoice has an exempt intra-Community supply of goods (category K) and a reverse-charged service (category AE). Check that your e-invoicing platform accepts both categories on one invoice; otherwise issue separate invoices for the goods and the services.', false);
+  // PS-12: EN 16931 allows K and AE lines on one invoice (one VAT breakdown group each); national CIUS rules were not checked.
+  if (hasK && hasAE) note('This invoice has an exempt intra-Community supply of goods (category K) and a reverse-charged service (category AE). The EN 16931 rules allow both on one invoice, with one VAT breakdown group each; it then needs both VAT numbers, the delivery date or invoicing period and the deliver-to country. National e-invoice formats may add restrictions.', true);
   if (invoice.mixedNature) note('This invoice has both goods and services. Each line follows its own place-of-supply rule, shown under the line, and the VAT breakdown has one group per VAT category and rate.', false);
   if (sector === 'retail' && customer === 'b2c') note('The sample shows a full VAT invoice so that every requirement is visible; in practice a retailer usually issues a receipt or simplified invoice to consumers.');
   if (sector === 'construction' && !crossBorder && customer === 'b2b' && !sn) note('Many member states apply a domestic reverse charge to construction and subcontracting. If it applies, no VAT is charged and the invoice must say “Reverse charge”.');
@@ -4090,7 +4116,9 @@ ${party(inv.seller)}
 ${party(inv.buyer)}
     </cac:Party>
   </cac:AccountingCustomerParty>
-  <cac:Delivery><cbc:ActualDeliveryDate>${inv.supplyDate}</cbc:ActualDeliveryDate></cac:Delivery>  <!-- BT-72 -->
+  <cac:Delivery><cbc:ActualDeliveryDate>${inv.supplyDate}</cbc:ActualDeliveryDate>${(inv.breakdown || []).some((g) => g.category === 'K') ? `
+    <cac:DeliveryLocation><cac:Address><cac:Country><cbc:IdentificationCode>${inv.buyer.country}</cbc:IdentificationCode></cac:Country></cac:Address></cac:DeliveryLocation>  <!-- BT-80 -->
+  ` : ''}</cac:Delivery>  <!-- BT-72 -->
   <cac:PaymentMeans>
     <cbc:PaymentMeansCode>${cur === 'EUR' ? 58 : 30}</cbc:PaymentMeansCode>                           <!-- BT-81 -->
     <cac:PayeeFinancialAccount><cbc:ID>${x(inv.iban.replace(/ /g, ''))}</cbc:ID></cac:PayeeFinancialAccount>  <!-- BT-84 -->
@@ -4103,6 +4131,7 @@ ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) =>
       <cac:TaxCategory>
         <cbc:ID>${g.category || inv.vatCategory}</cbc:ID>                                   <!-- BT-118 -->
         <cbc:Percent>${g.rate}</cbc:Percent>                                <!-- BT-119 -->${g.reason ? `
+        <cbc:TaxExemptionReasonCode>${g.category === 'K' ? 'VATEX-EU-IC' : 'VATEX-EU-AE'}</cbc:TaxExemptionReasonCode>  <!-- BT-121 -->
         <cbc:TaxExemptionReason>${x(g.reason)}</cbc:TaxExemptionReason>  <!-- BT-120 -->` : ''}
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:TaxCategory>
@@ -5316,7 +5345,7 @@ function render(r, noScroll) {
     </section>
 
     <section class="reqs" aria-label="Requirements">
-      <h3>Requirements on this invoice</h3>
+      <details class="reqfold"${typeof matchMedia === 'function' && phoneMq().matches ? '' : ' open'}><summary><h3>Requirements on this invoice <span class="reqcount">${r.requirements.length}</span></h3></summary>
       <ol>${r.requirements.map((q) => `
         <li id="req-${q.n}" data-n="${q.n}">
           <span class="n">${q.n}</span>
@@ -5328,6 +5357,7 @@ function render(r, noScroll) {
           </div>
         </li>`).join('')}</ol>
       <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard. They were checked on 30 November 2026 against the EN 16931-1:2026 semantic model as reproduced in the Spanish B2B specification (Orden HAC/1028/2026); BT-72 against a search extract of the German federal mapping.</p>
+      </details>
     </section>
   </div>
 
@@ -6475,7 +6505,7 @@ const TL = (function () {
       const name = String(lane.name || '').split(':').slice(1).join(':').trim() || lane.name;
       const also = p.also && byId[p.also] ? `<span class="pl-also">${h(byId[p.also].title)}: <b>${h(shortDate(byId[p.also].date))}</b></span>` : '';
       return `<article class="pl-card lane-${h(p.lane)}"><p class="pl-no">Pillar ${i + 1}</p><h3>${h(name)}</h3>`
-        + `<p class="pl-step">${h(n.title)}</p><p class="pl-text">${h(n.text)}</p>`
+        + `<p class="pl-step">${h(n.title)}</p><details class="pl-more"><summary>What changes</summary><p class="pl-text">${h(n.text)}</p></details>`
         + `<p class="pl-when"><span>${h(statuses && statuses[n.status] ? statuses[n.status] : '')}</span><b>${h(shortDate(n.date))}</b></p>${also}`
         + `<p class="pl-actions"><a href="#${h(p.route)}" data-go="${h(p.route)}">${h(p.cta)} <span aria-hidden="true">→</span></a><button type="button" class="link" data-step="${h(n.id)}">Show on the timeline</button></p></article>`;
     }).join('');

@@ -57,7 +57,7 @@ test('the editor can set what a line is; Auto uses category, keywords, then the 
   assert.strictEqual(kindOf('application form', 'retail', null, null).kind, 'goods'); // no partial-word matches
 });
 
-test('every rule names its articles and stays "not yet checked" until Growth clears it', () => {
+test('every rule names its articles and carries its Growth record (PS-1 to PS-11)', () => {
   const ctx = (customer, crossBorder) => ({ customer, crossBorder, supplier: { code: 'NL', name: 'Netherlands' }, customerState: { code: 'DE', name: 'Germany' } });
   for (const k of Object.keys(KINDS)) for (const c of ['b2b', 'b2c']) for (const x of [true, false]) {
     const t = treat(k, ctx(c, x));
@@ -65,7 +65,9 @@ test('every rule names its articles and stays "not yet checked" until Growth cle
     assert.strictEqual(t.verified, RULES[t.ruleId].verified === true);
     assert.match(t.basis, /^Art\. /);
   }
-  for (const [id, r] of Object.entries(RULES)) if (r.verified === true) assert.match(String(r.check), /^PS-/, id);
+  for (const [id, r] of Object.entries(RULES)) { assert.strictEqual(r.verified, true, id); assert.match(String(r.check), /^PS-([1-9]|1[01])$/, id); }
+  const doc = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'docs', 'place-of-supply-verified.md'), 'utf8');
+  for (const r of Object.values(RULES)) assert.ok(doc.includes(`### ${r.check} `), r.check);
   const html = treatmentHtml(assess({ ...xb, sector: 'services', customer: 'b2b', description: '<b>consulting</b>' }).invoice);
   assert.ok(html.includes('&lt;b&gt;consulting') && !html.includes('<b>consulting'));
 });
@@ -75,11 +77,14 @@ test('editor check: a cross-border B2B invoice with a customer VAT number from t
   assert.ok(r.check.issues.some((i) => /from Netherlands, the supplier’s own member state/.test(i.message)));
 });
 
-test('K and AE on one invoice: the user is told to check the platform or split the invoice (not yet checked)', () => {
+test('K and AE on one invoice: allowed by EN 16931 (PS-12), with what the invoice then needs; UBL carries the exemption codes and the deliver-to country', () => {
   const r = assess({ ...xb, sector: 'services', customer: 'b2b', description: 'tax advice, books' });
   const i = r.notes.findIndex((n) => n.includes('category K') && n.includes('category AE'));
   assert.ok(i >= 0);
-  assert.strictEqual(r.notesVerified[i], false);
+  assert.strictEqual(r.notesVerified[i], true);
+  assert.match(r.notes[i], /allow both on one invoice/);
+  assert.ok(r.xml.includes('VATEX-EU-IC') && r.xml.includes('VATEX-EU-AE'));
+  assert.match(r.xml, /<cac:DeliveryLocation><cac:Address><cac:Country><cbc:IdentificationCode>DE</);
   assert.ok(!assess({ ...xb, sector: 'services', customer: 'b2b', description: 'tax advice' }).notes.some((n) => n.includes('category K')));
 });
 
@@ -94,4 +99,18 @@ test('concise result: at-a-glance facts and folded sections', () => {
   assert.strictEqual(glance(d, '2026-12-08').vat, '9% and 21%');
   assert.strictEqual(fold('T', 'h', ''), '');
   assert.ok(fold('<T>', 'h', '<p>x</p>').includes('&lt;T&gt;'));
+});
+
+test('Growth wording (PS): event admission for business, hire periods, dated 2028 change, threshold with services', () => {
+  const ev = assess({ ...xb, sector: 'services', customer: 'b2b', description: 'conference ticket' }).invoice.lines[0].treatment;
+  assert.match(ev.rule, /^Admission to an event for a business customer/);
+  assert.match(ev.note, /virtual attendance and other event services to a business customer follow the general rule/);
+  assert.match(ev.note, /From 1 July 2028 the customer must pay it/);
+  const hire = assess({ ...xb, sector: 'services', customer: 'b2c', description: 'car hire' }).invoice.lines[0].treatment;
+  assert.match(hire.rule, /up to 30 days; vessels 90 days/);
+  const g = assess({ ...xb, sector: 'retail', customer: 'b2c', description: 'books' }).invoice.lines[0].treatment;
+  assert.match(g.note, /both last year and so far this year/);
+  assert.match(g.note, /From 1 January 2027 only goods dispatched from Netherlands count/);
+  const k = assess({ ...xb, sector: 'retail', customer: 'b2b', description: 'books' }).invoice;
+  assert.strictEqual(k.mentions[0], 'Exempt intra-Community supply of goods (Art. 138(1) Directive 2006/112/EC)');
 });

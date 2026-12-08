@@ -256,7 +256,7 @@ const TL = (function () {
       const name = String(lane.name || '').split(':').slice(1).join(':').trim() || lane.name;
       const also = p.also && byId[p.also] ? `<span class="pl-also">${h(byId[p.also].title)}: <b>${h(shortDate(byId[p.also].date))}</b></span>` : '';
       return `<article class="pl-card lane-${h(p.lane)}"><p class="pl-no">Pillar ${i + 1}</p><h3>${h(name)}</h3>`
-        + `<p class="pl-step">${h(n.title)}</p><p class="pl-text">${h(n.text)}</p>`
+        + `<p class="pl-step">${h(n.title)}</p><details class="pl-more"><summary>What changes</summary><p class="pl-text">${h(n.text)}</p></details>`
         + `<p class="pl-when"><span>${h(statuses && statuses[n.status] ? statuses[n.status] : '')}</span><b>${h(shortDate(n.date))}</b></p>${also}`
         + `<p class="pl-actions"><a href="#${h(p.route)}" data-go="${h(p.route)}">${h(p.cta)} <span aria-hidden="true">→</span></a><button type="button" class="link" data-step="${h(n.id)}">Show on the timeline</button></p></article>`;
     }).join('');

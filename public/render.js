@@ -305,7 +305,7 @@ function render(r, noScroll) {
     </section>
 
     <section class="reqs" aria-label="Requirements">
-      <h3>Requirements on this invoice</h3>
+      <details class="reqfold"${typeof matchMedia === 'function' && phoneMq().matches ? '' : ' open'}><summary><h3>Requirements on this invoice <span class="reqcount">${r.requirements.length}</span></h3></summary>
       <ol>${r.requirements.map((q) => `
         <li id="req-${q.n}" data-n="${q.n}">
           <span class="n">${q.n}</span>
@@ -317,6 +317,7 @@ function render(r, noScroll) {
           </div>
         </li>`).join('')}</ol>
       <p class="hint">Codes such as BT-1 are the field identifiers in the EN 16931 e-invoice standard. They were checked on 30 November 2026 against the EN 16931-1:2026 semantic model as reproduced in the Spanish B2B specification (Orden HAC/1028/2026); BT-72 against a search extract of the German federal mapping.</p>
+      </details>
     </section>
   </div>
 

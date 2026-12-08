@@ -69,3 +69,8 @@ test('every rule names its articles and stays "not yet checked" until Growth cle
   const html = treatmentHtml(assess({ ...xb, sector: 'services', customer: 'b2b', description: '<b>consulting</b>' }).invoice);
   assert.ok(html.includes('&lt;b&gt;consulting') && !html.includes('<b>consulting'));
 });
+
+test('editor check: a cross-border B2B invoice with a customer VAT number from the supplier’s own state is flagged', () => {
+  const r = assess({ ...xb, sector: 'services', customer: 'b2b', edit: { buyer: { name: 'X', address: 'Y', vatId: 'NL004495445B01' } } });
+  assert.ok(r.check.issues.some((i) => /from Netherlands, the supplier’s own member state/.test(i.message)));
+});

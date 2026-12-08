@@ -83,6 +83,10 @@ function checkInvoice(inv, ctx, edit) {
   const pre = (code) => (code === 'GR' ? 'EL' : code);
   const sellerCheck = vat('seller.vatId', inv.seller.vatId, { prefix: pre(ctx.state), name: ctx.stateName }, 'Supplier');
   const buyerCheck = ctx.customer === 'b2c' ? null : vat('buyer.vatId', inv.buyer.vatId, { prefix: pre(ctx.placeOfSupply), name: ctx.posName }, 'Customer');
+  // An exempt intra-Community supply or a reverse-charged service needs a customer identified in another member state.
+  if (ctx.reverseCharge && buyerCheck && buyerCheck.prefix && buyerCheck.prefix === pre(ctx.state)) {
+    out.push({ level: 'warning', field: 'buyer.vatId', message: `The customer’s VAT number is from ${ctx.stateName}, the supplier’s own member state. The exemption for goods and the reverse charge for services shown here apply to a customer identified in another member state.` });
+  }
   return { issues: out, sellerVat: sellerCheck, buyerVat: buyerCheck };
 }
 

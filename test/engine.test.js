@@ -229,10 +229,11 @@ test('classify: cleared rates and non-matches', () => {
   assert.ok(classify('office chair', 'NL').message.startsWith('No category in the current table matched'));
   assert.deepStrictEqual(rate('novel', 'NL'), [9], 'novels are books');
   assert.deepStrictEqual(rate('apples', 'NL'), [9], 'plural of a food keyword');
-  const unchecked = classify('hotel stay', 'FR', 'France').matches[0];
+  // PT: every PT cell was rejected in product-rates batch B, so the rate is not yet source-checked
+  const unchecked = classify('hotel stay', 'PT', 'Portugal').matches[0];
   assert.strictEqual(unchecked.checked, false);
   assert.strictEqual(unchecked.rate, null);
-  assert.strictEqual(unchecked.rateLabel, 'not yet source-checked for France');
+  assert.strictEqual(unchecked.rateLabel, 'not yet source-checked for Portugal');
   const es = classify('groceries', 'ES').matches[0];
   assert.strictEqual(es.rate, null);
   assert.ok(es.note.startsWith('Spain taxes basic natural foods at 4%'));
@@ -785,9 +786,10 @@ test('several items: one line each, own rate, VAT breakdown per rate, also in th
   const b2b = assess({ state: 'NL', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', description: 'books, apples' });
   assert.ok(b2b.invoice.lines.every((l) => l.rate === 0));
   // a country with no checked product rates shows the standard rate and says why
-  const fr = assess({ state: 'FR', sector: 'retail', placeOfSupply: 'FR', customer: 'b2c', description: 'books' });
-  assert.strictEqual(fr.invoice.lines[0].rate, 20);
-  assert.match(fr.invoice.lines[0].rateNote, /not yet checked/);
+  // (PT: every PT cell was rejected in product-rates batch B; FR books are now cleared at 5.5%)
+  const pt = assess({ state: 'PT', sector: 'retail', placeOfSupply: 'PT', customer: 'b2c', description: 'books' });
+  assert.strictEqual(pt.invoice.lines[0].rate, 23);
+  assert.match(pt.invoice.lines[0].rateNote, /not yet checked/);
   // no description: the sector's sample lines at one rate, as before
   const plain = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' });
   assert.strictEqual(plain.invoice.rate, 21);

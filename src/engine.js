@@ -63,7 +63,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   // cross-border sale of goods to a consumer, otherwise the supplier's state (a cross-border B2B supply is reverse-charged).
   const goodsToConsumerAbroad = crossBorder && customer === 'b2c' && !isService && !isAirline;
   const rateState = goodsToConsumerAbroad ? pos : c;
-  const items = splitItems(description).map((text) => ({ text, cls: classify(text, rateState.code, rateState.name) }));
+  const items = splitItems(description).map((text) => ({ text, cls: classify(text, rateState.code, rateState.name, today) }));
   const allMatches = [];
   items.forEach((it) => it.cls.matches.forEach((m) => { if (!allMatches.some((x) => x.id === m.id)) allMatches.push(m); }));
   const product = {

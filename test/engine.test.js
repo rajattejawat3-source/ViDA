@@ -149,9 +149,9 @@ test('review dates, language and UBL codes', () => {
   // Every profile has now been source-checked once; a profile that has not must carry null, not a date.
   // DK, EE, IT and NL were corrected after growth-verification-3 (29 November 2026); BE, HR and PL in the country verification
   // (30 November); MT in the country verification of 8 December.
-  const UPDATED = ['DK', 'EE', 'IT', 'NL'];
+  const UPDATED = ['DK', 'EE', 'IT'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, code === 'MT' ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, ['MT', 'NL'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -382,10 +382,10 @@ test('decodeSel drops invalid fields and handles odd input', () => {
 test('summaryText has the review date, disclaimer and no "undefined"', () => {
   const r = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' });
   const t = summaryText(r, 'https://example.org/#nl-retail-nl-b2c');
-  // The review date is written out ("29 November 2026"), never as an ISO date.
-  assert.strictEqual(r.lastReviewed, '2026-11-29');
+  // The review date is written out ("8 December 2026"), never as an ISO date.
+  assert.strictEqual(r.lastReviewed, '2026-12-08');
   // COO audit 1 (R5): "Last reviewed" became a stamp that says what was checked.
-  assert.ok(t.includes('Profile drafted 29 November 2026 · official B2B status and key dates checked 29 November 2026 (search extract)') && !t.includes('2026-11-29'));
+  assert.ok(t.includes('Profile drafted 8 December 2026 · official B2B status and key dates checked 8 December 2026') && !t.includes('2026-12-08'));
   assert.ok(t.includes('Working guidance for VAT professionals, not legal advice.'));
   assert.ok(t.includes('https://example.org/#nl-retail-nl-b2c'));
   assert.ok(!t.includes('undefined'));
@@ -499,7 +499,7 @@ test('compare: every pair of member states runs without error', () => {
 test('changes entries are exactly the ones specified', () => {
   const have = STATES.flatMap((c) => (getCountry(c).changes || []).map((x) => `${c}:${x.date}:${x.type}:${x.source}`)).sort();
   assert.deepStrictEqual(have, ['BE:2026-10-27:S:https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', 'DK:2026-09-29:P:null', 'ES:2026-10-05:O:null',
-    'ES:2026-11-25:O:https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:P:null',
+    'ES:2026-11-25:O:https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:O:https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven',
     'NL:2026-11-18:O:https://www.internetconsultatie.nl/efactuur/b1', 'PL:2026-09-16:O:https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r', 'PL:2026-11-06:S:https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf',
     'PT:2026-10-08:O:null', 'PT:2026-11-24:O:null']);
 });
@@ -531,7 +531,7 @@ test('text corrections are in place and the replaced wording is gone', () => {
 });
 
 test('law basis is set on the listed rules and reaches the page', () => {
-  const want = { NL: { Deadline: 'Art. 34g Wet OB 1968', Retention: 'Art. 52 General Tax Act (AWR)' }, DE: { Deadline: 'Sections 14(2) and 14a(1) and (3) UStG', Retention: 'Section 14b UStG' },
+  const want = { NL: { Deadline: 'Art. 34g Wet OB 1968', Retention: 'Art. 52(4) AWR; art. 34a Wet OB 1968' }, DE: { Deadline: 'Sections 14(2) and 14a(1) and (3) UStG', Retention: 'Section 14b UStG' },
     ES: { Deadline: 'Art. 11 RD 1619/2012', Retention: 'Art. 66 General Tax Act; art. 164 VAT Act; art. 19 RD 1619/2012' }, IT: { Deadline: 'Art. 21(4) DPR 633/1972' } };
   for (const [code, o] of Object.entries(want)) {
     for (const [title, law] of Object.entries(o)) assert.strictEqual(rulesText(code, title).law, law);

@@ -7,8 +7,8 @@
 // growth-verification-4 batch 2 cleared the twelve items relabelled in COO audit 1 R8 and the es-3 wording.
 module.exports = {
   NL: [
-    { id: 'nl-1', text: 'Plan for mandatory e-invoicing from 1 July 2030. It is a cabinet decision and not yet law.', who: 'All businesses', scope: 'b2b', deadline: '2030-07-01', planned: true, checked: true, source: 'Cabinet letter of 11 September 2026' },
-    { id: 'nl-2', text: 'Keep invoices for 7 years (10 years for invoices about immovable property).', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'S', url: null, checked: '2026-11-29', ref: 'GV4-2 nl-2' }, source: 'Art. 52 General Tax Act (AWR); Belastingdienst, Uw facturen bewaren' },
+    { id: 'nl-1', text: 'Plan for mandatory e-invoicing from 1 July 2030. It is a cabinet decision and not yet law.', who: 'All businesses', scope: 'b2b', deadline: '2030-07-01', planned: true, checked: true, check: { type: 'O', url: 'https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven', checked: '2026-12-08', ref: 'CV-NL row 69' }, source: 'Rijksoverheid, 11 September 2026; internet consultation (draft bill)' },
+    { id: 'nl-2', text: 'Keep invoices for 7 years (10 years for invoices about immovable property).', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'O', url: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/facturen_maken/uw_facturen_bewaren', checked: '2026-12-08', ref: 'CV-NL row 70' }, source: 'Art. 52(4) AWR; art. 34a Wet OB 1968; Belastingdienst, Uw facturen bewaren' },
   ],
   DE: [
     { id: 'de-1', text: 'Be able to receive structured e-invoices (XRechnung or ZUGFeRD).', who: 'All businesses', scope: 'b2b', deadline: '2025-01-01', checked: true, source: 'Federal Ministry of Finance e-invoicing FAQ' },

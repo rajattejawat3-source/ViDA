@@ -223,15 +223,60 @@ const CV_MT = { MT: {
   'b2c.status': cvmt(EC_MT, 4), 'b2g.status': cvmt(MT_LN404, 5), 'b2g.details[0]': cvmt(MT_LN404, 6),
   'b2g.formats': cvmt(EC_MT, 7), 'b2g.channel': cvmt(EC_MT, 8), simplified: cvmt(MT_VATA, 9), 'sources[1]': cvmt(EC_MT, 11),
 } };
+// Country verification NL (docs/country-verify/nl-verified.md), checked 8 December 2026, type O. The lodging date inside
+// sectorNotes.hospitality.all[0] stays S (row 45). Vendor sources[5] and [6] are rejected (rows 53, 54).
+const BD_NL = 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw';
+const NL_RO = 'https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven';
+const NL_IC = 'https://www.internetconsultatie.nl/efactuur/b1';
+const NL_EC = 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108895/eInvoicing+in+The+Netherlands';
+const NL_STB12 = 'https://zoek.officielebekendmakingen.nl/stb-2012-115.html';
+const NL_STB18 = 'https://zoek.officielebekendmakingen.nl/stb-2018-321.html';
+const NL_LOG17 = 'https://www.logius.nl/onze-organisatie/logius-rapporteert/jaarverslag-2017/eprocurement-jaarverslag-2017';
+const NL_FSPDF = 'https://www.forumstandaardisatie.nl/sites/default/files/Downloads/Bijlagen%20OS/NLCIUS/E-Factureren-Gebruiksinstructie-voor-de-basisfactuur-v1.0.2.pdf';
+const BD_FAC = `${BD_NL}/administratie_bijhouden/facturen_maken`;
+const BD_AR = `${BD_FAC}/factuureisen/aangepaste_regels_facturen`;
+const cvnl = (url, row) => recAt('O', url, `CV-NL row ${row}`, '2026-12-08');
+const CV_NL = { NL: {
+  'b2b.status': cvnl(NL_RO, 1), 'b2b.details[0]': cvnl(`${BD_FAC}/facturen_maken`, 2), 'b2b.details[1]': cvnl(NL_IC, 3),
+  'b2b.details[2]': cvnl(NL_RO, 4), 'b2b.details[3]': cvnl(NL_IC, 5), 'b2b.formats': cvnl(NL_EC, 6),
+  'b2b.channel': cvnl('https://ondernemersplein.overheid.nl/wetten-en-regels/facturen-maken-en-versturen/', 7),
+  'b2c.details[0]': cvnl(`${BD_FAC}/wie_zijn_verplicht_te_factureren`, 8), 'b2c.details[1]': cvnl(`${BD_FAC}/wie_zijn_verplicht_te_factureren`, 9),
+  'b2g.status': cvnl(NL_LOG17, 10), 'b2g.details[0]': cvnl(NL_STB18, 11), 'b2g.details[1]': cvnl(NL_EC, 12),
+  'b2g.details[2]': cvnl('https://www.rijksoverheid.nl/ministeries/ministerie-van-justitie-en-veiligheid/contact/e-factureren-bij-het-ministerie-van-justitie-en-veiligheid', 13),
+  'b2g.formats': cvnl(NL_EC, 14), 'b2g.channel': cvnl('https://www.logius.nl/onze-dienstverlening/gegevensuitwisseling/e-factureren/hoe-werkt-het', 15),
+  simplified: cvnl(`${BD_AR}/vereenvoudigde_factuur`, 16),
+  'timeline[0]': cvnl(NL_LOG17, 17), 'timeline[1]': cvnl(NL_STB18, 18), 'timeline[2]': cvnl(NL_RO, 19), 'timeline[3]': cvnl(NL_IC, 20),
+  'timeline[4]': cvnl(NL_RO, 21), 'timeline[5]': cvnl(NL_IC, 22), 'timeline[6]': cvnl(NL_IC, 23),
+  'changes[0]': cvnl(NL_IC, 24), 'changes[1]': cvnl(NL_RO, 25),
+  'national[0]': cvnl('https://zoek.officielebekendmakingen.nl/stb-2007-153.html', 26), 'national[1]': cvnl(NL_FSPDF, 27),
+  'national[2]': cvnl('https://www.peppolautoriteit.nl/technische-specificaties', 28), 'national[3]': cvnl(NL_FSPDF, 29),
+  'rules[0]': cvnl(`${BD_FAC}/wie_zijn_verplicht_te_factureren`, 30), 'rules[1]': cvnl(`${BD_FAC}/facturen_maken`, 31),
+  'rules[2]': cvnl(`${BD_AR}/u_maakt_gebruik_van_de_verleggingsregeling`, 32), 'rules[3]': cvnl(`${BD_NL}/tarieven_en_vrijstellingen`, 33),
+  'rules[4]': cvnl(`${BD_AR}/u_maakt_gebruik_van_de_kleineondernemersregeling`, 34), 'rules[5]': cvnl(`${BD_FAC}/uw_facturen_bewaren`, 35),
+  'rules[6]': cvnl(NL_IC, 36),
+  'sectorNotes.airlines.all[0]': cvnl(`${BD_NL}/tarieven_en_vrijstellingen/diensten_9_btw/personenvervoer`, 37),
+  'sectorNotes.airlines.all[1]': cvnl(`${BD_NL}/tarieven_en_vrijstellingen/diensten_met_0_btw/internationaal_personenvervoer`, 38),
+  airline: cvnl(`${BD_NL}/tarieven_en_vrijstellingen/diensten_9_btw/personenvervoer`, 39),
+  'sectorNotes.retail.b2c[0]': cvnl(`${BD_AR}/u_bent_detailhandelaar`, 40), 'sectorNotes.retail.b2b[0]': cvnl(`${BD_AR}/u_bent_detailhandelaar`, 41),
+  'sectorNotes.wholesale.b2b[0]': cvnl(`${BD_FAC}/wie_zijn_verplicht_te_factureren`, 42),
+  'sectorNotes.construction.b2b[0]': cvnl(`${BD_NL}/btw_berekenen_aan_uw_klanten/waarover_btw_berekenen/verleggingsregeling/wanneer_btw_verleggen`, 43),
+  'sectorNotes.construction.b2c[0]': cvnl(`${BD_NL}/tarieven_en_vrijstellingen/diensten_9_btw/werkzaamheden_aan_woningen`, 44),
+  'sectorNotes.hospitality.all[0]': cvnl(`${BD_NL}/tarieven_en_vrijstellingen/diensten_9_btw/diensten_met_9_btw`, '45 (lodging date S)'),
+  'sectorNotes.ecommerce.b2c[0]': cvnl(`${BD_FAC}/wie_zijn_verplicht_te_factureren`, 46),
+  'sectorNotes.services.b2b[0]': cvnl(NL_STB12, 47),
+  'sources[0]': cvnl(NL_RO, 48), 'sources[1]': cvnl(NL_IC, 49), 'sources[2]': cvnl('https://www.logius.nl/onze-dienstverlening/gegevensuitwisseling/e-factureren/hoe-werkt-het', 50),
+  'sources[3]': cvnl('https://www.logius.nl/onze-dienstverlening/gegevensuitwisseling/peppol/wie-doet-wat-voor', 51), 'sources[4]': cvnl(NL_EC, 52),
+  'sources[7]': cvnl(NL_FSPDF, 55), 'sources[8]': cvnl('https://ondernemersplein.overheid.nl/wetten-en-regels/regels-voor-bedrijfscorrespondentie/', 56),
+} };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
   BE: '2026-11-30',
@@ -253,7 +298,7 @@ const STATUS_CHECKED = {
   LU: '2026-11-29',
   LV: '2026-11-29',
   MT: '2026-12-08',
-  NL: '2026-11-29',
+  NL: '2026-12-08',
   PL: '2026-11-30',
   PT: '2026-11-29',
   RO: '2026-11-29',

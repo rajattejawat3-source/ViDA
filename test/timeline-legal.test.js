@@ -116,9 +116,9 @@ test('a legal topic row without checked renders no article text', () => {
   const eu = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'eu-vida-reg'), L);
   assert.strictEqual((eu.match(/<tr id=/g) || []).length, 1);
   assert.ok(!eu.includes('Not yet checked'));
-  // checked invoicing rows have a guide button, member state cards only (Germany: deadline; Netherlands: three)
+  // checked invoicing rows have a guide button, member state cards only (Germany: deadline; Netherlands: four since CV-NL added retention)
   assert.strictEqual((de.match(/data-open="DE"/g) || []).length, 1);
-  assert.strictEqual((LG.cardHtml(L.ENTRIES.find((e) => e.id === 'nl'), L).match(/data-open="NL"/g) || []).length, 3);
+  assert.strictEqual((LG.cardHtml(L.ENTRIES.find((e) => e.id === 'nl'), L).match(/data-open="NL"/g) || []).length, 4);
   assert.ok(!LG.cardHtml(L.ENTRIES[0], L).includes('data-open'));
   // pending cards show name and code only
   const pend = LG.cardHtml({ id: 'bg', code: 'BG', name: 'Bulgaria', level: 'ms', pending: true }, L);

@@ -99,10 +99,17 @@ const MS = [
     main: { title: 'Wet op de omzetbelasting 1968 (Value Added Tax Act 1968)', cite: 'BWBR0002629', url: 'https://wetten.overheid.nl/BWBR0002629/2026-01-01/0', type: O, checked: CHECKED },
     rules: [{ title: 'Besluit administratieve verplichtingen omzetbelasting', cite: 'BWBR0051015', url: 'https://wetten.overheid.nl/BWBR0051015/2025-05-09/0', type: O, checked: CHECKED }],
     lastAmendment: { text: 'Consolidated version of 1 January 2026', checked: CHECKED },
+    // Country verification NL (CV-NL rows 58 to 68, 8 December 2026, all O; wording from the acts in the Staatsblad, since
+    // wetten.overheid.nl could not be opened). rates, oss and smallbiz stay not yet checked (rows 64 to 66).
     topics: {
-      content: { art: 'art. 35a(1)', checked: CHECKED },
-      deadline: { art: 'art. 34g (the 15th day of the month after the supply)', checked: CHECKED },
-      simplified: { art: 'art. 35a(2)', checked: CHECKED },
+      content: { art: 'art. 35a(1)', url: 'https://zoek.officielebekendmakingen.nl/stb-2012-115.html', checked: '2026-12-08', checkType: 'O' },
+      deadline: { art: 'art. 34g (the 15th day of the month after the supply)', url: 'https://zoek.officielebekendmakingen.nl/stb-2012-115.html', checked: '2026-12-08', checkType: 'O' },
+      simplified: { art: 'art. 34d(1) (when allowed: €100 or less, or an amending document); art. 35a(2) (content)', url: 'https://zoek.officielebekendmakingen.nl/stb-2012-115.html', checked: '2026-12-08', checkType: 'O' },
+      retention: { art: 'art. 52(4) AWR (7 years); art. 34a Wet OB 1968 (immovable property: nine years after the year of first use, which the Belastingdienst gives as 10 years)', url: 'https://zoek.officielebekendmakingen.nl/stb-1998-184.html', checked: '2026-12-08', checkType: 'O' },
+      einvoice: { art: 'art. 35b(1) (buyer acceptance); art. 35b(2) (authenticity, integrity, legibility); art. 35d (definition)', url: 'https://zoek.officielebekendmakingen.nl/stb-2012-115.html', checked: '2026-12-08', checkType: 'O' },
+      reverse: { art: 'art. 12 (reverse charge; paragraphs 2 to 4 shift the VAT to the customer)', url: 'https://www.internetconsultatie.nl/efactuur/document/16433', checked: '2026-12-08', checkType: 'O' },
+      reporting: { art: 'art. 37a (EC Sales List, "opgaaf ICP"); no domestic transaction reporting until the planned 2031 rules', url: 'https://www.internetconsultatie.nl/efactuur/document/16433', checked: '2026-12-08', checkType: 'O' },
+      penalties: { art: 'art. 67ca(1)(e) AWR (administrative penalty for breaches of arts. 34c(1), 34e, 34g and 35a(1)–(2) Wet OB 1968)', url: 'https://zoek.officielebekendmakingen.nl/stb-2012-115.html', checked: '2026-12-08', checkType: 'O' },
     } },
   { id: 'de', code: 'DE', name: 'Germany', level: 'ms', lang: ['German'], access: 'Free; German only',
     main: { title: 'Umsatzsteuergesetz (UStG, Value Added Tax Act)', cite: 'UStG', url: 'https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html', type: O, checked: CHECKED },

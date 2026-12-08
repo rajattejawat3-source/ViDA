@@ -111,7 +111,9 @@ test('D-2: corrections cleared in growth-verification-3', () => {
   assert.ok(it.timeline.some((t) => t.date === '31 Mar 2026' && t.text.includes('replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21 for flat-rate taxpayers)')));
   assert.ok(!text('IT').includes('15 May 2026') && !text('IT').includes('10/2026'), 'D.Lgs 10/2026 detail still held back');
   assert.ok(getCountry('NL').b2b.details.some((d) => d.includes('KOR businesses with turnover up to €20,000 a year are exempt from e-invoicing and reporting, also after July 2030')));
-  for (const code of ['DK', 'EE', 'IT', 'NL']) assert.strictEqual(getCountry(code).lastReviewed, '2026-11-29', code);
+  for (const code of ['DK', 'EE', 'IT']) assert.strictEqual(getCountry(code).lastReviewed, '2026-11-29', code);
+  // NL was re-checked in the country verification (CV-NL, 8 December 2026).
+  assert.strictEqual(getCountry('NL').lastReviewed, '2026-12-08');
   // The six timeline nodes now cite a cleared official source.
   for (const id of ['pl-2026', 'gr-2026', 'de-2027', 'de-2028', 'es-2027', 'nl-2030']) {
     const n = T.NODES.find((x) => x.id === id);

@@ -57,6 +57,8 @@ const REWORDED = {
   // country verification BE (CV-BE row 12): the simplified limit is EUR 100, not EUR 125
   'BE.simplified': { gone: ['allowed up to €125 excluding VAT'] },
   // country verification HR (CV-HR row 3)
+  // country verification NL (CV-NL row 11): adds EN 16931 and the EU-threshold scope
+  'NL.b2g.details[0]': { gone: [] },
   'HR.b2b.details[0]': { gone: ['Businesses not registered for VAT must receive them since 2026 and issue them from 1 January 2027.'] },
 };
 // Wordings removed by the audit that must not reappear in what the app shows (sources lists are titles, not claims).
@@ -154,7 +156,9 @@ test('R9: guide, invoice and map carry the markers for statuses, rates, codes, n
     // growth-verification-4 batch 5: the 27 EN 16931 codes are checked (BT-72 type S); national field codes are not
     assert.ok(r.requirements.filter((q) => q.scope !== 'national').every((q) => q.codeVerified === true && ['O', 'S'].includes(q.codeCheck)), `${code}: EN 16931 codes`);
     assert.ok(r.requirements.filter((q) => q.scope === 'national').every((q) => q.codeVerified === false), `${code}: national codes`);
-    assert.ok(r.requirements.filter((q) => q.scope === 'national').every((q) => q.verified === false), `${code}: national fields`);
+    // National fields are checked only where a country verification filed a record for them (CV-NL rows 26 to 29).
+    const nat = getCountry(code).national || [];
+    assert.ok(r.requirements.filter((q) => q.scope === 'national').every((q) => q.verified === V.isChecked(code, `national[${nat.findIndex((f) => f.label === q.label)}]`)), `${code}: national fields`);
     assert.strictEqual(r.notes.length, r.notesVerified.length);
     for (const k of ['b2b', 'b2c', 'b2g']) {
       const g = assess({ state: code, sector: 'wholesale', placeOfSupply: code, customer: k });
@@ -226,7 +230,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   for (const it of D.filter((x) => x.area === 'legal-further')) assert.ok(L.EU_FURTHER.includes(it.text), it.where);
   assert.ok(read('public/legal.js').includes('Further EU instruments (not yet checked)'));
   const o = assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: 'DE', dest: 'NL' });
-  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 12 portals stay unchecked (BE and HR cleared in country verifications)
+  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 11 portals stay unchecked (BE, HR and NL cleared in country verifications)
   const OSS = require('../src/oss');
   assert.ok(o.outcomes.every((x) => x.verified === true && !/not yet checked|not source-checked/.test(x.rate)));
   const allOss = JSON.stringify(o);
@@ -234,7 +238,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   // BE was seen with its official title in the country verification (CV-BE row 41, S)
-  assert.deepStrictEqual(unchecked, ['CY', 'CZ', 'DE', 'FR', 'HU', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SK']);
+  assert.deepStrictEqual(unchecked, ['CY', 'CZ', 'DE', 'FR', 'HU', 'LT', 'LU', 'LV', 'MT', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -293,7 +297,8 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.ok(HUB.stamp(hubData('LT')).endsWith('official B2B status and key dates checked 29 Nov 2026'));
   assert.ok(HUB.stamp(hubData('DE')).endsWith('official B2B status and key dates checked 29 Nov 2026 (partly from search extracts)'));
   assert.ok(HUB.stamp(hubData('GR')).endsWith('official B2B status checked 29 Nov 2026 (search extract)'), 'GR 2023 to 2025 not checked');
-  assert.ok(HUB.stamp(hubData('NL')).endsWith('(search extract)'));
+  // NL: every key fact opened in the country verification (CV-NL, 8 December 2026)
+  assert.ok(HUB.stamp(hubData('NL')).endsWith('official B2B status and key dates checked 8 Dec 2026'));
   // the BOE texts opened for Spain are listed as official sources
   const es = HUB.hubHtml(hubData('ES'), {});
   const off = es.slice(es.indexOf('<h3 class="hb-srch">Official</h3>'), es.indexOf('Other sources'));
@@ -391,4 +396,26 @@ test('CV-MT: cleared items carry their record; unopened and rejected sources are
   assert.ok(lib.topics.penalties.art.includes('knowingly'), 'art. 77(g) requires knowledge');
   // MT-1360 rejected: the restaurant cell stays not source-checked.
   assert.ok(!JSON.stringify(require('../src/products.js').CELLS.restaurant.MT || {}).includes('CV-MT'));
+});
+
+test('CV-NL: cleared items carry their record; vendor pages and unopened articles stay unchecked (docs/country-verify/nl-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const nl = getCountry('NL');
+  for (const k of ['b2b.status', 'b2g.details[0]', 'national[0]', 'national[1]', 'timeline[4]', 'changes[1]', 'sources[7]', 'sources[8]']) {
+    const r = V.record('NL', k);
+    assert.ok(r && r.type === 'O' && r.checked === '2026-12-08' && r.ref.startsWith('CV-NL row'), k);
+  }
+  assert.strictEqual(V.statusType('NL'), 'O');
+  // rows 53 and 54: vendor and adviser pages carry no type
+  assert.ok(nl.sources.filter((s) => /taxlive|grantthornton/.test(s.url)).every((s) => !s.type));
+  assert.ok(!nl.sources.some((s) => s.url.includes('business.gov.nl')));
+  // focus 2: 18 April 2019, above the EU thresholds; never the Commission's 1 November 2019
+  assert.ok(nl.b2g.details[0].includes('since 18 April 2019 for contracts above the EU procurement thresholds'));
+  assert.ok(!JSON.stringify(nl).includes('1 November 2019'));
+  // focus 3: no claim that the mandate runs over Peppol; focus 4: no XML upload claimed for the Leveranciersportaal
+  assert.ok(!JSON.stringify(nl).includes('expected to run over the Peppol network'));
+  assert.ok(!/Leveranciersportaal[^"]*(upload|XML)/i.test(JSON.stringify(nl)));
+  const lib = L.ENTRIES.find((e) => e.id === 'nl').topics;
+  for (const k of ['rates', 'oss', 'smallbiz']) assert.ok(!lib[k] || !lib[k].checked, `${k} stays not yet checked (rows 64 to 66)`);
+  assert.ok(lib.retention.art.includes('art. 34a') && lib.penalties.art.includes('67ca'));
 });

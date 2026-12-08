@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 test('site build: home, 27 country pages, sitemap, robots, no third-party requests', () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vida-site-test-'));
-  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-site.js')], { env: { ...process.env, SITE_OUT: out, SITE_URL: 'https://example.org/guide' }, stdio: 'ignore' });
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-site.js')], { env: { ...process.env, SITE_OUT: out, SITE_URL: 'https://example.org/guide', SITE_BETA: '0' }, stdio: 'ignore' });
   const home = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   assert.ok(home.startsWith('<!doctype html>') && home.includes('<html lang="en">'));
   assert.ok(home.includes('rel="canonical" href="https://example.org/guide/"'));
@@ -26,4 +26,16 @@ test('site build: home, 27 country pages, sitemap, robots, no third-party reques
   assert.ok(loc >= 2 + 20 && loc <= 29, String(loc));
   assert.ok(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8').includes('Sitemap: https://example.org/guide/sitemap.xml'));
   assert.ok(fs.existsSync(path.join(out, '404.html')) && fs.existsSync(path.join(out, '.nojekyll')));
+});
+
+test('beta build: banner on every page, noindex everywhere, robots.txt disallows all', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vida-beta-test-'));
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-site.js')], { env: { ...process.env, SITE_OUT: out, SITE_URL: 'https://example.org/guide', SITE_BETA: '1' }, stdio: 'ignore' });
+  const pages = ['index.html', 'country/index.html', 'country/germany/index.html', '404.html'].map((f) => fs.readFileSync(path.join(out, f), 'utf8'));
+  for (const h of pages) {
+    assert.ok(h.includes('class="betabar"'), 'banner');
+    assert.ok(h.includes('<meta name="robots" content="noindex, nofollow">'), 'noindex');
+    assert.strictEqual((h.match(/name="robots"/g) || []).length, 1, 'one robots meta per page');
+  }
+  assert.strictEqual(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
 });

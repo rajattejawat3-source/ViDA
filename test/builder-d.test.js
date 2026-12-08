@@ -155,7 +155,7 @@ const builtPage = () => {
 const siteDir = () => {
   if (site === null) {
     site = fs.mkdtempSync(path.join(os.tmpdir(), 'vida-d-site-'));
-    execFileSync(process.execPath, [path.join(root, 'scripts', 'build-site.js')], { env: { ...process.env, SITE_OUT: site, SITE_URL: 'https://example.org/guide' }, stdio: 'ignore' });
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'build-site.js')], { env: { ...process.env, SITE_OUT: site, SITE_URL: 'https://example.org/guide', SITE_BETA: '0' }, stdio: 'ignore' });
   }
   return site;
 };

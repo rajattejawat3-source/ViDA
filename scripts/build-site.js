@@ -35,6 +35,14 @@ const social = (url, title, desc) => `<meta name="description" content="${esc(de
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(OG_IMAGE)}"><meta name="twitter:image:alt" content="${esc(OG_ALT)}">
 <link rel="icon" href="${ICON}">`;
 
+// Beta (owner decision, 8 Dec 2026): a visible banner on every page, and search engines kept out (noindex on every page,
+// robots.txt disallows everything) until the launch checklist is done. Build with SITE_BETA=0 for the full launch.
+const BETA = process.env.SITE_BETA ? process.env.SITE_BETA !== '0' : true;
+const BETA_TEXT = 'Beta: ViDA Updates is still being checked country by country. Anything marked "not yet checked" has not been confirmed against an official source. Open the official source before relying on a date.';
+const BETA_META = BETA ? '<meta name="robots" content="noindex, nofollow">\n' : '';
+const BETA_BAR = BETA ? `<p class="betabar" role="note"><b>Beta</b> ${esc(BETA_TEXT.replace(/^Beta: /, ''))}</p>` : '';
+const BETA_CSS = '.betabar{margin:0;padding:8px max(16px,env(safe-area-inset-left,0px));background:#f2b632;color:#0e1f4d;font:500 13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}.betabar b{margin-right:6px;text-transform:uppercase;letter-spacing:.06em}';
+
 const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 
 const home = `<!doctype html>
@@ -42,8 +50,8 @@ const home = `<!doctype html>
 <title>${esc(TITLE)}</title>
 ${social(siteUrl, TITLE, DESC)}
 ${jsonLd({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ViDA Updates', url: siteUrl, description: DESC, inLanguage: 'en' })}
-${headBits}</head><body>
-${bodyBits}
+${BETA_META}${BETA ? `<style>${BETA_CSS}</style>\n` : ''}${headBits}</head><body>
+${BETA ? bodyBits.replace('</header>', `</header>\n${BETA_BAR}`) : bodyBits}
 <noscript><p style="padding:16px">This guide needs JavaScript. Static pages for each member state are available from the <a href="${siteUrl}country/">country index</a>.</p></noscript>
 </body></html>
 `;
@@ -68,8 +76,9 @@ const shell = (url, title, desc, bodyHtml, extra = '') => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 ${social(url, title, desc)}
-${extra}<style>${CSS}</style></head><body>
+${BETA ? BETA_META + extra.replace(NOINDEX, '') : extra}<style>${CSS}${BETA ? BETA_CSS : ''}</style></head><body>
 <header><a href="${siteUrl}">ViDA Updates</a> &nbsp;/&nbsp; <a href="${siteUrl}country/">Countries</a></header>
+${BETA_BAR}
 <main>${bodyHtml}</main>
 <footer><p>${esc(DISCLAIMER)}</p><p>Maintained by ViDA Updates. Check dates reflect search extracts of official pages, not a personal sign-off. <a href="${siteUrl}#legal-notice">Legal notice</a></p></footer>
 </body></html>
@@ -105,7 +114,7 @@ countries.forEach((c) => write(`country/${c.slug}/index.html`, countryPage(c)));
 write('404.html', shell(`${siteUrl}404.html`, 'Page not found | ViDA Updates', 'Page not found.', `<h1>Page not found</h1><p><a href="${siteUrl}">Go to the ViDA Updates</a></p>`));
 const day = new Date().toISOString().slice(0, 10);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[siteUrl, `${siteUrl}country/`, ...countries.filter((c) => !unverified(c.p)).map((c) => `${siteUrl}country/${c.slug}/`)].map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
+write('robots.txt', BETA ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`);
 write('.nojekyll', '');
 fs.copyFileSync(path.join(root, 'public', 'og.png'), path.join(outDir, 'og.png'));
 console.log('built site/', countries.length, 'country pages for', siteUrl);

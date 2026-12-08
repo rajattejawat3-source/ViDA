@@ -168,7 +168,8 @@ const NODES = [
   { id: 'fr-2026', date: '2026-09-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'FR',
     title: 'France: receiving for all, issuing for large and mid-sized businesses', text: 'From 1 September 2026 every business must be able to receive e-invoices and large and mid-sized businesses must issue them. SMEs follow on 1 September 2027.',
     who: ['Businesses established in France'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { label: 'Ministère de l’Économie: tout savoir sur la facturation électronique', url: 'https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises', type: 'O', conf: 'high' }, checked: R6 },
+    // CV-FR row 7: economie.gouv.fr shows a bot challenge; the same facts are on the DGFiP page.
+    source: { label: 'impots.gouv.fr: Je découvre la facturation électronique', url: 'https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique', type: 'O', conf: 'high' }, checked: '2026-12-08' },
   { id: 'de-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
     title: 'Germany: issuing for businesses above €800,000', text: 'Businesses whose 2026 turnover exceeded €800,000 must issue e-invoices from 1 January 2027.',
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'BMF: Fragen und Antworten zur E-Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O', conf: 'high' }, checked: GV3 },

@@ -268,15 +268,42 @@ const CV_NL = { NL: {
   'sources[3]': cvnl('https://www.logius.nl/onze-dienstverlening/gegevensuitwisseling/peppol/wie-doet-wat-voor', 51), 'sources[4]': cvnl(NL_EC, 52),
   'sources[7]': cvnl(NL_FSPDF, 55), 'sources[8]': cvnl('https://ondernemersplein.overheid.nl/wetten-en-regels/regels-voor-bedrijfscorrespondentie/', 56),
 } };
+// Country verification FR (docs/country-verify/fr-verified.md), checked 8 December 2026. Type O except simplified and
+// b2g.details[0] (S-p). Rejected: sources[4] and [5] (vendors, replaced), legal retention and reverse.
+const FR_IMP = 'https://www.impots.gouv.fr';
+const FR_FE = `${FR_IMP}/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique`;
+const FR_DEC = `${FR_IMP}/professionnel/je-decouvre-la-facturation-electronique`;
+const FR_APP = `${FR_IMP}/japprofondis-mes-connaissances-sur-la-reforme`;
+const FR_FAQD = `${FR_FE}/faq---fe_je-decouvre-la-facturation-electronique.pdf`;
+const FR_GUIDE = `${FR_FE}/guide_pratique_facturation_electronique.pdf`;
+const FR_DATA = `${FR_FE}/japprof_donnees-de-facture-a-transmettre-a-ladministration-correspondance-flux_vf.pdf`;
+const FR_REF = `${FR_FE}/facturation-electronique_documentation-juridique.pdf`;
+const FR_PA = `${FR_IMP}/facturation-electronique-et-plateformes-agreees`;
+const FR_EC = `${EC}467108885/eInvoicing+in+France`;
+const cvfr = (url, row, type = 'O') => recAt(type, url, `CV-FR row ${row}`, '2026-12-08');
+const CV_FR = { FR: {
+  'b2b.status': cvfr(FR_DEC, 1), 'b2c.status': cvfr(FR_DEC, 2), 'b2g.status': cvfr(FR_EC, 3),
+  'timeline[0]': cvfr(FR_EC, 4), 'timeline[1]': cvfr(FR_DEC, 5), 'timeline[2]': cvfr(FR_DEC, 6),
+  simplified: cvfr('https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050811276', '9 (as edited; S-p)', 'S'),
+  'b2b.details[0]': cvfr(FR_FAQD, 26), 'b2b.details[1]': cvfr(FR_FAQD, 27), 'b2b.details[2]': cvfr(FR_DEC, 28),
+  'b2b.details[3]': cvfr(FR_APP, 29), 'b2b.formats': cvfr(`${FR_FE}/fiches_reforme/fiche-1_f.pdf`, 30), 'b2b.channel': cvfr(FR_PA, 31),
+  'b2c.details[0]': cvfr(FR_APP, '32 (as edited)'), 'b2c.channel': cvfr(FR_PA, 33),
+  'b2g.details[0]': cvfr('https://communaute.chorus-pro.gouv.fr/documentation/guide-de-lecture-de-lannuaire-des-entites-publiques/', '34 (as edited; S-p)', 'S'),
+  'b2g.formats': cvfr(`${FR_IMP}/actualite/chorus-pro-restera-la-plateforme-de-reference-pour-la-facturation-electronique-du-secteur`, 35),
+  'b2g.channel': cvfr(FR_FAQD, 36),
+  'national[0]': cvfr(FR_DATA, '37 (as edited)'), 'national[1]': cvfr(FR_DATA, '38 (as edited)'),
+  'sources[0]': cvfr(FR_DEC, 39), 'sources[1]': cvfr(FR_REF, 40), 'sources[2]': cvfr(FR_REF, '41 (identity and URL via DGFiP list; Légifrance 403)'),
+  'sources[3]': cvfr(FR_EC, 42), 'sources[4]': cvfr(FR_GUIDE, '43 (replacement)'), 'sources[5]': cvfr(FR_FAQD, '44 (replacement)'),
+} };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
   BE: '2026-11-30',
@@ -288,7 +315,7 @@ const STATUS_CHECKED = {
   EE: '2026-11-29',
   ES: '2026-11-29',
   FI: '2026-11-29',
-  FR: '2026-11-29',
+  FR: '2026-12-08',
   GR: '2026-11-29',
   HR: '2026-11-30',
   HU: '2026-11-29',

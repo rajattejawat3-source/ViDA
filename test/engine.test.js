@@ -148,10 +148,10 @@ test('cross-border wording for services', () => {
 test('review dates, language and UBL codes', () => {
   // Every profile has now been source-checked once; a profile that has not must carry null, not a date.
   // DK, EE, IT and NL were corrected after growth-verification-3 (29 November 2026); BE, HR and PL in the country verification
-  // (30 November); MT in the country verification of 8 December.
+  // (30 November); MT, NL and FR in the country verifications of 8 December.
   const UPDATED = ['DK', 'EE', 'IT'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, ['MT', 'NL'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, ['MT', 'NL', 'FR'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -521,7 +521,8 @@ test('text corrections are in place and the replaced wording is gone', () => {
   assert.ok(!dataOf('ES').b2b.details.some((d) => d.includes('PDF to each e-invoice for 12 months')));
   assert.ok(rulesText('IT', 'Deadline').text.endsWith(' If the twelfth day is a holiday, the transmission to SdI moves to the next working day.'));
   assert.strictEqual(dataOf('IT').national.find((x) => x.label === 'Tender and project codes').note, 'The CIG is required unless Law 136/2010 exempts the contract. The CUP is required for public works.');
-  assert.strictEqual(natBasis('FR', 'Supplier and customer SIREN'), 'Art. 242 nonies A, annex II CGI');
+  // CV-FR row 37: the data list in art. 41 septies D, annex IV CGI is added to the basis.
+  assert.strictEqual(natBasis('FR', 'Supplier and customer SIREN'), 'Art. 242 nonies A, annex II CGI (customer SIREN); art. 41 septies D, annex IV CGI (data list)');
   assert.strictEqual(natBasis('FR', 'Nature of the transaction'), 'Art. 242 nonies A, annex II CGI');
   const pl = dataOf('PL').b2b.details;
   const at = pl.indexOf('Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.');

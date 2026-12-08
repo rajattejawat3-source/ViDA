@@ -59,6 +59,8 @@ const REWORDED = {
   // country verification HR (CV-HR row 3)
   // country verification NL (CV-NL row 11): adds EN 16931 and the EU-threshold scope
   'NL.b2g.details[0]': { gone: [] },
+  // country verification FR (CV-FR row 9): no general simplified invoice; only two mentions may be left out
+  'FR.simplified': { gone: ['A simplified invoice is allowed up to €150 excluding VAT.'] },
   'HR.b2b.details[0]': { gone: ['Businesses not registered for VAT must receive them since 2026 and issue them from 1 January 2027.'] },
 };
 // Wordings removed by the audit that must not reappear in what the app shows (sources lists are titles, not claims).
@@ -230,7 +232,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   for (const it of D.filter((x) => x.area === 'legal-further')) assert.ok(L.EU_FURTHER.includes(it.text), it.where);
   assert.ok(read('public/legal.js').includes('Further EU instruments (not yet checked)'));
   const o = assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: 'DE', dest: 'NL' });
-  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 11 portals stay unchecked (BE, HR and NL cleared in country verifications)
+  // growth-verification-4 batch 4: rule texts cleared; the two unconfirmed clauses are gone; 10 portals stay unchecked (BE, HR, NL and FR cleared in country verifications)
   const OSS = require('../src/oss');
   assert.ok(o.outcomes.every((x) => x.verified === true && !/not yet checked|not source-checked/.test(x.rate)));
   const allOss = JSON.stringify(o);
@@ -238,7 +240,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   // BE was seen with its official title in the country verification (CV-BE row 41, S)
-  assert.deepStrictEqual(unchecked, ['CY', 'CZ', 'DE', 'FR', 'HU', 'LT', 'LU', 'LV', 'MT', 'PT', 'SK']);
+  assert.deepStrictEqual(unchecked, ['CY', 'CZ', 'DE', 'HU', 'LT', 'LU', 'LV', 'MT', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -418,4 +420,17 @@ test('CV-NL: cleared items carry their record; vendor pages and unopened article
   const lib = L.ENTRIES.find((e) => e.id === 'nl').topics;
   for (const k of ['rates', 'oss', 'smallbiz']) assert.ok(!lib[k] || !lib[k].checked, `${k} stays not yet checked (rows 64 to 66)`);
   assert.ok(lib.retention.art.includes('art. 34a') && lib.penalties.art.includes('67ca'));
+});
+
+test('CV-FR: cleared items carry their record; vendor sources replaced; retention and reverse stay unchecked (docs/country-verify/fr-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const fr = getCountry('FR');
+  for (const k of ['b2b.status', 'b2c.details[0]', 'national[1]', 'sources[4]', 'sources[5]']) assert.strictEqual(V.record('FR', k).type, 'O', k);
+  for (const k of ['simplified', 'b2g.details[0]']) assert.strictEqual(V.record('FR', k).type, 'S', `${k} (S-p)`);
+  assert.ok(!fr.sources.some((s) => /vatupdate|avalara/.test(s.url)));
+  assert.ok(fr.national.find((n) => n.label === 'Nature of the transaction').bt.startsWith('BT-23'));
+  assert.ok(!JSON.stringify(require('../src/timeline').NODES.find((n) => n.id === 'fr-2026')).includes('economie.gouv.fr'));
+  const lib = L.ENTRIES.find((e) => e.id === 'fr').topics;
+  assert.ok(!lib.retention && !lib.reverse, 'rows 13 and 15 rejected');
+  assert.ok(lib.oss.art.includes('F and G not yet checked') && lib.smallbiz.art.includes('293 B ter not yet checked'));
 });

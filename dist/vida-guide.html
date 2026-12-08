@@ -2282,14 +2282,15 @@ module.exports = {
   }),
 
   FR: std({
-    vatIdExample: 'FR12345678901', suffix: 'SAS', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €150 excluding VAT.',
+    // Country verification FR (docs/country-verify/fr-verified.md, 8 December 2026): wording below as cleared.
+    vatIdExample: 'FR12345678901', suffix: 'SAS', lastReviewed: '2026-12-08',
+    simplified: 'Invoices of €150 or less excluding VAT may leave out the VAT identification number and the exemption reference (annexe II CGI, art. 242 nonies A). Franchise businesses have the same relief. There is no general simplified invoice.',
     b2b: { status: 'phased', headline: 'Domestic B2B e-invoicing started on 1 September 2026 and completes on 1 September 2027.', details: ['Since 1 September 2026 every business established in France must be able to receive e-invoices; large and mid-sized enterprises must also issue them.', 'SMEs and micro-enterprises must issue from 1 September 2027.', 'Invoices are exchanged through an approved platform (Plateforme Agréée), not directly between the parties.', 'New mandatory mentions: customer SIREN, delivery address if different from the billing address, nature of the transaction (goods, services or both), and the option to pay VAT on debits where used.'], formats: ['Factur-X', 'UBL', 'UN/CEFACT CII'], channel: 'Plateforme Agréée (PA)' },
-    b2c: { status: 'phased', headline: 'No e-invoice goes to the consumer, but B2C sales fall under e-reporting on the same timetable.', details: ['Transaction and payment data for B2C sales are reported to the tax authority through an approved platform.'], formats: [], channel: 'E-reporting through a Plateforme Agréée' },
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 2020.', details: ['The public body’s SIRET and, where it asks for them, the service code and commitment number must be quoted.'], formats: ['Factur-X', 'UBL', 'CII'], channel: 'Chorus Pro' },
+    b2c: { status: 'phased', headline: 'No e-invoice goes to the consumer, but B2C sales fall under e-reporting on the same timetable.', details: ['Daily totals of B2C sales (amount excluding VAT and the VAT, by rate) are sent to the tax authority through an approved platform, at a frequency set by the business’s VAT regime. Payment data are also sent where VAT is due on receipt, for example for services when the business has not opted to pay VAT on debits.'], formats: [], channel: 'E-reporting through a Plateforme Agréée' },
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 2020.', details: ['The public body’s SIRET must be quoted. Invoices to the State must also carry the service code and the commitment number; other public bodies may require either, both or neither.'], formats: ['Factur-X', 'UBL', 'CII'], channel: 'Chorus Pro' },
     national: [
-      { label: 'Supplier and customer SIREN', value: 'SIREN 123 456 789 / 987 654 321', bt: 'BT-30 / BT-47', basis: 'Art. 242 nonies A, annex II CGI', note: 'Used to route the invoice through the national directory.', only: ['b2b', 'b2g'] },
-      { label: 'Nature of the transaction', value: 'Supply of goods', bt: 'BT-22 (note)', basis: 'Art. 242 nonies A, annex II CGI', note: 'Goods, services, or both.', only: ['b2b'] },
+      { label: 'Supplier and customer SIREN', value: 'SIREN 123 456 789 / 987 654 321', bt: 'BT-30 / BT-47', basis: 'Art. 242 nonies A, annex II CGI (customer SIREN); art. 41 septies D, annex IV CGI (data list)', note: 'Used to route the invoice through the national directory.', only: ['b2b', 'b2g'] },
+      { label: 'Nature of the transaction', value: 'Supply of goods', bt: 'BT-23 (business process type: codes B, S or M)', basis: 'Art. 242 nonies A, annex II CGI', note: 'Goods, services, or both.', only: ['b2b'] },
     ],
     timeline: [{ date: '2020', text: 'B2G e-invoicing through Chorus Pro mandatory for all suppliers.' }, { date: '1 Sep 2026', text: 'All businesses receive; large and mid-sized enterprises issue and e-report.' }, { date: '1 Sep 2027', text: 'SMEs and micro-enterprises issue and e-report.' }],
     sources: [
@@ -2297,8 +2298,9 @@ module.exports = {
       { title: 'Réforme de la facturation électronique: documents de référence (DGFiP)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/facturation-electronique_documentation-juridique.pdf', type: 'O' },
       { title: 'Décret n° 2026-677 du 27 juillet 2026 relatif à la généralisation de la facturation électronique (Légifrance)', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054499487', type: 'O' },
       { title: 'eInvoicing in France (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108885/eInvoicing+in+France', type: 'O' },
-      { title: 'VATupdate: French e-invoicing mandate briefing', url: 'https://www.vatupdate.com/2026/06/30/french-e-invoicing-mandate-a-comprehensive-briefing/' },
-      { title: 'Avalara: French e-invoicing mandate readiness', url: 'https://www.avalara.com/blog/en/europe/2026/07/french-e-invoicing-mandate-readiness.html' },
+      // The vendor pages (VATupdate, Avalara) were rejected (CV-FR rows 43, 44) and replaced by the DGFiP guide and FAQ.
+      { title: 'Facturation électronique: guide pratique de démarrage au 1er septembre 2026 (DGFiP)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/guide_pratique_facturation_electronique.pdf', type: 'O' },
+      { title: 'Foire aux questions: je découvre la facturation électronique (DGFiP)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/faq---fe_je-decouvre-la-facturation-electronique.pdf', type: 'O' },
     ],
   }),
 
@@ -2799,15 +2801,42 @@ const CV_NL = { NL: {
   'sources[3]': cvnl('https://www.logius.nl/onze-dienstverlening/gegevensuitwisseling/peppol/wie-doet-wat-voor', 51), 'sources[4]': cvnl(NL_EC, 52),
   'sources[7]': cvnl(NL_FSPDF, 55), 'sources[8]': cvnl('https://ondernemersplein.overheid.nl/wetten-en-regels/regels-voor-bedrijfscorrespondentie/', 56),
 } };
+// Country verification FR (docs/country-verify/fr-verified.md), checked 8 December 2026. Type O except simplified and
+// b2g.details[0] (S-p). Rejected: sources[4] and [5] (vendors, replaced), legal retention and reverse.
+const FR_IMP = 'https://www.impots.gouv.fr';
+const FR_FE = `${FR_IMP}/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique`;
+const FR_DEC = `${FR_IMP}/professionnel/je-decouvre-la-facturation-electronique`;
+const FR_APP = `${FR_IMP}/japprofondis-mes-connaissances-sur-la-reforme`;
+const FR_FAQD = `${FR_FE}/faq---fe_je-decouvre-la-facturation-electronique.pdf`;
+const FR_GUIDE = `${FR_FE}/guide_pratique_facturation_electronique.pdf`;
+const FR_DATA = `${FR_FE}/japprof_donnees-de-facture-a-transmettre-a-ladministration-correspondance-flux_vf.pdf`;
+const FR_REF = `${FR_FE}/facturation-electronique_documentation-juridique.pdf`;
+const FR_PA = `${FR_IMP}/facturation-electronique-et-plateformes-agreees`;
+const FR_EC = `${EC}467108885/eInvoicing+in+France`;
+const cvfr = (url, row, type = 'O') => recAt(type, url, `CV-FR row ${row}`, '2026-12-08');
+const CV_FR = { FR: {
+  'b2b.status': cvfr(FR_DEC, 1), 'b2c.status': cvfr(FR_DEC, 2), 'b2g.status': cvfr(FR_EC, 3),
+  'timeline[0]': cvfr(FR_EC, 4), 'timeline[1]': cvfr(FR_DEC, 5), 'timeline[2]': cvfr(FR_DEC, 6),
+  simplified: cvfr('https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050811276', '9 (as edited; S-p)', 'S'),
+  'b2b.details[0]': cvfr(FR_FAQD, 26), 'b2b.details[1]': cvfr(FR_FAQD, 27), 'b2b.details[2]': cvfr(FR_DEC, 28),
+  'b2b.details[3]': cvfr(FR_APP, 29), 'b2b.formats': cvfr(`${FR_FE}/fiches_reforme/fiche-1_f.pdf`, 30), 'b2b.channel': cvfr(FR_PA, 31),
+  'b2c.details[0]': cvfr(FR_APP, '32 (as edited)'), 'b2c.channel': cvfr(FR_PA, 33),
+  'b2g.details[0]': cvfr('https://communaute.chorus-pro.gouv.fr/documentation/guide-de-lecture-de-lannuaire-des-entites-publiques/', '34 (as edited; S-p)', 'S'),
+  'b2g.formats': cvfr(`${FR_IMP}/actualite/chorus-pro-restera-la-plateforme-de-reference-pour-la-facturation-electronique-du-secteur`, 35),
+  'b2g.channel': cvfr(FR_FAQD, 36),
+  'national[0]': cvfr(FR_DATA, '37 (as edited)'), 'national[1]': cvfr(FR_DATA, '38 (as edited)'),
+  'sources[0]': cvfr(FR_DEC, 39), 'sources[1]': cvfr(FR_REF, 40), 'sources[2]': cvfr(FR_REF, '41 (identity and URL via DGFiP list; Légifrance 403)'),
+  'sources[3]': cvfr(FR_EC, 42), 'sources[4]': cvfr(FR_GUIDE, '43 (replacement)'), 'sources[5]': cvfr(FR_FAQD, '44 (replacement)'),
+} };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
   BE: '2026-11-30',
@@ -2819,7 +2848,7 @@ const STATUS_CHECKED = {
   EE: '2026-11-29',
   ES: '2026-11-29',
   FI: '2026-11-29',
-  FR: '2026-11-29',
+  FR: '2026-12-08',
   GR: '2026-11-29',
   HR: '2026-11-30',
   HU: '2026-11-29',
@@ -3453,11 +3482,11 @@ module.exports = {
     { id: 'it-4', text: 'Quote the office code, the CIG and CUP codes where they apply, and apply split payment.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-03-31', checked: true, check: { type: 'O', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108890/eInvoicing+in+Italy', checked: '2026-11-29', ref: 'GV4-2 it-4 (date only)' }, textChecked: false, source: 'Law 136/2010; art. 17-ter DPR 633/1972' },
   ],
   FR: [
-    { id: 'fr-1', text: 'Be able to receive e-invoices.', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Ministry of Economy and Finance' },
-    { id: 'fr-2', text: 'Choose an approved platform (Plateforme Agréée).', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Art. 289 bis CGI' },
-    { id: 'fr-3', text: 'Issue e-invoices and report transaction data.', who: 'Large and mid-sized enterprises', scope: 'b2b', deadline: '2026-09-01', checked: true, source: 'Ministry of Economy and Finance' },
-    { id: 'fr-4', text: 'Issue e-invoices and report transaction data.', who: 'SMEs and micro-enterprises', scope: 'b2b', deadline: '2027-09-01', checked: true, source: 'Ministry of Economy and Finance' },
-    { id: 'fr-5', text: "Add the customer's SIREN, the operation category and the VAT-on-debits option to your invoice data.", who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, check: { type: 'S', url: null, checked: '2026-11-29', ref: 'GV4-2 fr-5 (economie.gouv.fr)' }, source: 'Ministry of Economy and Finance (legal citation not yet checked)' },
+    { id: 'fr-1', text: 'Be able to receive e-invoices.', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, check: { type: 'O', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/faq---fe_je-decouvre-la-facturation-electronique.pdf', checked: '2026-12-08', ref: 'CV-FR row 21' }, source: 'DGFiP (impots.gouv.fr), FAQ Q5.1' },
+    { id: 'fr-2', text: 'Choose an approved platform (Plateforme Agréée).', who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, check: { type: 'O', url: 'https://www.impots.gouv.fr/japprofondis-mes-connaissances-sur-la-reforme', checked: '2026-12-08', ref: 'CV-FR row 22' }, source: 'Art. 289 bis CGI' },
+    { id: 'fr-3', text: 'Issue e-invoices and report transaction data.', who: 'Large and mid-sized enterprises', scope: 'b2b', deadline: '2026-09-01', checked: true, check: { type: 'O', url: 'https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique', checked: '2026-12-08', ref: 'CV-FR row 23' }, source: 'DGFiP (impots.gouv.fr): Je découvre la facturation électronique' },
+    { id: 'fr-4', text: 'Issue e-invoices and report transaction data.', who: 'SMEs and micro-enterprises', scope: 'b2b', deadline: '2027-09-01', checked: true, check: { type: 'O', url: 'https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique', checked: '2026-12-08', ref: 'CV-FR row 24' }, source: 'DGFiP (impots.gouv.fr): Je découvre la facturation électronique' },
+    { id: 'fr-5', text: "Add the customer's SIREN, the operation category and the VAT-on-debits option to your invoice data.", who: 'All businesses', scope: 'b2b', deadline: '2026-09-01', checked: true, check: { type: 'O', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/faq---fe_je-decouvre-la-facturation-electronique.pdf', checked: '2026-12-08', ref: 'CV-FR row 25' }, source: 'Annexe II CGI, art. 242 nonies A (as amended by décret 2022-1299), mandatory from 1 September 2026; DGFiP FAQ Q3.4' },
   ],
   PL: [
     { id: 'pl-1', text: 'Be able to receive invoices in KSeF.', who: 'All taxpayers', scope: 'b2b', deadline: '2026-02-01', checked: true, check: { type: 'O', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/zakres-obowiazkowego-ksef/', checked: '2026-11-30', ref: 'CV-PL row 28' }, source: 'KSeF official guidance (Ministry of Finance)' },
@@ -4307,8 +4336,8 @@ const PORTALS = {
 };
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
-// addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S' };
+// addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -4595,7 +4624,8 @@ const NODES = [
   { id: 'fr-2026', date: '2026-09-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'FR',
     title: 'France: receiving for all, issuing for large and mid-sized businesses', text: 'From 1 September 2026 every business must be able to receive e-invoices and large and mid-sized businesses must issue them. SMEs follow on 1 September 2027.',
     who: ['Businesses established in France'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { label: 'Ministère de l’Économie: tout savoir sur la facturation électronique', url: 'https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises', type: 'O', conf: 'high' }, checked: R6 },
+    // CV-FR row 7: economie.gouv.fr shows a bot challenge; the same facts are on the DGFiP page.
+    source: { label: 'impots.gouv.fr: Je découvre la facturation électronique', url: 'https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique', type: 'O', conf: 'high' }, checked: '2026-12-08' },
   { id: 'de-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
     title: 'Germany: issuing for businesses above €800,000', text: 'Businesses whose 2026 turnover exceeded €800,000 must issue e-invoices from 1 January 2027.',
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'BMF: Fragen und Antworten zur E-Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O', conf: 'high' }, checked: GV3 },
@@ -4772,12 +4802,21 @@ const MS = [
     rules: [], lastAmendment: null,
     topics: { reverse: { art: 'art. 17, sixth paragraph', checked: CHECKED } } },
   { id: 'fr', code: 'FR', name: 'France', level: 'ms', lang: ['French'], access: 'Free; French only',
-    main: { title: 'Code général des impôts (VAT provisions)', cite: 'CGI', url: null, type: O, checked: null },
+    main: { title: 'Code général des impôts (VAT provisions)', cite: 'CGI', url: null, type: O, note: 'VAT provisions move to the Code des impositions sur les biens et services (CIBS) under ordonnances 2025-1247 and 2026-671; planned entry into force 1 January 2027.', checked: '2026-12-08', checkType: 'O' },
     rules: [{ title: 'Décret 2024-1195 of 21 December 2024 (adds franchise businesses to the simplified invoice list in annexe II; in force 1 January 2025)', cite: 'Décret 2024-1195', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050806529', type: O, checked: CHECKED }],
     lastAmendment: { text: 'Décret 2024-1195 of 21 December 2024 (invoice mentions for franchise businesses)', checked: CHECKED },
+    // Country verification FR (CV-FR rows 10 to 20 and 45, 8 December 2026). retention and reverse rejected (rows 13, 15):
+    // not yet checked. Légifrance shows a bot challenge, so the DGFiP pages are the urls.
     topics: {
-      content: { art: 'Annexe II, art. 242 nonies A', url: 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050811276', checked: CHECKED },
-      smallbiz: { art: 'arts. 293 B and 293 B ter', checked: CHECKED },
+      content: { art: 'Annexe II, art. 242 nonies A (four new mentions from 1 September 2026 under décret 2022-1299: customer SIREN, category of the transaction, VAT-on-debits option, delivery address if different)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/faq---fe_je-decouvre-la-facturation-electronique.pdf', checked: '2026-12-08', checkType: 'O' },
+      deadline: { art: 'art. 289, I-3, first paragraph, CGI (invoice issued as soon as the supply of goods or services is made)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/faq---fe_je-decouvre-la-facturation-electronique.pdf', checked: '2026-12-08', checkType: 'O' },
+      simplified: { art: 'Annexe II, art. 242 nonies A (invoices of €150 or less excluding VAT, and invoices of franchise businesses, may omit the mentions in points 2° and 12° of I: VAT number and exemption reference)', url: 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050811276', checked: '2026-12-08', checkType: 'S' },
+      einvoice: { art: 'art. 289 bis CGI (e-invoices are issued, transmitted and received through an approved platform)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/guide_pratique_facturation_electronique.pdf', checked: '2026-12-08', checkType: 'O' },
+      rates: { art: 'standard rate 20%; art. 278-0 bis (5.5%); art. 279 (10%); arts. 281 octies and 298 septies (2.1%)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-08', checkType: 'O' },
+      oss: { art: 'art. 298 sexdecies H CGI (import scheme, IOSS; no intermediary needed where the business is established in a country with an EU mutual assistance agreement); arts. 298 sexdecies F and G not yet checked', url: 'https://www.impots.gouv.fr/professionnel/je-minscris-au-service-du-guichet-unique-de-tva', checked: '2026-12-08', checkType: 'O' },
+      smallbiz: { art: 'art. 293 B CGI (from 1 January 2027, planned: art. L. 233-3 CIBS); limits €85,000 (goods, on-site meals, accommodation) and €37,500 (other services), with upper limits of €93,500 and €41,250; art. 293 B ter not yet checked', url: 'https://www.impots.gouv.fr/professionnel/questions/en-tant-que-micro-entrepreneur-puis-je-etre-redevable-de-la-tva', checked: '2026-12-08', checkType: 'O' },
+      reporting: { art: 'arts. 290 and 290 A CGI (e-reporting of transaction and payment data, same timetable as e-invoicing; non-established businesses under art. 290, II)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/guide_pratique_facturation_electronique.pdf', checked: '2026-12-08', checkType: 'O' },
+      penalties: { art: 'art. 1737 CGI (€50 per invoice not issued electronically, capped at €15,000 a calendar year; first offence not fined); art. 1737, IV bis (no receiving platform: €500 three months after formal notice, then €1,000 for each further three months); art. 1788 D (e-reporting). Start-up difficulties that are real, documented and corrected are not fined automatically', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/guide_pratique_facturation_electronique.pdf', checked: '2026-12-08', checkType: 'O' },
     } },
   { id: 'pl', code: 'PL', name: 'Poland', level: 'ms', lang: ['Polish'], access: 'Free; Polish only',
     // Country verification PL (CV-PL rows 34 to 45, 30 November 2026, all O; text from Dz.U. 2026 poz. 1263).

@@ -177,14 +177,15 @@ module.exports = {
   }),
 
   FR: std({
-    vatIdExample: 'FR12345678901', suffix: 'SAS', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €150 excluding VAT.',
+    // Country verification FR (docs/country-verify/fr-verified.md, 8 December 2026): wording below as cleared.
+    vatIdExample: 'FR12345678901', suffix: 'SAS', lastReviewed: '2026-12-08',
+    simplified: 'Invoices of €150 or less excluding VAT may leave out the VAT identification number and the exemption reference (annexe II CGI, art. 242 nonies A). Franchise businesses have the same relief. There is no general simplified invoice.',
     b2b: { status: 'phased', headline: 'Domestic B2B e-invoicing started on 1 September 2026 and completes on 1 September 2027.', details: ['Since 1 September 2026 every business established in France must be able to receive e-invoices; large and mid-sized enterprises must also issue them.', 'SMEs and micro-enterprises must issue from 1 September 2027.', 'Invoices are exchanged through an approved platform (Plateforme Agréée), not directly between the parties.', 'New mandatory mentions: customer SIREN, delivery address if different from the billing address, nature of the transaction (goods, services or both), and the option to pay VAT on debits where used.'], formats: ['Factur-X', 'UBL', 'UN/CEFACT CII'], channel: 'Plateforme Agréée (PA)' },
-    b2c: { status: 'phased', headline: 'No e-invoice goes to the consumer, but B2C sales fall under e-reporting on the same timetable.', details: ['Transaction and payment data for B2C sales are reported to the tax authority through an approved platform.'], formats: [], channel: 'E-reporting through a Plateforme Agréée' },
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 2020.', details: ['The public body’s SIRET and, where it asks for them, the service code and commitment number must be quoted.'], formats: ['Factur-X', 'UBL', 'CII'], channel: 'Chorus Pro' },
+    b2c: { status: 'phased', headline: 'No e-invoice goes to the consumer, but B2C sales fall under e-reporting on the same timetable.', details: ['Daily totals of B2C sales (amount excluding VAT and the VAT, by rate) are sent to the tax authority through an approved platform, at a frequency set by the business’s VAT regime. Payment data are also sent where VAT is due on receipt, for example for services when the business has not opted to pay VAT on debits.'], formats: [], channel: 'E-reporting through a Plateforme Agréée' },
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 2020.', details: ['The public body’s SIRET must be quoted. Invoices to the State must also carry the service code and the commitment number; other public bodies may require either, both or neither.'], formats: ['Factur-X', 'UBL', 'CII'], channel: 'Chorus Pro' },
     national: [
-      { label: 'Supplier and customer SIREN', value: 'SIREN 123 456 789 / 987 654 321', bt: 'BT-30 / BT-47', basis: 'Art. 242 nonies A, annex II CGI', note: 'Used to route the invoice through the national directory.', only: ['b2b', 'b2g'] },
-      { label: 'Nature of the transaction', value: 'Supply of goods', bt: 'BT-22 (note)', basis: 'Art. 242 nonies A, annex II CGI', note: 'Goods, services, or both.', only: ['b2b'] },
+      { label: 'Supplier and customer SIREN', value: 'SIREN 123 456 789 / 987 654 321', bt: 'BT-30 / BT-47', basis: 'Art. 242 nonies A, annex II CGI (customer SIREN); art. 41 septies D, annex IV CGI (data list)', note: 'Used to route the invoice through the national directory.', only: ['b2b', 'b2g'] },
+      { label: 'Nature of the transaction', value: 'Supply of goods', bt: 'BT-23 (business process type: codes B, S or M)', basis: 'Art. 242 nonies A, annex II CGI', note: 'Goods, services, or both.', only: ['b2b'] },
     ],
     timeline: [{ date: '2020', text: 'B2G e-invoicing through Chorus Pro mandatory for all suppliers.' }, { date: '1 Sep 2026', text: 'All businesses receive; large and mid-sized enterprises issue and e-report.' }, { date: '1 Sep 2027', text: 'SMEs and micro-enterprises issue and e-report.' }],
     sources: [
@@ -192,8 +193,9 @@ module.exports = {
       { title: 'Réforme de la facturation électronique: documents de référence (DGFiP)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/facturation-electronique_documentation-juridique.pdf', type: 'O' },
       { title: 'Décret n° 2026-677 du 27 juillet 2026 relatif à la généralisation de la facturation électronique (Légifrance)', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054499487', type: 'O' },
       { title: 'eInvoicing in France (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108885/eInvoicing+in+France', type: 'O' },
-      { title: 'VATupdate: French e-invoicing mandate briefing', url: 'https://www.vatupdate.com/2026/06/30/french-e-invoicing-mandate-a-comprehensive-briefing/' },
-      { title: 'Avalara: French e-invoicing mandate readiness', url: 'https://www.avalara.com/blog/en/europe/2026/07/french-e-invoicing-mandate-readiness.html' },
+      // The vendor pages (VATupdate, Avalara) were rejected (CV-FR rows 43, 44) and replaced by the DGFiP guide and FAQ.
+      { title: 'Facturation électronique: guide pratique de démarrage au 1er septembre 2026 (DGFiP)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/guide_pratique_facturation_electronique.pdf', type: 'O' },
+      { title: 'Foire aux questions: je découvre la facturation électronique (DGFiP)', url: 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/faq---fe_je-decouvre-la-facturation-electronique.pdf', type: 'O' },
     ],
   }),
 

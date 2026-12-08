@@ -336,22 +336,56 @@ const CV_ES = { ES: {
   'sources[8]': cves(`${AEAT}/Sede/iva/novedades-iva/novedades-normativa-2026/orden-hac-1028-2026-2-electronica.html`, 51, 'S'),
   'sources[9]': cves(`${AEAT}/Sede/iva/sistemas-informaticos-facturacion-verifactu/nota-informativa-ampliacion-plazo-adaptacion-facturacion.html`, 53, 'S'),
 } };
+// Country verification DE (docs/country-verify/de-verified.md), checked 8 December 2026.
+// O = opened; S = search extract (bundesfinanzministerium.de served a bot check: rows 11, 26 to 28, 36, 44, 71, 72).
+const DE_USTG = 'https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html';
+const DE_U27 = 'https://www.gesetze-im-internet.de/ustg_1980/__27.html';
+const DE_U14 = 'https://www.gesetze-im-internet.de/ustg_1980/__14.html';
+const DE_USTDV = 'https://www.gesetze-im-internet.de/ustdv_1980/BJNR023590979.html';
+const DE_ERECHV = 'https://www.gesetze-im-internet.de/erechv/BJNR355500017.html';
+const DE_AO = 'https://www.gesetze-im-internet.de/ao_1977/__146a.html';
+const DE_EC = `${EC}467108886/eInvoicing+in+Germany`;
+const DE_FAQ = 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html';
+const DE_BMF26 = 'https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2026-10-15-obligatorische-elektronische-rechnung.pdf?__blob=publicationFile';
+const cvde = (type, url, row) => recAt(type, url, `CV-DE row ${row}`, '2026-12-08');
+const CV_DE = { DE: {
+  'b2b.status': cvde('O', DE_EC, 1), 'timeline[1]': cvde('O', DE_EC, 5), 'timeline[3]': cvde('O', DE_U27, 7), 'timeline[4]': cvde('O', DE_U27, 8),
+  'b2b.details[0]': cvde('O', DE_USTG, 23), 'b2b.details[1]': cvde('O', DE_U27, 24), 'b2b.details[2]': cvde('O', DE_U27, 9),
+  'b2b.details[3]': cvde('O', DE_U27, 10), 'b2b.details[4]': cvde('O', DE_USTDV, 25), 'b2b.details[5]': cvde('S', DE_FAQ, '26 (as edited)'),
+  'b2b.details[6]': cvde('S', DE_BMF26, '11 (S-p)'), 'b2b.formats': cvde('S', DE_FAQ, 27), 'b2b.channel': cvde('S', DE_FAQ, '28 (as edited)'),
+  'b2c.details[0]': cvde('O', DE_USTG, '29 (as edited)'), 'b2c.details[1]': cvde('O', DE_USTG, 30),
+  'b2g.details[0]': cvde('O', DE_ERECHV, 16), 'b2g.details[1]': cvde('O', DE_ERECHV, 31), 'b2g.details[2]': cvde('O', DE_EC, '32 (as edited)'),
+  'b2g.formats': cvde('O', DE_ERECHV, '33 (as edited)'), 'b2g.channel': cvde('O', DE_EC, '34 (as edited)'),
+  simplified: cvde('O', DE_USTDV, 15),
+  'national[0]': cvde('O', DE_ERECHV, '35 (as edited)'), 'national[1]': cvde('S', DE_FAQ, '36 (as edited)'), 'national[2]': cvde('O', DE_ERECHV, '37 (as edited)'),
+  'rules[0]': cvde('O', DE_USTG, '38 (as edited)'), 'rules[1]': cvde('O', DE_USTG, 17), 'rules[2]': cvde('O', DE_USTG, 39), 'rules[3]': cvde('O', DE_USTG, 40),
+  'rules[4]': cvde('O', DE_USTDV, 41), 'rules[5]': cvde('O', DE_USTG, 42), 'rules[6]': cvde('O', DE_USTG, 43), 'rules[7]': cvde('S', DE_FAQ, 44),
+  'reqNotes.sellerVat': cvde('O', DE_USTG, 45), 'reqNotes.supplyDate': cvde('O', DE_USTDV, '46 (as edited)'),
+  'reqNotes.lines': cvde('O', DE_USTG, '47 (as edited)'), 'reqNotes.payment': cvde('O', DE_ERECHV, '48 (as edited)'),
+  'sectorNotes.airlines.all[0]': cvde('O', DE_USTG, 49), 'sectorNotes.retail.b2c[0]': cvde('O', DE_AO, '50 (as edited)'),
+  'sectorNotes.retail.b2b[0]': cvde('O', DE_USTDV, 51), 'sectorNotes.wholesale.b2b[0]': cvde('O', DE_USTDV, '52 (as edited)'),
+  'sectorNotes.construction.b2b[0]': cvde('O', DE_USTG, 53), 'sectorNotes.construction.b2c[0]': cvde('O', DE_USTG, 54),
+  'sectorNotes.hospitality.all[0]': cvde('O', DE_USTG, 55), 'sectorNotes.ecommerce.b2c[0]': cvde('O', DE_USTG, '56 (as edited)'),
+  'sectorNotes.services.b2b[0]': cvde('O', DE_USTDV, '57 (as edited)'), airline: cvde('O', DE_USTG, 58),
+  'sources[0]': cvde('S', DE_FAQ, 71), 'sources[1]': cvde('S', DE_BMF26, 72), 'sources[2]': cvde('O', DE_U27, 73),
+  'sources[4]': cvde('O', DE_EC, 75), 'sources[5]': cvde('O', DE_U14, '76 (as edited)'),
+} };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-11-29',
   BE: '2026-11-30',
   BG: '2026-11-28',
   CY: '2026-11-29',
   CZ: '2026-11-29',
-  DE: '2026-11-29',
+  DE: '2026-12-08',
   DK: '2026-11-29',
   EE: '2026-11-29',
   ES: '2026-12-08',

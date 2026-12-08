@@ -172,7 +172,8 @@ const NODES = [
     source: { label: 'impots.gouv.fr: Je découvre la facturation électronique', url: 'https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique', type: 'O', conf: 'high' }, checked: '2026-12-08' },
   { id: 'de-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
     title: 'Germany: issuing for businesses above €800,000', text: 'Businesses whose 2026 turnover exceeded €800,000 must issue e-invoices from 1 January 2027.',
-    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'BMF: Fragen und Antworten zur E-Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O', conf: 'high' }, checked: GV3 },
+    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], // CV-DE rows 12 and 13: the BMF FAQ shows a bot check; the facts rest on § 27(38) UStG.
+    source: { label: '§ 27(38) UStG (gesetze-im-internet.de)', url: 'https://www.gesetze-im-internet.de/ustg_1980/__27.html', type: 'O', conf: 'high' }, checked: '2026-12-08', verifiedBy: 'CV-DE row 12' },
   { id: 'si-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SI',
     title: 'Slovenia: e-invoicing act applies', text: 'ZIERDED: mandatory B2B e-invoicing from 1 January 2028.',
     who: ['Taxable persons established in Slovenia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -185,7 +186,8 @@ const NODES = [
     source: { url: 'https://www.financnasprava.sk/en/businesses/taxes-businesses/value-added-tax/e-invoicing', type: 'O', conf: 'medium', label: 'Slovak Financial Administration: e-invoicing' }, checked: CHECKED },
   { id: 'de-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
     title: 'Germany: issuing for all domestic B2B', text: 'All domestic B2B invoices must be e-invoices from 1 January 2028.',
-    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'BMF: Fragen und Antworten zur E-Rechnung', url: 'https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html', type: 'O', conf: 'high' }, checked: GV3 },
+    who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], // CV-DE rows 12 and 13: the BMF FAQ shows a bot check; the facts rest on § 27(38) UStG.
+    source: { label: '§ 27(38) UStG (gesetze-im-internet.de)', url: 'https://www.gesetze-im-internet.de/ustg_1980/__27.html', type: 'O', conf: 'high' }, checked: '2026-12-08', verifiedBy: 'CV-DE row 13' },
   { id: 'lv-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'LV',
     title: 'Latvia: structured e-invoices for all companies', text: 'The Saeima adopted the Accounting Law amendments on 5 June 2025. Structured e-invoices apply to all Latvian companies from 1 January 2028. Suppliers that are budget institutions have been in scope since 1 January 2026.',
     who: ['Companies established in Latvia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],

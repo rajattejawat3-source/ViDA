@@ -297,7 +297,9 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   // stamps: an opened page drops "(search extract)"; with every key date checked the stamp says so (GV4-2 onwards)
   assert.ok(HUB.stamp(hubData('CY')).endsWith('official B2B status checked 29 Nov 2026'));
   assert.ok(HUB.stamp(hubData('LT')).endsWith('official B2B status and key dates checked 29 Nov 2026'));
-  assert.ok(HUB.stamp(hubData('DE')).endsWith('official B2B status and key dates checked 29 Nov 2026 (partly from search extracts)'));
+  assert.ok(HUB.stamp(hubData('FI')).endsWith('official B2B status and key dates checked 29 Nov 2026 (partly from search extracts)'));
+  // DE: every key fact opened in the country verification (CV-DE, 8 December 2026)
+  assert.ok(HUB.stamp(hubData('DE')).endsWith('official B2B status and key dates checked 8 Dec 2026'));
   assert.ok(HUB.stamp(hubData('GR')).endsWith('official B2B status checked 29 Nov 2026 (search extract)'), 'GR 2023 to 2025 not checked');
   // NL: every key fact opened in the country verification (CV-NL, 8 December 2026)
   assert.ok(HUB.stamp(hubData('NL')).endsWith('official B2B status and key dates checked 8 Dec 2026'));
@@ -447,4 +449,19 @@ test('CV-ES: cleared items carry their record; non-official sources removed; cor
   assert.ok(!JSON.stringify(es).includes('in real time') && !JSON.stringify(es).includes('art. 164 VAT Act'));
   const lib = L.ENTRIES.find((e) => e.id === 'es').topics;
   assert.ok(lib.reverse.art.includes('g) silver') && lib.oss.art.includes('section 1 common rules (art. 163 septiesdecies)'));
+});
+
+test('CV-DE: cleared items carry their record; BMF-only points are S; ZRE and unsourced phrases are gone (docs/country-verify/de-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const de = getCountry('DE');
+  for (const k of ['b2b.status', 'b2g.channel', 'national[2]', 'rules[0]', 'reqNotes.payment', 'sources[5]']) assert.strictEqual(V.record('DE', k).type, 'O', k);
+  for (const k of ['b2b.details[5]', 'b2b.details[6]', 'b2b.formats', 'national[1]', 'rules[7]']) assert.strictEqual(V.record('DE', k).type, 'S', `${k} (BMF bot check)`);
+  const t = JSON.stringify(de);
+  for (const gone of ['ZRE', 'Several states also oblige', 'ZUGFeRD does not require it', 'almost always above', 'most webshops', 'even when it is the same as the invoice date']) assert.ok(!t.includes(gone), gone);
+  assert.ok(de.b2c.details[0].includes('distance sales of goods into Germany'));
+  assert.strictEqual(V.record('DE', 'sources[3]'), null);
+  // DE-1298 rejected: the medicines cell stays not source-checked
+  assert.ok(!JSON.stringify(require('../src/products.js').CELLS.medicines.DE || {}).includes('CV-DE'));
+  const lib = L.ENTRIES.find((e) => e.id === 'de').topics;
+  assert.strictEqual(Object.values(lib).filter((x) => x.checkType === 'O').length, 11);
 });

@@ -53,7 +53,8 @@ test('country guide: the result heading can take focus, and dates are not ISO', 
   const s = read('public/render.js');
   assert.ok(s.includes('<h2 id="result-h" tabindex="-1">'));
   assert.ok(/head\.focus\(\{ preventScroll: true \}\)/.test(s));
-  const r = assess({ state: 'DE', sector: 'wholesale', placeOfSupply: 'NL', customer: 'b2b' });
+  // Finland: a profile not yet in a country verification (Germany was until CV-DE, 8 December 2026).
+  const r = assess({ state: 'FI', sector: 'wholesale', placeOfSupply: 'NL', customer: 'b2b' });
   // COO audit 1 (R5): the profile date is the drafting date, and the stamp says what was checked.
   assert.ok(R.summaryText(r, '').includes('Profile drafted 17 November 2026 · official B2B status and key dates checked 29 November 2026 (partly from search extracts)'));
 });
@@ -102,7 +103,8 @@ test('compare markup: coloured status pill, a card per country with the same row
   assert.ok(m.table.includes('class="hb-pill cmp-pill mp-phased"') && m.cards.includes('class="hb-pill cmp-pill mp-phased"'));
   assert.strictEqual((m.cards.match(/data-open=/g) || []).length, 3);
   assert.ok(!/\b\d{4}-\d{2}-\d{2}\b/.test(m.table + m.cards));
-  assert.ok(m.table.includes('17 Nov 2026'));
+  // DE, NL and FR were re-checked in the country verifications of 8 December 2026.
+  assert.ok(m.table.includes('8 Dec 2026'));
   assert.ok(!/style=/.test(m.table + m.cards));
   const hostile = R.cmpMarkup({ rows: [{ ok: true, code: '"><b>', name: '<img src=x>', status: 'nope', headline: '<i>', formats: ['<u>'], channel: '', lastReviewed: '<s>', sourceCount: 1 }] }, '<x>');
   assert.ok(!/<img|<i>|<u>|<s>|<b>|<x>/.test(hostile.table + hostile.cards));
@@ -150,16 +152,17 @@ test('law compare hint: topics with a checked row and example queries that retur
 });
 
 test('legal card: collapsed details with summary, progress, show articles, checked rows first, one unchecked line', () => {
-  const de = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'de'), L);
-  assert.ok(de.startsWith('<details class="lg-card" id="lg-de"'));
+  // Austria: 3 of 11 topics checked (Germany was the example until CV-DE filled all 11 rows).
+  const de = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'at'), L);
+  assert.ok(de.startsWith('<details class="lg-card" id="lg-at"'));
   assert.ok(!/<details[^>]* open/.test(de));
   const summary = de.slice(de.indexOf('<summary'), de.indexOf('</summary>'));
-  assert.ok(summary.includes('Germany') && summary.includes('DE') && summary.includes('UStG') && summary.includes('3 of 11 topics checked') && summary.includes('Show articles'));
+  assert.ok(summary.includes('Austria') && summary.includes('AT') && summary.includes('BGBl. 663/1994') && summary.includes('3 of 11 topics checked') && summary.includes('Show articles'));
   assert.ok(summary.includes('class="lg-bar lg-w30"'), '3 of 11 rounds to 30%');
   assert.ok(!de.includes('Researched'));
   assert.ok(!/style=/.test(LG.listHtml(L)));
   // checked rows are in the table, before the single unchecked line
-  assert.ok(de.indexOf('id="lg-de-reverse"') < de.indexOf('class="lg-unchecked"'));
+  assert.ok(de.indexOf('id="lg-at-reverse"') < de.indexOf('class="lg-unchecked"'));
   assert.strictEqual((de.match(/Not yet checked:/g) || []).length, 1);
   assert.ok(de.includes('(8)</span></p>'));
   assert.ok(!de.includes('lg-art muted'));

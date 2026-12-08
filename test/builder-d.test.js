@@ -53,7 +53,7 @@ const RETITLED = {
 // GV3 links a country verification did not keep as O: kept in place but no longer type O (CV-HR row 19: the Fina Peppol
 // page; CV-MT row 10: finance.gov.mt shows a bot check, so the page was never opened; CV-ES row 41: the AEAT calendar was
 // seen only as a search extract).
-const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0] };
+const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3] }; // DE: CV-DE row 74, xeinkauf.de refused by the proxy
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
   const cleared = clearedLinks();
@@ -120,7 +120,7 @@ test('D-2: corrections cleared in growth-verification-3', () => {
     const n = T.NODES.find((x) => x.id === id);
     assert.ok(n.source && n.source.type === 'O' && /^https:\/\//.test(n.source.url), id);
     // checked 29 Nov 2026 in GV3, or later in a country verification (pl-2026: CV-PL row 33)
-    assert.ok(n.checked === '2026-11-29' || (n.checked === '2026-11-30' && /^CV-[A-Z]{2} /.test(n.verifiedBy || '')), id);
+    assert.ok(n.checked === '2026-11-29' || (['2026-11-30', '2026-12-08'].includes(n.checked) && /^CV-[A-Z]{2} /.test(n.verifiedBy || '')), id);
   }
   const es = T.NODES.find((x) => x.id === 'es-2027');
   // growth-verification-4 batch 1 (row 40) opened Real Decreto 238/2026 on BOE, so the node cites it again.

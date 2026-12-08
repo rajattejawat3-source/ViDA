@@ -106,18 +106,19 @@ test('a legal topic row without checked renders no article text', () => {
   nl.topics.deadline = { art: 'art. 99999 SECRETART', url: 'https://example.org/secret' };
   const html = LG.cardHtml(nl, L);
   assert.ok(!html.includes('SECRETART') && !html.includes('99999') && !html.includes('example.org/secret'));
-  const de = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'de'), L);
-  // DE deadline was cleared in growth-verification-2; unchecked topics are one line of names (each keeps its id for deep links).
-  assert.match(de, /id="lg-de-deadline"/);
-  assert.match(de, /<p class="lg-unchecked"><span class="lg-unlabel">Not yet checked:<\/span> [^]*id="lg-de-content"[^>]*>Invoice content<\/span>[^]*\(8\)<\/span><\/p>/);
+  // Austria (Germany was the example until CV-DE filled all 11 rows): unchecked topics are one line of names (each keeps
+  // its id for deep links).
+  const de = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'at'), L);
+  assert.match(de, /id="lg-at-content"/);
+  assert.match(de, /<p class="lg-unchecked"><span class="lg-unlabel">Not yet checked:<\/span> [^]*id="lg-at-deadline"[^>]*>Invoice issue deadline<\/span>[^]*\(8\)<\/span><\/p>/);
   assert.ok(de.includes('3 of 11 topics checked'));
   assert.strictEqual((de.match(/<tr id=/g) || []).length, 3);
   // EU cards list only their own topics
   const eu = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'eu-vida-reg'), L);
   assert.strictEqual((eu.match(/<tr id=/g) || []).length, 1);
   assert.ok(!eu.includes('Not yet checked'));
-  // checked invoicing rows have a guide button, member state cards only (Germany: deadline; Netherlands: four since CV-NL added retention)
-  assert.strictEqual((de.match(/data-open="DE"/g) || []).length, 1);
+  // checked invoicing rows have a guide button, member state cards only (Austria: content and simplified; Netherlands: four since CV-NL added retention)
+  assert.strictEqual((de.match(/data-open="AT"/g) || []).length, 2);
   assert.strictEqual((LG.cardHtml(L.ENTRIES.find((e) => e.id === 'nl'), L).match(/data-open="NL"/g) || []).length, 4);
   assert.ok(!LG.cardHtml(L.ENTRIES[0], L).includes('data-open'));
   // pending cards show name and code only

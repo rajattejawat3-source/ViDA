@@ -164,6 +164,12 @@ const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}${l.
   + `<td class="r ln-v"><span class="ln-k">VAT </span>${esc(l.rate == null ? inv.rate : l.rate)}%</td>`
   + `<td class="r ln-n"><span class="ln-k">Net </span>${esc(money(l.net, inv.currency))}</td></tr>`;
 
+// Pure: '2 fields missing or wrong, 1 to check.' from the editor's issue list.
+const edCount = (issues) => {
+  const e = issues.filter((i) => i.level === 'error').length, w = issues.length - e;
+  return [e ? `${e} ${e === 1 ? 'field' : 'fields'} missing or wrong` : '', w ? `${w} to check` : ''].filter(Boolean).join(', ') + '.';
+};
+
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
   const num = Object.fromEntries(r.requirements.map((q) => [q.key, q.n]));
@@ -213,7 +219,7 @@ function render(r, noScroll) {
       <div class="inv-head">
         <div>
           <div class="inv-title">INVOICE</div>
-          <div class="sample">Sample: fictitious data</div>
+          <div class="sample">${inv.edited ? 'Your details: not saved anywhere' : 'Sample: fictitious data'}</div>
         </div>
         <table class="inv-meta">
           <tr><th>Invoice no.</th><td>${esc(inv.number)} ${mk('number')}</td></tr>
@@ -246,6 +252,7 @@ function render(r, noScroll) {
         <tr class="grand"><th>Total due ${mk('totals')}</th><td>${money(inv.gross, inv.currency)}</td></tr>
       </table>
       ${inv.rateVerified === true ? '' : `<p class="inv-note inv-uc">VAT rate ${esc(inv.rate == null ? (inv.lines.filter((l) => !l.rateVerified).map((l) => `${l.rate}%`)[0] || '') : inv.rate)}%: ${ucTag()}</p>`.replace('%%', '%')}
+      ${r.check && r.check.issues.length ? `<p class="inv-note inv-uc">${esc(edCount(r.check.issues))} See “Edit the invoice” above.</p>` : ''}
       ${inv.exemptionText ? `<p class="inv-note">${esc(inv.exemptionText)} ${mk('exemption')}</p>` : ''}
       <p class="inv-note">Payment by credit transfer to IBAN ${esc(inv.iban)}, reference ${esc(inv.payRef)} ${mk('payment')}</p>
       ${national.length ? `<div class="inv-national"><h4>National fields</h4>${national.map((q) => `<p>${esc(q.label)}: <strong>${esc(q.value)}</strong> ${mk(q.key)}</p>`).join('')}</div>` : ''}
@@ -986,4 +993,4 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+if (typeof module !== 'undefined') module.exports = { edCount, latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };

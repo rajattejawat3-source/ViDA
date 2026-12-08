@@ -118,9 +118,18 @@ async function showApp(user) {
 }
 
 // ---------- result ----------
+const selection = () => ({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });
+// Invoice editor: the server version can ask VIES through /api/vies.
+const editor = initEditor({
+  run: () => showResult(true),
+  vies: (vatId) => api('/api/vies', { vatId }).catch((err) => ({ error: err.message })),
+  sample: async () => (await api('/api/assess', selection())).invoice,
+});
 async function showResult(noScroll) {
   try {
-    render(await api('/api/assess', { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }), noScroll);
+    const r = await api('/api/assess', { ...selection(), edit: editor ? editor.edit() : null });
+    render(r, noScroll);
+    if (editor) editor.update(r);
     share.after();
   } catch (err) {
     if (err.status === 401) return showAuth();

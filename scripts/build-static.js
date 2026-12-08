@@ -43,7 +43,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;
 
-const mods = ['nl', 'de', 'es', 'it', 'others', 'verified', 'countries', 'products', 'checklists', 'engine', 'oss', 'timeline', 'legal', 'glossary'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
+const mods = ['nl', 'de', 'es', 'it', 'others', 'verified', 'countries', 'products', 'checklists', 'vatnum', 'invoice-edit', 'engine', 'oss', 'timeline', 'legal', 'glossary'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
 // The published page's address, used by "Copy link". Override with PUBLIC_URL (an empty value disables it).
 const DEFAULT_PUBLIC_URL = 'https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy';
 const publicUrl = process.env.PUBLIC_URL !== undefined ? process.env.PUBLIC_URL : DEFAULT_PUBLIC_URL;
@@ -57,6 +57,7 @@ ${mods}
 window.guide = { countries: require('countries').listCountries(), map: require('countries').b2bMap(), hub: require('countries').hubAll(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal'), glossary: require('glossary') };
 })();
 ${read('public/render.js')}
+${read('public/editor.js')}
 ${read('public/timeline.js')}
 ${read('public/legal.js')}
 ${read('public/search.js')}
@@ -75,13 +76,18 @@ ${read('public/termpop.js')}
   // Default: a Dutch wholesaler selling to businesses (B2B). Changing the sector keeps the chosen customer.
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'wholesale'; $('customer').value = 'b2b';
   $('state').onchange = function () { $('pos').value = $('state').value; };
-  var share, router;
+  var share, router, editor;
+  var sel = function () { return { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }; };
   function show(noScroll) {
-    var r = g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });
+    var input = sel();
+    input.edit = editor ? editor.edit() : null;
+    var r = g.assess(input);
     if (!r) return;
     render(r, noScroll);
+    if (editor) editor.update(r);
     share.after();
   }
+  editor = initEditor({ run: function () { show(true); }, vies: null, sample: function () { var r = g.assess(sel()); return r && r.invoice; } });
   $('selector').onsubmit = function (e) { e.preventDefault(); show(false); };
   share = initShare({
     allowed: { states: g.countries.map(function (c) { return c.code; }), sectors: g.meta.sectors.map(function (s) { return s.id; }), customers: g.meta.customerTypes.map(function (t) { return t.id; }) },

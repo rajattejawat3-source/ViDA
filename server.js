@@ -121,9 +121,41 @@ app.get('/api/glossary', auth, (req, res) => res.json(require('./src/glossary'))
 app.get('/api/recent-changes', auth, (req, res) => res.json(recentChanges(5)));
 app.post('/api/assess', auth, (req, res) => {
   const b = req.body || {};
-  const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer), description: String(b.description || '').slice(0, 200) });
+  const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer), description: String(b.description || '').slice(0, 200), edit: b.edit && typeof b.edit === 'object' ? b.edit : null });
   if (!result) return res.status(400).json({ error: 'Invalid selection.' });
   res.json(result);
+});
+
+// VIES check of one VAT number, through the European Commission's VIES REST service. The browser cannot call VIES
+// itself (VIES sends no CORS headers), so the server asks on its behalf. Only the number is sent; nothing is stored.
+// VIES lookups have their own limit (30 per 10 minutes per IP), separate from the sign-in throttle.
+const viesHits = new Map();
+function viesLimit(req, res, next) {
+  const now = Date.now();
+  const list = (viesHits.get(req.ip) || []).filter((t) => now - t < 600000);
+  if (list.length >= 30) return res.status(429).json({ error: 'Too many VIES checks. Try again in a few minutes.' });
+  list.push(now);
+  viesHits.set(req.ip, list);
+  next();
+}
+app.post('/api/vies', auth, viesLimit, async (req, res) => {
+  const { normalise, PREFIX } = require('./src/vatnum');
+  const n = normalise((req.body || {}).vatId);
+  const cc = n.slice(0, 2), num = n.slice(2);
+  if (!PREFIX.includes(cc) || !/^[A-Z0-9]{2,14}$/.test(num)) return res.status(400).json({ error: 'Enter a VAT number that starts with a member state prefix, for example DE123456789.' });
+  try {
+    const r = await fetch('https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ countryCode: cc, vatNumber: num }), signal: AbortSignal.timeout(15000),
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) return res.status(502).json({ error: 'VIES did not answer. Try again later, or check the number on the VIES website.' });
+    if (j.userError && j.userError !== 'VALID' && j.userError !== 'INVALID') return res.status(502).json({ error: `VIES could not check the number now (${String(j.userError).slice(0, 40)}). Try again later.` });
+    const clean = (v) => (typeof v === 'string' && v.trim() && v.trim() !== '---' ? v.replace(/\s*\n\s*/g, ', ').replace(/^, |, $/g, '').trim() : null);
+    res.json({ vatId: cc + num, valid: j.valid === true, name: clean(j.name), address: clean(j.address), requestDate: typeof j.requestDate === 'string' ? j.requestDate : null });
+  } catch (e) {
+    res.status(502).json({ error: 'VIES did not answer. Try again later, or check the number on the VIES website.' });
+  }
 });
 
 app.post('/api/compare', auth, (req, res) => {

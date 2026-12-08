@@ -278,6 +278,39 @@
         <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
         <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
       </div>
+      <details id="editor" class="card editor" hidden>
+        <summary><span class="ed-title">Edit the invoice</span> <span class="ed-sub">Your own details and lines, with live totals and VAT number checks</span></summary>
+        <p class="pm">Nothing you type here is saved or put in the share link. Empty fields keep the sample value. Lines entered here replace the description field above.</p>
+        <div class="ed-actions"><button type="button" id="ed-sample" class="secondary">Start from the sample</button> <button type="button" id="ed-clear" class="link">Clear all</button></div>
+        <fieldset class="ed-grid"><legend>Invoice</legend>
+          <label>Invoice number <input data-f="number" maxlength="40" autocomplete="off" placeholder="INV-2026-1042"></label>
+          <label>Payment reference <input data-f="reference" maxlength="40" autocomplete="off" placeholder="Same as the invoice number"></label>
+          <label>Issue date <input type="date" data-f="issueDate"></label>
+          <label>Supply date <input type="date" data-f="supplyDate"></label>
+          <label>Due date <input type="date" data-f="dueDate"></label>
+        </fieldset>
+        <div class="ed-parties">
+          <fieldset class="ed-party"><legend>Supplier</legend>
+            <label>Name <input data-f="seller.name" maxlength="120" autocomplete="organization"></label>
+            <label>Address <input data-f="seller.address" maxlength="200"></label>
+            <label>VAT number <input data-f="seller.vatId" maxlength="24" autocomplete="off" spellcheck="false" placeholder="NL123456789B01"></label>
+            <div class="ed-vat"><button type="button" class="secondary ed-vbtn" data-vies="seller">Check in VIES</button> <button type="button" class="link" id="ed-seller-use" data-use="seller" hidden>Use the VIES name and address</button><p id="ed-seller-vat" class="ed-vstat" aria-live="polite"></p></div>
+          </fieldset>
+          <fieldset class="ed-party"><legend>Customer</legend>
+            <label>Name <input data-f="buyer.name" maxlength="120"></label>
+            <label>Address <input data-f="buyer.address" maxlength="200"></label>
+            <label>VAT number <input data-f="buyer.vatId" maxlength="24" autocomplete="off" spellcheck="false" placeholder="DE123456789"></label>
+            <div class="ed-vat"><button type="button" class="secondary ed-vbtn" data-vies="buyer">Check in VIES</button> <button type="button" class="link" id="ed-buyer-use" data-use="buyer" hidden>Use the VIES name and address</button><p id="ed-buyer-vat" class="ed-vstat" aria-live="polite"></p></div>
+          </fieldset>
+        </div>
+        <p id="ed-vies-note" class="pm"></p>
+        <fieldset><legend>Lines</legend>
+          <div class="ed-tablewrap"><table class="ed-lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price excl. VAT</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="ed-lines"></tbody></table></div>
+          <button type="button" id="ed-add" class="secondary">Add a line</button>
+          <p class="pm">The VAT rate of each line comes from its description, the same way as the description field. Up to 20 lines.</p>
+        </fieldset>
+        <div id="ed-issues" class="ed-result" aria-live="polite"></div>
+      </details>
       <div id="result"></div>
     </div>
     <div id="view-compare" class="view" hidden>
@@ -470,6 +503,7 @@
         <h2>Links to other sites</h2>
         <ul>
           <li>External links, such as the official sources and the Google Calendar and Outlook calendar links, open other sites. Those sites apply their own privacy terms.</li>
+          <li>The invoice details you type in Edit the invoice are not saved and are not put in the share link. In the signed-in version, Check in VIES sends only the VAT number you entered to the European Commission’s VIES service; elsewhere the button opens the VIES page, where you type the number yourself.</li>
         </ul>
         <h2>The invite-only login version</h2>
         <ul>
@@ -483,6 +517,7 @@
   </main>
 
   <script src="render.js"></script>
+  <script src="editor.js"></script>
   <script src="timeline.js"></script>
   <script src="legal.js"></script>
   <script src="search.js"></script>

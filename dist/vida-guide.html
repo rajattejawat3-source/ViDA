@@ -997,6 +997,52 @@ body[data-view="home"] #sitesearch { display: none; }
 .pitems li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 6px 0; border-top: 1px solid var(--line); }
 .pitems li:first-child { border-top: 0; }
 
+/* ---------- invoice editor ---------- */
+.editor > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.editor > summary::-webkit-details-marker { display: none; }
+.editor > summary::before { content: "▸"; color: var(--brand); }
+.editor[open] > summary::before { content: "▾"; }
+.ed-title { font-weight: 650; font-size: 17px; }
+.ed-sub { color: var(--muted); font-size: 14px; }
+.editor fieldset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
+.editor legend { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 0; margin-bottom: 8px; }
+.ed-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.ed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.ed-grid legend { grid-column: 1 / -1; }
+.ed-parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; }
+.ed-party label { margin-bottom: 8px; }
+.ed-vat { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+a.ed-vbtn { text-decoration: none; display: inline-block; }
+.ed-vstat { flex-basis: 100%; margin: 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-vstat:empty { display: none; }
+.ed-fmt, .ed-vies { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.ed-fmt-ok, .ed-vies-ok { color: var(--ok); border-color: currentColor; }
+.ed-fmt-invalid, .ed-vies-bad, .ed-vies-err { color: var(--err); border-color: currentColor; }
+.ed-fmt-unchecked { color: var(--warn); border-color: currentColor; }
+.ed-tablewrap { overflow-x: auto; }
+.ed-lines { width: 100%; border-collapse: collapse; min-width: 560px; }
+.ed-lines th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 6px 6px 0; }
+.ed-lines td { padding: 0 6px 6px 0; }
+.ed-lines td:nth-child(2), .ed-lines td:nth-child(3) { width: 80px; }
+.ed-lines td:nth-child(4) { width: 140px; }
+.ed-lines td:last-child { width: 1%; white-space: nowrap; }
+.ed-result { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.ed-issues { margin: 0; padding: 0; list-style: none; }
+.ed-issues li { padding: 6px 0; font-size: 14px; }
+.ed-lvl { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; margin-right: 6px; }
+.ed-error .ed-lvl { color: var(--err); }
+.ed-warning .ed-lvl { color: var(--warn); }
+.ed-ok { color: var(--ok); margin: 0; }
+@media (max-width: 520px) {
+  .ed-lines, .ed-lines tbody, .ed-lines tr, .ed-lines td { display: block; min-width: 0; width: auto !important; }
+  .ed-lines thead { display: none; }
+  .ed-lines tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ed-lines td { padding: 0; }
+  .ed-lines td:first-child { grid-column: 1 / -1; }
+  .ed-lines td:last-child { grid-column: 1 / -1; }
+}
+@media print { .editor { display: none !important; } }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -1239,6 +1285,39 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
         <span id="sharestatus" class="sharestatus" aria-live="polite"></span>
         <textarea id="summarybox" class="summarybox" readonly hidden rows="7" aria-label="Summary to copy"></textarea>
       </div>
+      <details id="editor" class="card editor" hidden>
+        <summary><span class="ed-title">Edit the invoice</span> <span class="ed-sub">Your own details and lines, with live totals and VAT number checks</span></summary>
+        <p class="pm">Nothing you type here is saved or put in the share link. Empty fields keep the sample value. Lines entered here replace the description field above.</p>
+        <div class="ed-actions"><button type="button" id="ed-sample" class="secondary">Start from the sample</button> <button type="button" id="ed-clear" class="link">Clear all</button></div>
+        <fieldset class="ed-grid"><legend>Invoice</legend>
+          <label>Invoice number <input data-f="number" maxlength="40" autocomplete="off" placeholder="INV-2026-1042"></label>
+          <label>Payment reference <input data-f="reference" maxlength="40" autocomplete="off" placeholder="Same as the invoice number"></label>
+          <label>Issue date <input type="date" data-f="issueDate"></label>
+          <label>Supply date <input type="date" data-f="supplyDate"></label>
+          <label>Due date <input type="date" data-f="dueDate"></label>
+        </fieldset>
+        <div class="ed-parties">
+          <fieldset class="ed-party"><legend>Supplier</legend>
+            <label>Name <input data-f="seller.name" maxlength="120" autocomplete="organization"></label>
+            <label>Address <input data-f="seller.address" maxlength="200"></label>
+            <label>VAT number <input data-f="seller.vatId" maxlength="24" autocomplete="off" spellcheck="false" placeholder="NL123456789B01"></label>
+            <div class="ed-vat"><button type="button" class="secondary ed-vbtn" data-vies="seller">Check in VIES</button> <button type="button" class="link" id="ed-seller-use" data-use="seller" hidden>Use the VIES name and address</button><p id="ed-seller-vat" class="ed-vstat" aria-live="polite"></p></div>
+          </fieldset>
+          <fieldset class="ed-party"><legend>Customer</legend>
+            <label>Name <input data-f="buyer.name" maxlength="120"></label>
+            <label>Address <input data-f="buyer.address" maxlength="200"></label>
+            <label>VAT number <input data-f="buyer.vatId" maxlength="24" autocomplete="off" spellcheck="false" placeholder="DE123456789"></label>
+            <div class="ed-vat"><button type="button" class="secondary ed-vbtn" data-vies="buyer">Check in VIES</button> <button type="button" class="link" id="ed-buyer-use" data-use="buyer" hidden>Use the VIES name and address</button><p id="ed-buyer-vat" class="ed-vstat" aria-live="polite"></p></div>
+          </fieldset>
+        </div>
+        <p id="ed-vies-note" class="pm"></p>
+        <fieldset><legend>Lines</legend>
+          <div class="ed-tablewrap"><table class="ed-lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price excl. VAT</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="ed-lines"></tbody></table></div>
+          <button type="button" id="ed-add" class="secondary">Add a line</button>
+          <p class="pm">The VAT rate of each line comes from its description, the same way as the description field. Up to 20 lines.</p>
+        </fieldset>
+        <div id="ed-issues" class="ed-result" aria-live="polite"></div>
+      </details>
       <div id="result"></div>
     </div>
     <div id="view-compare" class="view" hidden>
@@ -3267,12 +3346,138 @@ module.exports = {
 };
 
 };
+M["vatnum"] = function (module, exports, require) {
+// VAT identification numbers: an offline FORMAT check only. It says nothing about whether the number is registered;
+// only VIES (or the national tax administration) can confirm that. Works in Node and in the browser (window.VATNUM).
+(function (root) {
+  // Prefixes of the 27 member states (Greece uses EL).
+  const PREFIX = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'EL', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
+  // Formats per prefix: { re, text, check } where check names the verification record. A prefix is added here only once
+  // its format has been checked against an official source (Research, then Growth: docs/vat-number-formats-verified.md).
+  const FORMATS = {};
+
+  // Removes spaces, dots and hyphens and uppercases. 'GR' is accepted as typed but reported (VIES uses EL).
+  const normalise = (s) => String(s == null ? '' : s).toUpperCase().replace(/[\s.\-]/g, '');
+
+  // Returns { input, normalised, prefix, status, message }: status 'ok' (matches the checked format), 'invalid'
+  // (cannot be an EU VAT number, or breaks a checked format), 'unchecked' (prefix known, format not yet checked) or 'empty'.
+  function checkVatId(input) {
+    const n = normalise(input);
+    const base = { input: String(input == null ? '' : input), normalised: n, prefix: null };
+    if (!n) return { ...base, status: 'empty', message: '' };
+    const p = n.slice(0, 2);
+    if (p === 'GR') return { ...base, prefix: 'EL', status: 'invalid', message: 'Greek VAT numbers start with EL, not GR.' };
+    if (!PREFIX.includes(p)) return { ...base, status: 'invalid', message: `it does not start with the prefix of a member state (for example DE, FR or EL).` };
+    if (!/^[A-Z0-9]+$/.test(n.slice(2)) || n.length < 4) return { ...base, prefix: p, status: 'invalid', message: 'after the prefix it can contain only letters and digits.' };
+    const f = FORMATS[p];
+    if (!f) return { ...base, prefix: p, status: 'unchecked', message: `the format for ${p} is not yet checked, so only the prefix was checked. Check the number in VIES.` };
+    if (!f.re.test(n)) return { ...base, prefix: p, status: 'invalid', message: `it does not match the format for ${p}: ${f.text}.` };
+    return { ...base, prefix: p, status: 'ok', message: `the format is right for ${p}. That does not show the number is registered: check it in VIES.` };
+  }
+
+  const api = { checkVatId, normalise, PREFIX, FORMATS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.VATNUM = api;
+})(typeof window !== 'undefined' ? window : this);
+
+};
+M["invoice-edit"] = function (module, exports, require) {
+// Invoice editor: the details a user types in (invoice number, dates, the parties and the lines) are cleaned here and
+// checked against the invoice requirements. Pure functions, used by the engine; nothing is stored or sent anywhere.
+const { checkVatId } = require('./vatnum');
+
+const MAX_LINES = 20;
+const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40 };
+const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max).trim();
+const isoDate = (v) => {
+  const s = String(v == null ? '' : v).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : null;
+};
+// Numbers may be typed with a comma as the decimal mark (12,50). Thousands separators are not accepted.
+const num = (v, min, max) => {
+  if (typeof v === 'number') return Number.isFinite(v) && v >= min && v <= max ? v : null;
+  const s = String(v == null ? '' : v).trim().replace(/\s/g, '');
+  if (!/^-?\d+([.,]\d+)?$/.test(s)) return null;
+  const n = Number(s.replace(',', '.'));
+  return n >= min && n <= max ? n : null;
+};
+const party = (p) => {
+  const o = p && typeof p === 'object' ? p : {};
+  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId) };
+};
+
+// edit: anything from the request. Returns null when nothing was entered, else the cleaned edit plus the fields that
+// could not be read ({ field, message }), so the invoice keeps the sample value for those and says why.
+function cleanEdit(edit) {
+  if (!edit || typeof edit !== 'object') return null;
+  const bad = [];
+  const out = { number: str(edit.number, LIMITS.number), reference: str(edit.reference, LIMITS.reference), seller: party(edit.seller), buyer: party(edit.buyer) };
+  ['issueDate', 'supplyDate', 'dueDate'].forEach((k) => {
+    const raw = str(edit[k], 10);
+    out[k] = raw ? isoDate(raw) : null;
+    if (raw && !out[k]) bad.push({ field: k, message: 'This date could not be read. Use the date picker or the form YYYY-MM-DD.' });
+  });
+  const lines = Array.isArray(edit.lines) ? edit.lines.slice(0, MAX_LINES) : [];
+  out.lines = [];
+  lines.forEach((l, i) => {
+    const o = l && typeof l === 'object' ? l : {};
+    const desc = str(o.desc, LIMITS.desc);
+    if (!desc) return;
+    const qty = num(o.qty, 0.0001, 1e6), price = num(o.price, 0, 1e9);
+    if (o.qty != null && String(o.qty).trim() !== '' && qty == null) bad.push({ field: `lines[${i}].qty`, message: `Line ${i + 1}: the quantity must be a number above 0 and up to 1,000,000.` });
+    if (o.price != null && String(o.price).trim() !== '' && price == null) bad.push({ field: `lines[${i}].price`, message: `Line ${i + 1}: the unit price must be a number from 0 to 1,000,000,000.` });
+    out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price });
+  });
+  const any = out.number || out.reference || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
+    || ['name', 'address', 'vatId'].some((k) => out.seller[k] || out.buyer[k]);
+  if (!any && !bad.length) return null;
+  out.bad = bad;
+  return out;
+}
+
+// Checks on the finished invoice. ctx: { state, placeOfSupply, customer, reverseCharge, stateName, posName }.
+// Returns [{ level: 'error' | 'warning', field, message }]. 'error' = a field the invoice must have is missing or wrong;
+// 'warning' = worth a second look. VAT numbers are checked for their format only (src/vatnum.js), not for registration.
+function checkInvoice(inv, ctx, edit) {
+  const out = (edit && edit.bad ? edit.bad : []).map((b) => ({ level: 'error', ...b }));
+  const need = (cond, field, message) => { if (!cond) out.push({ level: 'error', field, message }); };
+  need(inv.number, 'number', 'The invoice number is missing (Art. 226 VAT Directive, BT-1).');
+  need(inv.seller.name && inv.seller.address, 'seller', 'The supplier’s full name and address are required (Art. 226 VAT Directive, BT-27, BG-5).');
+  need(inv.seller.vatId, 'seller.vatId', 'The supplier’s VAT identification number is required (Art. 226 VAT Directive, BT-31).');
+  need(inv.buyer.name && (ctx.customer === 'b2c' || inv.buyer.address), 'buyer', 'The customer’s full name and address are required (Art. 226 VAT Directive, BT-44, BG-8).');
+  if (ctx.customer !== 'b2c') {
+    if (ctx.reverseCharge) need(inv.buyer.vatId, 'buyer.vatId', 'The customer’s VAT number is required here: the customer accounts for the VAT or the supply is an intra-Community supply (Art. 226(4), BT-48).');
+    else if (!inv.buyer.vatId) out.push({ level: 'warning', field: 'buyer.vatId', message: 'No customer VAT number. EU law requires it only where the customer is liable for the VAT, but many e-invoice formats expect it for B2B invoices.' });
+  }
+  need(inv.lines.length, 'lines', 'Add at least one line with a description.');
+  if (inv.issueDate && inv.dueDate && inv.dueDate < inv.issueDate) out.push({ level: 'warning', field: 'dueDate', message: 'The due date is before the issue date.' });
+  if (inv.issueDate && inv.supplyDate && inv.supplyDate > inv.issueDate) out.push({ level: 'warning', field: 'supplyDate', message: 'The supply date is after the issue date. That is possible for an advance payment invoice; otherwise check the dates.' });
+  const vat = (field, id, expect, who) => {
+    if (!id) return null;
+    const r = checkVatId(id);
+    if (r.status === 'invalid') out.push({ level: 'error', field, message: `${who} VAT number: ${r.message}` });
+    else if (r.status === 'unchecked') out.push({ level: 'warning', field, message: `${who} VAT number: ${r.message}` });
+    if (r.status !== 'invalid' && r.prefix && expect && r.prefix !== expect.prefix) out.push({ level: 'warning', field, message: `${who} VAT number starts with ${r.prefix}, but the member state chosen is ${expect.name} (${expect.prefix}).` });
+    return r;
+  };
+  const pre = (code) => (code === 'GR' ? 'EL' : code);
+  const sellerCheck = vat('seller.vatId', inv.seller.vatId, { prefix: pre(ctx.state), name: ctx.stateName }, 'Supplier');
+  const buyerCheck = ctx.customer === 'b2c' ? null : vat('buyer.vatId', inv.buyer.vatId, { prefix: pre(ctx.placeOfSupply), name: ctx.posName }, 'Customer');
+  return { issues: out, sellerVat: sellerCheck, buyerVat: buyerCheck };
+}
+
+module.exports = { cleanEdit, checkInvoice, MAX_LINES, LIMITS };
+
+};
 M["engine"] = function (module, exports, require) {
 // Turns a selection (member state, sector, place of supply, customer type)
 // into a verdict, a requirement list and a sample invoice.
 const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE } = require('./countries');
 const { classify, splitItems } = require('./products');
 const CHECKLISTS = require('./checklists');
+const { cleanEdit, checkInvoice } = require('./invoice-edit');
 
 const SECTORS = {
   retail: { name: 'Retail', defaultCustomer: 'b2c', lines: [['Office chair, model Ergo 200', 2, 'pcs', 149.0], ['Desk lamp, LED', 4, 'pcs', 24.5]] },
@@ -3317,7 +3522,8 @@ function buildChecklist(state, crossBorder, customer, todayIso) {
   return items.length ? { items } : null;
 }
 
-function assess({ state, sector, placeOfSupply, customer, description, today }) {
+// edit (optional): the invoice editor's details { number, reference, issueDate, supplyDate, dueDate, seller, buyer, lines }.
+function assess({ state, sector, placeOfSupply, customer, description, today, edit }) {
   const c = getCountry(state);
   const pos = getCountry(placeOfSupply);
   const sec = Object.hasOwn(SECTORS, sector) ? SECTORS[sector] : null;
@@ -3333,11 +3539,14 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   // cross-border sale of goods to a consumer, otherwise the supplier's state (a cross-border B2B supply is reverse-charged).
   const goodsToConsumerAbroad = crossBorder && customer === 'b2c' && !isService && !isAirline;
   const rateState = goodsToConsumerAbroad ? pos : c;
-  const items = splitItems(description).map((text) => ({ text, cls: classify(text, rateState.code, rateState.name, today) }));
+  // Lines typed in the invoice editor replace the description field; each line is classified the same way.
+  const ed = cleanEdit(edit);
+  const editLines = ed && ed.lines.length ? ed.lines : null;
+  const items = (editLines ? editLines.map((l) => l.desc) : splitItems(description)).map((text) => ({ text, cls: classify(text, rateState.code, rateState.name, today) }));
   const allMatches = [];
   items.forEach((it) => it.cls.matches.forEach((m) => { if (!allMatches.some((x) => x.id === m.id)) allMatches.push(m); }));
   const product = {
-    input: String(description == null ? '' : description).trim().slice(0, 200).trim(),
+    input: editLines ? editLines.map((l) => l.desc).join(', ') : String(description == null ? '' : description).trim().slice(0, 200).trim(),
     country: rateState.name,
     items: items.map((it) => ({ input: it.text, matches: it.cls.matches, message: it.cls.message })),
     matches: allMatches,
@@ -3410,7 +3619,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   };
   const sectorLines = (c.sectorLines && c.sectorLines[sector]) || sec.lines;
   const invLines = (hasItems
-    ? items.map((it) => Object.assign({ qty: 1, unit: 'item', price: 100.0 }, itemLine(it)))
+    ? items.map((it, i) => Object.assign({ qty: 1, unit: 'item', price: 100.0 }, editLines ? { qty: editLines[i].qty, unit: editLines[i].unit, price: editLines[i].price } : {}, itemLine(it)))
     : sectorLines.map(([desc, qty, unit, price]) => ({ desc, qty, unit, price, rate: baseRate, rateSource: 'sector', rateNote: null, rateVerified: baseVerified })))
     .map((l, i) => Object.assign(l, { id: i + 1, net: round2(l.qty * l.price) }));
   const productRate = invLines.some((l) => l.rateSource === 'product') ? true : null;
@@ -3443,6 +3652,20 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     iban: (c.sample && c.sample.iban) || `${state}00 BANK 0123 4567 89`,
     payRef: 'INV-2026-1042',
   };
+  // The editor's details replace the sample values field by field; an empty field keeps the sample value, except the
+  // parties, which keep only what was typed once any of their fields is filled (so a check never mixes in sample data).
+  let check = null;
+  if (ed) {
+    ['number', 'issueDate', 'supplyDate', 'dueDate'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
+    if (ed.number) invoice.payRef = ed.reference || ed.number;
+    else if (ed.reference) invoice.payRef = ed.reference;
+    ['seller', 'buyer'].forEach((k) => {
+      const p = ed[k];
+      if (p.name || p.address || p.vatId) invoice[k] = { ...invoice[k], name: p.name, address: p.address, vatId: k === 'buyer' && customer === 'b2c' && !p.vatId ? null : p.vatId };
+    });
+    invoice.edited = true;
+    check = checkInvoice(invoice, { state, placeOfSupply, customer, reverseCharge, stateName: c.name, posName: pos.name }, ed);
+  }
 
   // ---- requirements (n matches the marker on the sample invoice) ----
   const R = [];
@@ -3513,7 +3736,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
 
   return {
     selection: { state: c.name, stateCode: state, sector: sec.name, placeOfSupply: pos.name, customer: CUSTOMER_TYPES[customer], crossBorder },
-    product, verdict, structured, invoice, requirements: R, notes, notesVerified,
+    product, verdict, structured, invoice, check, requirements: R, notes, notesVerified,
     timeline: [...(c.timeline || []).map((t, i) => ({ ...t, scope: c.name, verified: isChecked(state, `timeline[${i}]`) })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)', verified: true }))],
     checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
@@ -3638,7 +3861,7 @@ function toUbl(inv, c) {
          xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
          xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
   <cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>          <!-- BT-24 -->
-  <cbc:ID>${inv.number}</cbc:ID>                                              <!-- BT-1 -->
+  <cbc:ID>${x(inv.number)}</cbc:ID>                                              <!-- BT-1 -->
   <cbc:IssueDate>${inv.issueDate}</cbc:IssueDate>                             <!-- BT-2 -->
   <cbc:DueDate>${inv.dueDate}</cbc:DueDate>                                   <!-- BT-9 -->
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>                              <!-- BT-3 -->
@@ -3680,7 +3903,7 @@ ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) =>
   </cac:LegalMonetaryTotal>
 ${inv.lines.map((l) => `  <cac:InvoiceLine>
     <cbc:ID>${l.id}</cbc:ID>                                                  <!-- BT-126 -->
-    <cbc:InvoicedQuantity unitCode="${UNIT_CODES[l.unit] || 'C62'}">${l.qty}</cbc:InvoicedQuantity>      <!-- BT-129 -->
+    <cbc:InvoicedQuantity unitCode="${(Object.hasOwn(UNIT_CODES, l.unit) && UNIT_CODES[l.unit]) || 'C62'}">${l.qty}</cbc:InvoicedQuantity>      <!-- BT-129 -->
     <cbc:LineExtensionAmount currencyID="${cur}">${m(l.net)}</cbc:LineExtensionAmount>  <!-- BT-131 -->
     <cac:Item>
       <cbc:Name>${x(l.desc)}</cbc:Name>                                       <!-- BT-153 -->
@@ -4739,6 +4962,12 @@ const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}${l.
   + `<td class="r ln-v"><span class="ln-k">VAT </span>${esc(l.rate == null ? inv.rate : l.rate)}%</td>`
   + `<td class="r ln-n"><span class="ln-k">Net </span>${esc(money(l.net, inv.currency))}</td></tr>`;
 
+// Pure: '2 fields missing or wrong, 1 to check.' from the editor's issue list.
+const edCount = (issues) => {
+  const e = issues.filter((i) => i.level === 'error').length, w = issues.length - e;
+  return [e ? `${e} ${e === 1 ? 'field' : 'fields'} missing or wrong` : '', w ? `${w} to check` : ''].filter(Boolean).join(', ') + '.';
+};
+
 function render(r, noScroll) {
   const inv = r.invoice, v = r.verdict;
   const num = Object.fromEntries(r.requirements.map((q) => [q.key, q.n]));
@@ -4788,7 +5017,7 @@ function render(r, noScroll) {
       <div class="inv-head">
         <div>
           <div class="inv-title">INVOICE</div>
-          <div class="sample">Sample: fictitious data</div>
+          <div class="sample">${inv.edited ? 'Your details: not saved anywhere' : 'Sample: fictitious data'}</div>
         </div>
         <table class="inv-meta">
           <tr><th>Invoice no.</th><td>${esc(inv.number)} ${mk('number')}</td></tr>
@@ -4821,6 +5050,7 @@ function render(r, noScroll) {
         <tr class="grand"><th>Total due ${mk('totals')}</th><td>${money(inv.gross, inv.currency)}</td></tr>
       </table>
       ${inv.rateVerified === true ? '' : `<p class="inv-note inv-uc">VAT rate ${esc(inv.rate == null ? (inv.lines.filter((l) => !l.rateVerified).map((l) => `${l.rate}%`)[0] || '') : inv.rate)}%: ${ucTag()}</p>`.replace('%%', '%')}
+      ${r.check && r.check.issues.length ? `<p class="inv-note inv-uc">${esc(edCount(r.check.issues))} See “Edit the invoice” above.</p>` : ''}
       ${inv.exemptionText ? `<p class="inv-note">${esc(inv.exemptionText)} ${mk('exemption')}</p>` : ''}
       <p class="inv-note">Payment by credit transfer to IBAN ${esc(inv.iban)}, reference ${esc(inv.payRef)} ${mk('payment')}</p>
       ${national.length ? `<div class="inv-national"><h4>National fields</h4>${national.map((q) => `<p>${esc(q.label)}: <strong>${esc(q.value)}</strong> ${mk(q.key)}</p>`).join('')}</div>` : ''}
@@ -5561,7 +5791,164 @@ function initRouter(opts) {
   return { go, show, start() { started = true; current = null; show(routeFromHash(location.hash)); } };
 }
 
-if (typeof module !== 'undefined') module.exports = { latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+if (typeof module !== 'undefined') module.exports = { edCount, latestChecked, footLine, profileStamp, encodeSel, decodeSel, summaryText, ossNeeds, routeFromHash, legalTarget, mapHtml, MAP_POS, fmtDate, copyHint, invoiceLineHtml, encodeCmp, decodeCmp, cmpMarkup, viewTitle, reqNeighbors, ossStepView, ROUTES, VIEW_IDS, NAV_SECTION, ROLE_ROUTES };
+
+// Invoice editor: the user's own invoice details and lines, recalculated as they type. Nothing typed here is saved or
+// put in the share link; it stays in this page. VAT numbers get a format check from the engine (result.check) and, where
+// the server is available, a VIES lookup; on the static site the VIES button opens the Commission's VIES page instead.
+const ED = (function () {
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MAX_LINES = 20;
+  const VIES_URL = 'https://ec.europa.eu/taxation_customs/vies/#/vat-validation';
+  const FIELDS = ['number', 'reference', 'issueDate', 'supplyDate', 'dueDate', 'seller.name', 'seller.address', 'seller.vatId', 'buyer.name', 'buyer.address', 'buyer.vatId'];
+
+  // Pure: the edit object from field values ({ 'seller.name': '...' }) and lines ([{ desc, qty, unit, price }]).
+  // Returns null when nothing has been typed.
+  function editFrom(values, lines) {
+    const v = values || {};
+    const out = { seller: {}, buyer: {}, lines: [] };
+    FIELDS.forEach((k) => {
+      const val = String(v[k] == null ? '' : v[k]).trim();
+      const [a, b] = k.split('.');
+      if (b) out[a][b] = val; else out[a] = val;
+    });
+    out.lines = (lines || []).filter((l) => l && String(l.desc || '').trim()).slice(0, MAX_LINES)
+      .map((l) => ({ desc: String(l.desc).trim(), qty: String(l.qty ?? '').trim(), unit: String(l.unit ?? '').trim(), price: String(l.price ?? '').trim() }));
+    const any = out.lines.length || FIELDS.some((k) => { const [a, b] = k.split('.'); return b ? out[a][b] : out[a]; });
+    return any ? out : null;
+  }
+
+  // Pure: the field values and lines that reproduce an invoice from the engine (used by "Start from the sample").
+  function valuesFrom(inv) {
+    if (!inv) return { values: {}, lines: [] };
+    const p = (x) => x || {};
+    return {
+      values: { number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
+        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '',
+        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '' },
+      lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price) })),
+    };
+  }
+
+  // Pure: the list of problems from result.check, errors first.
+  function issuesHtml(check) {
+    const list = (check && check.issues) || [];
+    if (!list.length) return '<p class="ed-ok">No problems found in the details entered. The VAT numbers have had a format check only.</p>';
+    const sorted = list.filter((i) => i.level === 'error').concat(list.filter((i) => i.level !== 'error'));
+    return `<ul class="ed-issues">${sorted.map((i) => `<li class="ed-${h(i.level)}"><span class="ed-lvl">${i.level === 'error' ? 'Missing or wrong' : 'Check'}</span> ${h(i.message)}</li>`).join('')}</ul>`;
+  }
+
+  // Pure: one VAT-number status line from the engine's format check ({ status, message }) and a VIES answer, if any.
+  function vatStatusHtml(fmt, vies) {
+    const parts = [];
+    if (fmt && fmt.status && fmt.status !== 'empty') {
+      const label = { ok: 'Format matches', invalid: 'Format wrong', unchecked: 'Prefix checked only' }[fmt.status] || '';
+      parts.push(`<span class="ed-fmt ed-fmt-${h(fmt.status)}">${h(label)}</span>`);
+    }
+    if (vies && vies.error) parts.push(`<span class="ed-vies ed-vies-err">${h(vies.error)}</span>`);
+    else if (vies && vies.vatId) {
+      parts.push(vies.valid
+        ? `<span class="ed-vies ed-vies-ok">VIES: valid${vies.name ? `, ${h(vies.name)}` : ''}${vies.address ? `, ${h(vies.address)}` : ''}${vies.requestDate ? ` (checked ${h(String(vies.requestDate).slice(0, 10))})` : ''}</span>`
+        : `<span class="ed-vies ed-vies-bad">VIES: not valid for intra-EU supplies on ${h(String(vies.requestDate || '').slice(0, 10) || 'today')}</span>`);
+    }
+    return parts.join(' ');
+  }
+
+  return { h, editFrom, valuesFrom, issuesHtml, vatStatusHtml, MAX_LINES, VIES_URL, FIELDS };
+})();
+
+// o: { run(), vies(vatId) -> Promise<{ vatId, valid, name, address, requestDate } | { error }> | null, sample() -> invoice }
+function initEditor(o) {
+  const box = document.getElementById('editor');
+  if (!box) return null;
+  const q = (sel) => box.querySelector(sel);
+  const field = (k) => q(`[data-f="${k}"]`);
+  const body = q('#ed-lines');
+  const vies = { seller: null, buyer: null };
+  let timer = null, lastCheck = null;
+
+  const lineRow = (l) => `<tr>
+    <td><input data-l="desc" maxlength="120" value="${ED.h(l.desc)}" aria-label="Description" placeholder="For example: books"></td>
+    <td><input data-l="qty" inputmode="decimal" value="${ED.h(l.qty)}" aria-label="Quantity" placeholder="1"></td>
+    <td><input data-l="unit" maxlength="12" value="${ED.h(l.unit)}" aria-label="Unit" placeholder="item"></td>
+    <td><input data-l="price" inputmode="decimal" value="${ED.h(l.price)}" aria-label="Unit price excluding VAT" placeholder="0.00"></td>
+    <td><button type="button" class="link ed-del" aria-label="Remove this line">Remove</button></td></tr>`;
+  const readLines = () => Array.from(body.querySelectorAll('tr')).map((tr) => {
+    const g = (k) => tr.querySelector(`[data-l="${k}"]`).value;
+    return { desc: g('desc'), qty: g('qty'), unit: g('unit'), price: g('price') };
+  });
+  const setLines = (lines) => { body.innerHTML = (lines.length ? lines : [{ desc: '', qty: '', unit: '', price: '' }]).map(lineRow).join(''); syncAdd(); };
+  const syncAdd = () => { q('#ed-add').disabled = body.querySelectorAll('tr').length >= ED.MAX_LINES; };
+  const values = () => Object.fromEntries(ED.FIELDS.map((k) => [k, field(k).value]));
+  const edit = () => ED.editFrom(values(), readLines());
+
+  const drawVat = () => ['seller', 'buyer'].forEach((p) => {
+    const fmt = lastCheck ? lastCheck[`${p}Vat`] : null;
+    q(`#ed-${p}-vat`).innerHTML = ED.vatStatusHtml(fmt, vies[p]);
+    q(`#ed-${p}-use`).hidden = !(vies[p] && vies[p].valid && (vies[p].name || vies[p].address));
+  });
+  const changed = () => { clearTimeout(timer); timer = setTimeout(() => o.run(), 300); };
+
+  box.addEventListener('input', (e) => {
+    const f = e.target.dataset.f;
+    if (f === 'seller.vatId') vies.seller = null;
+    if (f === 'buyer.vatId') vies.buyer = null;
+    changed();
+  });
+  box.addEventListener('click', async (e) => {
+    const t = e.target;
+    if (t.classList.contains('ed-del')) { t.closest('tr').remove(); if (!body.querySelector('tr')) setLines([]); syncAdd(); changed(); return; }
+    if (t.id === 'ed-add') { body.insertAdjacentHTML('beforeend', lineRow({ desc: '', qty: '', unit: '', price: '' })); syncAdd(); body.querySelector('tr:last-child input').focus(); return; }
+    if (t.id === 'ed-sample') {
+      const v = ED.valuesFrom(await o.sample());
+      ED.FIELDS.forEach((k) => { field(k).value = v.values[k] || ''; });
+      setLines(v.lines); vies.seller = vies.buyer = null; o.run(); return;
+    }
+    if (t.id === 'ed-clear') { ED.FIELDS.forEach((k) => { field(k).value = ''; }); setLines([]); vies.seller = vies.buyer = null; o.run(); return; }
+    const p = t.dataset.vies;
+    if (p && o.vies) {
+      e.preventDefault();
+      const id = field(`${p}.vatId`).value.trim();
+      if (!id) { vies[p] = { error: 'Enter the VAT number first.' }; drawVat(); return; }
+      t.disabled = true; t.textContent = 'Checking…';
+      try { vies[p] = await o.vies(id); } catch (err) { vies[p] = { error: err.message || 'VIES did not answer.' }; }
+      t.disabled = false; t.textContent = 'Check in VIES';
+      drawVat();
+    }
+    const u = t.dataset.use;
+    if (u && vies[u]) {
+      if (vies[u].name) field(`${u}.name`).value = vies[u].name;
+      if (vies[u].address) field(`${u}.address`).value = vies[u].address;
+      o.run();
+    }
+  });
+  // Static site: the VIES buttons open the Commission's page in a new tab (the browser cannot call VIES directly).
+  box.querySelectorAll('[data-vies]').forEach((b) => {
+    if (o.vies) return;
+    const a = document.createElement('a');
+    a.href = ED.VIES_URL; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'secondary ed-vbtn';
+    a.textContent = 'Check in VIES ↗';
+    b.replaceWith(a);
+  });
+  q('#ed-vies-note').textContent = o.vies
+    ? 'Check in VIES sends only the VAT number to the European Commission’s VIES service. A valid answer confirms the number is registered for intra-EU supplies; it is not a check of the name or address.'
+    : 'This version cannot ask VIES directly. Check in VIES opens the European Commission’s VIES page in a new tab, where you enter the number yourself.';
+  setLines([]);
+
+  return {
+    edit,
+    // r: the engine result. Shows the problems and the VAT-number statuses for it.
+    update(r) {
+      const on = !!edit();
+      lastCheck = r && r.check;
+      q('#ed-issues').innerHTML = on ? ED.issuesHtml(lastCheck) : '<p class="pm">Type your own details or lines above, or start from the sample. The invoice and totals update as you type.</p>';
+      drawVat();
+      box.hidden = false;
+    },
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = ED;
 
 // ViDA timeline: the landing page flow chart. Pure helpers (layout, today marker, edges, markup) come first,
 // then initTimeline() wires them to the page. Data comes from src/timeline.js and src/legal.js.
@@ -7780,13 +8167,18 @@ if (typeof module !== 'undefined') module.exports = GP;
   // Default: a Dutch wholesaler selling to businesses (B2B). Changing the sector keeps the chosen customer.
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'wholesale'; $('customer').value = 'b2b';
   $('state').onchange = function () { $('pos').value = $('state').value; };
-  var share, router;
+  var share, router, editor;
+  var sel = function () { return { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }; };
   function show(noScroll) {
-    var r = g.assess({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });
+    var input = sel();
+    input.edit = editor ? editor.edit() : null;
+    var r = g.assess(input);
     if (!r) return;
     render(r, noScroll);
+    if (editor) editor.update(r);
     share.after();
   }
+  editor = initEditor({ run: function () { show(true); }, vies: null, sample: function () { var r = g.assess(sel()); return r && r.invoice; } });
   $('selector').onsubmit = function (e) { e.preventDefault(); show(false); };
   share = initShare({
     allowed: { states: g.countries.map(function (c) { return c.code; }), sectors: g.meta.sectors.map(function (s) { return s.id; }), customers: g.meta.customerTypes.map(function (t) { return t.id; }) },

@@ -3,6 +3,7 @@
 const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE } = require('./countries');
 const { classify, splitItems } = require('./products');
 const CHECKLISTS = require('./checklists');
+const { cleanEdit, checkInvoice } = require('./invoice-edit');
 
 const SECTORS = {
   retail: { name: 'Retail', defaultCustomer: 'b2c', lines: [['Office chair, model Ergo 200', 2, 'pcs', 149.0], ['Desk lamp, LED', 4, 'pcs', 24.5]] },
@@ -47,7 +48,8 @@ function buildChecklist(state, crossBorder, customer, todayIso) {
   return items.length ? { items } : null;
 }
 
-function assess({ state, sector, placeOfSupply, customer, description, today }) {
+// edit (optional): the invoice editor's details { number, reference, issueDate, supplyDate, dueDate, seller, buyer, lines }.
+function assess({ state, sector, placeOfSupply, customer, description, today, edit }) {
   const c = getCountry(state);
   const pos = getCountry(placeOfSupply);
   const sec = Object.hasOwn(SECTORS, sector) ? SECTORS[sector] : null;
@@ -63,11 +65,14 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   // cross-border sale of goods to a consumer, otherwise the supplier's state (a cross-border B2B supply is reverse-charged).
   const goodsToConsumerAbroad = crossBorder && customer === 'b2c' && !isService && !isAirline;
   const rateState = goodsToConsumerAbroad ? pos : c;
-  const items = splitItems(description).map((text) => ({ text, cls: classify(text, rateState.code, rateState.name, today) }));
+  // Lines typed in the invoice editor replace the description field; each line is classified the same way.
+  const ed = cleanEdit(edit);
+  const editLines = ed && ed.lines.length ? ed.lines : null;
+  const items = (editLines ? editLines.map((l) => l.desc) : splitItems(description)).map((text) => ({ text, cls: classify(text, rateState.code, rateState.name, today) }));
   const allMatches = [];
   items.forEach((it) => it.cls.matches.forEach((m) => { if (!allMatches.some((x) => x.id === m.id)) allMatches.push(m); }));
   const product = {
-    input: String(description == null ? '' : description).trim().slice(0, 200).trim(),
+    input: editLines ? editLines.map((l) => l.desc).join(', ') : String(description == null ? '' : description).trim().slice(0, 200).trim(),
     country: rateState.name,
     items: items.map((it) => ({ input: it.text, matches: it.cls.matches, message: it.cls.message })),
     matches: allMatches,
@@ -140,7 +145,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
   };
   const sectorLines = (c.sectorLines && c.sectorLines[sector]) || sec.lines;
   const invLines = (hasItems
-    ? items.map((it) => Object.assign({ qty: 1, unit: 'item', price: 100.0 }, itemLine(it)))
+    ? items.map((it, i) => Object.assign({ qty: 1, unit: 'item', price: 100.0 }, editLines ? { qty: editLines[i].qty, unit: editLines[i].unit, price: editLines[i].price } : {}, itemLine(it)))
     : sectorLines.map(([desc, qty, unit, price]) => ({ desc, qty, unit, price, rate: baseRate, rateSource: 'sector', rateNote: null, rateVerified: baseVerified })))
     .map((l, i) => Object.assign(l, { id: i + 1, net: round2(l.qty * l.price) }));
   const productRate = invLines.some((l) => l.rateSource === 'product') ? true : null;
@@ -173,6 +178,20 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
     iban: (c.sample && c.sample.iban) || `${state}00 BANK 0123 4567 89`,
     payRef: 'INV-2026-1042',
   };
+  // The editor's details replace the sample values field by field; an empty field keeps the sample value, except the
+  // parties, which keep only what was typed once any of their fields is filled (so a check never mixes in sample data).
+  let check = null;
+  if (ed) {
+    ['number', 'issueDate', 'supplyDate', 'dueDate'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
+    if (ed.number) invoice.payRef = ed.reference || ed.number;
+    else if (ed.reference) invoice.payRef = ed.reference;
+    ['seller', 'buyer'].forEach((k) => {
+      const p = ed[k];
+      if (p.name || p.address || p.vatId) invoice[k] = { ...invoice[k], name: p.name, address: p.address, vatId: k === 'buyer' && customer === 'b2c' && !p.vatId ? null : p.vatId };
+    });
+    invoice.edited = true;
+    check = checkInvoice(invoice, { state, placeOfSupply, customer, reverseCharge, stateName: c.name, posName: pos.name }, ed);
+  }
 
   // ---- requirements (n matches the marker on the sample invoice) ----
   const R = [];
@@ -243,7 +262,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today }) 
 
   return {
     selection: { state: c.name, stateCode: state, sector: sec.name, placeOfSupply: pos.name, customer: CUSTOMER_TYPES[customer], crossBorder },
-    product, verdict, structured, invoice, requirements: R, notes, notesVerified,
+    product, verdict, structured, invoice, check, requirements: R, notes, notesVerified,
     timeline: [...(c.timeline || []).map((t, i) => ({ ...t, scope: c.name, verified: isChecked(state, `timeline[${i}]`) })), ...VIDA_TIMELINE.map((t) => ({ ...t, scope: 'EU (ViDA)', verified: true }))],
     checklist: buildChecklist(state, crossBorder, customer, today),
     lang: c.lang || 'en', rules: c.rules || [], rulesTitle: c.rulesTitle || null,
@@ -368,7 +387,7 @@ function toUbl(inv, c) {
          xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
          xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
   <cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>          <!-- BT-24 -->
-  <cbc:ID>${inv.number}</cbc:ID>                                              <!-- BT-1 -->
+  <cbc:ID>${x(inv.number)}</cbc:ID>                                              <!-- BT-1 -->
   <cbc:IssueDate>${inv.issueDate}</cbc:IssueDate>                             <!-- BT-2 -->
   <cbc:DueDate>${inv.dueDate}</cbc:DueDate>                                   <!-- BT-9 -->
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>                              <!-- BT-3 -->
@@ -410,7 +429,7 @@ ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) =>
   </cac:LegalMonetaryTotal>
 ${inv.lines.map((l) => `  <cac:InvoiceLine>
     <cbc:ID>${l.id}</cbc:ID>                                                  <!-- BT-126 -->
-    <cbc:InvoicedQuantity unitCode="${UNIT_CODES[l.unit] || 'C62'}">${l.qty}</cbc:InvoicedQuantity>      <!-- BT-129 -->
+    <cbc:InvoicedQuantity unitCode="${(Object.hasOwn(UNIT_CODES, l.unit) && UNIT_CODES[l.unit]) || 'C62'}">${l.qty}</cbc:InvoicedQuantity>      <!-- BT-129 -->
     <cbc:LineExtensionAmount currencyID="${cur}">${m(l.net)}</cbc:LineExtensionAmount>  <!-- BT-131 -->
     <cac:Item>
       <cbc:Name>${x(l.desc)}</cbc:Name>                                       <!-- BT-153 -->

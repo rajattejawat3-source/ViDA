@@ -295,8 +295,49 @@ const CV_FR = { FR: {
   'sources[0]': cvfr(FR_DEC, 39), 'sources[1]': cvfr(FR_REF, 40), 'sources[2]': cvfr(FR_REF, '41 (identity and URL via DGFiP list; Légifrance 403)'),
   'sources[3]': cvfr(FR_EC, 42), 'sources[4]': cvfr(FR_GUIDE, '43 (replacement)'), 'sources[5]': cvfr(FR_FAQD, '44 (replacement)'),
 } };
+// Country verification ES (docs/country-verify/es-verified.md), checked 8 December 2026. Type O except the four AEAT
+// source rows (S: official search extract, title verbatim; the AEAT hosts refuse the proxy).
+const CV_ES_DATE = '2026-12-08';
+const ES_BOE = 'https://www.boe.es/buscar/act.php?id=';
+const ES_RD238 = 'https://www.boe.es/buscar/doc.php?id=BOE-A-2026-7295';
+const ES_HAC = `${ES_BOE}BOE-A-2026-20587`;
+const ES_RDL43 = 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701';
+const ES_L25 = `${ES_BOE}BOE-A-2013-13722`;
+const ES_LIVA = `${ES_BOE}BOE-A-1992-28740`;
+const ES_RIVA = `${ES_BOE}BOE-A-1992-28925`;
+const ES_RF = `${ES_BOE}BOE-A-2012-14696`;
+const ES_RSIF = `${ES_BOE}BOE-A-2023-24840`;
+const ES_O1650 = 'https://www.boe.es/buscar/doc.php?id=BOE-A-2015-8844';
+const ES_EC = `${EC}467108901/eInvoicing+in+Spain`;
+const AEAT = 'https://sede.agenciatributaria.gob.es';
+const cves = (url, row, type = 'O') => recAt(type, url, `CV-ES row ${row}`, CV_ES_DATE);
+const CV_ES = { ES: {
+  'b2b.details[1]': cves(ES_RD238, 1), 'b2b.details[2]': cves(ES_RD238, '2 (as edited)'), 'b2b.details[3]': cves(ES_RF, 3),
+  'b2b.formats': cves(ES_RD238, 4), 'b2b.channel': cves(ES_RD238, 5), 'b2c.details[0]': cves(ES_RF, '6 (as edited)'),
+  'b2g.details[0]': cves(ES_L25, 7), 'b2g.details[1]': cves(ES_O1650, 8), 'b2g.formats': cves(ES_O1650, 9), 'b2g.channel': cves(ES_L25, 10),
+  simplified: cves(ES_RF, 11),
+  'timeline[2]': cves(ES_HAC, 12), 'timeline[3]': cves(ES_RD238, '13 (derived date)'), 'timeline[4]': cves(ES_RD238, '14 (derived date)'),
+  'timeline[5]': cves(ES_RDL43, '15 (as edited; derived date)'), 'changes[0]': cves(ES_RDL43, '16 (as edited)'),
+  'national[0]': cves(ES_RF, '17 (as edited)'), 'national[1]': cves('https://www.boe.es/boe/dias/2014/06/25/pdfs/BOE-A-2014-6662.pdf', '18 (as edited)'),
+  'rules[0]': cves(ES_RF, 19), 'rules[1]': cves(ES_RF, '20 (as edited)'), 'rules[2]': cves(ES_RF, 21), 'rules[3]': cves(ES_LIVA, 22),
+  'rules[4]': cves(ES_LIVA, '23 (as edited)'), 'rules[5]': cves(ES_RSIF, '24 (as edited; TicketBAI S-p)'), 'rules[6]': cves(ES_RIVA, '25 (as edited)'),
+  'rules[7]': cves(ES_LIVA, '26 (as edited)'),
+  'sectorNotes.airlines.all[0]': cves(ES_LIVA, 27), 'sectorNotes.airlines.all[1]': cves(ES_LIVA, 28), airline: cves(ES_LIVA, 29),
+  'sectorNotes.retail.b2c[0]': cves(ES_LIVA, '30 (as edited)'), 'sectorNotes.retail.b2b[0]': cves(ES_RF, 31),
+  'sectorNotes.wholesale.b2b[0]': cves(ES_RF, '32 (as edited)'), 'sectorNotes.construction.b2b[0]': cves(ES_LIVA, '33 (as edited)'),
+  'sectorNotes.construction.b2c[0]': cves(ES_LIVA, '34 (as edited)'), 'sectorNotes.hospitality.all[0]': cves(ES_LIVA, '35 (as edited)'),
+  'sectorNotes.ecommerce.b2c[0]': cves(ES_RF, '36 (as edited)'), 'sectorNotes.services.b2b[0]': cves(`${ES_BOE}BOE-A-2007-6820`, 37),
+  'reqNotes.sellerVat': cves(`${ES_BOE}BOE-A-2007-15984`, 38), 'reqNotes.buyerVat': cves(ES_RF, '39 (as edited)'), 'reqNotes.number': cves(ES_RF, 40),
+  'sources[0]': cves(`${AEAT}/Sede/iva/factura-electronica/calendario-implantacion.html`, 41, 'S'),
+  'sources[1]': cves(ES_EC, '42 (link only)'), 'sources[2]': cves(ES_RD238, 43), 'sources[3]': cves(ES_HAC, 44), 'sources[4]': cves(ES_L25, 45),
+  'sources[5]': cves(ES_RDL43, 46), 'sources[6]': cves('https://www.boe.es/eli/es/rd/2026/03/25/238/con', 47),
+  'sources[7]': cves(`${AEAT}/static_files/Sede/Actualidad/Novedades/2026/Nota_informativa_RD_Facturacion.pdf`, '48 (as edited)', 'S'),
+  // indices after removing the three vendor entries (rows 49, 50, 52): old [10] -> [8], old [12] -> [9]
+  'sources[8]': cves(`${AEAT}/Sede/iva/novedades-iva/novedades-normativa-2026/orden-hac-1028-2026-2-electronica.html`, 51, 'S'),
+  'sources[9]': cves(`${AEAT}/Sede/iva/sistemas-informaticos-facturacion-verifactu/nota-informativa-ampliacion-plazo-adaptacion-facturacion.html`, 53, 'S'),
+} };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -313,7 +354,7 @@ const STATUS_CHECKED = {
   DE: '2026-11-29',
   DK: '2026-11-29',
   EE: '2026-11-29',
-  ES: '2026-11-29',
+  ES: '2026-12-08',
   FI: '2026-11-29',
   FR: '2026-12-08',
   GR: '2026-11-29',

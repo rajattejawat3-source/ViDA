@@ -434,3 +434,17 @@ test('CV-FR: cleared items carry their record; vendor sources replaced; retentio
   assert.ok(!lib.retention && !lib.reverse, 'rows 13 and 15 rejected');
   assert.ok(lib.oss.art.includes('F and G not yet checked') && lib.smallbiz.art.includes('293 B ter not yet checked'));
 });
+
+test('CV-ES: cleared items carry their record; non-official sources removed; corrected wordings in place (docs/country-verify/es-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const es = getCountry('ES');
+  for (const k of ['b2b.details[2]', 'national[1]', 'rules[7]', 'reqNotes.buyerVat', 'sources[6]']) assert.strictEqual(V.record('ES', k).type, 'O', k);
+  for (const k of ['sources[0]', 'sources[7]', 'sources[8]', 'sources[9]']) assert.strictEqual(V.record('ES', k).type, 'S', k);
+  assert.ok(!es.sources.some((s) => /cuatrecasas|b2brouter|fieldfisher|www3\./.test(s.url)));
+  assert.strictEqual(es.sources.length, 10);
+  assert.ok(es.b2b.details[2].includes('within four calendar days'));
+  assert.ok(es.b2b.details[0].includes('businesses above €8 million must attach a PDF copy'));
+  assert.ok(!JSON.stringify(es).includes('in real time') && !JSON.stringify(es).includes('art. 164 VAT Act'));
+  const lib = L.ENTRIES.find((e) => e.id === 'es').topics;
+  assert.ok(lib.reverse.art.includes('g) silver') && lib.oss.art.includes('section 1 common rules (art. 163 septiesdecies)'));
+});

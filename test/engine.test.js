@@ -151,7 +151,7 @@ test('review dates, language and UBL codes', () => {
   // (30 November); MT, NL and FR in the country verifications of 8 December.
   const UPDATED = ['DK', 'EE', 'IT'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, ['MT', 'NL', 'FR'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, ['MT', 'NL', 'FR', 'ES'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -515,8 +515,9 @@ test('text corrections are in place and the replaced wording is gone', () => {
   assert.strictEqual(rulesText('NL', 'Small businesses scheme (KOR)').text, 'A business using the KOR need not issue invoices. If it does, it shows no VAT and states that the small business scheme applies.');
   assert.ok(dataOf('DE').b2g.details.includes('Direct orders with an order value up to €1,000 are exempt.'));
   assert.ok(!allSrc.includes('net or less'));
-  assert.strictEqual(rulesText('ES', 'Deadline').text, 'Issue the invoice at the time of supply. Where the customer is a business, it may be issued by the 15th day of the month after the month of supply.');
-  assert.ok(rulesText('ES', 'Retention').text.endsWith(' Capital goods and investment gold need longer.'));
+  // CV-ES rows 20 and 26: "before the 16th" (art. 11.1 RD 1619/2012); retention under art. 165.Uno VAT Act.
+  assert.strictEqual(rulesText('ES', 'Deadline').text, 'Issue the invoice at the time of supply. Where the customer is a business acting as such, issue it before the 16th day of the month after the month in which the VAT became chargeable.');
+  assert.ok(rulesText('ES', 'Retention').text.includes('Investment gold: 5 years.'));
   // COO audit 1 (R1): the unverified PDF-for-12-months rule of Royal Decree 238/2026 is removed.
   assert.ok(!dataOf('ES').b2b.details.some((d) => d.includes('PDF to each e-invoice for 12 months')));
   assert.ok(rulesText('IT', 'Deadline').text.endsWith(' If the twelfth day is a holiday, the transmission to SdI moves to the next working day.'));
@@ -528,12 +529,13 @@ test('text corrections are in place and the replaced wording is gone', () => {
   const at = pl.indexOf('Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.');
   assert.ok(at >= 0 && pl[at + 1].startsWith('The law passed by the Sejm on 6 November 2026 (Senate print 922)'));
   assert.strictEqual(natBasis('GR', 'myDATA registration number (MARK), unique ID and QR code'), 'myDATA (AADE)');
-  for (const s of ['Law 5222/2025', '16th day', 'French mandate']) assert.ok(!allSrc.includes(s), s);
+  // "before the 16th day" is the Spanish rule as cleared in CV-ES row 20 (art. 11.1 RD 1619/2012); no other 16th-day rule.
+  for (const s of ['Law 5222/2025', '16th day', 'French mandate']) assert.ok(!allSrc.replace(/before the 16th day/g, '').includes(s), s);
 });
 
 test('law basis is set on the listed rules and reaches the page', () => {
   const want = { NL: { Deadline: 'Art. 34g Wet OB 1968', Retention: 'Art. 52(4) AWR; art. 34a Wet OB 1968' }, DE: { Deadline: 'Sections 14(2) and 14a(1) and (3) UStG', Retention: 'Section 14b UStG' },
-    ES: { Deadline: 'Art. 11 RD 1619/2012', Retention: 'Art. 66 General Tax Act; art. 164 VAT Act; art. 19 RD 1619/2012' }, IT: { Deadline: 'Art. 21(4) DPR 633/1972' } };
+    ES: { Deadline: 'Art. 11 RD 1619/2012', Retention: 'Art. 66 General Tax Act; arts. 165.Uno and 140 sexies VAT Act; art. 19 RD 1619/2012; art. 30 Commercial Code' }, IT: { Deadline: 'Art. 21(4) DPR 633/1972' } };
   for (const [code, o] of Object.entries(want)) {
     for (const [title, law] of Object.entries(o)) assert.strictEqual(rulesText(code, title).law, law);
     const r = assess({ state: code, sector: 'services', customer: 'b2b', placeOfSupply: code });

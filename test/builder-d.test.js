@@ -51,8 +51,9 @@ const RETITLED = {
   BE: ['Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site)', 'General questions on the B2B obligation (FPS BOSA e-invoicing FAQ)'],
 };
 // GV3 links a country verification did not keep as O: kept in place but no longer type O (CV-HR row 19: the Fina Peppol
-// page; CV-MT row 10: finance.gov.mt shows a bot check, so the page was never opened).
-const REJECTED_LINKS = { HR: [1], MT: [0] };
+// page; CV-MT row 10: finance.gov.mt shows a bot check, so the page was never opened; CV-ES row 41: the AEAT calendar was
+// seen only as a search extract).
+const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0] };
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
   const cleared = clearedLinks();

@@ -1081,3 +1081,5 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 .pl-more > summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 14px; }
 .pl-more[open] > summary { margin-bottom: 4px; }
 @media print { .reqfold > ol, .pl-more > .pl-text { display: block !important; } }
+.edition { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: .8; margin-left: 4px; vertical-align: middle; }
+.pro-list li { margin: 6px 0; }

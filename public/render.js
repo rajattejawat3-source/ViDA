@@ -787,10 +787,10 @@ function initOssStepper() {
 // ---------- views, routing and navigation ----------
 // The four role starting points share one view (view-roles); each has its own hash.
 const ROLE_ROUTES = ['for-advisers', 'for-in-house', 'for-software', 'for-platforms'];
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary', 'privacy', 'legal-notice'].concat(ROLE_ROUTES);
-const VIEW_IDS = Object.assign({ home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary', privacy: 'view-privacy', 'legal-notice': 'view-legal-notice' },
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary', 'privacy', 'legal-notice', 'pro'].concat(ROLE_ROUTES);
+const VIEW_IDS = Object.assign({ home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary', privacy: 'view-privacy', 'legal-notice': 'view-legal-notice', pro: 'view-pro' },
   Object.fromEntries(ROLE_ROUTES.map((r) => [r, 'view-roles'])));
-const NAV_SECTION = Object.assign({ home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal', privacy: '', 'legal-notice': '' },
+const NAV_SECTION = Object.assign({ home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal', privacy: '', 'legal-notice': '', pro: '' },
   Object.fromEntries(ROLE_ROUTES.map((r) => [r, ''])));
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
@@ -988,7 +988,7 @@ function initNav(go) {
 // The browser tab title for each view; the member-state page sets its own.
 const VIEW_TITLES = { home: 'ViDA timeline', einvoicing: 'Country guide', compare: 'Compare countries', oss: 'OSS and IOSS guide', 'platform-economy': 'Platform economy',
   legal: 'Legal library', 'law-compare': 'Compare EU and national law', countries: 'Member states', country: 'Member states', 'whats-new': "What's new", 'how-we-check': 'How we check', glossary: 'Glossary',
-  privacy: 'Privacy', 'legal-notice': 'Legal notice', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
+  privacy: 'Privacy', 'legal-notice': 'Legal notice', pro: 'ViDA Updates Pro', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
 const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Updates`;
 
 // opts: { lastChecked: ISO date for the view footers (latestChecked()), run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,

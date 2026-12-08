@@ -114,3 +114,15 @@ test('Growth wording (PS): event admission for business, hire periods, dated 202
   const k = assess({ ...xb, sector: 'retail', customer: 'b2b', description: 'books' }).invoice;
   assert.strictEqual(k.mentions[0], 'Exempt intra-Community supply of goods (Art. 138(1) Directive 2006/112/EC)');
 });
+
+test('Manual and Pro split: Manual label in the header, Pro page routed and linked, no data collection on it', () => {
+  const R = require('../public/render.js');
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  assert.ok(html.includes('<span class="edition">Manual</span>'));
+  assert.strictEqual(R.routeFromHash('#pro'), 'pro');
+  assert.strictEqual(R.VIEW_IDS.pro, 'view-pro');
+  assert.ok(html.includes('<a href="#pro">Pro (in development)</a>'));
+  const pro = html.slice(html.indexOf('id="view-pro"'), html.indexOf('id="view-legal-notice"'));
+  assert.ok(pro.includes('Malta first, then the Netherlands'));
+  assert.ok(!/<form|<input|mailto:/.test(pro));
+});

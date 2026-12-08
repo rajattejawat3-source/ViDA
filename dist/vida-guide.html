@@ -1090,6 +1090,8 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 .pl-more > summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 14px; }
 .pl-more[open] > summary { margin-bottom: 4px; }
 @media print { .reqfold > ol, .pl-more > .pl-text { display: block !important; } }
+.edition { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: .8; margin-left: 4px; vertical-align: middle; }
+.pro-list li { margin: 6px 0; }
 
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
@@ -1100,7 +1102,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 </style>
 <header class="top">
     <a class="skiplink" href="#app" data-skip>Skip to content</a>
-    <a class="brand" href="#home" data-route="home"><span class="logo">ViDA</span> Updates</a>
+    <a class="brand" href="#home" data-route="home"><span class="logo">ViDA</span> Updates <span class="edition">Manual</span></a>
     <nav id="mainnav" class="mainnav" aria-label="Main">
       <button type="button" id="navtoggle" class="navtoggle" aria-expanded="false" aria-controls="navlist">Menu</button>
       <ul id="navlist" class="navlist">
@@ -1537,6 +1539,25 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
       <div id="ro-out"></div>
       <p class="viewfoot"></p>
     </div>
+    <div id="view-pro" class="view" hidden>
+      <p class="eyebrow">ViDA Updates Pro</p>
+      <h1 class="hometitle">From manual to invoicing tool</h1>
+      <div class="method">
+        <p class="lead">The Manual stays free: the country guide, the sample invoice and the invoice editor. Pro, in development, turns the same rules into a tool you invoice with.</p>
+        <h2>What Pro will do</h2>
+        <ul class="pro-list">
+          <li><strong>Post invoices</strong> with gap-free numbering per series; an issued invoice is locked and corrected by a credit note.</li>
+          <li><strong>Save your company, customers and products</strong>, with VAT numbers checked in VIES and goods or services remembered per product.</li>
+          <li><strong>Track every invoice</strong>: draft, issued, sent, accepted or rejected, paid, overdue.</li>
+          <li><strong>Produce the e-invoice file</strong>: EN 16931 UBL checked against the official rules, then the national format, ready to upload where a portal accepts files.</li>
+        </ul>
+        <h2>Countries</h2>
+        <p>Malta first, then the Netherlands. Each country is added only after its rules and formats are checked against official sources.</p>
+        <h2>Your data</h2>
+        <p>The prototype runs on the ViDA Updates server. Pro will let subscribers keep their invoices in their own database. Nothing typed in the Manual is stored.</p>
+      </div>
+      <p class="viewfoot"></p>
+    </div>
     <div id="view-legal-notice" class="view" hidden>
       <h1 class="hometitle">Legal notice</h1>
       <div class="method">
@@ -1568,7 +1589,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
       <p class="viewfoot"></p>
     </div>
     
-  <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format. <a href="#how-we-check">How we check</a> · <a href="#privacy">Privacy</a> · <a href="#legal-notice">Legal notice</a> · <a href="#whats-new">What's new</a></p>
+  <p class="disclaimer">Working guidance for VAT professionals, not legal advice. Rules change often; check the primary sources before relying on a date or format. <a href="#how-we-check">How we check</a> · <a href="#privacy">Privacy</a> · <a href="#legal-notice">Legal notice</a> · <a href="#whats-new">What's new</a> · <a href="#pro">Pro (in development)</a></p>
 </main>
 <script>
 window.VIDA_BASE_URL = "https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy";
@@ -5827,10 +5848,10 @@ function initOssStepper() {
 // ---------- views, routing and navigation ----------
 // The four role starting points share one view (view-roles); each has its own hash.
 const ROLE_ROUTES = ['for-advisers', 'for-in-house', 'for-software', 'for-platforms'];
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary', 'privacy', 'legal-notice'].concat(ROLE_ROUTES);
-const VIEW_IDS = Object.assign({ home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary', privacy: 'view-privacy', 'legal-notice': 'view-legal-notice' },
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary', 'privacy', 'legal-notice', 'pro'].concat(ROLE_ROUTES);
+const VIEW_IDS = Object.assign({ home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary', privacy: 'view-privacy', 'legal-notice': 'view-legal-notice', pro: 'view-pro' },
   Object.fromEntries(ROLE_ROUTES.map((r) => [r, 'view-roles'])));
-const NAV_SECTION = Object.assign({ home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal', privacy: '', 'legal-notice': '' },
+const NAV_SECTION = Object.assign({ home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal', privacy: '', 'legal-notice': '', pro: '' },
   Object.fromEntries(ROLE_ROUTES.map((r) => [r, ''])));
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
@@ -6028,7 +6049,7 @@ function initNav(go) {
 // The browser tab title for each view; the member-state page sets its own.
 const VIEW_TITLES = { home: 'ViDA timeline', einvoicing: 'Country guide', compare: 'Compare countries', oss: 'OSS and IOSS guide', 'platform-economy': 'Platform economy',
   legal: 'Legal library', 'law-compare': 'Compare EU and national law', countries: 'Member states', country: 'Member states', 'whats-new': "What's new", 'how-we-check': 'How we check', glossary: 'Glossary',
-  privacy: 'Privacy', 'legal-notice': 'Legal notice', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
+  privacy: 'Privacy', 'legal-notice': 'Legal notice', pro: 'ViDA Updates Pro', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
 const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Updates`;
 
 // opts: { lastChecked: ISO date for the view footers (latestChecked()), run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,

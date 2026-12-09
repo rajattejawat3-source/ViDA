@@ -7,13 +7,13 @@ const ED = (function () {
   const VIES_URL = 'https://ec.europa.eu/taxation_customs/vies/#/vat-validation';
   // What a line is: decided automatically from its description, or chosen here (src/supply.js KINDS).
   const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)'], ['property', 'Services: immovable property'], ['passenger', 'Passenger transport'], ['event', 'Services: event admission'], ['restaurant', 'Services: restaurant, catering'], ['hire', 'Services: short-term hire of transport'], ['electronic', 'Services: electronic, telecom, broadcasting']];
-  const FIELDS = ['number', 'reference', 'issueDate', 'supplyDate', 'dueDate', 'seller.name', 'seller.address', 'seller.vatId', 'buyer.name', 'buyer.address', 'buyer.vatId'];
+  const FIELDS = ['docType', 'format', 'number', 'reference', 'buyerRef', 'issueDate', 'supplyDate', 'dueDate', 'original.number', 'original.issueDate', 'seller.name', 'seller.address', 'seller.vatId', 'seller.endpoint', 'buyer.name', 'buyer.address', 'buyer.vatId', 'buyer.endpoint'];
 
   // Pure: the edit object from field values ({ 'seller.name': '...' }) and lines ([{ desc, qty, unit, price }]).
   // Returns null when nothing has been typed.
   function editFrom(values, lines) {
     const v = values || {};
-    const out = { seller: {}, buyer: {}, lines: [] };
+    const out = { seller: {}, buyer: {}, original: {}, lines: [] };
     FIELDS.forEach((k) => {
       const val = String(v[k] == null ? '' : v[k]).trim();
       const [a, b] = k.split('.');
@@ -30,9 +30,10 @@ const ED = (function () {
     if (!inv) return { values: {}, lines: [] };
     const p = (x) => x || {};
     return {
-      values: { number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
-        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '',
-        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '' },
+      values: { docType: inv.docType === 'credit' ? 'credit' : '', format: inv.format === 'peppol' ? 'peppol' : '', number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', buyerRef: inv.buyerRef || '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
+        'original.number': p(inv.original).number || '', 'original.issueDate': p(inv.original).issueDate || '',
+        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '', 'seller.endpoint': p(inv.seller).endpointRaw || '',
+        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '', 'buyer.endpoint': p(inv.buyer).endpointRaw || '' },
       lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price), kind: l.kindHow === 'chosen' ? l.kind : '' })),
     };
   }
@@ -97,7 +98,9 @@ function initEditor(o) {
   });
   const changed = () => { clearTimeout(timer); timer = setTimeout(() => o.run(), 300); };
 
-  box.addEventListener('change', (e) => { if (e.target.dataset.l === 'kind') changed(); });
+  // The corrected-invoice fields show only for a credit note.
+  const syncDoc = () => { q('#ed-original').hidden = field('docType').value !== 'credit'; };
+  box.addEventListener('change', (e) => { if (e.target.dataset.l === 'kind' || e.target.tagName === 'SELECT') { syncDoc(); changed(); } });
   box.addEventListener('input', (e) => {
     const f = e.target.dataset.f;
     if (f === 'seller.vatId') vies.seller = null;
@@ -111,9 +114,9 @@ function initEditor(o) {
     if (t.id === 'ed-sample') {
       const v = ED.valuesFrom(await o.sample());
       ED.FIELDS.forEach((k) => { field(k).value = v.values[k] || ''; });
-      setLines(v.lines); vies.seller = vies.buyer = null; o.run(); return;
+      setLines(v.lines); vies.seller = vies.buyer = null; syncDoc(); o.run(); return;
     }
-    if (t.id === 'ed-clear') { ED.FIELDS.forEach((k) => { field(k).value = ''; }); setLines([]); vies.seller = vies.buyer = null; o.run(); return; }
+    if (t.id === 'ed-clear') { ED.FIELDS.forEach((k) => { field(k).value = ''; }); setLines([]); vies.seller = vies.buyer = null; syncDoc(); o.run(); return; }
     const p = t.dataset.vies;
     if (p && o.vies) {
       e.preventDefault();
@@ -143,6 +146,7 @@ function initEditor(o) {
     ? 'Check in VIES sends only the VAT number to the European Commission’s VIES service. A valid answer means the number is recorded today as valid in the issuing member state’s (or Northern Ireland’s) database for cross-border transactions within the EU. On its own it does not confirm the customer’s name or address, and it does not in itself give a right to exempt an intra-Community supply from VAT.'
     : 'This version cannot ask VIES directly. Check in VIES opens the European Commission’s VIES page in a new tab, where you enter the number yourself.';
   setLines([]);
+  syncDoc();
 
   return {
     edit,

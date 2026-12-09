@@ -1339,28 +1339,38 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
         <summary><span class="ed-title">Edit the invoice</span> <span class="ed-sub">Your own details and lines, with live totals and VAT number checks</span></summary>
         <p class="pm">Not saved and not shared. Empty fields keep the sample value; lines here replace the description above.</p>
         <div class="ed-actions"><button type="button" id="ed-sample" class="secondary">Start from the sample</button> <button type="button" id="ed-clear" class="link">Clear all</button></div>
-        <fieldset class="ed-grid"><legend>Invoice</legend>
+        <fieldset class="ed-grid"><legend>Document</legend>
+          <label>Document type <select data-f="docType"><option value="">Invoice</option><option value="credit">Credit note</option></select></label>
+          <label>File format <select data-f="format"><option value="">EN 16931 (UBL)</option><option value="peppol">Peppol BIS Billing 3.0</option></select></label>
           <label>Invoice number <input data-f="number" maxlength="40" autocomplete="off" placeholder="INV-2026-1042"></label>
           <label>Payment reference <input data-f="reference" maxlength="40" autocomplete="off" placeholder="Same as the invoice number"></label>
           <label>Issue date <input type="date" data-f="issueDate"></label>
           <label>Supply date <input type="date" data-f="supplyDate"></label>
           <label>Due date <input type="date" data-f="dueDate"></label>
+          <label>Buyer reference <input data-f="buyerRef" maxlength="40" autocomplete="off" placeholder="PO-2026-0457"></label>
+        </fieldset>
+        <fieldset id="ed-original" class="ed-grid" hidden><legend>Invoice this credit note corrects</legend>
+          <label>Invoice number <input data-f="original.number" maxlength="40" autocomplete="off" placeholder="INV-2026-1042"></label>
+          <label>Invoice date <input type="date" data-f="original.issueDate"></label>
         </fieldset>
         <div class="ed-parties">
           <fieldset class="ed-party"><legend>Supplier</legend>
             <label>Name <input data-f="seller.name" maxlength="120" autocomplete="organization"></label>
             <label>Address <input data-f="seller.address" maxlength="200"></label>
             <label>VAT number <input data-f="seller.vatId" maxlength="24" autocomplete="off" spellcheck="false" placeholder="NL123456789B01"></label>
+            <label>Peppol ID <input data-f="seller.endpoint" maxlength="110" autocomplete="off" spellcheck="false" placeholder="0208:0123456789"></label>
             <div class="ed-vat"><button type="button" class="secondary ed-vbtn" data-vies="seller">Check in VIES</button> <button type="button" class="link" id="ed-seller-use" data-use="seller" hidden>Use the VIES name and address</button><p id="ed-seller-vat" class="ed-vstat" aria-live="polite"></p></div>
           </fieldset>
           <fieldset class="ed-party"><legend>Customer</legend>
             <label>Name <input data-f="buyer.name" maxlength="120"></label>
             <label>Address <input data-f="buyer.address" maxlength="200"></label>
             <label>VAT number <input data-f="buyer.vatId" maxlength="24" autocomplete="off" spellcheck="false" placeholder="DE123456789"></label>
+            <label>Peppol ID <input data-f="buyer.endpoint" maxlength="110" autocomplete="off" spellcheck="false" placeholder="9930:DE123456789"></label>
             <div class="ed-vat"><button type="button" class="secondary ed-vbtn" data-vies="buyer">Check in VIES</button> <button type="button" class="link" id="ed-buyer-use" data-use="buyer" hidden>Use the VIES name and address</button><p id="ed-buyer-vat" class="ed-vstat" aria-live="polite"></p></div>
           </fieldset>
         </div>
         <p id="ed-vies-note" class="pm"></p>
+        <p class="pm">Peppol ID: the electronic address on the Peppol network, written as scheme:identifier. Needed only for a Peppol file; only its form and scheme are checked, not whether it is registered.</p>
         <fieldset><legend>Lines</legend>
           <div class="ed-tablewrap"><table class="ed-lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price excl. VAT</th><th>Goods or services</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="ed-lines"></tbody></table></div>
           <button type="button" id="ed-add" class="secondary">Add a line</button>
@@ -3903,7 +3913,20 @@ const { checkVatId } = require('./vatnum');
 const { KINDS } = require('./supply');
 
 const MAX_LINES = 20;
-const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40 };
+const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40, endpoint: 110 };
+
+// Peppol BIS Billing 3.0 (May 2026 release), opened on docs.peppol.eu on 9 December 2026 (docs/peppol-bis-check.md).
+const PEPPOL = {
+  customization: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0', // PEPPOL-EN16931-R004
+  profile: 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0', // cbc:ProfileID default value
+  // Electronic Address Scheme (EAS) code list (rule PEPPOL-EN16931-CL008).
+  eas: ['0002', '0007', '0009', '0060', '0088', '0096', '0097', '0106', '0130', '0135', '0142', '0151', '0158', '0183', '0184', '0188', '0190', '0191', '0192', '0195', '0196', '0198', '0199', '0200', '0201', '0204', '0208', '0209', '0210', '0211', '0216', '0218', '0221', '0225', '0230', '0235', '0240', '0242', '0244', '0245', '0246', '0248', '9910', '9913', '9914', '9915', '9918', '9919', '9920', '9922', '9923', '9924', '9925', '9926', '9927', '9928', '9929', '9930', '9931', '9932', '9933', '9934', '9935', '9936', '9937', '9938', '9939', '9940', '9941', '9942', '9943', '9944', '9945', '9946', '9947', '9948', '9949', '9950', '9951', '9952', '9953', '9957', '9959'],
+};
+// An electronic address typed as scheme:identifier, for example 0208:0123456789. Returns { scheme, id } or null.
+const parseEndpoint = (v) => {
+  const m = /^(\d{4}):(\S{1,100})$/.exec(String(v == null ? '' : v).trim());
+  return m ? { scheme: m[1], id: m[2] } : null;
+};
 const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max).trim();
 const isoDate = (v) => {
   const s = String(v == null ? '' : v).trim();
@@ -3921,7 +3944,7 @@ const num = (v, min, max) => {
 };
 const party = (p) => {
   const o = p && typeof p === 'object' ? p : {};
-  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId) };
+  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId), endpoint: str(o.endpoint, LIMITS.endpoint) };
 };
 
 // edit: anything from the request. Returns null when nothing was entered, else the cleaned edit plus the fields that
@@ -3929,7 +3952,14 @@ const party = (p) => {
 function cleanEdit(edit) {
   if (!edit || typeof edit !== 'object') return null;
   const bad = [];
-  const out = { number: str(edit.number, LIMITS.number), reference: str(edit.reference, LIMITS.reference), seller: party(edit.seller), buyer: party(edit.buyer) };
+  const out = { number: str(edit.number, LIMITS.number), reference: str(edit.reference, LIMITS.reference), buyerRef: str(edit.buyerRef, LIMITS.reference), seller: party(edit.seller), buyer: party(edit.buyer) };
+  // Credit note (UBL CreditNote, type code 381) and the invoice it corrects (BT-25, BT-26); file format EN 16931 or Peppol.
+  out.docType = edit.docType === 'credit' ? 'credit' : 'invoice';
+  out.format = edit.format === 'peppol' ? 'peppol' : 'en16931';
+  const og = edit.original && typeof edit.original === 'object' ? edit.original : {};
+  out.original = { number: str(og.number, LIMITS.number), issueDate: null };
+  const ogRaw = str(og.issueDate, 10);
+  if (ogRaw) { out.original.issueDate = isoDate(ogRaw); if (!out.original.issueDate) bad.push({ field: 'original.issueDate', message: 'The date of the corrected invoice could not be read. Use the date picker or the form YYYY-MM-DD.' }); }
   ['issueDate', 'supplyDate', 'dueDate'].forEach((k) => {
     const raw = str(edit[k], 10);
     out[k] = raw ? isoDate(raw) : null;
@@ -3947,8 +3977,9 @@ function cleanEdit(edit) {
     const kind = str(o.kind, 12);
     out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price, kind: Object.hasOwn(KINDS, kind) ? kind : null });
   });
-  const any = out.number || out.reference || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
-    || ['name', 'address', 'vatId'].some((k) => out.seller[k] || out.buyer[k]);
+  const any = out.number || out.reference || out.buyerRef || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
+    || out.docType === 'credit' || out.format === 'peppol' || out.original.number || out.original.issueDate
+    || ['name', 'address', 'vatId', 'endpoint'].some((k) => out.seller[k] || out.buyer[k]);
   if (!any && !bad.length) return null;
   out.bad = bad;
   return out;
@@ -3986,10 +4017,22 @@ function checkInvoice(inv, ctx, edit) {
   if (ctx.reverseCharge && buyerCheck && buyerCheck.prefix && buyerCheck.prefix === pre(ctx.state)) {
     out.push({ level: 'warning', field: 'buyer.vatId', message: `The customer’s VAT number is from ${ctx.stateName}, the supplier’s own member state. The exemption for goods and the reverse charge for services shown here apply to a customer identified in another member state.` });
   }
+  // Credit note: name the invoice it corrects (BT-25), so the customer can match the two.
+  if (inv.docType === 'credit' && !(inv.original && inv.original.number)) out.push({ level: 'warning', field: 'original.number', message: 'Enter the number of the invoice this credit note corrects (preceding invoice reference, BT-25), so the customer can match the two.' });
+  // Peppol BIS Billing 3.0: both electronic addresses are required (PEPPOL-EN16931-R020, R010), with a scheme from the EAS
+  // code list (CL008). Only the form and the scheme are checked, not whether the address is registered on the network.
+  if (inv.format === 'peppol') {
+    [['seller', 'supplier', 'BT-34', 'R020'], ['buyer', 'customer', 'BT-49', 'R010']].forEach(([k, who, bt, rule]) => {
+      const raw = inv[k].endpointRaw;
+      if (!raw) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: the ${who}’s electronic address (Peppol ID, ${bt}) is required (rule PEPPOL-EN16931-${rule}). Enter it as scheme:identifier, for example 0208:0123456789.` });
+      else if (!inv[k].endpoint) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: the ${who}’s electronic address must be written as a four-digit scheme, a colon and the identifier, for example 0208:0123456789.` });
+      else if (!PEPPOL.eas.includes(inv[k].endpoint.scheme)) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: ${inv[k].endpoint.scheme} is not in the Peppol electronic address scheme (EAS) code list (rule PEPPOL-EN16931-CL008).` });
+    });
+  }
   return { issues: out, sellerVat: sellerCheck, buyerVat: buyerCheck };
 }
 
-module.exports = { cleanEdit, checkInvoice, MAX_LINES, LIMITS };
+module.exports = { cleanEdit, checkInvoice, parseEndpoint, PEPPOL, MAX_LINES, LIMITS };
 
 };
 M["engine"] = function (module, exports, require) {
@@ -3998,7 +4041,7 @@ M["engine"] = function (module, exports, require) {
 const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE } = require('./countries');
 const { classify, splitItems } = require('./products');
 const CHECKLISTS = require('./checklists');
-const { cleanEdit, checkInvoice } = require('./invoice-edit');
+const { cleanEdit, checkInvoice, parseEndpoint, PEPPOL } = require('./invoice-edit');
 const SUPPLY = require('./supply');
 
 const SECTORS = {
@@ -4194,17 +4237,25 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
     mixedNature: new Set(invLines.map((l) => l.nature)).size > 1,
     iban: (c.sample && c.sample.iban) || `${state}00 BANK 0123 4567 89`,
     payRef: 'INV-2026-1042',
+    buyerRef: 'PO-2026-0457',
+    docType: 'invoice', typeCode: 380, format: 'en16931', original: null,
   };
   // The editor's details replace the sample values field by field; an empty field keeps the sample value, except the
   // parties, which keep only what was typed once any of their fields is filled (so a check never mixes in sample data).
   let check = null;
   if (ed) {
-    ['number', 'issueDate', 'supplyDate', 'dueDate'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
+    ['number', 'issueDate', 'supplyDate', 'dueDate', 'buyerRef'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
+    invoice.docType = ed.docType;
+    invoice.typeCode = ed.docType === 'credit' ? 381 : 380;
+    invoice.format = ed.format;
+    invoice.original = ed.original.number || ed.original.issueDate ? ed.original : null;
     if (ed.number) invoice.payRef = ed.reference || ed.number;
     else if (ed.reference) invoice.payRef = ed.reference;
     ['seller', 'buyer'].forEach((k) => {
       const p = ed[k];
       if (p.name || p.address || p.vatId) invoice[k] = { ...invoice[k], name: p.name, address: p.address, vatId: k === 'buyer' && customer === 'b2c' && !p.vatId ? null : p.vatId };
+      invoice[k].endpointRaw = p.endpoint || null;
+      invoice[k].endpoint = parseEndpoint(p.endpoint);
     });
     invoice.edited = true;
     check = checkInvoice(invoice, { state, placeOfSupply, customer, reverseCharge, stateName: c.name, posName: pos.name }, ed);
@@ -4389,11 +4440,17 @@ const x = (s) => String(s).replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;
 
 const UNIT_CODES = { hours: 'HUR', day: 'DAY', days: 'DAY', nights: 'DAY' };
 
+// A credit note (type code 381) uses the UBL CreditNote document; a Peppol file adds the Peppol BIS Billing 3.0
+// identifiers and the electronic addresses (docs/peppol-bis-check.md).
 function toUbl(inv, c) {
   const m = (n) => n.toFixed(2);
   const cur = inv.currency;
-  const party = (p) => `      <cac:PostalAddress>
-        <cbc:StreetName>${x(p.address.split(',')[0])}</cbc:StreetName>
+  const credit = inv.docType === 'credit', peppol = inv.format === 'peppol';
+  const doc = credit ? 'CreditNote' : 'Invoice';
+  const street = (a) => (a || '').split(',')[0].trim();
+  const party = (p) => `${p.endpoint ? `      <cbc:EndpointID schemeID="${x(p.endpoint.scheme)}">${x(p.endpoint.id)}</cbc:EndpointID>  <!-- ${p === inv.seller ? 'BT-34' : 'BT-49'} -->
+` : ''}      <cac:PostalAddress>${street(p.address) ? `
+        <cbc:StreetName>${x(street(p.address))}</cbc:StreetName>` : ''}
         <cac:Country><cbc:IdentificationCode>${p.country}</cbc:IdentificationCode></cac:Country>
       </cac:PostalAddress>${p.vatId ? `
       <cac:PartyTaxScheme>
@@ -4402,16 +4459,23 @@ function toUbl(inv, c) {
       </cac:PartyTaxScheme>` : ''}
       <cac:PartyLegalEntity><cbc:RegistrationName>${x(p.name)}</cbc:RegistrationName></cac:PartyLegalEntity>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+<${doc} xmlns="urn:oasis:names:specification:ubl:schema:xsd:${doc}-2"
          xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
          xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
-  <cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>          <!-- BT-24 -->
+  <cbc:CustomizationID>${peppol ? PEPPOL.customization : 'urn:cen.eu:en16931:2017'}</cbc:CustomizationID>          <!-- BT-24 -->${peppol ? `
+  <cbc:ProfileID>${PEPPOL.profile}</cbc:ProfileID>          <!-- BT-23 -->` : ''}
   <cbc:ID>${x(inv.number)}</cbc:ID>                                              <!-- BT-1 -->
-  <cbc:IssueDate>${inv.issueDate}</cbc:IssueDate>                             <!-- BT-2 -->
-  <cbc:DueDate>${inv.dueDate}</cbc:DueDate>                                   <!-- BT-9 -->
-  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>                              <!-- BT-3 -->
+  <cbc:IssueDate>${inv.issueDate}</cbc:IssueDate>                             <!-- BT-2 -->${credit ? '' : `
+  <cbc:DueDate>${inv.dueDate}</cbc:DueDate>                                   <!-- BT-9 -->`}
+  <cbc:${doc}TypeCode>${credit ? 381 : 380}</cbc:${doc}TypeCode>                              <!-- BT-3 -->
   <cbc:DocumentCurrencyCode>${cur}</cbc:DocumentCurrencyCode>                 <!-- BT-5 -->
-  <cbc:BuyerReference>PO-2026-0457</cbc:BuyerReference>                       <!-- BT-10 -->
+  <cbc:BuyerReference>${x(inv.buyerRef || 'PO-2026-0457')}</cbc:BuyerReference>                       <!-- BT-10 -->${inv.original && inv.original.number ? `
+  <cac:BillingReference>
+    <cac:InvoiceDocumentReference>
+      <cbc:ID>${x(inv.original.number)}</cbc:ID>                              <!-- BT-25 -->${inv.original.issueDate ? `
+      <cbc:IssueDate>${inv.original.issueDate}</cbc:IssueDate>                <!-- BT-26 -->` : ''}
+    </cac:InvoiceDocumentReference>
+  </cac:BillingReference>` : ''}
   <cac:AccountingSupplierParty>                                               <!-- BG-4 -->
     <cac:Party>
 ${party(inv.seller)}
@@ -4426,7 +4490,8 @@ ${party(inv.buyer)}
     <cac:DeliveryLocation><cac:Address><cac:Country><cbc:IdentificationCode>${inv.buyer.country}</cbc:IdentificationCode></cac:Country></cac:Address></cac:DeliveryLocation>  <!-- BT-80 -->
   ` : ''}</cac:Delivery>  <!-- BT-72 -->
   <cac:PaymentMeans>
-    <cbc:PaymentMeansCode>${cur === 'EUR' ? 58 : 30}</cbc:PaymentMeansCode>                           <!-- BT-81 -->
+    <cbc:PaymentMeansCode>${cur === 'EUR' ? 58 : 30}</cbc:PaymentMeansCode>                           <!-- BT-81 -->${credit ? `
+    <cbc:PaymentDueDate>${inv.dueDate}</cbc:PaymentDueDate>                 <!-- BT-9 -->` : ''}
     <cac:PayeeFinancialAccount><cbc:ID>${x(inv.iban.replace(/ /g, ''))}</cbc:ID></cac:PayeeFinancialAccount>  <!-- BT-84 -->
   </cac:PaymentMeans>
   <cac:TaxTotal>
@@ -4449,9 +4514,9 @@ ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) =>
     <cbc:TaxInclusiveAmount currencyID="${cur}">${m(inv.gross)}</cbc:TaxInclusiveAmount>   <!-- BT-112 -->
     <cbc:PayableAmount currencyID="${cur}">${m(inv.gross)}</cbc:PayableAmount>             <!-- BT-115 -->
   </cac:LegalMonetaryTotal>
-${inv.lines.map((l) => `  <cac:InvoiceLine>
+${inv.lines.map((l) => `  <cac:${doc}Line>
     <cbc:ID>${l.id}</cbc:ID>                                                  <!-- BT-126 -->
-    <cbc:InvoicedQuantity unitCode="${(Object.hasOwn(UNIT_CODES, l.unit) && UNIT_CODES[l.unit]) || 'C62'}">${l.qty}</cbc:InvoicedQuantity>      <!-- BT-129 -->
+    <cbc:${credit ? 'Credited' : 'Invoiced'}Quantity unitCode="${(Object.hasOwn(UNIT_CODES, l.unit) && UNIT_CODES[l.unit]) || 'C62'}">${l.qty}</cbc:${credit ? 'Credited' : 'Invoiced'}Quantity>      <!-- BT-129 -->
     <cbc:LineExtensionAmount currencyID="${cur}">${m(l.net)}</cbc:LineExtensionAmount>  <!-- BT-131 -->
     <cac:Item>
       <cbc:Name>${x(l.desc)}</cbc:Name>                                       <!-- BT-153 -->
@@ -4462,8 +4527,8 @@ ${inv.lines.map((l) => `  <cac:InvoiceLine>
       </cac:ClassifiedTaxCategory>
     </cac:Item>
     <cac:Price><cbc:PriceAmount currencyID="${cur}">${m(l.price)}</cbc:PriceAmount></cac:Price>  <!-- BT-146 -->
-  </cac:InvoiceLine>`).join('\n')}
-</Invoice>
+  </cac:${doc}Line>`).join('\n')}
+</${doc}>
 `;
 }
 
@@ -5687,7 +5752,7 @@ function render(r, noScroll) {
 
   <div class="tabs" role="tablist">
     <button role="tab" class="tab on" data-tab="visual">Sample invoice</button>
-    ${r.xml ? `<button role="tab" class="tab" data-tab="xml">${r.nativeFormat ? 'EN 16931 view (UBL)' : 'Structured file (UBL)'}</button>` : ''}
+    ${r.xml ? `<button role="tab" class="tab" data-tab="xml">${inv.format === 'peppol' ? 'Peppol file (UBL)' : r.nativeFormat ? 'EN 16931 view (UBL)' : 'Structured file (UBL)'}</button>` : ''}
     <button class="link print" id="print">Print</button>
   </div>
 
@@ -5695,15 +5760,16 @@ function render(r, noScroll) {
     <section class="invoice" aria-label="Sample invoice">
       <div class="inv-head">
         <div>
-          <div class="inv-title">INVOICE</div>
+          <div class="inv-title">${inv.docType === 'credit' ? 'CREDIT NOTE' : 'INVOICE'}</div>
           <div class="sample">${inv.edited ? 'Your details: not saved anywhere' : 'Sample: fictitious data'}</div>
         </div>
         <table class="inv-meta">
-          <tr><th>Invoice no.</th><td>${esc(inv.number)} ${mk('number')}</td></tr>
+          <tr><th>${inv.docType === 'credit' ? 'Credit note no.' : 'Invoice no.'}</th><td>${esc(inv.number)} ${mk('number')}</td></tr>
+          ${inv.original && inv.original.number ? `<tr><th>Corrects invoice</th><td>${esc(inv.original.number)}${inv.original.issueDate ? ` of ${esc(fmtDate(inv.original.issueDate))}` : ''}</td></tr>` : ''}
           <tr><th>Issue date</th><td>${esc(fmtDate(inv.issueDate))} ${mk('issueDate')}</td></tr>
           <tr><th>Supply date</th><td>${esc(fmtDate(inv.supplyDate))} ${mk('supplyDate')}</td></tr>
           <tr><th>Due date</th><td>${esc(fmtDate(inv.dueDate))}</td></tr>
-          ${num.spec ? `<tr><th>Type / currency</th><td>380 / ${esc(inv.currency)} ${mk('spec')}</td></tr>` : ''}
+          ${num.spec ? `<tr><th>Type / currency</th><td>${esc(inv.typeCode || 380)} / ${esc(inv.currency)} ${mk('spec')}</td></tr>` : ''}
         </table>
       </div>
       <div class="parties">
@@ -5754,7 +5820,10 @@ function render(r, noScroll) {
 
   ${r.xml ? `<section id="tab-xml" class="card xml" hidden>
     ${r.nativeFormat ? `<p class="note">${esc(r.nativeFormat)}</p>` : ''}
-    <p>Illustrative EN 16931 invoice in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>
+    ${inv.format === 'peppol'
+    ? `<p>Peppol-ready ${inv.docType === 'credit' ? 'credit note' : 'invoice'} in UBL syntax, with the Peppol BIS Billing 3.0 identifiers checked on docs.peppol.eu on 9 December 2026 and the field codes as comments. It has not been run through the official Peppol validator, and country rules (for example NLCIUS or XRechnung) are not applied. Send it through your Peppol access point.</p>`
+    : `<p>Illustrative EN 16931 ${inv.docType === 'credit' ? 'credit note' : 'invoice'} in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>`}
+    <p><button type="button" class="secondary" id="xml-dl">Download the XML file</button></p>
     ${ucLine('The comment codes BT-9, BT-10, BG-4, BG-7, BT-106, BT-118, BT-126, BT-131 and BT-151, against EN 16931; the specification identifier shown is the 2017 one, and the 2026 model uses urn:cen.eu:en16931:2026.')}
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
@@ -5801,6 +5870,14 @@ function render(r, noScroll) {
     };
   });
   $('print').onclick = () => window.print();
+  // The file is made in the browser from the text shown; nothing is sent anywhere.
+  if ($('xml-dl')) $('xml-dl').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.xml], { type: 'application/xml' }));
+    a.download = `${String(r.invoice.number || 'invoice').replace(/[^A-Za-z0-9._-]+/g, '_')}.xml`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
   // After "Show requirements": bring the result to the top of the window and move keyboard focus to its heading.
   // preventScroll keeps the focus call from scrolling the heading past the share bar.
   if (!noScroll) {
@@ -6486,13 +6563,13 @@ const ED = (function () {
   const VIES_URL = 'https://ec.europa.eu/taxation_customs/vies/#/vat-validation';
   // What a line is: decided automatically from its description, or chosen here (src/supply.js KINDS).
   const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)'], ['property', 'Services: immovable property'], ['passenger', 'Passenger transport'], ['event', 'Services: event admission'], ['restaurant', 'Services: restaurant, catering'], ['hire', 'Services: short-term hire of transport'], ['electronic', 'Services: electronic, telecom, broadcasting']];
-  const FIELDS = ['number', 'reference', 'issueDate', 'supplyDate', 'dueDate', 'seller.name', 'seller.address', 'seller.vatId', 'buyer.name', 'buyer.address', 'buyer.vatId'];
+  const FIELDS = ['docType', 'format', 'number', 'reference', 'buyerRef', 'issueDate', 'supplyDate', 'dueDate', 'original.number', 'original.issueDate', 'seller.name', 'seller.address', 'seller.vatId', 'seller.endpoint', 'buyer.name', 'buyer.address', 'buyer.vatId', 'buyer.endpoint'];
 
   // Pure: the edit object from field values ({ 'seller.name': '...' }) and lines ([{ desc, qty, unit, price }]).
   // Returns null when nothing has been typed.
   function editFrom(values, lines) {
     const v = values || {};
-    const out = { seller: {}, buyer: {}, lines: [] };
+    const out = { seller: {}, buyer: {}, original: {}, lines: [] };
     FIELDS.forEach((k) => {
       const val = String(v[k] == null ? '' : v[k]).trim();
       const [a, b] = k.split('.');
@@ -6509,9 +6586,10 @@ const ED = (function () {
     if (!inv) return { values: {}, lines: [] };
     const p = (x) => x || {};
     return {
-      values: { number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
-        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '',
-        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '' },
+      values: { docType: inv.docType === 'credit' ? 'credit' : '', format: inv.format === 'peppol' ? 'peppol' : '', number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', buyerRef: inv.buyerRef || '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
+        'original.number': p(inv.original).number || '', 'original.issueDate': p(inv.original).issueDate || '',
+        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '', 'seller.endpoint': p(inv.seller).endpointRaw || '',
+        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '', 'buyer.endpoint': p(inv.buyer).endpointRaw || '' },
       lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price), kind: l.kindHow === 'chosen' ? l.kind : '' })),
     };
   }
@@ -6576,7 +6654,9 @@ function initEditor(o) {
   });
   const changed = () => { clearTimeout(timer); timer = setTimeout(() => o.run(), 300); };
 
-  box.addEventListener('change', (e) => { if (e.target.dataset.l === 'kind') changed(); });
+  // The corrected-invoice fields show only for a credit note.
+  const syncDoc = () => { q('#ed-original').hidden = field('docType').value !== 'credit'; };
+  box.addEventListener('change', (e) => { if (e.target.dataset.l === 'kind' || e.target.tagName === 'SELECT') { syncDoc(); changed(); } });
   box.addEventListener('input', (e) => {
     const f = e.target.dataset.f;
     if (f === 'seller.vatId') vies.seller = null;
@@ -6590,9 +6670,9 @@ function initEditor(o) {
     if (t.id === 'ed-sample') {
       const v = ED.valuesFrom(await o.sample());
       ED.FIELDS.forEach((k) => { field(k).value = v.values[k] || ''; });
-      setLines(v.lines); vies.seller = vies.buyer = null; o.run(); return;
+      setLines(v.lines); vies.seller = vies.buyer = null; syncDoc(); o.run(); return;
     }
-    if (t.id === 'ed-clear') { ED.FIELDS.forEach((k) => { field(k).value = ''; }); setLines([]); vies.seller = vies.buyer = null; o.run(); return; }
+    if (t.id === 'ed-clear') { ED.FIELDS.forEach((k) => { field(k).value = ''; }); setLines([]); vies.seller = vies.buyer = null; syncDoc(); o.run(); return; }
     const p = t.dataset.vies;
     if (p && o.vies) {
       e.preventDefault();
@@ -6622,6 +6702,7 @@ function initEditor(o) {
     ? 'Check in VIES sends only the VAT number to the European Commission’s VIES service. A valid answer means the number is recorded today as valid in the issuing member state’s (or Northern Ireland’s) database for cross-border transactions within the EU. On its own it does not confirm the customer’s name or address, and it does not in itself give a right to exempt an intra-Community supply from VAT.'
     : 'This version cannot ask VIES directly. Check in VIES opens the European Commission’s VIES page in a new tab, where you enter the number yourself.';
   setLines([]);
+  syncDoc();
 
   return {
     edit,

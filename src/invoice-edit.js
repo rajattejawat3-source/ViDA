@@ -4,7 +4,20 @@ const { checkVatId } = require('./vatnum');
 const { KINDS } = require('./supply');
 
 const MAX_LINES = 20;
-const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40 };
+const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40, endpoint: 110 };
+
+// Peppol BIS Billing 3.0 (May 2026 release), opened on docs.peppol.eu on 9 December 2026 (docs/peppol-bis-check.md).
+const PEPPOL = {
+  customization: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0', // PEPPOL-EN16931-R004
+  profile: 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0', // cbc:ProfileID default value
+  // Electronic Address Scheme (EAS) code list (rule PEPPOL-EN16931-CL008).
+  eas: ['0002', '0007', '0009', '0060', '0088', '0096', '0097', '0106', '0130', '0135', '0142', '0151', '0158', '0183', '0184', '0188', '0190', '0191', '0192', '0195', '0196', '0198', '0199', '0200', '0201', '0204', '0208', '0209', '0210', '0211', '0216', '0218', '0221', '0225', '0230', '0235', '0240', '0242', '0244', '0245', '0246', '0248', '9910', '9913', '9914', '9915', '9918', '9919', '9920', '9922', '9923', '9924', '9925', '9926', '9927', '9928', '9929', '9930', '9931', '9932', '9933', '9934', '9935', '9936', '9937', '9938', '9939', '9940', '9941', '9942', '9943', '9944', '9945', '9946', '9947', '9948', '9949', '9950', '9951', '9952', '9953', '9957', '9959'],
+};
+// An electronic address typed as scheme:identifier, for example 0208:0123456789. Returns { scheme, id } or null.
+const parseEndpoint = (v) => {
+  const m = /^(\d{4}):(\S{1,100})$/.exec(String(v == null ? '' : v).trim());
+  return m ? { scheme: m[1], id: m[2] } : null;
+};
 const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max).trim();
 const isoDate = (v) => {
   const s = String(v == null ? '' : v).trim();
@@ -22,7 +35,7 @@ const num = (v, min, max) => {
 };
 const party = (p) => {
   const o = p && typeof p === 'object' ? p : {};
-  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId) };
+  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId), endpoint: str(o.endpoint, LIMITS.endpoint) };
 };
 
 // edit: anything from the request. Returns null when nothing was entered, else the cleaned edit plus the fields that
@@ -30,7 +43,14 @@ const party = (p) => {
 function cleanEdit(edit) {
   if (!edit || typeof edit !== 'object') return null;
   const bad = [];
-  const out = { number: str(edit.number, LIMITS.number), reference: str(edit.reference, LIMITS.reference), seller: party(edit.seller), buyer: party(edit.buyer) };
+  const out = { number: str(edit.number, LIMITS.number), reference: str(edit.reference, LIMITS.reference), buyerRef: str(edit.buyerRef, LIMITS.reference), seller: party(edit.seller), buyer: party(edit.buyer) };
+  // Credit note (UBL CreditNote, type code 381) and the invoice it corrects (BT-25, BT-26); file format EN 16931 or Peppol.
+  out.docType = edit.docType === 'credit' ? 'credit' : 'invoice';
+  out.format = edit.format === 'peppol' ? 'peppol' : 'en16931';
+  const og = edit.original && typeof edit.original === 'object' ? edit.original : {};
+  out.original = { number: str(og.number, LIMITS.number), issueDate: null };
+  const ogRaw = str(og.issueDate, 10);
+  if (ogRaw) { out.original.issueDate = isoDate(ogRaw); if (!out.original.issueDate) bad.push({ field: 'original.issueDate', message: 'The date of the corrected invoice could not be read. Use the date picker or the form YYYY-MM-DD.' }); }
   ['issueDate', 'supplyDate', 'dueDate'].forEach((k) => {
     const raw = str(edit[k], 10);
     out[k] = raw ? isoDate(raw) : null;
@@ -48,8 +68,9 @@ function cleanEdit(edit) {
     const kind = str(o.kind, 12);
     out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price, kind: Object.hasOwn(KINDS, kind) ? kind : null });
   });
-  const any = out.number || out.reference || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
-    || ['name', 'address', 'vatId'].some((k) => out.seller[k] || out.buyer[k]);
+  const any = out.number || out.reference || out.buyerRef || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
+    || out.docType === 'credit' || out.format === 'peppol' || out.original.number || out.original.issueDate
+    || ['name', 'address', 'vatId', 'endpoint'].some((k) => out.seller[k] || out.buyer[k]);
   if (!any && !bad.length) return null;
   out.bad = bad;
   return out;
@@ -87,7 +108,19 @@ function checkInvoice(inv, ctx, edit) {
   if (ctx.reverseCharge && buyerCheck && buyerCheck.prefix && buyerCheck.prefix === pre(ctx.state)) {
     out.push({ level: 'warning', field: 'buyer.vatId', message: `The customer’s VAT number is from ${ctx.stateName}, the supplier’s own member state. The exemption for goods and the reverse charge for services shown here apply to a customer identified in another member state.` });
   }
+  // Credit note: name the invoice it corrects (BT-25), so the customer can match the two.
+  if (inv.docType === 'credit' && !(inv.original && inv.original.number)) out.push({ level: 'warning', field: 'original.number', message: 'Enter the number of the invoice this credit note corrects (preceding invoice reference, BT-25), so the customer can match the two.' });
+  // Peppol BIS Billing 3.0: both electronic addresses are required (PEPPOL-EN16931-R020, R010), with a scheme from the EAS
+  // code list (CL008). Only the form and the scheme are checked, not whether the address is registered on the network.
+  if (inv.format === 'peppol') {
+    [['seller', 'supplier', 'BT-34', 'R020'], ['buyer', 'customer', 'BT-49', 'R010']].forEach(([k, who, bt, rule]) => {
+      const raw = inv[k].endpointRaw;
+      if (!raw) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: the ${who}’s electronic address (Peppol ID, ${bt}) is required (rule PEPPOL-EN16931-${rule}). Enter it as scheme:identifier, for example 0208:0123456789.` });
+      else if (!inv[k].endpoint) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: the ${who}’s electronic address must be written as a four-digit scheme, a colon and the identifier, for example 0208:0123456789.` });
+      else if (!PEPPOL.eas.includes(inv[k].endpoint.scheme)) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: ${inv[k].endpoint.scheme} is not in the Peppol electronic address scheme (EAS) code list (rule PEPPOL-EN16931-CL008).` });
+    });
+  }
   return { issues: out, sellerVat: sellerCheck, buyerVat: buyerCheck };
 }
 
-module.exports = { cleanEdit, checkInvoice, MAX_LINES, LIMITS };
+module.exports = { cleanEdit, checkInvoice, parseEndpoint, PEPPOL, MAX_LINES, LIMITS };

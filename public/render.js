@@ -256,7 +256,7 @@ function render(r, noScroll) {
 
   <div class="tabs" role="tablist">
     <button role="tab" class="tab on" data-tab="visual">Sample invoice</button>
-    ${r.xml ? `<button role="tab" class="tab" data-tab="xml">${r.nativeFormat ? 'EN 16931 view (UBL)' : 'Structured file (UBL)'}</button>` : ''}
+    ${r.xml ? `<button role="tab" class="tab" data-tab="xml">${inv.format === 'peppol' ? 'Peppol file (UBL)' : r.nativeFormat ? 'EN 16931 view (UBL)' : 'Structured file (UBL)'}</button>` : ''}
     <button class="link print" id="print">Print</button>
   </div>
 
@@ -264,15 +264,16 @@ function render(r, noScroll) {
     <section class="invoice" aria-label="Sample invoice">
       <div class="inv-head">
         <div>
-          <div class="inv-title">INVOICE</div>
+          <div class="inv-title">${inv.docType === 'credit' ? 'CREDIT NOTE' : 'INVOICE'}</div>
           <div class="sample">${inv.edited ? 'Your details: not saved anywhere' : 'Sample: fictitious data'}</div>
         </div>
         <table class="inv-meta">
-          <tr><th>Invoice no.</th><td>${esc(inv.number)} ${mk('number')}</td></tr>
+          <tr><th>${inv.docType === 'credit' ? 'Credit note no.' : 'Invoice no.'}</th><td>${esc(inv.number)} ${mk('number')}</td></tr>
+          ${inv.original && inv.original.number ? `<tr><th>Corrects invoice</th><td>${esc(inv.original.number)}${inv.original.issueDate ? ` of ${esc(fmtDate(inv.original.issueDate))}` : ''}</td></tr>` : ''}
           <tr><th>Issue date</th><td>${esc(fmtDate(inv.issueDate))} ${mk('issueDate')}</td></tr>
           <tr><th>Supply date</th><td>${esc(fmtDate(inv.supplyDate))} ${mk('supplyDate')}</td></tr>
           <tr><th>Due date</th><td>${esc(fmtDate(inv.dueDate))}</td></tr>
-          ${num.spec ? `<tr><th>Type / currency</th><td>380 / ${esc(inv.currency)} ${mk('spec')}</td></tr>` : ''}
+          ${num.spec ? `<tr><th>Type / currency</th><td>${esc(inv.typeCode || 380)} / ${esc(inv.currency)} ${mk('spec')}</td></tr>` : ''}
         </table>
       </div>
       <div class="parties">
@@ -323,7 +324,10 @@ function render(r, noScroll) {
 
   ${r.xml ? `<section id="tab-xml" class="card xml" hidden>
     ${r.nativeFormat ? `<p class="note">${esc(r.nativeFormat)}</p>` : ''}
-    <p>Illustrative EN 16931 invoice in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>
+    ${inv.format === 'peppol'
+    ? `<p>Peppol-ready ${inv.docType === 'credit' ? 'credit note' : 'invoice'} in UBL syntax, with the Peppol BIS Billing 3.0 identifiers checked on docs.peppol.eu on 9 December 2026 and the field codes as comments. It has not been run through the official Peppol validator, and country rules (for example NLCIUS or XRechnung) are not applied. Send it through your Peppol access point.</p>`
+    : `<p>Illustrative EN 16931 ${inv.docType === 'credit' ? 'credit note' : 'invoice'} in UBL syntax with the field codes as comments. It has not been run through a validator, and national formats (for example FatturaPA or FA(3)) use a different structure.</p>`}
+    <p><button type="button" class="secondary" id="xml-dl">Download the XML file</button></p>
     ${ucLine('The comment codes BT-9, BT-10, BG-4, BG-7, BT-106, BT-118, BT-126, BT-131 and BT-151, against EN 16931; the specification identifier shown is the 2017 one, and the 2026 model uses urn:cen.eu:en16931:2026.')}
     <pre><code>${esc(r.xml)}</code></pre>
   </section>` : ''}
@@ -370,6 +374,14 @@ function render(r, noScroll) {
     };
   });
   $('print').onclick = () => window.print();
+  // The file is made in the browser from the text shown; nothing is sent anywhere.
+  if ($('xml-dl')) $('xml-dl').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.xml], { type: 'application/xml' }));
+    a.download = `${String(r.invoice.number || 'invoice').replace(/[^A-Za-z0-9._-]+/g, '_')}.xml`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
   // After "Show requirements": bring the result to the top of the window and move keyboard focus to its heading.
   // preventScroll keeps the focus call from scrolling the heading past the share bar.
   if (!noScroll) {

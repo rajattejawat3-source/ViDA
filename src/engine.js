@@ -3,7 +3,7 @@
 const { getCountry, isLive, listCountries, isChecked, statusChecked, statusType, profileCheck, VIDA_TIMELINE } = require('./countries');
 const { classify, splitItems } = require('./products');
 const CHECKLISTS = require('./checklists');
-const { cleanEdit, checkInvoice } = require('./invoice-edit');
+const { cleanEdit, checkInvoice, parseEndpoint, PEPPOL } = require('./invoice-edit');
 const SUPPLY = require('./supply');
 
 const SECTORS = {
@@ -199,17 +199,25 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
     mixedNature: new Set(invLines.map((l) => l.nature)).size > 1,
     iban: (c.sample && c.sample.iban) || `${state}00 BANK 0123 4567 89`,
     payRef: 'INV-2026-1042',
+    buyerRef: 'PO-2026-0457',
+    docType: 'invoice', typeCode: 380, format: 'en16931', original: null,
   };
   // The editor's details replace the sample values field by field; an empty field keeps the sample value, except the
   // parties, which keep only what was typed once any of their fields is filled (so a check never mixes in sample data).
   let check = null;
   if (ed) {
-    ['number', 'issueDate', 'supplyDate', 'dueDate'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
+    ['number', 'issueDate', 'supplyDate', 'dueDate', 'buyerRef'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
+    invoice.docType = ed.docType;
+    invoice.typeCode = ed.docType === 'credit' ? 381 : 380;
+    invoice.format = ed.format;
+    invoice.original = ed.original.number || ed.original.issueDate ? ed.original : null;
     if (ed.number) invoice.payRef = ed.reference || ed.number;
     else if (ed.reference) invoice.payRef = ed.reference;
     ['seller', 'buyer'].forEach((k) => {
       const p = ed[k];
       if (p.name || p.address || p.vatId) invoice[k] = { ...invoice[k], name: p.name, address: p.address, vatId: k === 'buyer' && customer === 'b2c' && !p.vatId ? null : p.vatId };
+      invoice[k].endpointRaw = p.endpoint || null;
+      invoice[k].endpoint = parseEndpoint(p.endpoint);
     });
     invoice.edited = true;
     check = checkInvoice(invoice, { state, placeOfSupply, customer, reverseCharge, stateName: c.name, posName: pos.name }, ed);
@@ -394,11 +402,17 @@ const x = (s) => String(s).replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;
 
 const UNIT_CODES = { hours: 'HUR', day: 'DAY', days: 'DAY', nights: 'DAY' };
 
+// A credit note (type code 381) uses the UBL CreditNote document; a Peppol file adds the Peppol BIS Billing 3.0
+// identifiers and the electronic addresses (docs/peppol-bis-check.md).
 function toUbl(inv, c) {
   const m = (n) => n.toFixed(2);
   const cur = inv.currency;
-  const party = (p) => `      <cac:PostalAddress>
-        <cbc:StreetName>${x(p.address.split(',')[0])}</cbc:StreetName>
+  const credit = inv.docType === 'credit', peppol = inv.format === 'peppol';
+  const doc = credit ? 'CreditNote' : 'Invoice';
+  const street = (a) => (a || '').split(',')[0].trim();
+  const party = (p) => `${p.endpoint ? `      <cbc:EndpointID schemeID="${x(p.endpoint.scheme)}">${x(p.endpoint.id)}</cbc:EndpointID>  <!-- ${p === inv.seller ? 'BT-34' : 'BT-49'} -->
+` : ''}      <cac:PostalAddress>${street(p.address) ? `
+        <cbc:StreetName>${x(street(p.address))}</cbc:StreetName>` : ''}
         <cac:Country><cbc:IdentificationCode>${p.country}</cbc:IdentificationCode></cac:Country>
       </cac:PostalAddress>${p.vatId ? `
       <cac:PartyTaxScheme>
@@ -407,16 +421,23 @@ function toUbl(inv, c) {
       </cac:PartyTaxScheme>` : ''}
       <cac:PartyLegalEntity><cbc:RegistrationName>${x(p.name)}</cbc:RegistrationName></cac:PartyLegalEntity>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+<${doc} xmlns="urn:oasis:names:specification:ubl:schema:xsd:${doc}-2"
          xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
          xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
-  <cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>          <!-- BT-24 -->
+  <cbc:CustomizationID>${peppol ? PEPPOL.customization : 'urn:cen.eu:en16931:2017'}</cbc:CustomizationID>          <!-- BT-24 -->${peppol ? `
+  <cbc:ProfileID>${PEPPOL.profile}</cbc:ProfileID>          <!-- BT-23 -->` : ''}
   <cbc:ID>${x(inv.number)}</cbc:ID>                                              <!-- BT-1 -->
-  <cbc:IssueDate>${inv.issueDate}</cbc:IssueDate>                             <!-- BT-2 -->
-  <cbc:DueDate>${inv.dueDate}</cbc:DueDate>                                   <!-- BT-9 -->
-  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>                              <!-- BT-3 -->
+  <cbc:IssueDate>${inv.issueDate}</cbc:IssueDate>                             <!-- BT-2 -->${credit ? '' : `
+  <cbc:DueDate>${inv.dueDate}</cbc:DueDate>                                   <!-- BT-9 -->`}
+  <cbc:${doc}TypeCode>${credit ? 381 : 380}</cbc:${doc}TypeCode>                              <!-- BT-3 -->
   <cbc:DocumentCurrencyCode>${cur}</cbc:DocumentCurrencyCode>                 <!-- BT-5 -->
-  <cbc:BuyerReference>PO-2026-0457</cbc:BuyerReference>                       <!-- BT-10 -->
+  <cbc:BuyerReference>${x(inv.buyerRef || 'PO-2026-0457')}</cbc:BuyerReference>                       <!-- BT-10 -->${inv.original && inv.original.number ? `
+  <cac:BillingReference>
+    <cac:InvoiceDocumentReference>
+      <cbc:ID>${x(inv.original.number)}</cbc:ID>                              <!-- BT-25 -->${inv.original.issueDate ? `
+      <cbc:IssueDate>${inv.original.issueDate}</cbc:IssueDate>                <!-- BT-26 -->` : ''}
+    </cac:InvoiceDocumentReference>
+  </cac:BillingReference>` : ''}
   <cac:AccountingSupplierParty>                                               <!-- BG-4 -->
     <cac:Party>
 ${party(inv.seller)}
@@ -431,7 +452,8 @@ ${party(inv.buyer)}
     <cac:DeliveryLocation><cac:Address><cac:Country><cbc:IdentificationCode>${inv.buyer.country}</cbc:IdentificationCode></cac:Country></cac:Address></cac:DeliveryLocation>  <!-- BT-80 -->
   ` : ''}</cac:Delivery>  <!-- BT-72 -->
   <cac:PaymentMeans>
-    <cbc:PaymentMeansCode>${cur === 'EUR' ? 58 : 30}</cbc:PaymentMeansCode>                           <!-- BT-81 -->
+    <cbc:PaymentMeansCode>${cur === 'EUR' ? 58 : 30}</cbc:PaymentMeansCode>                           <!-- BT-81 -->${credit ? `
+    <cbc:PaymentDueDate>${inv.dueDate}</cbc:PaymentDueDate>                 <!-- BT-9 -->` : ''}
     <cac:PayeeFinancialAccount><cbc:ID>${x(inv.iban.replace(/ /g, ''))}</cbc:ID></cac:PayeeFinancialAccount>  <!-- BT-84 -->
   </cac:PaymentMeans>
   <cac:TaxTotal>
@@ -454,9 +476,9 @@ ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) =>
     <cbc:TaxInclusiveAmount currencyID="${cur}">${m(inv.gross)}</cbc:TaxInclusiveAmount>   <!-- BT-112 -->
     <cbc:PayableAmount currencyID="${cur}">${m(inv.gross)}</cbc:PayableAmount>             <!-- BT-115 -->
   </cac:LegalMonetaryTotal>
-${inv.lines.map((l) => `  <cac:InvoiceLine>
+${inv.lines.map((l) => `  <cac:${doc}Line>
     <cbc:ID>${l.id}</cbc:ID>                                                  <!-- BT-126 -->
-    <cbc:InvoicedQuantity unitCode="${(Object.hasOwn(UNIT_CODES, l.unit) && UNIT_CODES[l.unit]) || 'C62'}">${l.qty}</cbc:InvoicedQuantity>      <!-- BT-129 -->
+    <cbc:${credit ? 'Credited' : 'Invoiced'}Quantity unitCode="${(Object.hasOwn(UNIT_CODES, l.unit) && UNIT_CODES[l.unit]) || 'C62'}">${l.qty}</cbc:${credit ? 'Credited' : 'Invoiced'}Quantity>      <!-- BT-129 -->
     <cbc:LineExtensionAmount currencyID="${cur}">${m(l.net)}</cbc:LineExtensionAmount>  <!-- BT-131 -->
     <cac:Item>
       <cbc:Name>${x(l.desc)}</cbc:Name>                                       <!-- BT-153 -->
@@ -467,8 +489,8 @@ ${inv.lines.map((l) => `  <cac:InvoiceLine>
       </cac:ClassifiedTaxCategory>
     </cac:Item>
     <cac:Price><cbc:PriceAmount currencyID="${cur}">${m(l.price)}</cbc:PriceAmount></cac:Price>  <!-- BT-146 -->
-  </cac:InvoiceLine>`).join('\n')}
-</Invoice>
+  </cac:${doc}Line>`).join('\n')}
+</${doc}>
 `;
 }
 

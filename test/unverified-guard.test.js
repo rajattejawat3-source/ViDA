@@ -465,3 +465,18 @@ test('CV-DE: cleared items carry their record; BMF-only points are S; ZRE and un
   const lib = L.ENTRIES.find((e) => e.id === 'de').topics;
   assert.strictEqual(Object.values(lib).filter((x) => x.checkType === 'O').length, 11);
 });
+
+test('CV-AT: cleared items carry their record; USP pages are S; the law-firm source and "rejected" are gone (docs/country-verify/at-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const at = getCountry('AT');
+  for (const k of ['b2b.status', 'b2c.status', 'b2g.status', 'simplified', 'b2g.details[1]', 'b2g.formats', 'national[0]', 'sources[3]', 'sources[4]']) assert.strictEqual(V.record('AT', k).type, 'O', k);
+  for (const k of ['sources[0]', 'sources[1]']) assert.strictEqual(V.record('AT', k).type, 'S', `${k} (usp.gv.at refuses the proxy)`);
+  assert.strictEqual(V.statusType('AT'), 'O');
+  const t = JSON.stringify(at);
+  for (const gone of ['eversheds', 'is rejected', 'Federal e-invoicing rules', 'Peppol BIS Billing 3.0']) assert.ok(!t.toLowerCase().includes(gone.toLowerCase()), gone);
+  assert.strictEqual(at.lastReviewed, '2026-12-09');
+  assert.strictEqual(at.national[0].basis, 'e-Rechnungsverordnung § 4(1) Z 2');
+  const lib = L.ENTRIES.find((e) => e.id === 'at');
+  assert.strictEqual(Object.values(lib.topics).filter((x) => x.checkType === 'O' && x.checked === '2026-12-09').length, 11);
+  assert.strictEqual(lib.main.checkType, 'O');
+});

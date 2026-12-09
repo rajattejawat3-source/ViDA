@@ -14,18 +14,19 @@ const std = (p) => ({ depth: 'standard', currency: 'EUR', lastReviewed: null, ..
 
 module.exports = {
   AT: std({
-    vatIdExample: 'ATU12345678', suffix: 'GmbH', lastReviewed: '2026-11-17',
+    vatIdExample: 'ATU12345678', suffix: 'GmbH', lastReviewed: '2026-12-09',
     simplified: 'A small-value invoice is allowed up to €400 including VAT.',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and none has been announced before the EU rules of 1 July 2030.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: ['ebInterface or Peppol BIS (voluntary)'], channel: null },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and none has been announced before the EU rules of 1 July 2030.', details: ['Paper invoices remain valid. An electronic invoice, including a PDF sent by email, counts as an invoice only if the customer agrees (§ 11(2) UStG).'], formats: ['Any electronic format the customer agrees to (voluntary)', 'ebInterface (the Austrian e-invoicing standard)'], channel: null },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing is mandatory for suppliers to federal government bodies since 1 January 2014.', details: ['Invoices are submitted through the federal e-invoicing portal (e-Rechnung.gv.at) or Peppol.', 'The order reference given by the authority must be quoted; an invoice without it is rejected.'], formats: ['ebInterface', 'Peppol BIS Billing 3.0'], channel: 'Federal portal (Unternehmensserviceportal) or Peppol' },
-    national: [{ label: 'Order reference of the federal body', value: '4700012345', bt: 'BT-13', basis: 'Federal e-invoicing rules', note: 'Mandatory on invoices to federal bodies.', structuredOnly: true, only: ['b2g'] }],
+    b2g: { status: 'mandatory', headline: 'E-invoicing is mandatory for suppliers to federal government bodies since 1 January 2014.', details: ['Invoices are submitted through the federal e-invoicing portal (e-Rechnung.gv.at) or Peppol.', 'Invoices to federal bodies must quote the order reference (Auftragsreferenz) and the supplier number that the body gives in its order (e-Rechnungsverordnung § 4). Each invoice is checked automatically for formal errors when it is submitted, and counts as properly submitted only once it passes (IKTKonG § 5(5)).'], formats: ['ebInterface (versions 4.3, 5 and 6)', 'UBL'], channel: 'Federal portal (Unternehmensserviceportal) or Peppol' },
+    national: [{ label: 'Order reference (Auftragsreferenz) of the federal body', value: '4700012345', bt: 'BT-13', basis: 'e-Rechnungsverordnung § 4(1) Z 2', note: 'Mandatory on e-invoices to federal bodies, which give it in their order: the order number, or the buyer group of the ordering body (with any further reference written as buyer group:reference). The supplier number (§ 4(1) Z 1) is also required.', structuredOnly: true, only: ['b2g'] }],
     timeline: [{ date: '1 Jan 2014', text: 'B2G e-invoicing mandatory for federal suppliers.' }],
     sources: [
-      { title: 'e-Rechnung (Unternehmensserviceportal)', url: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/vorsteuerabzug-und-rechnung/e-rechnung.html', type: 'O' },
-      { title: 'e-Rechnung an die öffentliche Verwaltung (USP)', url: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/vorsteuerabzug-und-rechnung/e-rechnung-an-die-oeffentliche-verwaltung.html', type: 'O' },
+      { title: 'e-Rechnung (Unternehmensserviceportal)', url: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/vorsteuerabzug-und-rechnung/e-rechnung.html' },
+      { title: 'e-Rechnung an die öffentliche Verwaltung (USP)', url: 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/vorsteuerabzug-und-rechnung/e-rechnung-an-die-oeffentliche-verwaltung.html' },
       { title: 'eInvoicing in Austria (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108876/eInvoicing+in+Austria', type: 'O' },
-      { title: 'Eversheds Sutherland: the EU’s digital VAT reform (Austria)', url: 'https://www.eversheds-sutherland.com/de/austria/insights/the-e-us-digital-vat-reform' },
+      { title: 'e-Rechnungsverordnung (RIS)', url: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20008167', type: 'O' },
+      { title: 'IKT-Konsolidierungsgesetz § 5 (RIS)', url: 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007805', type: 'O' },
     ],
   }),
 

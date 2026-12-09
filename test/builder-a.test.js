@@ -151,9 +151,15 @@ test('law compare hint: topics with a checked row and example queries that retur
   assert.ok(!html.includes('<b>') && !html.includes('<img'));
 });
 
+const partAT = () => { // a fixed copy of Austria with only 3 of 11 topics checked (CV-AT filled all 11 on 9 December 2026)
+  const e = JSON.parse(JSON.stringify(L.ENTRIES.find((x) => x.id === 'at')));
+  e.topics = { content: e.topics.content, simplified: e.topics.simplified, reverse: e.topics.reverse };
+  return e;
+};
+
 test('legal card: collapsed details with summary, progress, show articles, checked rows first, one unchecked line', () => {
-  // Austria: 3 of 11 topics checked (Germany was the example until CV-DE filled all 11 rows).
-  const de = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'at'), L);
+  // A fixed copy of Austria with 3 of 11 topics checked (real countries fill up as they are verified).
+  const de = LG.cardHtml(partAT(), L);
   assert.ok(de.startsWith('<details class="lg-card" id="lg-at"'));
   assert.ok(!/<details[^>]* open/.test(de));
   const summary = de.slice(de.indexOf('<summary'), de.indexOf('</summary>'));

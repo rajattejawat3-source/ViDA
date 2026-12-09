@@ -53,7 +53,8 @@ const RETITLED = {
 // GV3 links a country verification did not keep as O: kept in place but no longer type O (CV-HR row 19: the Fina Peppol
 // page; CV-MT row 10: finance.gov.mt shows a bot check, so the page was never opened; CV-ES row 41: the AEAT calendar was
 // seen only as a search extract).
-const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3] }; // DE: CV-DE row 74, xeinkauf.de refused by the proxy
+// AT: CV-AT rows 26 and 27, usp.gv.at refuses the proxy (search extract only).
+const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1] }; // DE: CV-DE row 74, xeinkauf.de refused by the proxy
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
   const cleared = clearedLinks();
@@ -79,7 +80,7 @@ test('D-1: every cleared official link is in its profile, as type O, in the clea
 
 test('D-1: no rejected link from growth-verification-3 section 2 is in the profiles', () => {
   const all = JSON.stringify(listCountries().map((c) => getCountry(c.code).sources));
-  for (const bad of ['956171272', '20008167', 'LEGIARTI000048827413', 'TAIS.163423', 'e-invoicing-fast-and-safe', 'e-arved', 'zakres-obowiazkowego', 'Momslagens', 'digg.se', 'secteur-public', 'e-public-procurements', '/dir/2004/235']) {
+  for (const bad of ['956171272', 'LEGIARTI000048827413', 'TAIS.163423', 'e-invoicing-fast-and-safe', 'e-arved', 'zakres-obowiazkowego', 'Momslagens', 'digg.se', 'secteur-public', 'e-public-procurements', '/dir/2004/235']) {
     assert.ok(!all.toLowerCase().includes(bad.toLowerCase()), bad);
   }
 });
@@ -211,9 +212,9 @@ test('D-6: How we check says how checks were made so far', () => {
 test('D-7: the footer date is the latest checked date in the loaded data, from one pure helper used by both versions', () => {
   const R = require('../public/render.js');
   const data = { timeline: T, legal: L, glossary: G, hub: hubAll() };
-  // The Malta country verification checked legal-library rows on 8 December 2026.
-  assert.strictEqual(R.latestChecked(data), '2026-12-08');
-  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 8 Dec 2026. Maintained by ViDA Updates.');
+  // The Austria country verification checked legal-library rows on 9 December 2026.
+  assert.strictEqual(R.latestChecked(data), '2026-12-09');
+  assert.strictEqual(R.footLine(R.latestChecked(data)), 'Content last checked on 9 Dec 2026. Maintained by ViDA Updates.');
   // pure and defensive; a profile's drafting date (lastReviewed) is not a check and is ignored (COO audit 1)
   assert.strictEqual(R.latestChecked({ timeline: { NODES: [{ checked: '2026-11-18' }, { checked: null }, { checked: 'soon' }] }, hub: [{ statusChecked: '2026-11-20', lastReviewed: '2026-12-01' }], legal: { ENTRIES: [{ rows: { a: { checked: '2026-11-19' } } }] } }), '2026-11-20');
   assert.strictEqual(R.latestChecked({ glossary: { TERMS: [{ checked: '2026-13-01' }] } }), null);

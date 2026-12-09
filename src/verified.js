@@ -371,16 +371,36 @@ const CV_DE = { DE: {
   'sources[4]': cvde('O', DE_EC, 75), 'sources[5]': cvde('O', DE_U14, '76 (as edited)'),
 } };
 // Later batches take precedence over earlier ones for the same key.
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification AT (docs/country-verify/at-verified.md), checked 9 December 2026.
+// O = opened (ris.bka.gv.at and the Commission page); S = search extract (usp.gv.at refuses the proxy: rows 26, 27).
+const AT_USTG = 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873';
+const AT_ERECHV = 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20008167';
+const AT_IKT = 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007805';
+const AT_EC = `${EC}467108876/eInvoicing+in+Austria`;
+const AT_USP = 'https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/vorsteuerabzug-und-rechnung';
+const cvat = (type, url, row) => recAt(type, url, `CV-AT row ${row}`, '2026-12-09');
+const CV_AT = { AT: {
+  'b2b.status': cvat('O', AT_EC, 1), 'b2c.status': cvat('O', AT_EC, 2), 'b2g.status': cvat('O', AT_IKT, 3),
+  'timeline[0]': cvat('O', AT_ERECHV, 4), simplified: cvat('O', AT_USTG, 5),
+  'b2b.details[0]': cvat('O', AT_USTG, '20 (as edited)'), 'b2b.formats': cvat('O', AT_USTG, '21 (as edited)'),
+  'b2g.details[0]': cvat('O', AT_ERECHV, 22), 'b2g.details[1]': cvat('O', AT_ERECHV, '23 (as edited)'),
+  'b2g.formats': cvat('O', AT_EC, '24 (as edited)'), 'b2g.channel': cvat('O', AT_ERECHV, 25),
+  'national[0]': cvat('O', AT_ERECHV, '19 (as edited; BT-13 is a label only)'),
+  'sources[0]': cvat('S', `${AT_USP}/e-rechnung.html`, '26 (as edited)'),
+  'sources[1]': cvat('S', `${AT_USP}/e-rechnung-an-die-oeffentliche-verwaltung.html`, '27 (as edited)'),
+  'sources[2]': cvat('O', AT_EC, 28), 'sources[3]': cvat('O', AT_ERECHV, '29 (as edited)'), 'sources[4]': cvat('O', AT_IKT, '29 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O' };
 const STATUS_CHECKED = {
-  AT: '2026-11-29',
+  AT: '2026-12-09',
   BE: '2026-11-30',
   BG: '2026-11-28',
   CY: '2026-11-29',

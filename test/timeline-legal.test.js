@@ -101,14 +101,20 @@ test('legal data: statuses of rows, topics and structure', () => {
   for (const e of L.ENTRIES) for (const k of Object.keys(e.topics || {})) assert.ok(topicKeys.includes(k), `${e.id} ${k}`);
 });
 
+const partAT = () => { // a fixed copy of Austria with only 3 of 11 topics checked (CV-AT filled all 11 on 9 December 2026)
+  const e = JSON.parse(JSON.stringify(L.ENTRIES.find((x) => x.id === 'at')));
+  e.topics = { content: e.topics.content, simplified: e.topics.simplified, reverse: e.topics.reverse };
+  return e;
+};
+
 test('a legal topic row without checked renders no article text', () => {
   const nl = JSON.parse(JSON.stringify(L.ENTRIES.find((e) => e.id === 'nl')));
   nl.topics.deadline = { art: 'art. 99999 SECRETART', url: 'https://example.org/secret' };
   const html = LG.cardHtml(nl, L);
   assert.ok(!html.includes('SECRETART') && !html.includes('99999') && !html.includes('example.org/secret'));
-  // Austria (Germany was the example until CV-DE filled all 11 rows): unchecked topics are one line of names (each keeps
-  // its id for deep links).
-  const de = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'at'), L);
+  // A fixed copy of Austria with 3 of 11 topics checked: unchecked topics are one line of names (each keeps its id for
+  // deep links).
+  const de = LG.cardHtml(partAT(), L);
   assert.match(de, /id="lg-at-content"/);
   assert.match(de, /<p class="lg-unchecked"><span class="lg-unlabel">Not yet checked:<\/span> [^]*id="lg-at-deadline"[^>]*>Invoice issue deadline<\/span>[^]*\(8\)<\/span><\/p>/);
   assert.ok(de.includes('3 of 11 topics checked'));

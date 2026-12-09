@@ -483,7 +483,31 @@ const CV_HU = { HU: {
   'sources[2]': cvhu('O', HU_EC, 14), 'sources[3]': cvhu('S', HU_VEVO, '15 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification GR (docs/country-verify/gr-verified.md), checked 9 December 2026.
+// O = opened (the Commission page); S = search extract (aade.gr returns HTTP 403 "Access Denied"; api.et.gr,
+// minfin.gov.gr and gsis.gr refuse the proxy). The Commission page is out of date for the second B2B phase.
+const GR_EC = `${EC}467108887/eInvoicing+in+Greece`;
+const GR_DT = 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf';
+const GR_FAQ = 'https://www.aade.gr/en/mandatory-electronic-invoicing-digital-goods-movement-documents-frequently-asked-questions-answers';
+const GR_A1197 = 'https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026';
+const GR_A1044 = 'https://www.aade.gr/egkyklioi-kai-apofaseis/mydata-diataxeis/1044-17-02-2026';
+const GR_N4308 = 'https://www.aade.gr/sites/default/files/2022-02/n4308_2014.pdf';
+const cvgr = (type, url, row) => recAt(type, url, `CV-GR row ${row}`, '2026-12-09');
+const CV_GR = { GR: {
+  'b2b.status': cvgr('S', GR_A1197, '1 (2 March 2026 O on the Commission page)'), simplified: cvgr('S', GR_N4308, 8),
+  'timeline[0]': cvgr('O', GR_EC, '2 (replaces the GV4-1 row 20 reading)'), 'timeline[1]': cvgr('O', GR_EC, 3),
+  'timeline[2]': cvgr('S', GR_A1197, 4), 'timeline[3]': cvgr('S', GR_DT, 5), 'changes[0]': cvgr('S', GR_A1197, '6 (as edited)'),
+  'b2b.details[0]': cvgr('S', GR_DT, 12), 'b2b.details[1]': cvgr('O', GR_EC, '13 (myDATAapp S)'), 'b2b.details[2]': cvgr('O', GR_EC, 14),
+  'b2b.formats': cvgr('O', GR_EC, '15 (as edited)'), 'b2b.channel': cvgr('S', GR_FAQ, 16),
+  'b2c.details[0]': cvgr('S', 'https://www.aade.gr/deltia-typoy-anakoinoseis/deltio-typoy-20122024-0', 17),
+  'b2g.formats': cvgr('O', GR_EC, '18 (as edited)'), 'b2g.channel': cvgr('O', GR_EC, '19 (as edited)'),
+  'national[0]': cvgr('O', GR_EC, '20 (QR code S, A.1112/2025)'),
+  'sources[0]': cvgr('S', GR_DT, '42 (as edited)'), 'sources[1]': cvgr('S', GR_FAQ, '43 (as edited)'), 'sources[2]': cvgr('O', GR_EC, 44),
+  'sources[3]': cvgr('S', 'https://www.aade.gr/sites/default/files/2026-02/dt_17.02.2026.pdf', '45 (as edited)'),
+  'sources[4]': cvgr('S', GR_A1044, '46 (as edited)'), 'sources[5]': cvgr('S', GR_A1197, '47 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -503,7 +527,7 @@ const STATUS_CHECKED = {
   ES: '2026-12-08',
   FI: '2026-11-29',
   FR: '2026-12-08',
-  GR: '2026-11-29',
+  GR: '2026-12-09',
   HR: '2026-11-30',
   HU: '2026-12-09',
   IE: '2026-11-28',

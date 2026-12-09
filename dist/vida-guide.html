@@ -2315,21 +2315,23 @@ module.exports = {
   }),
 
   GR: std({
-    vatIdExample: 'EL123456789', suffix: 'IKE', lastReviewed: '2026-11-17',
+    vatIdExample: 'EL123456789', suffix: 'IKE', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'mandatory', headline: 'B2B e-invoicing is mandatory: large businesses since 2 March 2026, all other businesses since 2 November 2026.', details: ['Large businesses are those with revenue above €1 million in 2023. For all others the start was moved from 1 October to 2 November 2026 (decision A.1197/2026), and a transition period runs until 31 January 2027; from 1 February 2027 only a certified provider or the tax authority’s applications may be used.', 'Invoices are issued through a certified e-invoicing provider or the tax authority’s free applications (timologio or myDATAapp), and their data goes to the myDATA platform.', 'The mandate also covers B2B sales to customers outside the EU.'], formats: ['EN 16931-based format of the certified providers'], channel: 'Certified providers, or the timologio and myDATAapp applications' },
+    b2b: { status: 'mandatory', headline: 'B2B e-invoicing is mandatory: large businesses since 2 March 2026, all other businesses since 2 November 2026.', details: ['Large businesses are those with revenue above €1 million in 2023. For all others the start was moved from 1 October to 2 November 2026 (decision A.1197/2026), and a transition period runs until 31 January 2027; from 1 February 2027 only a certified provider or the tax authority’s applications may be used.', 'Invoices are issued through a certified e-invoicing provider or the tax authority’s free applications (timologio or myDATAapp), and their data goes to the myDATA platform.', 'The mandate also covers B2B sales to customers outside the EU.'], formats: ['EN 16931 (format set by Ministerial Decision 1017/2020)'], channel: 'Certified providers, or the timologio and myDATAapp applications' },
     b2c: none(['Retail receipts are issued from fiscal devices connected to myDATA.']),
-    b2g: { status: 'mandatory', headline: 'Mandatory for contracts over EUR 2,500, phased in for award procedures begun from 13 September 2023, 1 January 2024 or 1 June 2024, depending on the authority.', details: [], formats: ['EN 16931 (Greek CIUS)'], channel: 'Certified providers' },
+    b2g: { status: 'mandatory', headline: 'Mandatory for contracts over EUR 2,500, phased in for award procedures begun from 13 September 2023, 1 January 2024 or 1 June 2024, depending on the authority.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Certified providers on the Peppol network, or the tax authority’s timologio application; invoices reach the public body through the National Interoperability Centre (KE.D)' },
     national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'myDATA (AADE)', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
     timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '2 Nov 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Jan 2027', text: 'End of the transition period.' }],
-    changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 moved the start of the second phase from 1 October to 2 November 2026 and set a transition period to 31 January 2027.', type: 'O', source: null }],
+    changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 (Government Gazette B 5905/30.09.2026) moved the start of the second phase from 1 October to 2 November 2026. A transition period runs to 31 January 2027 (AADE press release of 30 September 2026).', type: 'S', source: 'https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026' }],
+    // CV-GR rows 42 to 47: the aade.gr sources were seen only as search extracts (host 403).
     sources: [
-      { title: 'ΑΑΔΕ Δελτίο Τύπου 30/09/2026 (new deadlines for mandatory e-invoicing)', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', type: 'O' },
-      { title: 'Mandatory electronic invoicing: frequently asked questions (AADE)', url: 'https://www.aade.gr/en/mandatory-electronic-invoicing-digital-goods-movement-documents-frequently-asked-questions-answers', type: 'O' },
+      { title: 'ΑΑΔΕ Δελτίο Τύπου 30/09/2026 (new deadlines for mandatory e-invoicing)', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf' },
+      { title: 'Mandatory electronic invoicing: frequently asked questions (AADE)', url: 'https://www.aade.gr/en/mandatory-electronic-invoicing-digital-goods-movement-documents-frequently-asked-questions-answers' },
       { title: 'eInvoicing in Greece (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108887/eInvoicing+in+Greece', type: 'O' },
-      { title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' },
-      { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' },
-      { title: 'Taxheaven: decision A.1197/2026', url: 'https://www.taxheaven.gr/circulars/55463/a-1197-2026' },
+      // The KPMG, Comarch and Taxheaven pages were replaced by AADE pages (CV-GR rows 45 to 47).
+      { title: 'ΑΑΔΕ Δελτίο Τύπου 17/02/2026: Μετάθεση προθεσμιών για την υποχρεωτική ηλεκτρονική τιμολόγηση', url: 'https://www.aade.gr/sites/default/files/2026-02/dt_17.02.2026.pdf' },
+      { title: 'Απόφαση Α.1044/2026 (AADE)', url: 'https://www.aade.gr/egkyklioi-kai-apofaseis/mydata-diataxeis/1044-17-02-2026' },
+      { title: 'Απόφαση Α.1197/2026 (AADE)', url: 'https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026' },
     ],
   }),
 
@@ -3026,7 +3028,31 @@ const CV_HU = { HU: {
   'sources[2]': cvhu('O', HU_EC, 14), 'sources[3]': cvhu('S', HU_VEVO, '15 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification GR (docs/country-verify/gr-verified.md), checked 9 December 2026.
+// O = opened (the Commission page); S = search extract (aade.gr returns HTTP 403 "Access Denied"; api.et.gr,
+// minfin.gov.gr and gsis.gr refuse the proxy). The Commission page is out of date for the second B2B phase.
+const GR_EC = `${EC}467108887/eInvoicing+in+Greece`;
+const GR_DT = 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf';
+const GR_FAQ = 'https://www.aade.gr/en/mandatory-electronic-invoicing-digital-goods-movement-documents-frequently-asked-questions-answers';
+const GR_A1197 = 'https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026';
+const GR_A1044 = 'https://www.aade.gr/egkyklioi-kai-apofaseis/mydata-diataxeis/1044-17-02-2026';
+const GR_N4308 = 'https://www.aade.gr/sites/default/files/2022-02/n4308_2014.pdf';
+const cvgr = (type, url, row) => recAt(type, url, `CV-GR row ${row}`, '2026-12-09');
+const CV_GR = { GR: {
+  'b2b.status': cvgr('S', GR_A1197, '1 (2 March 2026 O on the Commission page)'), simplified: cvgr('S', GR_N4308, 8),
+  'timeline[0]': cvgr('O', GR_EC, '2 (replaces the GV4-1 row 20 reading)'), 'timeline[1]': cvgr('O', GR_EC, 3),
+  'timeline[2]': cvgr('S', GR_A1197, 4), 'timeline[3]': cvgr('S', GR_DT, 5), 'changes[0]': cvgr('S', GR_A1197, '6 (as edited)'),
+  'b2b.details[0]': cvgr('S', GR_DT, 12), 'b2b.details[1]': cvgr('O', GR_EC, '13 (myDATAapp S)'), 'b2b.details[2]': cvgr('O', GR_EC, 14),
+  'b2b.formats': cvgr('O', GR_EC, '15 (as edited)'), 'b2b.channel': cvgr('S', GR_FAQ, 16),
+  'b2c.details[0]': cvgr('S', 'https://www.aade.gr/deltia-typoy-anakoinoseis/deltio-typoy-20122024-0', 17),
+  'b2g.formats': cvgr('O', GR_EC, '18 (as edited)'), 'b2g.channel': cvgr('O', GR_EC, '19 (as edited)'),
+  'national[0]': cvgr('O', GR_EC, '20 (QR code S, A.1112/2025)'),
+  'sources[0]': cvgr('S', GR_DT, '42 (as edited)'), 'sources[1]': cvgr('S', GR_FAQ, '43 (as edited)'), 'sources[2]': cvgr('O', GR_EC, 44),
+  'sources[3]': cvgr('S', 'https://www.aade.gr/sites/default/files/2026-02/dt_17.02.2026.pdf', '45 (as edited)'),
+  'sources[4]': cvgr('S', GR_A1044, '46 (as edited)'), 'sources[5]': cvgr('S', GR_A1197, '47 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -3046,7 +3072,7 @@ const STATUS_CHECKED = {
   ES: '2026-12-08',
   FI: '2026-11-29',
   FR: '2026-12-08',
-  GR: '2026-11-29',
+  GR: '2026-12-09',
   HR: '2026-11-30',
   HU: '2026-12-09',
   IE: '2026-11-28',
@@ -3723,9 +3749,9 @@ module.exports = {
     { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: '2026-01-01', checked: true, check: { type: 'S', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', checked: '2026-11-29', ref: 'GV4-2 ro-1' }, source: 'Emergency Ordinance 89/2025' },
   ],
   GR: [
-    { id: 'gr-1', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'Businesses with revenue above €1 million in 2023', scope: 'b2b', deadline: '2026-03-02', checked: true, source: 'AADE decision A.1128/2025' },
-    { id: 'gr-2', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'All other businesses', scope: 'b2b', deadline: '2026-11-02', checked: true, source: 'AADE decision A.1197/2026' },
-    { id: 'gr-3', text: 'From 1 February 2027, use only a certified provider or the AADE applications.', who: 'All businesses', scope: 'b2b', deadline: '2027-02-01', checked: true, check: { type: 'S', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', checked: '2026-11-29', ref: 'GV4-2 gr-3' }, source: 'AADE decision A.1197/2026' },
+    { id: 'gr-1', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'Businesses with revenue above €1 million in 2023', scope: 'b2b', deadline: '2026-03-02', checked: true, check: { type: 'S', url: 'https://www.aade.gr/egkyklioi-kai-apofaseis/mydata-diataxeis/1044-17-02-2026', checked: '2026-12-09', ref: 'CV-GR row 9', also: { type: 'O', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108887/eInvoicing+in+Greece', checked: '2026-12-09', ref: 'CV-GR row 9 (2 March 2026 and €1 million)' } }, source: 'AADE decision A.1128/2025, as amended by A.1044/2026' },
+    { id: 'gr-2', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'All other businesses', scope: 'b2b', deadline: '2026-11-02', checked: true, check: { type: 'S', url: 'https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026', checked: '2026-12-09', ref: 'CV-GR row 10' }, source: 'AADE decision A.1197/2026' },
+    { id: 'gr-3', text: 'From 1 February 2027, use only a certified provider or the AADE applications.', who: 'All businesses', scope: 'b2b', deadline: '2027-02-01', checked: true, check: { type: 'S', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', checked: '2026-12-09', ref: 'CV-GR row 11' }, source: 'AADE decision A.1197/2026' },
   ],
 };
 
@@ -4899,7 +4925,7 @@ const NODES = [
     who: ['Taxpayers established in Poland'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'KSeF: podstawy prawne oraz kluczowe terminy (Ministerstwo Finansów)', url: 'https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/podstawy-prawne-oraz-kluczowe-terminy/', type: 'O', conf: 'high' }, checked: '2026-11-30', verifiedBy: 'CV-PL row 33 (K-PP, K-ET, O)' },
   { id: 'gr-2026', date: '2026-03-02', lane: 'ms', kind: 'ms', status: 'in-force', code: 'GR',
     title: 'Greece: B2B e-invoicing for large businesses', text: 'Large businesses started on 2 March 2026. All other businesses started on 2 November 2026, with a transition period to 31 January 2027.',
-    who: ['Businesses established in Greece'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'AADE press release, 30 September 2026', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', type: 'O', conf: 'high' }, checked: GV3 },
+    who: ['Businesses established in Greece'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'AADE press release, 30 September 2026', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', type: 'S', conf: 'medium' }, checked: '2026-12-09', verifiedBy: 'CV-GR row 7 (2 March 2026 O on the Commission page; 2 November 2026 and 31 January 2027 S-p)' },
   { id: 'fr-2026', date: '2026-09-01', lane: 'ms', kind: 'ms', status: 'in-force', code: 'FR',
     title: 'France: receiving for all, issuing for large and mid-sized businesses', text: 'From 1 September 2026 every business must be able to receive e-invoices and large and mid-sized businesses must issue them. SMEs follow on 1 September 2027.',
     who: ['Businesses established in France'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -5251,8 +5277,20 @@ const MS2 = [
     rules: [], lastAmendment: null,
     topics: { content: { art: '§ 209 e (mandatory invoice markings; § 209 b is the duty to issue an invoice)', url: 'https://www.finlex.fi/fi/lainsaadanto/1993/1501', checked: GV4, checkType: 'O' } } },
   { id: 'gr', code: 'GR', name: 'Greece', level: 'ms', lang: ['Greek'], access: 'Free (et.gr, aade.gr); Greek only',
-    main: { title: 'Κώδικας Φόρου Προστιθέμενης Αξίας (VAT Code)', cite: "ν. 5144/2024, ΦΕΚ Α' 162/11.10.2024", url: 'https://api.et.gr/apiFEK/1/2024/162/pdf', type: O, note: 'Gazette text of 2024; amended since (for example by ν. 5222/2025). AADE also posts a 2026 text: https://www.aade.gr/sites/default/files/2026-04/n.5144_2024.pdf', checked: GV4, checkType: 'S' },
-    rules: [], lastAmendment: null, topics: {} },
+    main: { title: 'Κώδικας Φόρου Προστιθέμενης Αξίας (VAT Code)', cite: "ν. 5144/2024, ΦΕΚ Α' 162/11.10.2024", url: 'https://api.et.gr/apiFEK/1/2024/162/pdf', type: O, note: 'Gazette text of 2024; amended since (for example by ν. 5222/2025). Codified texts: AADE (to 31.12.2024) and the Ministry of Finance (to ν. 5259/2025).', checked: '2026-12-09', checkType: 'S' },
+    rules: [], lastAmendment: null,
+    // Country verification GR (CV-GR rows 21 to 32, 9 December 2026, type S except rates and reporting: aade.gr returns 403, et.gr and minfin.gov.gr refuse the proxy). reverse and oss not yet checked.
+    topics: {
+      content: { art: 'art. 9 ν. 4308/2014 (Greek Accounting Standards: mandatory invoice content); e-invoices issued through a provider also show the issue time, the MARK and a QR code (AADE decision A.1112/2025)', url: 'https://www.aade.gr/sites/default/files/2022-02/n4308_2014.pdf', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: 'art. 11 ν. 4308/2014 (no later than the 15th day of the month after delivery or dispatch of the goods or completion of the service; other rules for continuing supplies)', url: 'https://www.aade.gr/sites/default/files/2022-02/n4308_2014.pdf', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: 'art. 10 ν. 4308/2014 (amount up to €100, or a document under art. 8(3); amended by ν. 5222/2025)', url: 'https://www.aade.gr/sites/default/files/2022-02/n4308_2014.pdf', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: 'art. 7 ν. 4308/2014 (accounting records kept for the longer of five years from the end of the period or the time set by other legislation)', url: 'https://www.aade.gr/sites/default/files/2022-02/n4308_2014.pdf', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: 'art. 14(1) ν. 4308/2014; decision A.1128/2025, as amended by A.1044/2026 and A.1197/2026, sets the scope and start dates of mandatory B2B e-invoicing (transposing Art. 1(2) and (3) of Directive (EU) 2025/516)', url: 'https://www.aade.gr/egkyklioi-kai-apofaseis/mydata-diataxeis/1128-15-09-2025', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: '24% standard; 13% for the goods and services in Annex III of the VAT Code, 6% for items listed there; 17% on Leros, Lesvos, Kos, Samos and Chios (TEDB, situation 1 January 2026; article number not yet checked)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'art. 44α (exemption where turnover does not exceed €10,000 in the current and the previous calendar year; ends from the transaction that exceeds it; invoices say "Χωρίς Φόρο Προστιθέμενης Αξίας – Απαλλαγή μικρών επιχειρήσεων")', url: 'https://www.aade.gr/sites/default/files/2026-01/FAQs_eidiko_kathestos_mikrwn_epixeir.pdf', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'myDATA real-time reporting of income and expense data (base decision A.1138/2020, not opened); VAT returns pre-filled from myDATA data since 1 January 2024 (decision A.1020/2024)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108887/eInvoicing+in+Greece', checked: '2026-12-09', checkType: 'O' },
+      penalties: { art: 'Not issuing a required e-invoice counts as not issuing an invoice; Tax Procedure Code (ν. 5104/2024) penalties apply (AADE circular E.2004/2026; article and amounts not yet checked)', url: 'https://www.aade.gr/en/mandatory-electronic-invoicing-digital-goods-movement-documents-frequently-asked-questions-answers', checked: '2026-12-09', checkType: 'S' },
+    } },
   { id: 'hu', code: 'HU', name: 'Hungary', level: 'ms', lang: ['Hungarian'], access: 'Free (njt.jog.gov.hu); Hungarian only',
     main: { title: '2007. évi CXXVII. törvény az általános forgalmi adóról (Áfa tv.)', cite: '2007. évi CXXVII. törvény', url: 'https://njt.jog.gov.hu/jogszabaly/2007-127-00-00', type: O, checked: '2026-12-09', checkType: 'S' },
     rules: [{ title: '23/2014. (VI. 30.) NGM rendelet (invoicing and receipt rules; § 11/A: tax-inspection data export function of invoicing software; current status of § 11/A not checked)', cite: '23/2014. (VI. 30.) NGM', url: 'https://njt.hu/jogszabaly/2014-23-20-2X', type: O, checked: CHECKED }],

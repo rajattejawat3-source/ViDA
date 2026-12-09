@@ -201,21 +201,23 @@ module.exports = {
   }),
 
   GR: std({
-    vatIdExample: 'EL123456789', suffix: 'IKE', lastReviewed: '2026-11-17',
+    vatIdExample: 'EL123456789', suffix: 'IKE', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'mandatory', headline: 'B2B e-invoicing is mandatory: large businesses since 2 March 2026, all other businesses since 2 November 2026.', details: ['Large businesses are those with revenue above €1 million in 2023. For all others the start was moved from 1 October to 2 November 2026 (decision A.1197/2026), and a transition period runs until 31 January 2027; from 1 February 2027 only a certified provider or the tax authority’s applications may be used.', 'Invoices are issued through a certified e-invoicing provider or the tax authority’s free applications (timologio or myDATAapp), and their data goes to the myDATA platform.', 'The mandate also covers B2B sales to customers outside the EU.'], formats: ['EN 16931-based format of the certified providers'], channel: 'Certified providers, or the timologio and myDATAapp applications' },
+    b2b: { status: 'mandatory', headline: 'B2B e-invoicing is mandatory: large businesses since 2 March 2026, all other businesses since 2 November 2026.', details: ['Large businesses are those with revenue above €1 million in 2023. For all others the start was moved from 1 October to 2 November 2026 (decision A.1197/2026), and a transition period runs until 31 January 2027; from 1 February 2027 only a certified provider or the tax authority’s applications may be used.', 'Invoices are issued through a certified e-invoicing provider or the tax authority’s free applications (timologio or myDATAapp), and their data goes to the myDATA platform.', 'The mandate also covers B2B sales to customers outside the EU.'], formats: ['EN 16931 (format set by Ministerial Decision 1017/2020)'], channel: 'Certified providers, or the timologio and myDATAapp applications' },
     b2c: none(['Retail receipts are issued from fiscal devices connected to myDATA.']),
-    b2g: { status: 'mandatory', headline: 'Mandatory for contracts over EUR 2,500, phased in for award procedures begun from 13 September 2023, 1 January 2024 or 1 June 2024, depending on the authority.', details: [], formats: ['EN 16931 (Greek CIUS)'], channel: 'Certified providers' },
+    b2g: { status: 'mandatory', headline: 'Mandatory for contracts over EUR 2,500, phased in for award procedures begun from 13 September 2023, 1 January 2024 or 1 June 2024, depending on the authority.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Certified providers on the Peppol network, or the tax authority’s timologio application; invoices reach the public body through the National Interoperability Centre (KE.D)' },
     national: [{ label: 'myDATA registration number (MARK), unique ID and QR code', value: 'MARK 400001234567890', bt: 'myDATA', basis: 'myDATA (AADE)', note: 'Assigned when the invoice data is transmitted to the tax authority.' }],
     timeline: [{ date: '2023–2025', text: 'B2G e-invoicing phased in.' }, { date: '2 Mar 2026', text: 'B2B e-invoicing mandatory for large businesses.' }, { date: '2 Nov 2026', text: 'B2B e-invoicing mandatory for all other businesses.' }, { date: '31 Jan 2027', text: 'End of the transition period.' }],
-    changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 moved the start of the second phase from 1 October to 2 November 2026 and set a transition period to 31 January 2027.', type: 'O', source: null }],
+    changes: [{ date: '2026-09-30', summary: 'Decision A.1197/2026 (Government Gazette B 5905/30.09.2026) moved the start of the second phase from 1 October to 2 November 2026. A transition period runs to 31 January 2027 (AADE press release of 30 September 2026).', type: 'S', source: 'https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026' }],
+    // CV-GR rows 42 to 47: the aade.gr sources were seen only as search extracts (host 403).
     sources: [
-      { title: 'ΑΑΔΕ Δελτίο Τύπου 30/09/2026 (new deadlines for mandatory e-invoicing)', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf', type: 'O' },
-      { title: 'Mandatory electronic invoicing: frequently asked questions (AADE)', url: 'https://www.aade.gr/en/mandatory-electronic-invoicing-digital-goods-movement-documents-frequently-asked-questions-answers', type: 'O' },
+      { title: 'ΑΑΔΕ Δελτίο Τύπου 30/09/2026 (new deadlines for mandatory e-invoicing)', url: 'https://www.aade.gr/sites/default/files/2026-09/dt_30.09.2026.pdf' },
+      { title: 'Mandatory electronic invoicing: frequently asked questions (AADE)', url: 'https://www.aade.gr/en/mandatory-electronic-invoicing-digital-goods-movement-documents-frequently-asked-questions-answers' },
       { title: 'eInvoicing in Greece (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108887/eInvoicing+in+Greece', type: 'O' },
-      { title: 'KPMG: Greece, implementation of mandatory e-invoicing postponed', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/02/greece-implementation-mandatory-e-invoicing-postponed.html' },
-      { title: 'Comarch: Greece extends B2B e-invoicing deadline for large enterprises', url: 'https://www.comarch.com/trade-and-services/data-management/legal-regulation-changes/greece-extends-mandatory-b2b-e-invoicing-deadline-for-large-enterprises/' },
-      { title: 'Taxheaven: decision A.1197/2026', url: 'https://www.taxheaven.gr/circulars/55463/a-1197-2026' },
+      // The KPMG, Comarch and Taxheaven pages were replaced by AADE pages (CV-GR rows 45 to 47).
+      { title: 'ΑΑΔΕ Δελτίο Τύπου 17/02/2026: Μετάθεση προθεσμιών για την υποχρεωτική ηλεκτρονική τιμολόγηση', url: 'https://www.aade.gr/sites/default/files/2026-02/dt_17.02.2026.pdf' },
+      { title: 'Απόφαση Α.1044/2026 (AADE)', url: 'https://www.aade.gr/egkyklioi-kai-apofaseis/mydata-diataxeis/1044-17-02-2026' },
+      { title: 'Απόφαση Α.1197/2026 (AADE)', url: 'https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026' },
     ],
   }),
 

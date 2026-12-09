@@ -59,7 +59,7 @@ const RETITLED = {
 // CV-IT row 70: the Allegato A link moved to the re-issued file of 24 November 2026.
 const MOVED = { IT: { 2: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10_' } };
 // IT: CV-IT row 71, peppol.agid.gov.it refuses the proxy (search result only).
-const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3], PT: [0], HU: [0, 1] }; // PT: CV-PT row 35, espap.gov.pt refuses the proxy; HU: CV-HU rows 12 and 13, NAV hosts refuse the proxy
+const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3], PT: [0], HU: [0, 1], GR: [0, 1] }; // PT: CV-PT row 35, espap.gov.pt refuses the proxy; HU: CV-HU rows 12 and 13, NAV hosts refuse the proxy; GR: CV-GR rows 42 and 43, aade.gr returns 403
  // DE: CV-DE row 74, xeinkauf.de refused by the proxy
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
@@ -126,12 +126,15 @@ test('D-2: corrections cleared in growth-verification-3', () => {
   // NL was re-checked in the country verification (CV-NL, 8 December 2026).
   assert.strictEqual(getCountry('NL').lastReviewed, '2026-12-08');
   // The six timeline nodes now cite a cleared official source.
-  for (const id of ['pl-2026', 'gr-2026', 'de-2027', 'de-2028', 'es-2027', 'nl-2030']) {
+  for (const id of ['pl-2026', 'de-2027', 'de-2028', 'es-2027', 'nl-2030']) {
     const n = T.NODES.find((x) => x.id === id);
     assert.ok(n.source && n.source.type === 'O' && /^https:\/\//.test(n.source.url), id);
     // checked 29 Nov 2026 in GV3, or later in a country verification (pl-2026: CV-PL row 33)
     assert.ok(n.checked === '2026-11-29' || (['2026-11-30', '2026-12-08'].includes(n.checked) && /^CV-[A-Z]{2} /.test(n.verifiedBy || '')), id);
   }
+  // CV-GR row 7: the AADE release was only ever seen as a search extract (aade.gr returns 403), so the node is S.
+  const gr = T.NODES.find((x) => x.id === 'gr-2026');
+  assert.ok(gr.source.type === 'S' && gr.checked === '2026-12-09' && /^CV-GR row 7/.test(gr.verifiedBy));
   const es = T.NODES.find((x) => x.id === 'es-2027');
   // growth-verification-4 batch 1 (row 40) opened Real Decreto 238/2026 on BOE, so the node cites it again.
   assert.ok(es.text.startsWith('Under Real Decreto 238/2026') && es.text.includes('Order HAC/1028/2026'));

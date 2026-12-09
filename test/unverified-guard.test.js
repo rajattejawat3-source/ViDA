@@ -280,9 +280,10 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
     assert.ok(t && t.verified === true, `${cc} ${date}`);
   }
   assert.ok(!tl('IT', '6 Jun 2014'));
-  // still not confirmed (GV4-2 section 2; GR 2023 to 2025 conflicts with GV4-1 row 20)
+  // still not confirmed (GV4-2 section 2). GR 2023 to 2025 was cleared later (CV-GR row 2, Commission page opened).
   // PT 1 Jan 2027 (the qualified-signature line) was removed in CV-PT row 6.
-  for (const [cc, date] of [['BG', '2028 (bill)'], ['GR', '2023–2025']]) assert.strictEqual(tl(cc, date).verified, false, `${cc} ${date}`);
+  for (const [cc, date] of [['BG', '2028 (bill)']]) assert.strictEqual(tl(cc, date).verified, false, `${cc} ${date}`);
+  assert.ok(tl('GR', '2023–2025').verified && hasRecord('GR', 'timeline[0]'));
   // PL 16 Sep 2026: cleared later in the country verification (CV-PL row 21, Ministry page opened)
   assert.ok(hubData('PL').changes.find((c) => c.date === '2026-09-16').verified && hasRecord('PL', 'changes[1]'));
   const detail = (cc, k, part) => { const m = hubData(cc)[k]; const i = m.details.findIndex((d) => d.includes(part)); return i >= 0 ? m.detailsVerified[i] : 'missing'; };
@@ -307,7 +308,8 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.ok(HUB.stamp(hubData('FI')).endsWith('official B2B status and key dates checked 29 Nov 2026 (partly from search extracts)'));
   // DE: every key fact opened in the country verification (CV-DE, 8 December 2026)
   assert.ok(HUB.stamp(hubData('DE')).endsWith('official B2B status and key dates checked 8 Dec 2026'));
-  assert.ok(HUB.stamp(hubData('GR')).endsWith('official B2B status checked 29 Nov 2026 (search extract)'), 'GR 2023 to 2025 not checked');
+  // GR: every key date has a record since CV-GR (9 December 2026); the second phase rests on search extracts.
+  assert.ok(HUB.stamp(hubData('GR')).endsWith('official B2B status and key dates checked 9 Dec 2026 (partly from search extracts)'));
   // NL: every key fact opened in the country verification (CV-NL, 8 December 2026)
   assert.ok(HUB.stamp(hubData('NL')).endsWith('official B2B status and key dates checked 8 Dec 2026'));
   // the BOE texts opened for Spain are listed as official sources
@@ -532,4 +534,22 @@ test('CV-HU: cleared items carry their record; NAV pages are S; vendor sources a
   assert.strictEqual(hu.lastReviewed, '2026-12-09');
   const lib = L.ENTRIES.find((e) => e.id === 'hu').topics;
   for (const k of ['simplified', 'retention', 'reverse', 'oss', 'penalties']) assert.ok(!lib[k], `${k} not yet checked`);
+});
+
+test('CV-GR: cleared items carry their record; aade.gr pages are S; vendor sources are gone (docs/country-verify/gr-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const gr = getCountry('GR');
+  for (const k of ['timeline[0]', 'timeline[1]', 'b2b.formats', 'b2g.formats', 'b2g.channel', 'national[0]', 'sources[2]']) assert.strictEqual(V.record('GR', k).type, 'O', k);
+  for (const k of ['b2b.status', 'timeline[2]', 'timeline[3]', 'changes[0]', 'sources[0]', 'sources[1]', 'sources[3]', 'sources[4]', 'sources[5]']) assert.strictEqual(V.record('GR', k).type, 'S', `${k} (aade.gr returns 403)`);
+  assert.strictEqual(V.statusType('GR'), 'S', 'the 2 November 2026 start rests on search extracts');
+  const t = JSON.stringify(gr);
+  for (const gone of ['kpmg', 'comarch', 'taxheaven', 'n.5144_2024.pdf']) assert.ok(!t.toLowerCase().includes(gone), gone);
+  assert.ok(gr.sources.every((s) => s.type === undefined || s.type === 'O'), 'no S type on a profile source');
+  assert.deepStrictEqual(gr.b2g.formats, ['EN 16931 (Peppol BIS Billing 3.0)']);
+  assert.strictEqual(gr.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'gr');
+  assert.ok(!JSON.stringify(e).includes('n.5144_2024.pdf'));
+  for (const k of ['reverse', 'oss']) assert.ok(!e.topics[k], `${k} not yet checked`);
+  for (const k of ['rates', 'reporting']) assert.strictEqual(e.topics[k].checkType, 'O', k);
+  assert.ok(e.topics.simplified.art.startsWith('art. 10 ν. 4308/2014'));
 });

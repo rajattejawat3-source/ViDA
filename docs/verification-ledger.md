@@ -36,29 +36,29 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 | 1 | BE Belgium | 51 | 39 | 6 | 0 | 6 | docs/country-verify/be-research.md | docs/country-verify/be-verified.md | 43 cleared (37 O, 6 S), 6 rejected; applied in the app on team-updates-11 |
 | 1 | HR Croatia | 44 | 42 | 1 | 0 | 1 | docs/country-verify/hr-research.md | docs/country-verify/hr-verified.md | 43 cleared (42 O, 1 S), 1 rejected; applied in the app on team-updates-11 |
 | 1 | PL Poland | 57 | 56 | 1 | 0 | 0 | docs/country-verify/pl-research.md | docs/country-verify/pl-verified.md | 53 cleared (all O), 0 rejected; applied in the app on team-updates-11 |
-| 2 | DE Germany | 85 | 13 | 22 | 0 | 50 | not started | not started | – |
-| 2 | ES Spain | 89 | 19 | 18 | 0 | 52 | not started | not started | – |
-| 2 | FR France | 54 | 4 | 17 | 0 | 33 | not started | not started | – |
-| 3 | GR Greece | 50 | 3 | 14 | 0 | 33 | not started | not started | – |
-| 3 | IT Italy | 92 | 17 | 13 | 0 | 62 | not started | not started | – |
-| 3 | RO Romania | 49 | 1 | 19 | 0 | 29 | not started | not started | – |
+| 2 | DE Germany | 85 | 13 | 22 | 0 | 50 | docs/country-verify/de-research.md | docs/country-verify/de-verified.md | 42 cleared (37 O, 5 S), 27 of them with edit; 1 rejected; 2 not yet checked; applied in the app on team-updates-14 |
+| 2 | ES Spain | 89 | 19 | 18 | 0 | 52 | docs/country-verify/es-research.md | docs/country-verify/es-verified.md | 34 cleared (30 O, 4 S) plus 33 with edit; 3 rejected; applied in the app on team-updates-14 |
+| 2 | FR France | 54 | 4 | 17 | 0 | 33 | docs/country-verify/fr-research.md | docs/country-verify/fr-verified.md | 50 cleared (47 O, 3 S), 20 of them with edit; 4 rejected; applied in the app on team-updates-14 |
+| 3 | GR Greece | 50 | 3 | 14 | 0 | 33 | docs/country-verify/gr-research.md | docs/country-verify/gr-verified.md | 37 cleared (11 O, 26 S), 20 of them with edit; 0 rejected; 10 not yet checked; applied in the app on team-updates-14 |
+| 3 | IT Italy | 92 | 17 | 13 | 0 | 62 | docs/country-verify/it-research.md | docs/country-verify/it-verified.md | 73 cleared (72 O, 1 S), 26 of them with edit; 2 rejected; applied in the app on team-updates-14 |
+| 3 | RO Romania | 49 | 1 | 19 | 0 | 29 | research running | | – |
 | 4 | IE Ireland | 40 | 9 | 10 | 0 | 21 | not started | not started | – |
 | 4 | LU Luxembourg | 42 | 4 | 9 | 0 | 29 | not started | not started | – |
 | 4 | LV Latvia | 41 | 7 | 10 | 0 | 24 | not started | not started | – |
 | 4 | SI Slovenia | 39 | 5 | 11 | 0 | 23 | not started | not started | – |
-| 4 | SK Slovakia | 43 | 2 | 11 | 0 | 30 | not started | not started | – |
+| 4 | SK Slovakia | 43 | 2 | 11 | 0 | 30 | research done; verification running | | – |
 | 5 | DK Denmark | 44 | 7 | 9 | 0 | 28 | not started | not started | – |
 | 5 | EE Estonia | 39 | 4 | 12 | 0 | 23 | not started | not started | – |
 | 5 | FI Finland | 39 | 5 | 8 | 0 | 26 | not started | not started | – |
-| 5 | HU Hungary | 43 | 6 | 7 | 0 | 30 | not started | not started | – |
-| 5 | NL Netherlands | 82 | 10 | 27 | 0 | 45 | not started | not started | – |
-| 5 | PT Portugal | 46 | 4 | 9 | 0 | 33 | not started | not started | – |
-| 6 | AT Austria | 38 | 1 | 13 | 0 | 24 | not started | not started | – |
+| 5 | HU Hungary | 43 | 6 | 7 | 0 | 30 | docs/country-verify/hu-research.md | docs/country-verify/hu-verified.md | 27 cleared (21 O, 6 S), 13 of them with edit; 1 rejected; 9 not yet checked; applied in the app on team-updates-14 |
+| 5 | NL Netherlands | 82 | 10 | 27 | 0 | 45 | docs/country-verify/nl-research.md | docs/country-verify/nl-verified.md | 67 cleared (all O), 23 of them with edit; 2 rejected; 3 not yet checked; applied in the app on team-updates-14 |
+| 5 | PT Portugal | 46 | 4 | 9 | 0 | 33 | docs/country-verify/pt-research.md | docs/country-verify/pt-verified.md | 39 cleared (9 O, 30 S), 29 of them with edit; 0 rejected; 3 not yet checked; applied in the app on team-updates-14 |
+| 6 | AT Austria | 38 | 1 | 13 | 0 | 24 | docs/country-verify/at-research.md | docs/country-verify/at-verified.md | 37 cleared (34 O, 3 S), 17 of them with edit; 0 rejected; applied in the app on team-updates-14 |
 | 6 | BG Bulgaria | 41 | 3 | 6 | 0 | 32 | not started | not started | – |
 | 6 | CY Cyprus | 33 | 3 | 3 | 0 | 27 | not started | not started | – |
-| 6 | CZ Czechia | 37 | 2 | 10 | 0 | 25 | not started | not started | – |
+| 6 | CZ Czechia | 37 | 2 | 10 | 0 | 25 | research running | | – |
 | 6 | LT Lithuania | 35 | 6 | 4 | 0 | 25 | not started | not started | – |
-| 6 | MT Malta | 35 | 6 | 5 | 0 | 24 | not started | not started | – |
+| 6 | MT Malta | 35 | 6 | 5 | 0 | 24 | docs/country-verify/mt-research.md | docs/country-verify/mt-verified.md | 14 cleared (all O), 11 of them with edit; 2 rejected; 2 not yet checked; applied in the app on team-updates-14 |
 | 6 | SE Sweden | 40 | 10 | 5 | 0 | 25 | not started | not started | – |
 | 7 | EU EU layer | 121 | 21 | 89 | 0 | 11 | not started | not started | – |
 

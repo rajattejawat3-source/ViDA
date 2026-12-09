@@ -302,13 +302,19 @@ const MS2 = [
   { id: 'gr', code: 'GR', name: 'Greece', level: 'ms', lang: ['Greek'], access: 'Free (et.gr, aade.gr); Greek only',
     main: { title: 'Κώδικας Φόρου Προστιθέμενης Αξίας (VAT Code)', cite: "ν. 5144/2024, ΦΕΚ Α' 162/11.10.2024", url: 'https://api.et.gr/apiFEK/1/2024/162/pdf', type: O, note: 'Gazette text of 2024; amended since (for example by ν. 5222/2025). AADE also posts a 2026 text: https://www.aade.gr/sites/default/files/2026-04/n.5144_2024.pdf', checked: GV4, checkType: 'S' },
     rules: [], lastAmendment: null, topics: {} },
-  { id: 'hu', code: 'HU', name: 'Hungary', level: 'ms', lang: ['Hungarian'], access: 'Free (njt.hu); Hungarian only',
-    main: { title: '2007. évi CXXVII. törvény az általános forgalmi adóról (Áfa tv.)', cite: '2007. évi CXXVII. törvény', url: 'https://njt.hu/jogszabaly/2007-127-00-00', type: O, checked: GV4, checkType: 'S' },
+  { id: 'hu', code: 'HU', name: 'Hungary', level: 'ms', lang: ['Hungarian'], access: 'Free (njt.jog.gov.hu); Hungarian only',
+    main: { title: '2007. évi CXXVII. törvény az általános forgalmi adóról (Áfa tv.)', cite: '2007. évi CXXVII. törvény', url: 'https://njt.jog.gov.hu/jogszabaly/2007-127-00-00', type: O, checked: '2026-12-09', checkType: 'S' },
     rules: [{ title: '23/2014. (VI. 30.) NGM rendelet (invoicing and receipt rules; § 11/A: tax-inspection data export function of invoicing software; current status of § 11/A not checked)', cite: '23/2014. (VI. 30.) NGM', url: 'https://njt.hu/jogszabaly/2014-23-20-2X', type: O, checked: CHECKED }],
     lastAmendment: null,
+    // Country verification HU (CV-HU rows 17 to 28, 9 December 2026). The Áfa tv. could not be opened (njt hosts blocked):
+    // deadline, simplified, retention, reverse, oss and penalties stay not yet checked.
     topics: {
-      content: { art: '§ 169', checked: GV4, checkType: 'S' },
+      content: { art: '§ 169', url: 'https://nav.gov.hu/ado/afa/A_teljesites_idopontja_a_modosito_szamlan', checked: '2026-12-09', checkType: 'S' },
       deadline: { art: '§ 163(1) (no later than the date of supply; other deadlines for listed cases)', checked: GV4, checkType: 'S' },
+      einvoice: { art: "§ 175 (EDI invoicing needs a prior written agreement; other e-invoices need the recipient's consent unless legislation provides otherwise; per the Commission's country page, the Act itself not opened)", url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108888/eInvoicing+in+Hungary', checked: '2026-12-09', checkType: 'O' },
+      rates: { art: '27% standard; 18% and 5% reduced; 0% for daily newspapers (TEDB, situation 1 July 2026; sections of the Áfa tv. not yet checked)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'Subjective exemption (alanyi adómentesség): turnover threshold HUF 20 million for 2026, HUF 22 million from 2027 (per NAV; section of the Áfa tv. not yet checked)', url: 'https://nav.gov.hu/ado/afa/2027-tol_emelkedik_az_alanyi_adomentesseg_ertekhatara', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'Real-time invoice data reporting to NAV Online Számla for invoices under Hungarian invoicing rules, with statutory exceptions (section of the Áfa tv. not yet checked)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108888/eInvoicing+in+Hungary', checked: '2026-12-09', checkType: 'O' },
     } },
   { id: 'ie', code: 'IE', name: 'Ireland', level: 'ms', lang: ['English'], access: 'Free (Irish Statute Book, Law Reform Commission)',
     main: { title: 'Value-Added Tax Consolidation Act 2010 (No. 31 of 2010), revised text', cite: 'No. 31 of 2010', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/revised/en/html', type: O, checked: GV4, checkType: 'O' },

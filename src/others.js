@@ -220,18 +220,18 @@ module.exports = {
   }),
 
   HU: std({
-    vatIdExample: 'HU12345678', currency: 'HUF', suffix: 'Kft.', lastReviewed: '2026-11-17',
-    b2b: { status: 'voluntary', headline: 'No general e-invoicing mandate, but the data of every invoice must be reported to the tax authority in real time.', details: ['Invoicing software sends the invoice data to the NAV Online Számla system immediately on issue. This has applied to B2B invoices since 2018 and to all invoices since 2021.', 'The invoice itself may be on paper or electronic; an e-invoice needs the customer’s acceptance.', 'E-invoicing is mandatory only for electricity and natural gas supplies to business customers, since July 2025.'], formats: ['NAV Online Számla XML (for the data report)'], channel: 'NAV Online Számla' },
+    vatIdExample: 'HU12345678', currency: 'HUF', suffix: 'Kft.', lastReviewed: '2026-12-09',
+    b2b: { status: 'voluntary', headline: 'No general e-invoicing mandate, but the data of invoices issued under Hungarian invoicing rules must be reported to the tax authority (NAV), with statutory exceptions; invoicing software reports in real time.', details: ['Invoicing software sends the invoice data to NAV’s Online Számla system automatically and immediately. Reporting started on 1 July 2018; the HUF 100,000 VAT threshold was abolished on 1 July 2020, and since 4 January 2021 reporting covers B2B and B2C invoices, intra-Community supplies and exports that are subject to Hungarian invoicing rules, with statutory exceptions. Invoices written on preprinted forms are reported within four calendar days, or by the next day if the VAT is HUF 500,000 or more.', 'The invoice itself may be on paper or electronic; an e-invoice needs the customer’s acceptance.', 'E-invoicing is mandatory only for electricity and natural gas supplies to business customers, since July 2025.'], formats: ['NAV Online Számla XML (for the data report)'], channel: 'NAV Online Számla' },
     b2c: none(['Invoices to consumers are also reported to NAV Online Számla.']),
-    b2g: receiveOnly(),
-    national: [{ label: 'Customer’s Hungarian tax number', value: '87654321-2-41', bt: 'BT-48', basis: 'Hungarian VAT Act', note: 'Mandatory on every invoice to a Hungarian business, whatever the amount.', only: ['b2b', 'b2g'] }],
+    // The shared receiveOnly() text is not used for HU: CV-HU rows 8 to 10 cleared Hungary-specific wording.
+    b2g: { ...receiveOnly(), details: ['Since 1 November 2019 every contracting authority must accept and process e-invoices that comply with EN 16931 and the published syntax list (Act CXLIII of 2015 on public procurement, section 27/A, as amended by Act LXXXIII of 2018 to transpose Directive 2014/55/EU), subject to statutory exceptions. Suppliers are not obliged to send them.'], formats: ['EN 16931 (UBL 2.1 or CII; no Hungarian CIUS)'], channel: 'No central platform: the supplier’s and the authority’s own invoicing systems (Online Számla is for data reporting only)' },
+    national: [{ label: 'Customer’s Hungarian tax number', value: '87654321-2-41', bt: 'BT-48', basis: 'Hungarian VAT Act (Áfa tv.)', note: 'On an invoice for a domestic supply, mandatory when the customer is VAT-registered in Hungary (áfaalany): at least the first 8 digits of the tax number (since 1 July 2020). Not needed when the customer is not VAT-registered.', only: ['b2b', 'b2g'] }],
     timeline: [{ date: '2018', text: 'Real-time invoice reporting starts.' }, { date: '4 Jan 2021', text: 'Reporting extended to all invoices, including B2C.' }, { date: 'Jul 2025', text: 'E-invoicing mandatory for energy supplies to business customers.' }],
     sources: [
-      { title: 'NAV Online Számla', url: 'https://onlineszamla.nav.gov.hu/', type: 'O' },
-      { title: 'Kérdések és válaszok a számlaadat-szolgáltatási kötelezettségről (NAV)', url: 'https://onlineszamla.nav.gov.hu/kerdesek_es_valaszok', type: 'O' },
+      { title: 'NAV Online Számla', url: 'https://onlineszamla.nav.gov.hu/' },
+      { title: 'Kérdések és válaszok a számlaadat-szolgáltatási kötelezettségről (NAV)', url: 'https://onlineszamla.nav.gov.hu/kerdesek_es_valaszok' },
       { title: 'eInvoicing in Hungary (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108888/eInvoicing+in+Hungary', type: 'O' },
-      { title: 'Banqup: invoice data reporting and e-invoicing in Hungary', url: 'https://www.banqup.com/resources/blog/vida-hungary-e-invoicing-rtir-guide' },
-      { title: 'vatcalc: Hungary e-invoicing for electricity and natural gas', url: 'https://www.vatcalc.com/hungary/hungary-e-invoicing-electricity-natural-gas-wholesale/' },
+      { title: 'Csak az áfaalany vevő adószámát kötelező feltüntetni a számlán (NAV)', url: 'https://nav.gov.hu/ado/afa/Csak_az_afaalany_vevo20200708_ref1' },
     ],
   }),
 

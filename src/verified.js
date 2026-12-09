@@ -22,7 +22,7 @@ const ITEMS = {
   FR: ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'timeline[1]', 'timeline[2]'],
   GR: ['b2b.status', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'changes[0]'],
   HR: ['b2b.details[3]', 'timeline[2]'],
-  HU: ['b2b.status'],
+  HU: [], // b2b.status: CV-HU row 1 record replaces the GV3 entry
   IE: ['b2b.status', 'b2b.details[0]', 'timeline[0]', 'timeline[1]'],
   IT: ['b2b.status', 'b2b.details[3]', 'b2c.status', 'timeline[2]', 'timeline[4]', 'timeline[6]'],
   LU: ['b2b.status', 'b2b.details[0]', 'timeline[1]', 'changes[0]'],
@@ -464,14 +464,33 @@ const CV_PT = { PT: {
   'sources[4]': cvpt('S', `${PT_FAQ}/faqs-00883.aspx`, '38 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification HU (docs/country-verify/hu-verified.md), checked 9 December 2026.
+// O = opened (the Commission's country page and Required syntaxes page, TEDB); S = search extract (nav.gov.hu,
+// onlineszamla.nav.gov.hu, oss.nav.gov.hu and the njt hosts refuse the proxy or give an empty reply).
+const HU_EC = `${EC}467108888/eInvoicing+in+Hungary`;
+const HU_SYN = `${EC}467108934/Required+syntaxes`;
+const HU_VEVO = 'https://nav.gov.hu/ado/afa/Csak_az_afaalany_vevo20200708_ref1';
+const cvhu = (type, url, row) => recAt(type, url, `CV-HU row ${row}`, '2026-12-09');
+const CV_HU = { HU: {
+  'b2b.status': cvhu('O', HU_EC, '1 (as edited)'),
+  'b2b.details[0]': cvhu('O', HU_EC, '2 (as edited)'), 'b2b.details[1]': cvhu('O', HU_EC, 3), 'b2b.details[2]': cvhu('O', HU_EC, 4),
+  'b2b.formats': cvhu('O', HU_EC, 6), 'b2b.channel': cvhu('O', HU_EC, 7),
+  'b2c.details[0]': cvhu('O', HU_EC, 5),
+  'b2g.details[0]': cvhu('O', HU_EC, '8 (as edited)'), 'b2g.formats': cvhu('O', HU_SYN, '9 (as edited; no CIUS: Commission HU page)'),
+  'b2g.channel': cvhu('O', HU_EC, '10 (as edited)'),
+  'national[0]': cvhu('S', HU_VEVO, '11 (as edited)'),
+  'sources[0]': cvhu('S', 'https://nav.gov.hu/ugyfeliranytu/nezzen-utana/tudjon_rola/Az_online_szamlaadat-szolgaltatas_gyakori_hibai', '12 (as edited)'),
+  'sources[2]': cvhu('O', HU_EC, 14), 'sources[3]': cvhu('S', HU_VEVO, '15 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -486,7 +505,7 @@ const STATUS_CHECKED = {
   FR: '2026-12-08',
   GR: '2026-11-29',
   HR: '2026-11-30',
-  HU: '2026-11-29',
+  HU: '2026-12-09',
   IE: '2026-11-28',
   IT: '2026-12-09',
   LT: '2026-11-29',

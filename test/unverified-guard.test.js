@@ -518,3 +518,18 @@ test('CV-PT: cleared items carry their record; blocked hosts give S; the signatu
   assert.ok(!lib.oss, 'OSS article not yet checked');
   assert.strictEqual(Object.values(lib).filter((x) => x.checkType === 'S' && x.checked === '2026-12-09').length, 10);
 });
+
+test('CV-HU: cleared items carry their record; NAV pages are S; vendor sources are gone (docs/country-verify/hu-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const hu = getCountry('HU');
+  for (const k of ['b2b.status', 'b2b.details[0]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[2]']) assert.strictEqual(V.record('HU', k).type, 'O', k);
+  for (const k of ['national[0]', 'sources[0]', 'sources[3]']) assert.strictEqual(V.record('HU', k).type, 'S', `${k} (NAV refuses the proxy)`);
+  assert.strictEqual(V.record('HU', 'sources[1]'), null, 'CV-HU row 13 not yet checked');
+  const t = JSON.stringify(hu);
+  for (const gone of ['vatcalc', 'banqup', 'whatever the amount', 'B2B invoices since 2018']) assert.ok(!t.toLowerCase().includes(gone.toLowerCase()), gone);
+  assert.strictEqual(hu.sources.length, 4);
+  assert.ok(hu.b2g.formats[0].includes('UBL 2.1 or CII'));
+  assert.strictEqual(hu.lastReviewed, '2026-12-09');
+  const lib = L.ENTRIES.find((e) => e.id === 'hu').topics;
+  for (const k of ['simplified', 'retention', 'reverse', 'oss', 'penalties']) assert.ok(!lib[k], `${k} not yet checked`);
+});

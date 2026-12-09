@@ -30,6 +30,7 @@ const MS_TOPICS = ['content', 'deadline', 'simplified', 'retention', 'einvoice',
 
 const ELI = 'https://eur-lex.europa.eu/eli/';
 const O = 'O';
+const IT_TUIVA = 'https://www.gazzettaufficiale.it/eli/id/2026/01/30/26G00022/sg'; // Testo unico IVA (CV-IT)
 
 const EU = [
   { id: 'eu-vat-dir', code: 'EU', level: 'eu', name: 'VAT Directive', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
@@ -151,9 +152,24 @@ const MS = [
   { id: 'it', code: 'IT', name: 'Italy', level: 'ms', lang: ['Italian'], access: 'Free; Italian only',
     main: { title: 'Decreto del Presidente della Repubblica 26 ottobre 1972, n. 633 (VAT decree)', cite: 'DPR 633/1972',
       url: 'https://www.agenziaentrate.gov.it/portale/documents/180690/1186737/DPr+633_1972_DPr+633_1972.pdf/7b12ef83-1253-4a08-35b4-43fd1f55d339?t=1509972360812', type: O,
-      note: 'Revenue Agency PDF; an older consolidation of the text.', checked: CHECKED },
-    rules: [], lastAmendment: null,
-    topics: { reverse: { art: 'art. 17, sixth paragraph', checked: CHECKED } } },
+      note: 'Revenue Agency PDF of a 2015 consolidation: it still shows a 21% standard rate and predates the 12-day invoice rule. From 1 January 2027 most of the decree is repealed (art. 170 D.Lgs. 10/2026) and replaced by the Testo unico IVA, D.Lgs. 19 January 2026 n. 10 (GU n. 24 of 30 January 2026, S.O. n. 4).', checked: '2026-12-09', checkType: 'O' },
+    rules: [{ title: 'Testo unico IVA (applies from 1 January 2027)', cite: 'D.Lgs. 10/2026', url: IT_TUIVA, type: O, checked: '2026-12-09' }],
+    lastAmendment: { text: 'D.Lgs. 19 January 2026 n. 10, Testo unico IVA: in force 31 January 2026, applies from 1 January 2027; repeals most of DPR 633/1972 from that date', checked: '2026-12-09' },
+    // Country verification IT (CV-IT rows 9, 10 and 56 to 65, 9 December 2026, all O). Each row cites the DPR article in
+    // force today and the D.Lgs. 10/2026 article from 1 January 2027.
+    topics: {
+      content: { art: 'art. 21(2) DPR 633/1972 (to 31 December 2026); art. 72(2) D.Lgs. 10/2026 (from 1 January 2027); simplified invoice art. 21-bis (art. 73)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      deadline: { art: 'art. 21(4) DPR 633/1972 (to 31 December 2026): within 12 days of the supply; deferred invoice by the 15th of the following month; not extended for Saturdays or holidays (Risposta 129/2020); art. 72(4) D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      simplified: { art: 'art. 21-bis DPR 633/1972 (to 31 December 2026); art. 73 D.Lgs. 10/2026 (from 1 January 2027): €100 in the Act, which lets the Minister raise it to €400; SdI applies €400 (check 00460), with no limit for flat-rate and EU-franchise suppliers', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      retention: { art: 'art. 39 DPR 633/1972 (to 31 December 2026); art. 95(3) D.Lgs. 10/2026 (from 1 January 2027): kept as art. 22 DPR 600/1973 requires; e-invoices in electronic preservation under the decree adopted under art. 21(5) of the CAD (D.Lgs. 82/2005)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      einvoice: { art: 'B2B and B2C through SdI since 1 January 2019: art. 1 D.Lgs. 127/2015 (as amended by Law 205/2017, art. 1(916–919)); B2G: art. 1(209–214) Law 244/2007 and DM 55/2013; arts. 77 and 74 D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      reverse: { art: 'art. 17, sixth paragraph, DPR 633/1972 (to 31 December 2026); art. 64(6) D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      rates: { art: 'art. 16 and Table A DPR 633/1972 (to 31 December 2026); art. 34 and Table A, Parts II (4%), III (5%) and IV (10%), D.Lgs. 10/2026 (from 1 January 2027); 22% standard', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      oss: { art: 'arts. 74-quinquies (non-Union scheme), 74-sexies (Union scheme) and 74-sexies.1 (import scheme) DPR 633/1972 (to 31 December 2026); arts. 149, 150 and 151 D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'Flat-rate regime: art. 1(54–89) Law 190/2014; EU cross-border franchise: arts. 70-terdecies to 70-duovicies DPR 633/1972 (to 31 December 2026); arts. 157 and 158–167 D.Lgs. 10/2026 (from 1 January 2027). Thresholds not checked', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      reporting: { art: 'Cross-border transaction data through SdI (since 1 July 2022) under art. 1 D.Lgs. 127/2015; daily takings sent electronically under art. 2 D.Lgs. 127/2015; arts. 77(4) and 82 D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      penalties: { art: 'Invoice not issued, or issued other than through SdI: art. 6 D.Lgs. 471/1997 (Revenue Agency guide, December 2025); art. 77(10) D.Lgs. 10/2026 refers to art. 31 of the sanctions code, D.Lgs. 173/2024 (from 1 January 2027)', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/guida_fattura_elettronica_dicembre_2025', checked: '2026-12-09', checkType: 'O' },
+    } },
   { id: 'fr', code: 'FR', name: 'France', level: 'ms', lang: ['French'], access: 'Free; French only',
     main: { title: 'Code général des impôts (VAT provisions)', cite: 'CGI', url: null, type: O, note: 'VAT provisions move to the Code des impositions sur les biens et services (CIBS) under ordonnances 2025-1247 and 2026-671; planned entry into force 1 January 2027.', checked: '2026-12-08', checkType: 'O' },
     rules: [{ title: 'Décret 2024-1195 of 21 December 2024 (adds franchise businesses to the simplified invoice list in annexe II; in force 1 January 2025)', cite: 'Décret 2024-1195', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050806529', type: O, checked: CHECKED }],

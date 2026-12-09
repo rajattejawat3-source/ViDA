@@ -22,6 +22,7 @@ const EXEMPT = 'Exempt (no VAT, no right to deduct)';
 
 // Official sources opened by the PR-A and PR-B verifiers (8 December 2026).
 const TEDB = 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search';
+const IT_TUIVA = 'https://www.gazzettaufficiale.it/eli/id/2026/01/30/26G00022/sg';
 const AT_USTG = 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873';
 const DK_MOMSL = 'https://www.retsinformation.dk/eli/lta/2024/209';
 const DK_LOV_1001 = 'https://www.retsinformation.dk/eli/lta/2026/1001';
@@ -169,6 +170,9 @@ const RECORDS = [
   { cat: 'medicines', state: 'SK', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 61' },
   { cat: 'accommodation', state: 'SK', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 62' },
   { cat: 'culture', state: 'SK', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 63' },
+  // Country verification IT (CV-IT rows 66 and 67, 9 December 2026).
+  { cat: 'accommodation', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 66' },
+  { cat: 'culture', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 67' },
 ];
 const CHECKS = {};
 for (const r of RECORDS) CHECKS[`${r.cat}:${r.state}`] = { type: r.type, url: r.url, checked: r.checked, ref: r.ref };
@@ -368,6 +372,7 @@ const CELLS = {
     HU: { rate: 5, basis: REDUCED },
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: 13.5, basis: REDUCED, note: 'Holiday or guest accommodation in hotels, guesthouses, houses, apartments, caravan parks and camping sites.' },
+    IT: { rate: 10, basis: REDUCED, note: 'Table A Part III no. 120 DPR 633/1972 (Part IV no. 101 D.Lgs. 10/2026 from 1 January 2027).' },
     LT: { rate: 12, basis: REDUCED, note: 'Accommodation as defined in the Law on Tourism.' },
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Hotels, holiday accommodation and camping.' },
     LV: { rate: 12, basis: REDUCED, note: 'Accommodation in tourist accommodation establishments.' },
@@ -394,6 +399,7 @@ const CELLS = {
     HU: { rate: null, basis: '', note: 'Entrance to open-air festivals is taxed at 18%.' },
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: 13.5, basis: REDUCED, note: 'Cinemas, live theatre and music (dances excluded), museums, exhibitions, fairgrounds and amusement parks.' },
+    IT: { rate: 10, basis: REDUCED, note: 'Theatre, opera, ballet, concerts and circus: Table A Part III no. 123 DPR 633/1972 (Part IV no. 104 D.Lgs. 10/2026 from 1 January 2027). Museum entry was not checked.' },
     LT: { rate: 12, basis: REDUCED, note: 'Services of non-profit legal entities may be exempt.' },
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Live streaming is excluded.' },
     LV: { rate: null, basis: '', note: 'Theatre and circus performances, concerts, children\'s and amateur events, and visits to state-recognised museums, exhibitions, zoos and botanical gardens are exempt. Cinemas are not listed.' },

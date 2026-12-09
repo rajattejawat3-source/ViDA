@@ -1970,11 +1970,11 @@ module.exports = {
 };
 M["it"] = function (module, exports, require) {
 // Italy profile. Plain data: edit freely.
-// Working draft for professional review; check against DPR 633/1972 and the FatturaPA technical specifications.
+// Working draft for professional review; check against DPR 633/1972 (and, from 1 January 2027, D.Lgs. 10/2026) and the FatturaPA technical specifications.
 module.exports = {
-  vatIdExample: 'IT12345678901', currency: 'EUR', lang: 'it', lastReviewed: '2026-11-29',
+  vatIdExample: 'IT12345678901', currency: 'EUR', lang: 'it', lastReviewed: '2026-12-09',
   nativeFormat: 'Italy does not use this syntax. The legal invoice is a FatturaPA XML file, which carries the same information under different element names, plus the national fields listed with the sample invoice.',
-  simplified: 'A simplified invoice (fattura semplificata) is allowed up to €400 including VAT. It is also an e-invoice and goes through SdI.',
+  simplified: 'A simplified invoice (fattura semplificata) is allowed up to a total of €400 including VAT. The limit does not apply to flat-rate (forfettario) suppliers or to suppliers under the EU cross-border franchise. It is also an e-invoice (format FSM10) and goes through SdI.',
 
   sample: {
     sellerAddress: 'Via Esempio 1, 00184 Roma RM, Italy',
@@ -2014,7 +2014,7 @@ module.exports = {
     headline: 'E-invoicing to public administrations has been mandatory since 2014 for central bodies and 31 March 2015 for all others.',
     details: [
       'A public body cannot accept or pay an invoice that did not arrive through SdI.',
-      'The invoice must carry the six-character office code (Codice Univoco Ufficio) and, for public contracts, the CIG and CUP codes.',
+      'The invoice must carry the six-character code of the receiving public office and, where they apply, the tender code (CIG) and the project code (CUP). A public body may not pay an invoice that lacks them.',
       'Most supplies to public bodies fall under split payment: the VAT is shown on the invoice but paid by the public body directly to the Treasury.',
     ],
     formats: ['FatturaPA XML (format FPA12)'],
@@ -2033,16 +2033,16 @@ module.exports = {
   reqNotes: {
     issueDate: 'The date field must show the date of the supply. An immediate invoice can then be sent to SdI within 12 days of that date.',
     buyerVat: 'Italy requires the customer’s VAT number on every B2B invoice, or the tax code (codice fiscale) for consumers and bodies without a VAT number.',
-    rate: 'Where no VAT is charged, the XML must give a Natura code explaining why, for example N3.2 for intra-EU supplies or N6 for reverse charge.',
+    rate: 'Where no VAT is charged, the XML must give a Natura code explaining why, for example N3.2 for intra-EU supplies or an N6.x code (N6.1 to N6.9) for reverse charge. The plain codes N2, N3 and N6 are no longer accepted.',
     spec: 'In FatturaPA these are FormatoTrasmissione (FPR12 or FPA12), TipoDocumento (TD01 for an invoice, TD04 for a credit note) and Divisa.',
     payment: 'In FatturaPA payment details are optional, given as payment terms and method codes (for example MP05 for a bank transfer).',
   },
 
   national: [
-    { label: 'Recipient code or certified email address', value: 'ABC1234', bt: 'CodiceDestinatario / PECDestinatario', basis: 'FatturaPA', note: 'The seven-character code tells SdI where to deliver the invoice. If the customer has not given a code or a PEC address, enter 0000000.', only: ['b2b'], local: 'Codice destinatario o PEC' },
+    { label: 'Recipient code or certified email address', value: 'ABC1234', bt: 'CodiceDestinatario / PECDestinatario', basis: 'FatturaPA', note: 'The seven-character code tells SdI where to deliver the invoice. Enter 0000000 if the customer receives by certified email (then fill PECDestinatario) or has given neither a code nor a PEC address.', only: ['b2b'], local: 'Codice destinatario o PEC' },
     { label: 'Recipient code and customer’s tax code', value: '0000000 · RSSMRA80A01H501U', bt: 'CodiceDestinatario / CodiceFiscale', basis: 'FatturaPA', note: 'For consumers the recipient code is always 0000000 and the customer is identified by the codice fiscale.', only: ['b2c'], local: 'Codice destinatario e codice fiscale' },
-    { label: 'Office code of the public body', value: 'UFABCD', bt: 'CodiceDestinatario (6 characters)', basis: 'FatturaPA', note: 'The Codice Univoco Ufficio from the public administration index (IPA).', only: ['b2g'], local: 'Codice Univoco Ufficio' },
-    { label: 'Tender and project codes', value: 'CIG 1234567ABC · CUP J11B21000010001', bt: 'CodiceCIG / CodiceCUP', basis: 'Law 136/2010; FatturaPA', note: 'The CIG is required unless Law 136/2010 exempts the contract. The CUP is required for public works.', only: ['b2g'], local: 'CIG e CUP' },
+    { label: 'Office code of the public body', value: 'UFABCD', bt: 'CodiceDestinatario (6 characters)', basis: 'FatturaPA', note: 'The six-character code of the receiving public office. With format FPA12 the recipient code must have six characters.', only: ['b2g'], local: 'Codice Univoco Ufficio' },
+    { label: 'Tender and project codes', value: 'CIG 1234567ABC · CUP J11B21000010001', bt: 'CodiceCIG / CodiceCUP', basis: 'Art. 25 DL 66/2014 (art. 75 D.Lgs. 10/2026 from 1 January 2027); FatturaPA', note: 'The CIG is required unless the contract is excluded from payment traceability under Law 136/2010. The CUP is required for public works, extraordinary maintenance, EU-funded projects and other projects that need one. A public body may not pay an invoice that lacks them.', only: ['b2g'], local: 'CIG e CUP' },
     { label: 'VAT due date code', value: 'S (split payment)', bt: 'EsigibilitaIVA', basis: 'Art. 17-ter DPR 633/1972', note: 'I for immediate, D for deferred, S for split payment.', only: ['b2g'], local: 'Esigibilità IVA' },
     { label: 'Supplier’s tax regime', value: 'RF01 (ordinary regime)', bt: 'RegimeFiscale', basis: 'FatturaPA', note: 'Mandatory code; for example RF19 for flat-rate taxpayers.', local: 'Regime fiscale' },
     { label: 'Supplier’s business register details', value: 'REA RM-1234567 · share capital €10,000 · not in liquidation', bt: 'IscrizioneREA', basis: 'Art. 2250 Civil Code; FatturaPA', note: 'Mandatory for companies entered in the business register.', local: 'Iscrizione REA' },
@@ -2052,12 +2052,12 @@ module.exports = {
   rulesTitle: 'Italian invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'Every supply must be invoiced. Retailers, restaurants, hotels and similar businesses are released from this for consumers unless the customer asks for an invoice.' },
-    { title: 'Deadline', text: 'Send an immediate invoice to SdI within 12 days of the supply. A deferred invoice covering a month’s deliveries, backed by delivery notes, can be sent by the 15th day of the following month. If the twelfth day is a holiday, the transmission to SdI moves to the next working day.', law: 'Art. 21(4) DPR 633/1972' },
+    { title: 'Deadline', text: 'Send an immediate invoice to SdI within 12 days of the supply. A deferred invoice covering a month’s deliveries, backed by delivery notes, can be sent by the 15th day of the following month. The 12 days are not extended when the last day falls on a Saturday or public holiday (Revenue Agency Risposta 129/2020).', law: 'Art. 21(4) DPR 633/1972 (art. 72(4) D.Lgs. 10/2026 from 1 January 2027)' },
     { title: 'Reverse charge wording', text: 'State “inversione contabile” and use the matching Natura code (N6.x). No VAT is charged.' },
-    { title: 'Rates', text: '22% standard; 10% for hospitality, restaurants and some food and building work; 5% and 4% for basic foodstuffs, books and other essentials.' },
+    { title: 'Rates', text: '22% standard; 10% for hotels, restaurants, passenger transport and some food and building work; 4% for basic foodstuffs (such as fresh milk, bread and vegetables), books and newspapers; 5% for a short list (such as some fresh herbs, social-cooperative services and urban transport by water).' },
     { title: 'Cross-border transactions', text: 'Invoices to foreign customers are sent to SdI with recipient code XXXXXXX. Purchases from foreign suppliers are reported to SdI with self-invoice document types TD17, TD18 and TD19.' },
     { title: 'Flat-rate taxpayers', text: 'Businesses in the regime forfettario charge no VAT, state this on the invoice, and usually owe the €2 stamp duty.' },
-    { title: 'Retention', text: 'Keep invoices for 10 years. E-invoices must be kept in compliant digital preservation; the tax agency offers a free service.' },
+    { title: 'Retention', text: 'Keep invoices as art. 39 DPR 633/1972 and art. 22 DPR 600/1973 require. Issuer and recipient must both keep e-invoices in compliant electronic preservation (conservazione a norma); the tax agency offers a free service.' },
   ],
 
   // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
@@ -2085,16 +2085,16 @@ module.exports = {
     { date: '1 Jan 2019', text: 'E-invoicing through SdI mandatory for domestic B2B and B2C.' },
     { date: '1 Jul 2022', text: 'Flat-rate taxpayers with revenue above €25,000 brought into e-invoicing.' },
     { date: '1 Jan 2024', text: 'All flat-rate taxpayers brought in.' },
-    { date: '31 Mar 2026', text: 'FatturaPA technical specifications 1.9.1 (dated 31 Mar 2026), replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21 for flat-rate taxpayers).' },
+    { date: '31 Mar 2026', text: 'FatturaPA technical specifications 1.9.1 (dated 31 Mar 2026), replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21, the flat-rate scheme of art. 86 of D.Lgs. 117/2017).' },
     { date: '20 Nov 2026', text: 'FatturaPA technical specifications version 1.10 published, usable from 11 January 2027.' },
   ],
   sources: [
     { title: "La fattura elettronica e i servizi gratuiti dell'Agenzia (guida, dicembre 2025)", url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/guida_fattura_elettronica_dicembre_2025', type: 'O' },
     { title: 'Specifiche tecniche versione 1.10, utilizzabili dall’11 gennaio 2027 (Agenzia delle Entrate)', url: 'https://www.agenziaentrate.gov.it/portale/specifiche-tecniche-versione-1.10-utilizzabili-dall-11-gennaio-2027', type: 'O' },
-    { title: 'Allegato A: specifiche tecniche vers. 1.10', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10', type: 'O' },
-    { title: 'PEPPOL Authority: About us (AgID)', url: 'https://peppol.agid.gov.it/en/about-us/', type: 'O' },
+    { title: 'Allegato A: specifiche tecniche vers. 1.10 (aggiornate al 24 novembre 2026)', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10_', type: 'O' },
+    { title: 'PEPPOL Authority: About us (AgID)', url: 'https://peppol.agid.gov.it/en/about-us/' },
     { title: 'eInvoicing in Italy (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108890/eInvoicing+in+Italy', type: 'O' },
-    { title: 'Fisco7: fattura elettronica, nuovo tracciato dal 15 maggio 2026', url: 'https://www.fisco7.it/2026/05/fattura-elettronica-nuovo-tracciato-dal-15-maggio-2026/' },
+    { title: 'Decreto legislativo 19 gennaio 2026, n. 10: Testo unico IVA (applies from 1 January 2027; Gazzetta Ufficiale)', url: 'https://www.gazzettaufficiale.it/eli/id/2026/01/30/26G00022/sg', type: 'O' },
     { title: 'Informazione Fiscale: fattura elettronica 2026, cambiano le specifiche tecniche', url: 'https://www.informazionefiscale.it/fattura-elettronica-2026-novita-specifiche-tecniche' },
     { title: 'Marosa: e-invoicing in Europe', url: 'https://marosavat.com/e-invoicing-in-europe' },
   ],
@@ -2924,14 +2924,60 @@ const CV_AT = { AT: {
   'sources[2]': cvat('O', AT_EC, 28), 'sources[3]': cvat('O', AT_ERECHV, '29 (as edited)'), 'sources[4]': cvat('O', AT_IKT, '29 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification IT (docs/country-verify/it-verified.md), checked 9 December 2026.
+// O = opened (agenziaentrate.gov.it, gazzettaufficiale.it, the Commission page); S = search result only
+// (peppol.agid.gov.it refuses the proxy: row 71).
+const IT_AE = 'https://www.agenziaentrate.gov.it/portale/documents/';
+const IT_GUIDA = `${IT_AE}d/guest/guida_fattura_elettronica_dicembre_2025`;
+const IT_ST110 = `${IT_AE}d/guest/allegato-a-specifiche-tecniche-vers-1-10_`;
+const IT_SCHEDA = 'https://www.agenziaentrate.gov.it/portale/specifiche-tecniche-versione-1.10-utilizzabili-dall-11-gennaio-2027';
+const IT_MOTIVI = `${IT_AE}d/guest/motivi_dell_aggiornamento_20novembre2026`;
+const IT_TUIVA = 'https://www.gazzettaufficiale.it/eli/id/2026/01/30/26G00022/sg';
+const IT_R129 = `${IT_AE}20143/2471145/Risposta+n.+129+del+14+maggio+2020.pdf/864c1fd5-ff7b-532e-5e3e-3e29ea62d436`;
+const IT_R103 = `${IT_AE}20143/6101204/Risposta+n.+103_2024.pdf/0ba65758-2c84-667e-f90e-c22b8508898d`;
+const IT_BOLLO = `${IT_AE}d/guest/l-imposta_di_bollo_sulle_fatture_elettronichegiugno2026`;
+const IT_C32 = `${IT_AE}20143/5718712/Circolare_n_32_Regime+forfetario_05_12_2023.pdf/23d1370d-6bba-0eb7-70b8-d1d24d5a1c0f`;
+const IT_EC = `${EC}467108890/eInvoicing+in+Italy`;
+const cvit = (type, url, row) => recAt(type, url, `CV-IT row ${row}`, '2026-12-09');
+const CV_IT = { IT: {
+  'b2b.status': cvit('O', IT_GUIDA, 1), 'b2c.status': cvit('O', IT_GUIDA, 2),
+  'timeline[2]': cvit('O', IT_GUIDA, 3), 'timeline[4]': cvit('O', IT_C32, 4), 'timeline[6]': cvit('O', IT_MOTIVI, 5),
+  'timeline[5]': cvit('O', IT_ST110, 'focus 12 (timeline[5] as edited)'),
+  simplified: cvit('O', IT_ST110, '8 (as edited)'),
+  'b2b.details[0]': cvit('O', IT_GUIDA, 7), 'b2b.details[1]': cvit('O', IT_GUIDA, 11), 'b2b.details[2]': cvit('O', IT_R103, 12),
+  'b2b.details[3]': cvit('O', IT_SCHEDA, 6), 'b2b.details[4]': cvit('O', IT_GUIDA, 13),
+  'b2b.formats': cvit('O', IT_ST110, 14), 'b2b.channel': cvit('O', IT_GUIDA, 17),
+  'b2c.details[0]': cvit('O', IT_TUIVA, 20), 'b2c.details[1]': cvit('O', IT_GUIDA, 21),
+  'b2c.formats': cvit('O', IT_ST110, 15), 'b2c.channel': cvit('O', IT_TUIVA, 18),
+  'b2g.details[0]': cvit('O', IT_TUIVA, 22), 'b2g.details[1]': cvit('O', IT_TUIVA, '23 (as edited)'), 'b2g.details[2]': cvit('O', IT_TUIVA, 24),
+  'b2g.formats': cvit('O', IT_ST110, 16), 'b2g.channel': cvit('O', IT_TUIVA, 19),
+  'national[0]': cvit('O', IT_ST110, '25 (as edited)'), 'national[1]': cvit('O', IT_GUIDA, 26),
+  'national[2]': cvit('O', IT_ST110, '27 (as edited; "Codice Univoco Ufficio" is a label only)'),
+  'national[3]': cvit('O', IT_TUIVA, '28 (as edited)'), 'national[4]': cvit('O', IT_ST110, 29), 'national[5]': cvit('O', IT_ST110, 30),
+  'national[6]': cvit('O', IT_ST110, 31), 'national[7]': cvit('O', IT_BOLLO, 32),
+  'rules[0]': cvit('O', IT_TUIVA, 33), 'rules[1]': cvit('O', IT_R129, '34 (as edited)'), 'rules[2]': cvit('O', IT_ST110, 35),
+  'rules[3]': cvit('O', IT_TUIVA, '36 (as edited)'), 'rules[4]': cvit('O', IT_ST110, 37), 'rules[5]': cvit('O', IT_GUIDA, 38),
+  'rules[6]': cvit('O', IT_GUIDA, '39 (as edited; retention period not stated)'),
+  'sectorNotes.airlines.all[0]': cvit('O', IT_TUIVA, 40), 'sectorNotes.airlines.all[1]': cvit('O', IT_TUIVA, 41), airline: cvit('O', IT_TUIVA, 42),
+  'sectorNotes.retail.b2c[0]': cvit('O', IT_TUIVA, 43), 'sectorNotes.retail.b2b[0]': cvit('O', IT_TUIVA, 44),
+  'sectorNotes.wholesale.b2b[0]': cvit('O', IT_ST110, 45), 'sectorNotes.construction.b2b[0]': cvit('O', IT_ST110, 46),
+  'sectorNotes.construction.b2c[0]': cvit('O', IT_TUIVA, 47), 'sectorNotes.hospitality.all[0]': cvit('O', IT_TUIVA, 48),
+  'sectorNotes.ecommerce.b2c[0]': cvit('O', IT_TUIVA, 49), 'sectorNotes.services.b2b[0]': cvit('O', IT_ST110, 50),
+  'reqNotes.issueDate': cvit('O', IT_R129, 51), 'reqNotes.buyerVat': cvit('O', IT_TUIVA, 52), 'reqNotes.rate': cvit('O', IT_ST110, '53 (as edited)'),
+  'reqNotes.spec': cvit('O', IT_ST110, 54), 'reqNotes.payment': cvit('O', IT_ST110, 55),
+  'sources[0]': cvit('O', IT_GUIDA, 68), 'sources[1]': cvit('O', IT_SCHEDA, 69), 'sources[2]': cvit('O', IT_ST110, '70 (as edited)'),
+  'sources[3]': cvit('S', 'https://peppol.agid.gov.it/en/about-us/', '71 (as edited; type S)'), 'sources[4]': cvit('O', IT_EC, 72),
+  'sources[5]': cvit('O', IT_TUIVA, '73 (as edited: Fisco7 replaced)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -2948,7 +2994,7 @@ const STATUS_CHECKED = {
   HR: '2026-11-30',
   HU: '2026-11-29',
   IE: '2026-11-28',
-  IT: '2026-11-29',
+  IT: '2026-12-09',
   LT: '2026-11-29',
   LU: '2026-11-29',
   LV: '2026-11-29',
@@ -3111,6 +3157,7 @@ const EXEMPT = 'Exempt (no VAT, no right to deduct)';
 
 // Official sources opened by the PR-A and PR-B verifiers (8 December 2026).
 const TEDB = 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search';
+const IT_TUIVA = 'https://www.gazzettaufficiale.it/eli/id/2026/01/30/26G00022/sg';
 const AT_USTG = 'https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873';
 const DK_MOMSL = 'https://www.retsinformation.dk/eli/lta/2024/209';
 const DK_LOV_1001 = 'https://www.retsinformation.dk/eli/lta/2026/1001';
@@ -3258,6 +3305,9 @@ const RECORDS = [
   { cat: 'medicines', state: 'SK', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 61' },
   { cat: 'accommodation', state: 'SK', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 62' },
   { cat: 'culture', state: 'SK', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 63' },
+  // Country verification IT (CV-IT rows 66 and 67, 9 December 2026).
+  { cat: 'accommodation', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 66' },
+  { cat: 'culture', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 67' },
 ];
 const CHECKS = {};
 for (const r of RECORDS) CHECKS[`${r.cat}:${r.state}`] = { type: r.type, url: r.url, checked: r.checked, ref: r.ref };
@@ -3457,6 +3507,7 @@ const CELLS = {
     HU: { rate: 5, basis: REDUCED },
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: 13.5, basis: REDUCED, note: 'Holiday or guest accommodation in hotels, guesthouses, houses, apartments, caravan parks and camping sites.' },
+    IT: { rate: 10, basis: REDUCED, note: 'Table A Part III no. 120 DPR 633/1972 (Part IV no. 101 D.Lgs. 10/2026 from 1 January 2027).' },
     LT: { rate: 12, basis: REDUCED, note: 'Accommodation as defined in the Law on Tourism.' },
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Hotels, holiday accommodation and camping.' },
     LV: { rate: 12, basis: REDUCED, note: 'Accommodation in tourist accommodation establishments.' },
@@ -3483,6 +3534,7 @@ const CELLS = {
     HU: { rate: null, basis: '', note: 'Entrance to open-air festivals is taxed at 18%.' },
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: 13.5, basis: REDUCED, note: 'Cinemas, live theatre and music (dances excluded), museums, exhibitions, fairgrounds and amusement parks.' },
+    IT: { rate: 10, basis: REDUCED, note: 'Theatre, opera, ballet, concerts and circus: Table A Part III no. 123 DPR 633/1972 (Part IV no. 104 D.Lgs. 10/2026 from 1 January 2027). Museum entry was not checked.' },
     LT: { rate: 12, basis: REDUCED, note: 'Services of non-profit legal entities may be exempt.' },
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Live streaming is excluded.' },
     LV: { rate: null, basis: '', note: 'Theatre and circus performances, concerts, children\'s and amateur events, and visits to state-recognised museums, exhibitions, zoos and botanical gardens are exempt. Cinemas are not listed.' },
@@ -3572,7 +3624,7 @@ module.exports = {
   ],
   IT: [
     { id: 'it-1', text: 'Send every domestic B2B and B2C invoice as a FatturaPA XML file through SdI. Flat-rate taxpayers: from 1 July 2022 if revenue exceeded €25,000; all of them from 1 January 2024.', who: 'All businesses, including flat-rate', scope: 'all', deadline: '2024-01-01', checked: true, check: { type: 'O', url: 'https://www.agenziaentrate.gov.it/portale/documents/20143/5718712/Circolare_n_32_Regime+forfetario_05_12_2023.pdf/23d1370d-6bba-0eb7-70b8-d1d24d5a1c0f', checked: '2026-11-29', ref: 'GV4-2 it-1' }, source: 'Revenue Agency Circolare 32/E of 5 December 2023' },
-    { id: 'it-2', text: 'Send an immediate invoice to SdI within 12 days of the transaction; if the 12th day is a public holiday, by the first working day after.', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'O', url: 'https://www.agenziaentrate.gov.it/portale/documents/20143/2471145/Risposta+n.+129+del+14+maggio+2020.pdf/864c1fd5-ff7b-532e-5e3e-3e29ea62d436', checked: '2026-11-29', ref: 'GV4-2 it-2' }, source: 'Revenue Agency Risposta 129/2020' },
+    { id: 'it-2', text: 'Send an immediate invoice to SdI within 12 days of the transaction. The deadline is not extended when the 12th day falls on a Saturday or public holiday.', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'O', url: 'https://www.agenziaentrate.gov.it/portale/documents/20143/2471145/Risposta+n.+129+del+14+maggio+2020.pdf/864c1fd5-ff7b-532e-5e3e-3e29ea62d436', checked: '2026-12-09', ref: 'CV-IT focus 2 (it-2 as edited)' }, source: 'Art. 21(4) DPR 633/1972; Revenue Agency Risposta 129/2020' },
     { id: 'it-3', text: 'Flag the €2 stamp duty in the file on VAT-exempt or out-of-scope e-invoices above €77.47.', who: 'All businesses', scope: 'all', deadline: null, checked: true, check: { type: 'O', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/l-imposta_di_bollo_sulle_fatture_elettronichegiugno2026', checked: '2026-11-29', ref: 'GV4-2 it-3' }, source: 'Revenue Agency guide on stamp duty on e-invoices (June 2026)' },
     { id: 'it-4', text: 'Quote the office code, the CIG and CUP codes where they apply, and apply split payment.', who: 'Suppliers to public bodies', scope: 'b2g', deadline: '2015-03-31', checked: true, check: { type: 'O', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108890/eInvoicing+in+Italy', checked: '2026-11-29', ref: 'GV4-2 it-4 (date only)' }, textChecked: false, source: 'Law 136/2010; art. 17-ter DPR 633/1972' },
   ],
@@ -4797,6 +4849,7 @@ const MS_TOPICS = ['content', 'deadline', 'simplified', 'retention', 'einvoice',
 
 const ELI = 'https://eur-lex.europa.eu/eli/';
 const O = 'O';
+const IT_TUIVA = 'https://www.gazzettaufficiale.it/eli/id/2026/01/30/26G00022/sg'; // Testo unico IVA (CV-IT)
 
 const EU = [
   { id: 'eu-vat-dir', code: 'EU', level: 'eu', name: 'VAT Directive', lang: ['all EU languages'], access: 'Free (EUR-Lex)',
@@ -4918,9 +4971,24 @@ const MS = [
   { id: 'it', code: 'IT', name: 'Italy', level: 'ms', lang: ['Italian'], access: 'Free; Italian only',
     main: { title: 'Decreto del Presidente della Repubblica 26 ottobre 1972, n. 633 (VAT decree)', cite: 'DPR 633/1972',
       url: 'https://www.agenziaentrate.gov.it/portale/documents/180690/1186737/DPr+633_1972_DPr+633_1972.pdf/7b12ef83-1253-4a08-35b4-43fd1f55d339?t=1509972360812', type: O,
-      note: 'Revenue Agency PDF; an older consolidation of the text.', checked: CHECKED },
-    rules: [], lastAmendment: null,
-    topics: { reverse: { art: 'art. 17, sixth paragraph', checked: CHECKED } } },
+      note: 'Revenue Agency PDF of a 2015 consolidation: it still shows a 21% standard rate and predates the 12-day invoice rule. From 1 January 2027 most of the decree is repealed (art. 170 D.Lgs. 10/2026) and replaced by the Testo unico IVA, D.Lgs. 19 January 2026 n. 10 (GU n. 24 of 30 January 2026, S.O. n. 4).', checked: '2026-12-09', checkType: 'O' },
+    rules: [{ title: 'Testo unico IVA (applies from 1 January 2027)', cite: 'D.Lgs. 10/2026', url: IT_TUIVA, type: O, checked: '2026-12-09' }],
+    lastAmendment: { text: 'D.Lgs. 19 January 2026 n. 10, Testo unico IVA: in force 31 January 2026, applies from 1 January 2027; repeals most of DPR 633/1972 from that date', checked: '2026-12-09' },
+    // Country verification IT (CV-IT rows 9, 10 and 56 to 65, 9 December 2026, all O). Each row cites the DPR article in
+    // force today and the D.Lgs. 10/2026 article from 1 January 2027.
+    topics: {
+      content: { art: 'art. 21(2) DPR 633/1972 (to 31 December 2026); art. 72(2) D.Lgs. 10/2026 (from 1 January 2027); simplified invoice art. 21-bis (art. 73)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      deadline: { art: 'art. 21(4) DPR 633/1972 (to 31 December 2026): within 12 days of the supply; deferred invoice by the 15th of the following month; not extended for Saturdays or holidays (Risposta 129/2020); art. 72(4) D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      simplified: { art: 'art. 21-bis DPR 633/1972 (to 31 December 2026); art. 73 D.Lgs. 10/2026 (from 1 January 2027): €100 in the Act, which lets the Minister raise it to €400; SdI applies €400 (check 00460), with no limit for flat-rate and EU-franchise suppliers', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      retention: { art: 'art. 39 DPR 633/1972 (to 31 December 2026); art. 95(3) D.Lgs. 10/2026 (from 1 January 2027): kept as art. 22 DPR 600/1973 requires; e-invoices in electronic preservation under the decree adopted under art. 21(5) of the CAD (D.Lgs. 82/2005)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      einvoice: { art: 'B2B and B2C through SdI since 1 January 2019: art. 1 D.Lgs. 127/2015 (as amended by Law 205/2017, art. 1(916–919)); B2G: art. 1(209–214) Law 244/2007 and DM 55/2013; arts. 77 and 74 D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      reverse: { art: 'art. 17, sixth paragraph, DPR 633/1972 (to 31 December 2026); art. 64(6) D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      rates: { art: 'art. 16 and Table A DPR 633/1972 (to 31 December 2026); art. 34 and Table A, Parts II (4%), III (5%) and IV (10%), D.Lgs. 10/2026 (from 1 January 2027); 22% standard', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      oss: { art: 'arts. 74-quinquies (non-Union scheme), 74-sexies (Union scheme) and 74-sexies.1 (import scheme) DPR 633/1972 (to 31 December 2026); arts. 149, 150 and 151 D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'Flat-rate regime: art. 1(54–89) Law 190/2014; EU cross-border franchise: arts. 70-terdecies to 70-duovicies DPR 633/1972 (to 31 December 2026); arts. 157 and 158–167 D.Lgs. 10/2026 (from 1 January 2027). Thresholds not checked', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      reporting: { art: 'Cross-border transaction data through SdI (since 1 July 2022) under art. 1 D.Lgs. 127/2015; daily takings sent electronically under art. 2 D.Lgs. 127/2015; arts. 77(4) and 82 D.Lgs. 10/2026 (from 1 January 2027)', url: IT_TUIVA, checked: '2026-12-09', checkType: 'O' },
+      penalties: { art: 'Invoice not issued, or issued other than through SdI: art. 6 D.Lgs. 471/1997 (Revenue Agency guide, December 2025); art. 77(10) D.Lgs. 10/2026 refers to art. 31 of the sanctions code, D.Lgs. 173/2024 (from 1 January 2027)', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/guida_fattura_elettronica_dicembre_2025', checked: '2026-12-09', checkType: 'O' },
+    } },
   { id: 'fr', code: 'FR', name: 'France', level: 'ms', lang: ['French'], access: 'Free; French only',
     main: { title: 'Code général des impôts (VAT provisions)', cite: 'CGI', url: null, type: O, note: 'VAT provisions move to the Code des impositions sur les biens et services (CIBS) under ordonnances 2025-1247 and 2026-671; planned entry into force 1 January 2027.', checked: '2026-12-08', checkType: 'O' },
     rules: [{ title: 'Décret 2024-1195 of 21 December 2024 (adds franchise businesses to the simplified invoice list in annexe II; in force 1 January 2025)', cite: 'Décret 2024-1195', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050806529', type: O, checked: CHECKED }],

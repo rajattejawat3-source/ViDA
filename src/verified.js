@@ -391,14 +391,60 @@ const CV_AT = { AT: {
   'sources[2]': cvat('O', AT_EC, 28), 'sources[3]': cvat('O', AT_ERECHV, '29 (as edited)'), 'sources[4]': cvat('O', AT_IKT, '29 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification IT (docs/country-verify/it-verified.md), checked 9 December 2026.
+// O = opened (agenziaentrate.gov.it, gazzettaufficiale.it, the Commission page); S = search result only
+// (peppol.agid.gov.it refuses the proxy: row 71).
+const IT_AE = 'https://www.agenziaentrate.gov.it/portale/documents/';
+const IT_GUIDA = `${IT_AE}d/guest/guida_fattura_elettronica_dicembre_2025`;
+const IT_ST110 = `${IT_AE}d/guest/allegato-a-specifiche-tecniche-vers-1-10_`;
+const IT_SCHEDA = 'https://www.agenziaentrate.gov.it/portale/specifiche-tecniche-versione-1.10-utilizzabili-dall-11-gennaio-2027';
+const IT_MOTIVI = `${IT_AE}d/guest/motivi_dell_aggiornamento_20novembre2026`;
+const IT_TUIVA = 'https://www.gazzettaufficiale.it/eli/id/2026/01/30/26G00022/sg';
+const IT_R129 = `${IT_AE}20143/2471145/Risposta+n.+129+del+14+maggio+2020.pdf/864c1fd5-ff7b-532e-5e3e-3e29ea62d436`;
+const IT_R103 = `${IT_AE}20143/6101204/Risposta+n.+103_2024.pdf/0ba65758-2c84-667e-f90e-c22b8508898d`;
+const IT_BOLLO = `${IT_AE}d/guest/l-imposta_di_bollo_sulle_fatture_elettronichegiugno2026`;
+const IT_C32 = `${IT_AE}20143/5718712/Circolare_n_32_Regime+forfetario_05_12_2023.pdf/23d1370d-6bba-0eb7-70b8-d1d24d5a1c0f`;
+const IT_EC = `${EC}467108890/eInvoicing+in+Italy`;
+const cvit = (type, url, row) => recAt(type, url, `CV-IT row ${row}`, '2026-12-09');
+const CV_IT = { IT: {
+  'b2b.status': cvit('O', IT_GUIDA, 1), 'b2c.status': cvit('O', IT_GUIDA, 2),
+  'timeline[2]': cvit('O', IT_GUIDA, 3), 'timeline[4]': cvit('O', IT_C32, 4), 'timeline[6]': cvit('O', IT_MOTIVI, 5),
+  'timeline[5]': cvit('O', IT_ST110, 'focus 12 (timeline[5] as edited)'),
+  simplified: cvit('O', IT_ST110, '8 (as edited)'),
+  'b2b.details[0]': cvit('O', IT_GUIDA, 7), 'b2b.details[1]': cvit('O', IT_GUIDA, 11), 'b2b.details[2]': cvit('O', IT_R103, 12),
+  'b2b.details[3]': cvit('O', IT_SCHEDA, 6), 'b2b.details[4]': cvit('O', IT_GUIDA, 13),
+  'b2b.formats': cvit('O', IT_ST110, 14), 'b2b.channel': cvit('O', IT_GUIDA, 17),
+  'b2c.details[0]': cvit('O', IT_TUIVA, 20), 'b2c.details[1]': cvit('O', IT_GUIDA, 21),
+  'b2c.formats': cvit('O', IT_ST110, 15), 'b2c.channel': cvit('O', IT_TUIVA, 18),
+  'b2g.details[0]': cvit('O', IT_TUIVA, 22), 'b2g.details[1]': cvit('O', IT_TUIVA, '23 (as edited)'), 'b2g.details[2]': cvit('O', IT_TUIVA, 24),
+  'b2g.formats': cvit('O', IT_ST110, 16), 'b2g.channel': cvit('O', IT_TUIVA, 19),
+  'national[0]': cvit('O', IT_ST110, '25 (as edited)'), 'national[1]': cvit('O', IT_GUIDA, 26),
+  'national[2]': cvit('O', IT_ST110, '27 (as edited; "Codice Univoco Ufficio" is a label only)'),
+  'national[3]': cvit('O', IT_TUIVA, '28 (as edited)'), 'national[4]': cvit('O', IT_ST110, 29), 'national[5]': cvit('O', IT_ST110, 30),
+  'national[6]': cvit('O', IT_ST110, 31), 'national[7]': cvit('O', IT_BOLLO, 32),
+  'rules[0]': cvit('O', IT_TUIVA, 33), 'rules[1]': cvit('O', IT_R129, '34 (as edited)'), 'rules[2]': cvit('O', IT_ST110, 35),
+  'rules[3]': cvit('O', IT_TUIVA, '36 (as edited)'), 'rules[4]': cvit('O', IT_ST110, 37), 'rules[5]': cvit('O', IT_GUIDA, 38),
+  'rules[6]': cvit('O', IT_GUIDA, '39 (as edited; retention period not stated)'),
+  'sectorNotes.airlines.all[0]': cvit('O', IT_TUIVA, 40), 'sectorNotes.airlines.all[1]': cvit('O', IT_TUIVA, 41), airline: cvit('O', IT_TUIVA, 42),
+  'sectorNotes.retail.b2c[0]': cvit('O', IT_TUIVA, 43), 'sectorNotes.retail.b2b[0]': cvit('O', IT_TUIVA, 44),
+  'sectorNotes.wholesale.b2b[0]': cvit('O', IT_ST110, 45), 'sectorNotes.construction.b2b[0]': cvit('O', IT_ST110, 46),
+  'sectorNotes.construction.b2c[0]': cvit('O', IT_TUIVA, 47), 'sectorNotes.hospitality.all[0]': cvit('O', IT_TUIVA, 48),
+  'sectorNotes.ecommerce.b2c[0]': cvit('O', IT_TUIVA, 49), 'sectorNotes.services.b2b[0]': cvit('O', IT_ST110, 50),
+  'reqNotes.issueDate': cvit('O', IT_R129, 51), 'reqNotes.buyerVat': cvit('O', IT_TUIVA, 52), 'reqNotes.rate': cvit('O', IT_ST110, '53 (as edited)'),
+  'reqNotes.spec': cvit('O', IT_ST110, 54), 'reqNotes.payment': cvit('O', IT_ST110, 55),
+  'sources[0]': cvit('O', IT_GUIDA, 68), 'sources[1]': cvit('O', IT_SCHEDA, 69), 'sources[2]': cvit('O', IT_ST110, '70 (as edited)'),
+  'sources[3]': cvit('S', 'https://peppol.agid.gov.it/en/about-us/', '71 (as edited; type S)'), 'sources[4]': cvit('O', IT_EC, 72),
+  'sources[5]': cvit('O', IT_TUIVA, '73 (as edited: Fisco7 replaced)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -415,7 +461,7 @@ const STATUS_CHECKED = {
   HR: '2026-11-30',
   HU: '2026-11-29',
   IE: '2026-11-28',
-  IT: '2026-11-29',
+  IT: '2026-12-09',
   LT: '2026-11-29',
   LU: '2026-11-29',
   LV: '2026-11-29',

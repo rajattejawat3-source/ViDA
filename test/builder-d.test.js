@@ -49,12 +49,17 @@ const cvOpened = () => {
 // Titles a country verification corrected (CV-BE rows 36 and 37: the site is FPS BOSA's, not FPS Finance's).
 const RETITLED = {
   BE: ['Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site)', 'General questions on the B2B obligation (FPS BOSA e-invoicing FAQ)'],
+  // CV-IT row 70: the re-issued Allegato A of 24 November 2026 (url with the final underscore).
+  IT: [undefined, undefined, 'Allegato A: specifiche tecniche vers. 1.10 (aggiornate al 24 novembre 2026)'],
 };
 // GV3 links a country verification did not keep as O: kept in place but no longer type O (CV-HR row 19: the Fina Peppol
 // page; CV-MT row 10: finance.gov.mt shows a bot check, so the page was never opened; CV-ES row 41: the AEAT calendar was
 // seen only as a search extract).
 // AT: CV-AT rows 26 and 27, usp.gv.at refuses the proxy (search extract only).
-const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1] }; // DE: CV-DE row 74, xeinkauf.de refused by the proxy
+// CV-IT row 70: the Allegato A link moved to the re-issued file of 24 November 2026.
+const MOVED = { IT: { 2: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10_' } };
+// IT: CV-IT row 71, peppol.agid.gov.it refuses the proxy (search result only).
+const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3] }; // DE: CV-DE row 74, xeinkauf.de refused by the proxy
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
   const cleared = clearedLinks();
@@ -66,7 +71,7 @@ test('D-1: every cleared official link is in its profile, as type O, in the clea
     assert.ok(links[0].first, code);
     links.forEach((l, i) => {
       assert.strictEqual(src[i].title, (RETITLED[code] && RETITLED[code][i]) || l.title, `${code} ${i}`);
-      assert.strictEqual(src[i].url, l.url, `${code} ${i}`);
+      assert.strictEqual(src[i].url, (MOVED[code] && MOVED[code][i]) || l.url, `${code} ${i}`);
       assert.strictEqual(src[i].type, (REJECTED_LINKS[code] || []).includes(i) ? undefined : 'O', `${code} ${i}`);
     });
     // Only links with a verification record carry type O (GV3 cleared links, or an address opened in GV4 or a country
@@ -110,10 +115,13 @@ test('D-2: corrections cleared in growth-verification-3', () => {
   const it = getCountry('IT');
   assert.ok(it.timeline.some((t) => t.date === '20 Nov 2026' && t.text === 'FatturaPA technical specifications version 1.10 published, usable from 11 January 2027.'));
   // growth-verification-4 batch 2 opened the 1.10 specification (O): the 1.9.1 entry now names both versions and RF21.
-  assert.ok(it.timeline.some((t) => t.date === '31 Mar 2026' && t.text.includes('replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21 for flat-rate taxpayers)')));
-  assert.ok(!text('IT').includes('15 May 2026') && !text('IT').includes('10/2026'), 'D.Lgs 10/2026 detail still held back');
+  // CV-IT (focus 12): RF21 is the flat-rate scheme of art. 86 of D.Lgs. 117/2017.
+  assert.ok(it.timeline.some((t) => t.date === '31 Mar 2026' && t.text.includes('replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21, the flat-rate scheme of art. 86 of D.Lgs. 117/2017)')));
+  // CV-IT opened D.Lgs. 10/2026 on the Gazzetta Ufficiale, so it is now cited; the Fisco7 "15 May 2026" claim is gone.
+  assert.ok(!text('IT').includes('15 May 2026'));
   assert.ok(getCountry('NL').b2b.details.some((d) => d.includes('KOR businesses with turnover up to €20,000 a year are exempt from e-invoicing and reporting, also after July 2030')));
-  for (const code of ['DK', 'EE', 'IT']) assert.strictEqual(getCountry(code).lastReviewed, '2026-11-29', code);
+  for (const code of ['DK', 'EE']) assert.strictEqual(getCountry(code).lastReviewed, '2026-11-29', code);
+  assert.strictEqual(getCountry('IT').lastReviewed, '2026-12-09'); // CV-IT
   // NL was re-checked in the country verification (CV-NL, 8 December 2026).
   assert.strictEqual(getCountry('NL').lastReviewed, '2026-12-08');
   // The six timeline nodes now cite a cleared official source.

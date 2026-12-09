@@ -1,9 +1,9 @@
 // Italy profile. Plain data: edit freely.
-// Working draft for professional review; check against DPR 633/1972 and the FatturaPA technical specifications.
+// Working draft for professional review; check against DPR 633/1972 (and, from 1 January 2027, D.Lgs. 10/2026) and the FatturaPA technical specifications.
 module.exports = {
-  vatIdExample: 'IT12345678901', currency: 'EUR', lang: 'it', lastReviewed: '2026-11-29',
+  vatIdExample: 'IT12345678901', currency: 'EUR', lang: 'it', lastReviewed: '2026-12-09',
   nativeFormat: 'Italy does not use this syntax. The legal invoice is a FatturaPA XML file, which carries the same information under different element names, plus the national fields listed with the sample invoice.',
-  simplified: 'A simplified invoice (fattura semplificata) is allowed up to €400 including VAT. It is also an e-invoice and goes through SdI.',
+  simplified: 'A simplified invoice (fattura semplificata) is allowed up to a total of €400 including VAT. The limit does not apply to flat-rate (forfettario) suppliers or to suppliers under the EU cross-border franchise. It is also an e-invoice (format FSM10) and goes through SdI.',
 
   sample: {
     sellerAddress: 'Via Esempio 1, 00184 Roma RM, Italy',
@@ -43,7 +43,7 @@ module.exports = {
     headline: 'E-invoicing to public administrations has been mandatory since 2014 for central bodies and 31 March 2015 for all others.',
     details: [
       'A public body cannot accept or pay an invoice that did not arrive through SdI.',
-      'The invoice must carry the six-character office code (Codice Univoco Ufficio) and, for public contracts, the CIG and CUP codes.',
+      'The invoice must carry the six-character code of the receiving public office and, where they apply, the tender code (CIG) and the project code (CUP). A public body may not pay an invoice that lacks them.',
       'Most supplies to public bodies fall under split payment: the VAT is shown on the invoice but paid by the public body directly to the Treasury.',
     ],
     formats: ['FatturaPA XML (format FPA12)'],
@@ -62,16 +62,16 @@ module.exports = {
   reqNotes: {
     issueDate: 'The date field must show the date of the supply. An immediate invoice can then be sent to SdI within 12 days of that date.',
     buyerVat: 'Italy requires the customer’s VAT number on every B2B invoice, or the tax code (codice fiscale) for consumers and bodies without a VAT number.',
-    rate: 'Where no VAT is charged, the XML must give a Natura code explaining why, for example N3.2 for intra-EU supplies or N6 for reverse charge.',
+    rate: 'Where no VAT is charged, the XML must give a Natura code explaining why, for example N3.2 for intra-EU supplies or an N6.x code (N6.1 to N6.9) for reverse charge. The plain codes N2, N3 and N6 are no longer accepted.',
     spec: 'In FatturaPA these are FormatoTrasmissione (FPR12 or FPA12), TipoDocumento (TD01 for an invoice, TD04 for a credit note) and Divisa.',
     payment: 'In FatturaPA payment details are optional, given as payment terms and method codes (for example MP05 for a bank transfer).',
   },
 
   national: [
-    { label: 'Recipient code or certified email address', value: 'ABC1234', bt: 'CodiceDestinatario / PECDestinatario', basis: 'FatturaPA', note: 'The seven-character code tells SdI where to deliver the invoice. If the customer has not given a code or a PEC address, enter 0000000.', only: ['b2b'], local: 'Codice destinatario o PEC' },
+    { label: 'Recipient code or certified email address', value: 'ABC1234', bt: 'CodiceDestinatario / PECDestinatario', basis: 'FatturaPA', note: 'The seven-character code tells SdI where to deliver the invoice. Enter 0000000 if the customer receives by certified email (then fill PECDestinatario) or has given neither a code nor a PEC address.', only: ['b2b'], local: 'Codice destinatario o PEC' },
     { label: 'Recipient code and customer’s tax code', value: '0000000 · RSSMRA80A01H501U', bt: 'CodiceDestinatario / CodiceFiscale', basis: 'FatturaPA', note: 'For consumers the recipient code is always 0000000 and the customer is identified by the codice fiscale.', only: ['b2c'], local: 'Codice destinatario e codice fiscale' },
-    { label: 'Office code of the public body', value: 'UFABCD', bt: 'CodiceDestinatario (6 characters)', basis: 'FatturaPA', note: 'The Codice Univoco Ufficio from the public administration index (IPA).', only: ['b2g'], local: 'Codice Univoco Ufficio' },
-    { label: 'Tender and project codes', value: 'CIG 1234567ABC · CUP J11B21000010001', bt: 'CodiceCIG / CodiceCUP', basis: 'Law 136/2010; FatturaPA', note: 'The CIG is required unless Law 136/2010 exempts the contract. The CUP is required for public works.', only: ['b2g'], local: 'CIG e CUP' },
+    { label: 'Office code of the public body', value: 'UFABCD', bt: 'CodiceDestinatario (6 characters)', basis: 'FatturaPA', note: 'The six-character code of the receiving public office. With format FPA12 the recipient code must have six characters.', only: ['b2g'], local: 'Codice Univoco Ufficio' },
+    { label: 'Tender and project codes', value: 'CIG 1234567ABC · CUP J11B21000010001', bt: 'CodiceCIG / CodiceCUP', basis: 'Art. 25 DL 66/2014 (art. 75 D.Lgs. 10/2026 from 1 January 2027); FatturaPA', note: 'The CIG is required unless the contract is excluded from payment traceability under Law 136/2010. The CUP is required for public works, extraordinary maintenance, EU-funded projects and other projects that need one. A public body may not pay an invoice that lacks them.', only: ['b2g'], local: 'CIG e CUP' },
     { label: 'VAT due date code', value: 'S (split payment)', bt: 'EsigibilitaIVA', basis: 'Art. 17-ter DPR 633/1972', note: 'I for immediate, D for deferred, S for split payment.', only: ['b2g'], local: 'Esigibilità IVA' },
     { label: 'Supplier’s tax regime', value: 'RF01 (ordinary regime)', bt: 'RegimeFiscale', basis: 'FatturaPA', note: 'Mandatory code; for example RF19 for flat-rate taxpayers.', local: 'Regime fiscale' },
     { label: 'Supplier’s business register details', value: 'REA RM-1234567 · share capital €10,000 · not in liquidation', bt: 'IscrizioneREA', basis: 'Art. 2250 Civil Code; FatturaPA', note: 'Mandatory for companies entered in the business register.', local: 'Iscrizione REA' },
@@ -81,12 +81,12 @@ module.exports = {
   rulesTitle: 'Italian invoicing rules',
   rules: [
     { title: 'Who must be invoiced', text: 'Every supply must be invoiced. Retailers, restaurants, hotels and similar businesses are released from this for consumers unless the customer asks for an invoice.' },
-    { title: 'Deadline', text: 'Send an immediate invoice to SdI within 12 days of the supply. A deferred invoice covering a month’s deliveries, backed by delivery notes, can be sent by the 15th day of the following month. If the twelfth day is a holiday, the transmission to SdI moves to the next working day.', law: 'Art. 21(4) DPR 633/1972' },
+    { title: 'Deadline', text: 'Send an immediate invoice to SdI within 12 days of the supply. A deferred invoice covering a month’s deliveries, backed by delivery notes, can be sent by the 15th day of the following month. The 12 days are not extended when the last day falls on a Saturday or public holiday (Revenue Agency Risposta 129/2020).', law: 'Art. 21(4) DPR 633/1972 (art. 72(4) D.Lgs. 10/2026 from 1 January 2027)' },
     { title: 'Reverse charge wording', text: 'State “inversione contabile” and use the matching Natura code (N6.x). No VAT is charged.' },
-    { title: 'Rates', text: '22% standard; 10% for hospitality, restaurants and some food and building work; 5% and 4% for basic foodstuffs, books and other essentials.' },
+    { title: 'Rates', text: '22% standard; 10% for hotels, restaurants, passenger transport and some food and building work; 4% for basic foodstuffs (such as fresh milk, bread and vegetables), books and newspapers; 5% for a short list (such as some fresh herbs, social-cooperative services and urban transport by water).' },
     { title: 'Cross-border transactions', text: 'Invoices to foreign customers are sent to SdI with recipient code XXXXXXX. Purchases from foreign suppliers are reported to SdI with self-invoice document types TD17, TD18 and TD19.' },
     { title: 'Flat-rate taxpayers', text: 'Businesses in the regime forfettario charge no VAT, state this on the invoice, and usually owe the €2 stamp duty.' },
-    { title: 'Retention', text: 'Keep invoices for 10 years. E-invoices must be kept in compliant digital preservation; the tax agency offers a free service.' },
+    { title: 'Retention', text: 'Keep invoices as art. 39 DPR 633/1972 and art. 22 DPR 600/1973 require. Issuer and recipient must both keep e-invoices in compliant electronic preservation (conservazione a norma); the tax agency offers a free service.' },
   ],
 
   // Airline sector data used by the engine: domestic rate (null = not source-checked) and international treatment.
@@ -114,16 +114,16 @@ module.exports = {
     { date: '1 Jan 2019', text: 'E-invoicing through SdI mandatory for domestic B2B and B2C.' },
     { date: '1 Jul 2022', text: 'Flat-rate taxpayers with revenue above €25,000 brought into e-invoicing.' },
     { date: '1 Jan 2024', text: 'All flat-rate taxpayers brought in.' },
-    { date: '31 Mar 2026', text: 'FatturaPA technical specifications 1.9.1 (dated 31 Mar 2026), replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21 for flat-rate taxpayers).' },
+    { date: '31 Mar 2026', text: 'FatturaPA technical specifications 1.9.1 (dated 31 Mar 2026), replaced by version 1.10 (dated 20 Nov 2026; adds regime RF21, the flat-rate scheme of art. 86 of D.Lgs. 117/2017).' },
     { date: '20 Nov 2026', text: 'FatturaPA technical specifications version 1.10 published, usable from 11 January 2027.' },
   ],
   sources: [
     { title: "La fattura elettronica e i servizi gratuiti dell'Agenzia (guida, dicembre 2025)", url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/guida_fattura_elettronica_dicembre_2025', type: 'O' },
     { title: 'Specifiche tecniche versione 1.10, utilizzabili dall’11 gennaio 2027 (Agenzia delle Entrate)', url: 'https://www.agenziaentrate.gov.it/portale/specifiche-tecniche-versione-1.10-utilizzabili-dall-11-gennaio-2027', type: 'O' },
-    { title: 'Allegato A: specifiche tecniche vers. 1.10', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10', type: 'O' },
-    { title: 'PEPPOL Authority: About us (AgID)', url: 'https://peppol.agid.gov.it/en/about-us/', type: 'O' },
+    { title: 'Allegato A: specifiche tecniche vers. 1.10 (aggiornate al 24 novembre 2026)', url: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10_', type: 'O' },
+    { title: 'PEPPOL Authority: About us (AgID)', url: 'https://peppol.agid.gov.it/en/about-us/' },
     { title: 'eInvoicing in Italy (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108890/eInvoicing+in+Italy', type: 'O' },
-    { title: 'Fisco7: fattura elettronica, nuovo tracciato dal 15 maggio 2026', url: 'https://www.fisco7.it/2026/05/fattura-elettronica-nuovo-tracciato-dal-15-maggio-2026/' },
+    { title: 'Decreto legislativo 19 gennaio 2026, n. 10: Testo unico IVA (applies from 1 January 2027; Gazzetta Ufficiale)', url: 'https://www.gazzettaufficiale.it/eli/id/2026/01/30/26G00022/sg', type: 'O' },
     { title: 'Informazione Fiscale: fattura elettronica 2026, cambiano le specifiche tecniche', url: 'https://www.informazionefiscale.it/fattura-elettronica-2026-novita-specifiche-tecniche' },
     { title: 'Marosa: e-invoicing in Europe', url: 'https://marosavat.com/e-invoicing-in-europe' },
   ],

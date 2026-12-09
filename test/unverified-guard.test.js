@@ -59,6 +59,8 @@ const REWORDED = {
   // country verification HR (CV-HR row 3)
   // country verification NL (CV-NL row 11): adds EN 16931 and the EU-threshold scope
   'NL.b2g.details[0]': { gone: [] },
+  // CV-IT row 8: the limit does not apply to flat-rate or EU-franchise suppliers; the text is now O.
+  'IT.simplified': { gone: ['is allowed up to €400 including VAT. It is also'] },
   // country verification FR (CV-FR row 9): no general simplified invoice; only two mentions may be left out
   'FR.simplified': { gone: ['A simplified invoice is allowed up to €150 excluding VAT.'] },
   'HR.b2b.details[0]': { gone: ['Businesses not registered for VAT must receive them since 2026 and issue them from 1 January 2027.'] },
@@ -479,4 +481,19 @@ test('CV-AT: cleared items carry their record; USP pages are S; the law-firm sou
   const lib = L.ENTRIES.find((e) => e.id === 'at');
   assert.strictEqual(Object.values(lib.topics).filter((x) => x.checkType === 'O' && x.checked === '2026-12-09').length, 11);
   assert.strictEqual(lib.main.checkType, 'O');
+});
+
+test('CV-IT: cleared items carry their record; the holiday rule is corrected; Fisco7 and "10 years" are gone (docs/country-verify/it-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const it = getCountry('IT');
+  for (const k of ['b2b.status', 'b2c.status', 'simplified', 'rules[1]', 'rules[3]', 'national[3]', 'reqNotes.rate', 'sources[2]', 'sources[5]']) assert.strictEqual(V.record('IT', k).type, 'O', k);
+  assert.strictEqual(V.record('IT', 'sources[3]').type, 'S', 'peppol.agid.gov.it refuses the proxy');
+  assert.strictEqual(V.statusType('IT'), 'O');
+  const t = JSON.stringify(it);
+  for (const gone of ['fisco7', 'Keep invoices for 10 years', 'moves to the next working day', 'or N6 for reverse charge', '5% and 4% for basic foodstuffs']) assert.ok(!t.toLowerCase().includes(gone.toLowerCase()), gone);
+  const c = require('../src/checklists.js');
+  assert.ok(JSON.stringify(c).includes('The deadline is not extended when the 12th day falls on a Saturday or public holiday.'));
+  const lib = L.ENTRIES.find((e) => e.id === 'it');
+  assert.strictEqual(Object.values(lib.topics).filter((x) => x.checkType === 'O' && x.checked === '2026-12-09').length, 11);
+  assert.ok(Object.values(lib.topics).every((x) => x.art.includes('D.Lgs. 10/2026') || x.art.includes('D.Lgs. 127/2015')));
 });

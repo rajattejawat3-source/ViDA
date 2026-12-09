@@ -151,7 +151,7 @@ test('review dates, language and UBL codes', () => {
   // (30 November); MT, NL and FR in the country verifications of 8 December.
   const UPDATED = ['DK', 'EE', 'IT'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, code === 'AT' ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -520,8 +520,11 @@ test('text corrections are in place and the replaced wording is gone', () => {
   assert.ok(rulesText('ES', 'Retention').text.includes('Investment gold: 5 years.'));
   // COO audit 1 (R1): the unverified PDF-for-12-months rule of Royal Decree 238/2026 is removed.
   assert.ok(!dataOf('ES').b2b.details.some((d) => d.includes('PDF to each e-invoice for 12 months')));
-  assert.ok(rulesText('IT', 'Deadline').text.endsWith(' If the twelfth day is a holiday, the transmission to SdI moves to the next working day.'));
-  assert.strictEqual(dataOf('IT').national.find((x) => x.label === 'Tender and project codes').note, 'The CIG is required unless Law 136/2010 exempts the contract. The CUP is required for public works.');
+  // CV-IT row 34 (Risposta 129/2020): the 12 days are not extended for a Saturday or holiday.
+  assert.ok(rulesText('IT', 'Deadline').text.endsWith(' The 12 days are not extended when the last day falls on a Saturday or public holiday (Revenue Agency Risposta 129/2020).'));
+  assert.ok(!allSrc.includes('moves to the next working day'));
+  // CV-IT row 28: the CUP is wider than public works; basis art. 25 DL 66/2014.
+  assert.ok(dataOf('IT').national.find((x) => x.label === 'Tender and project codes').note.includes('The CUP is required for public works, extraordinary maintenance, EU-funded projects'));
   // CV-FR row 37: the data list in art. 41 septies D, annex IV CGI is added to the basis.
   assert.strictEqual(natBasis('FR', 'Supplier and customer SIREN'), 'Art. 242 nonies A, annex II CGI (customer SIREN); art. 41 septies D, annex IV CGI (data list)');
   assert.strictEqual(natBasis('FR', 'Nature of the transaction'), 'Art. 242 nonies A, annex II CGI');
@@ -535,7 +538,7 @@ test('text corrections are in place and the replaced wording is gone', () => {
 
 test('law basis is set on the listed rules and reaches the page', () => {
   const want = { NL: { Deadline: 'Art. 34g Wet OB 1968', Retention: 'Art. 52(4) AWR; art. 34a Wet OB 1968' }, DE: { Deadline: 'Sections 14(2) and 14a(1) and (3) UStG', Retention: 'Section 14b UStG' },
-    ES: { Deadline: 'Art. 11 RD 1619/2012', Retention: 'Art. 66 General Tax Act; arts. 165.Uno and 140 sexies VAT Act; art. 19 RD 1619/2012; art. 30 Commercial Code' }, IT: { Deadline: 'Art. 21(4) DPR 633/1972' } };
+    ES: { Deadline: 'Art. 11 RD 1619/2012', Retention: 'Art. 66 General Tax Act; arts. 165.Uno and 140 sexies VAT Act; art. 19 RD 1619/2012; art. 30 Commercial Code' }, IT: { Deadline: 'Art. 21(4) DPR 633/1972 (art. 72(4) D.Lgs. 10/2026 from 1 January 2027)' } };
   for (const [code, o] of Object.entries(want)) {
     for (const [title, law] of Object.entries(o)) assert.strictEqual(rulesText(code, title).law, law);
     const r = assess({ state: code, sector: 'services', customer: 'b2b', placeOfSupply: code });

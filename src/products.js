@@ -111,7 +111,7 @@ const RECORDS = [
   // PR-B: record list of docs/product-rates-batchB-verified.md; "row n" is the n-th record in that list
   { cat: 'food', state: 'IE', type: 'O', url: IE_VCA, checked: '2026-12-08', ref: 'PR-B row 1' },
   { cat: 'restaurant', state: 'IE', type: 'O', url: IE_VCA, checked: '2026-12-08', ref: 'PR-B row 2' },
-  { cat: 'books', state: 'IE', type: 'O', url: IE_VCA, checked: '2026-12-08', ref: 'PR-B row 3' },
+  { cat: 'books', state: 'IE', type: 'O', url: IE_VCA, checked: '2026-12-09', ref: 'CV-IE row 26 (as edited)' },
   { cat: 'medicines', state: 'IE', type: 'O', url: IE_VCA, checked: '2026-12-08', ref: 'PR-B row 4' },
   { cat: 'air', state: 'IE', type: 'O', url: IE_VCA, checked: '2026-12-08', ref: 'PR-B row 5' },
   { cat: 'transport', state: 'IE', type: 'O', url: IE_VCA, checked: '2026-12-08', ref: 'PR-B row 6' },
@@ -290,7 +290,7 @@ const CELLS = {
     FR: { rate: 5.5, basis: REDUCED, note: 'Paper and electronic (CGI art. 278-0 bis A, 3°). Newspapers (art. 298 septies) and periodicals of general interest with a direct connection to current affairs are taxed at 2.1%.' },
     HU: { rate: 5, basis: REDUCED, note: 'Books and sheet music (including on any physical medium), and periodicals and other newspapers published at least once a year.' },
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
-    IE: { rate: null, basis: '', note: 'The item decides. Printed books, newspapers and audiobooks on physical media are zero-rated. The electronic supply of books (e-books), newspapers and audiobooks is also zero-rated under the VAT Consolidation Act 2010 (Sch. 2 para 9A). Periodicals, brochures and catalogues are taxed at 9%.' },
+    IE: { rate: null, basis: '', note: 'The item decides. Printed books, newspapers and audiobooks on physical media are zero-rated. The electronic supply of books (e-books), newspapers and audiobooks is also zero-rated under the VAT Consolidation Act 2010 (Sch. 2 para 9A). Periodicals (printed or electronic) are taxed at 9%. Printed brochures, leaflets, programmes, catalogues and directories are taxed at 13.5%; supplied electronically they are taxed at 9%.' }, // CV-IE row 26
     LT: { rate: 5, basis: REDUCED, note: 'Printed and electronic books, newspapers and periodicals. Erotic or violent publications, and publications that do not comply with professional ethics, are excluded from the newspaper and periodical rows.' },
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Paper and electronic. Material with predominantly adult content is excluded.' },
     LV: { rate: 5, basis: REDUCED, note: 'Printed and electronic books, newspapers and periodicals, in Latvian, Latgalian, Livonian, or an official language of the EU, EEA, Switzerland, an EU candidate country or the OECD. Erotic or pornographic material, advertising, and mainly audiovisual or music content are excluded.' },

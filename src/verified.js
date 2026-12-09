@@ -548,14 +548,35 @@ const CV_CZ = { CZ: {
   'sources[4]': cvcz('S', 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_ke_zmenam_sazeb_DPH_od_1_1_2024.pdf', '35 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification IE (docs/country-verify/ie-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, the revised VAT Consolidation Act, irishstatutebook.ie); S = search extract
+// (revenue.ie, gov.ie, enterprise.gov.ie, ogp.gov.ie and oireachtas.ie refuse the proxy).
+const IE_EC = `${EC}467108889/eInvoicing+in+Ireland`;
+const IE_IMPL = 'https://www.revenue.ie/en/corporate/documents/consultations/einvoicing/implementation-einvoice-2026.pdf';
+const IE_PEPPOL = 'https://www.revenue.ie/en/corporate/consultations-and-submissions/modernising-vat/einvoicing/peppol/index.aspx';
+const cvie = (type, url, row) => recAt(type, url, `CV-IE row ${row}`, '2026-12-09');
+const CV_IE = { IE: {
+  'b2b.status': cvie('O', IE_EC, 1),
+  'b2b.details[0]': cvie('S', IE_IMPL, '2 (1 Nov 2028, receive duty and 1 Nov 2029 O on the Commission page; 2,400, Peppol default and Peppol Authority S-q; 1 Jan 2027 test and 1 July 2030 S-p)'),
+  'timeline[0]': cvie('O', IE_EC, 3), 'timeline[1]': cvie('O', IE_EC, 4),
+  'b2b.formats': cvie('S', 'https://www.revenue.ie/en/vat/vida-vat-modernisation/large-corporates-vat-modernisation.aspx', 6),
+  'b2b.channel': cvie('S', IE_PEPPOL, 7),
+  'b2g.details[0]': cvie('O', IE_EC, '8 (as edited; S.I. 258/2019 O on irishstatutebook.ie)'),
+  'b2g.formats': cvie('O', IE_EC, '9 (as edited)'), 'b2g.channel': cvie('O', IE_EC, '10 (as edited)'),
+  'sources[0]': cvie('S', IE_IMPL, '11 (as edited)'), 'sources[1]': cvie('S', IE_PEPPOL, '12 (as edited)'),
+  'sources[2]': cvie('S', 'https://ogp.gov.ie/einvoicing/einvoicing-and-public-bodies/', '13 (as edited)'),
+  'sources[3]': cvie('O', IE_EC, 14),
+  'sources[4]': cvie('S', 'https://www.revenue.ie/en/corporate/press-office/press-releases/2026/pr-021026-phase-one-vat-modernisation.aspx', '15 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -571,7 +592,7 @@ const STATUS_CHECKED = {
   GR: '2026-12-09',
   HR: '2026-11-30',
   HU: '2026-12-09',
-  IE: '2026-11-28',
+  IE: '2026-12-09',
   IT: '2026-12-09',
   LT: '2026-11-29',
   LU: '2026-11-29',

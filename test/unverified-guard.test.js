@@ -593,3 +593,23 @@ test('CV-CZ: cleared items carry their record; data boxes, not Peppol, for B2G; 
   assert.strictEqual(Object.keys(e.topics).length, 11);
   assert.ok(!JSON.stringify(e).includes('e-sbirka.gov.cz'));
 });
+
+test('CV-IE: cleared items carry their record; Revenue pages are S; B2G is Ireland-specific (docs/country-verify/ie-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const P = require('../src/products.js');
+  const ie = getCountry('IE');
+  for (const k of ['b2b.status', 'timeline[0]', 'timeline[1]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[3]']) assert.strictEqual(V.record('IE', k).type, 'O', k);
+  for (const k of ['b2b.details[0]', 'b2b.formats', 'b2b.channel', 'sources[0]', 'sources[1]', 'sources[2]', 'sources[4]']) assert.strictEqual(V.record('IE', k).type, 'S', `${k} (revenue.ie refuses the proxy)`);
+  assert.ok(ie.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.ok(ie.sources[4].title.includes('10 February 2026'));
+  assert.ok(ie.b2g.channel.startsWith('Peppol eDelivery') && ie.b2g.details[0].includes('S.I. No. 258 of 2019'));
+  assert.ok(!ie.b2g.details.join(' ').includes('may still require'));
+  assert.strictEqual(ie.lastReviewed, '2026-12-09');
+  assert.strictEqual(V.statusType('IE'), 'O');
+  const n = T.NODES.find((x) => x.id === 'ie-2028');
+  assert.ok(n.source.type === 'S' && n.checked === '2026-12-09' && /^CV-IE row 5/.test(n.verifiedBy));
+  assert.ok(P.CELLS.books.IE.note.includes('catalogues and directories are taxed at 13.5%'));
+  const e = L.ENTRIES.find((x) => x.id === 'ie');
+  assert.strictEqual(Object.keys(e.topics).length, 11);
+  assert.ok(e.topics.oss.art.startsWith('Part 10, Chapter 2'));
+});

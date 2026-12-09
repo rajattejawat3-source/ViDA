@@ -204,7 +204,7 @@ const NODES = [
   { id: 'ie-2028', date: '2028-11-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'IE',
     title: 'Ireland: phase 1 of domestic B2B e-invoicing', text: 'About 2,400 large corporates issue e-invoices and report, and all businesses must be able to receive them. Phase 2 follows on 1 November 2029 and phase 3 on 1 July 2030.',
     who: ['Businesses established in Ireland'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://www.revenue.ie/en/vat/vida-vat-modernisation/vat-modernisation-timeline.aspx', type: 'O', conf: 'high', label: 'Revenue: VAT modernisation timeline' }, checked: CHECKED },
+    source: { url: 'https://www.revenue.ie/en/vat/vida-vat-modernisation/vat-modernisation-timeline.aspx', type: 'S', conf: 'medium', label: 'Revenue: VAT modernisation timeline' }, checked: '2026-12-09', verifiedBy: 'CV-IE row 5 (1 November 2028 and 2029 O on the Commission page; 2,400 S-q; 1 July 2030 S-p)' },
   { id: 'nl-2030', date: '2030-07-01', lane: 'ms', kind: 'ms', status: 'proposed', code: 'NL',
     title: 'Netherlands: cabinet plan for B2B e-invoicing', text: 'On 11 September 2026 the cabinet announced that domestic and cross-border B2B e-invoicing would become mandatory from 1 July 2030, with domestic reporting from 1 July 2031. It is not law.',
     who: ['Businesses established in the Netherlands'], legal: [], actions: [], tools: ['einvoicing'], edges: [], source: { label: 'Rijksoverheid: Kabinet kiest voor invoering e-facturatie en rapportage voor bedrijven (11 September 2026)', url: 'https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven', type: 'O', conf: 'high' }, checked: GV3 },

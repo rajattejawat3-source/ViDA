@@ -240,18 +240,20 @@ module.exports = {
   }),
 
   IE: std({
-    vatIdExample: 'IE1234567WA', suffix: 'Ltd', lastReviewed: '2026-11-17',
+    vatIdExample: 'IE1234567WA', suffix: 'Ltd', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed up to €100.',
     b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. Revenue plans a phased start from November 2028.', details: ['Phase One on 1 November 2028 covers about 2,400 VAT-registered businesses managed by Revenue’s Large Corporates Division on 1 January 2027 and established, or with a fixed establishment, in Ireland. From that date all businesses must be able to receive e-invoices and Peppol is the default network. Phase Two starts on 1 November 2029 and Phase Three on 1 July 2030. Revenue intends to become the Peppol Authority from 1 January 2027.'], formats: ['EN 16931 (planned)'], channel: 'Peppol (planned)' },
     b2c: none(),
-    b2g: receiveOnly(),
+    // The shared receiveOnly() text is not used for IE: CV-IE rows 8 to 10 cleared Ireland-specific wording.
+    b2g: { status: 'voluntary', headline: 'Public bodies must be able to receive e-invoices, but suppliers are not generally obliged to send them.', details: ['Since 2019 contracting authorities and contracting entities must receive and process e-invoices that comply with EN 16931 for contracts covered by the EU public-procurement award rules (S.I. No. 258 of 2019, made 12 June 2019, transposing Directive 2014/55/EU; sub-central authorities from 18 April 2020). Suppliers are not obliged to send e-invoices, but are encouraged to.'], formats: ['EN 16931 (Peppol BIS Billing 3.0; sector CIUS from the NSSO and Local Government)'], channel: 'Peppol eDelivery network (through a Peppol access point)' },
     timeline: [{ date: 'Nov 2028 (planned)', text: 'Phase 1: large corporates issue; all businesses receive.' }, { date: 'Nov 2029 (planned)', text: 'Phase 2.' }],
+    // CV-IE rows 11 to 15: revenue.ie and ogp.gov.ie refuse the proxy, so those sources were seen only as search extracts.
     sources: [
-      { title: 'VAT Modernisation: Implementation of eInvoicing in Ireland (Revenue, 2026)', url: 'https://www.revenue.ie/en/corporate/documents/consultations/einvoicing/implementation-einvoice-2026.pdf', type: 'O' },
-      { title: 'Peppol (Revenue): Revenue intends to become the Peppol Authority from 1 January 2027', url: 'https://www.revenue.ie/en/corporate/consultations-and-submissions/modernising-vat/einvoicing/peppol/index.aspx', type: 'O' },
-      { title: 'eInvoicing and public bodies (Office of Government Procurement, Peppol Authority until the handover)', url: 'https://ogp.gov.ie/einvoicing/einvoicing-and-public-bodies/', type: 'O' },
+      { title: 'VAT Modernisation: Implementation of eInvoicing in Ireland (Revenue, 2026)', url: 'https://www.revenue.ie/en/corporate/documents/consultations/einvoicing/implementation-einvoice-2026.pdf' },
+      { title: 'Peppol (Revenue): Revenue intends to become the Peppol Authority from 1 January 2027', url: 'https://www.revenue.ie/en/corporate/consultations-and-submissions/modernising-vat/einvoicing/peppol/index.aspx' },
+      { title: 'eInvoicing and public bodies (Office of Government Procurement, Peppol Authority until the handover)', url: 'https://ogp.gov.ie/einvoicing/einvoicing-and-public-bodies/' },
       { title: 'eInvoicing in Ireland (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108889/eInvoicing+in+Ireland', type: 'O' },
-      { title: 'Revenue press release: Phase One of VAT modernisation', url: 'https://www.revenue.ie/en/corporate/press-office/press-releases/2026/pr-021026-phase-one-vat-modernisation.aspx' },
+      { title: 'Revenue confirms large corporates for Phase One of VAT Modernisation (Revenue press release, 10 February 2026)', url: 'https://www.revenue.ie/en/corporate/press-office/press-releases/2026/pr-021026-phase-one-vat-modernisation.aspx' },
     ],
   }),
 

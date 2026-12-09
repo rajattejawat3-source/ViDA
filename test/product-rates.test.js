@@ -65,6 +65,11 @@ test('every cleared cell is present with the exact rate, basis and note, its rec
     cells.forEach(({ cat, st, cell }) => {
       const m = one(cat, st);
       const id = `PR-${k} ${cat} ${st}`;
+      // CV-IE row 26 corrected the IE books note (brochures and catalogues are 13.5%, not 9%) and re-checked it.
+      if (k === 'B' && cat === 'books' && st === 'IE') {
+        assert.ok(m.checked && m.note.includes('catalogues and directories are taxed at 13.5%') && m.check.ref === 'CV-IE row 26 (as edited)', id);
+        return;
+      }
       assert.strictEqual(m.checked, true, id);
       assert.strictEqual(m.rate, cell.rate, id);
       assert.strictEqual(m.basis, cell.basis, id);
@@ -78,8 +83,9 @@ test('every cleared cell is present with the exact rate, basis and note, its rec
   // the records follow the record lists of the verified files, in order
   for (const k of ['A', 'B']) {
     const recs = P.RECORDS.filter((r) => r.ref.startsWith(`PR-${k} `));
-    assert.strictEqual(recs.length, CLEARED[k].length);
-    recs.forEach((r, i) => assert.strictEqual(r.ref, `PR-${k} row ${i + 1}`));
+    // PR-B row 3 (books IE) was replaced by its CV-IE row 26 record.
+    const rows = CLEARED[k].map((c, i) => i + 1).filter((i) => !(k === 'B' && i === 3));
+    assert.deepStrictEqual(recs.map((r) => r.ref), rows.map((i) => `PR-${k} row ${i}`));
   }
   assert.strictEqual(one('food', 'AT').check.ref, 'PR-A row 1');
   assert.strictEqual(one('culture', 'SK').check.ref, 'PR-B row 63');

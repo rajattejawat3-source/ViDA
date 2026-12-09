@@ -247,7 +247,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   // BE was seen with its official title in the country verification (CV-BE row 41, S)
-  assert.deepStrictEqual(unchecked, ['CY', 'CZ', 'DE', 'HU', 'LT', 'LU', 'LV', 'MT', 'PT', 'SK']);
+  assert.deepStrictEqual(unchecked, ['CY', 'DE', 'HU', 'LT', 'LU', 'LV', 'MT', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -573,4 +573,23 @@ test('CV-SK: cleared items carry their record; rejected text stays "Not yet chec
   const e = L.ENTRIES.find((x) => x.id === 'sk');
   assert.strictEqual(e.main.checkType, 'O');
   for (const k of ['oss', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
+});
+
+test('CV-CZ: cleared items carry their record; data boxes, not Peppol, for B2G; vendor source gone (docs/country-verify/cz-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const P = require('../src/products.js');
+  const cz = getCountry('CZ');
+  for (const k of ['b2b.status', 'b2c.status', 'b2b.details[1]', 'b2b.formats', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[0]', 'sources[1]']) assert.strictEqual(V.record('CZ', k).type, 'O', k);
+  for (const k of ['simplified', 'b2b.details[0]', 'sources[2]', 'sources[3]', 'sources[4]']) assert.strictEqual(V.record('CZ', k).type, 'S', `${k} (Czech hosts refuse the proxy)`);
+  assert.ok(!/e-Sb/.test(V.record('CZ', 'simplified').ref), 'e-Sbírka is a lead only');
+  assert.ok(cz.b2g.channel.includes('data boxes') && !JSON.stringify(cz.b2g).includes('Peppol'));
+  const t = JSON.stringify(cz);
+  for (const gone of ['fonoa', 'pageId=905219569', 'widely used']) assert.ok(!t.toLowerCase().includes(gone.toLowerCase()), gone);
+  assert.strictEqual(cz.lastReviewed, '2026-12-09');
+  assert.strictEqual(V.statusType('CZ'), 'O');
+  assert.deepStrictEqual([P.CELLS.books.CZ.rate, P.CELLS.air.CZ.rate], [0, null]);
+  const e = L.ENTRIES.find((x) => x.id === 'cz');
+  assert.strictEqual(e.main.url, null);
+  assert.strictEqual(Object.keys(e.topics).length, 11);
+  assert.ok(!JSON.stringify(e).includes('e-sbirka.gov.cz'));
 });

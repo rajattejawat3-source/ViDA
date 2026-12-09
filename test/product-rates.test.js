@@ -44,7 +44,7 @@ const REJECTED = [
   ...['restaurant', 'medicines', 'air', 'transport', 'culture'].map((c) => [c, 'BG']),
   ...Object.keys(WORD).map((c) => [c, 'CY']),
   ...Object.keys(WORD).map((c) => [c, 'GR']),
-  ['books', 'CZ'], ['air', 'CZ'], ['air', 'HU'],
+  ['air', 'HU'], // books CZ and air CZ: cleared later in CV-CZ rows 29 and 30
   // PR-B section 2 (17)
   ['food', 'LT'], ['restaurant', 'LT'], ['air', 'LU'], ['restaurant', 'LV'],
   // PT: six cells cleared later in CV-PT rows 40 to 46 (type S); food and air are still not checked.
@@ -55,7 +55,7 @@ const REJECTED = [
 test('PR-A and PR-B: the verified files hold 56 and 63 cleared cells', () => {
   assert.strictEqual(CLEARED.A.length, 56);
   assert.strictEqual(CLEARED.B.length, 63);
-  assert.strictEqual(REJECTED.length, 24 + 17 - 6 - 1); // six PT cells cleared later in CV-PT; MT restaurant by owner decision
+  assert.strictEqual(REJECTED.length, 24 + 17 - 6 - 1 - 2); // six PT cells cleared later in CV-PT; MT restaurant by owner decision; CZ books and air in CV-CZ
   assert.strictEqual(ZERO, 'Zero rate (0% with the right to deduct)');
   assert.strictEqual(EXEMPT, 'Exempt (no VAT, no right to deduct)');
 });
@@ -122,7 +122,7 @@ test('no rejected cell is present: the app says the reduced rate is not yet chec
   const prStates = new Set([...CLEARED.A, ...CLEARED.B].map((c) => c.st));
   let n = 0;
   for (const [cat, states] of Object.entries(P.CELLS)) for (const st of Object.keys(states)) {
-    if (prStates.has(st) && !(cat === 'restaurant' && st === 'MT')) { n++; assert.ok([...CLEARED.A, ...CLEARED.B].some((c) => c.cat === cat && c.st === st), `${cat} ${st}`); }
+    if (prStates.has(st) && !(cat === 'restaurant' && st === 'MT') && !(st === 'CZ' && ['books', 'air'].includes(cat))) { n++; assert.ok([...CLEARED.A, ...CLEARED.B].some((c) => c.cat === cat && c.st === st), `${cat} ${st}`); }
   }
   assert.strictEqual(n, 56 + 63);
 });

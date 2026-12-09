@@ -57,9 +57,10 @@ const RETITLED = {
 // seen only as a search extract).
 // AT: CV-AT rows 26 and 27, usp.gv.at refuses the proxy (search extract only).
 // CV-IT row 70: the Allegato A link moved to the re-issued file of 24 November 2026.
-const MOVED = { IT: { 2: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10_' } };
+// CZ: CV-CZ row 32, the current Commission page (467108881) replaces the August 2025 pageId=905219569.
+const MOVED = { CZ: { 1: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108881/eInvoicing+in+Czech+Republic', 2: 'https://www.mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace' }, IT: { 2: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10_' } };
 // IT: CV-IT row 71, peppol.agid.gov.it refuses the proxy (search result only).
-const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3], PT: [0], HU: [0, 1], GR: [0, 1], SK: [0, 1] }; // PT: CV-PT row 35, espap.gov.pt refuses the proxy; HU: CV-HU rows 12 and 13, NAV hosts refuse the proxy; GR: CV-GR rows 42 and 43, aade.gr returns 403; SK: CV-SK rows 37 and 38, financnasprava.sk refuses the proxy
+const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3], PT: [0], HU: [0, 1], GR: [0, 1], SK: [0, 1], CZ: [2, 3] }; // PT: CV-PT row 35, espap.gov.pt refuses the proxy; HU: CV-HU rows 12 and 13, NAV hosts refuse the proxy; GR: CV-GR rows 42 and 43, aade.gr returns 403; SK: CV-SK rows 37 and 38, financnasprava.sk refuses the proxy; CZ: CV-CZ rows 33 and 34 (www. address), Czech hosts refuse the proxy
  // DE: CV-DE row 74, xeinkauf.de refused by the proxy
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {

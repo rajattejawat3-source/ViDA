@@ -179,6 +179,9 @@ const RECORDS = [
   // Country verification IT (CV-IT rows 66 and 67, 9 December 2026).
   { cat: 'accommodation', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 66' },
   { cat: 'culture', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 67' },
+  // Country verification CZ (CV-CZ rows 29 and 30, 9 December 2026); the six PR-A CZ cells were re-confirmed (rows 23 to 28).
+  { cat: 'books', state: 'CZ', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CZ row 29 (0% O; § 71i basis S-q, GFŘ rate-change information of 2024)' },
+  { cat: 'air', state: 'CZ', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CZ row 30 (cross-border only)' },
   // Country verification PT (CV-PT rows 40 to 46, 9 December 2026, type S: portaldasfinancas.gov.pt refuses the proxy).
   { cat: 'restaurant', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_circulado_25018_2024.pdf', checked: '2026-12-09', ref: 'CV-PT row 40' },
   { cat: 'books', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 41' },
@@ -267,6 +270,7 @@ const CELLS = {
     SK: { rate: 5, basis: REDUCED, note: 'Food only. Non-alcoholic drinks are taxed at 19% and alcoholic drinks at 23%.' },
   },
   books: {
+    CZ: { rate: 0, basis: ZERO, note: 'Exempt with the right to deduct since 1 January 2024 (§ 71i VAT Act): printed and electronic books, including audio recordings of their content. Publications more than 50% advertising or mainly video or music are excluded. Newspapers and periodicals are taxed at 12%.' }, // CV-CZ row 29
     NL: { rate: 9, basis: REDUCED },
     DE: { rate: 7, basis: REDUCED },
     IT: { rate: 4, basis: SUPER_REDUCED },
@@ -326,6 +330,7 @@ const CELLS = {
     SK: { rate: null, basis: '', note: '5% applies to the items in the exhaustive list in Annex 7 (CN Chapter 30 among them). TEDB does not give the rate for medicines outside the list.' },
   },
   air: {
+    CZ: { rate: null, basis: '', note: 'Cross-border passenger transport is listed as exempt at 0% (TEDB). The rate for domestic flights is not yet checked.' }, // CV-CZ row 30
     NL: { rate: 21, basis: STANDARD },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },

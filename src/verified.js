@@ -527,20 +527,41 @@ const CV_SK = { SK: {
   'sources[4]': cvsk('S', SK_LIST, '41 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification CZ (docs/country-verify/cz-verified.md), checked 9 December 2026.
+// O = opened (the Commission pages, TEDB); S = search extract (financnisprava.gov.cz, mfcr.cz, mf.gov.cz, eet.gov.cz and
+// e-sbirka.gov.cz refuse the proxy; e-Sbírka is a lead only under the house rules).
+const CZ_EC = `${EC}467108881/eInvoicing+in+Czech+Republic`;
+const CZ_EC25 = 'https://ec.europa.eu/digital-building-blocks/sites/pages/viewpage.action?pageId=905219569';
+const CZ_CFS = 'https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/881983570/2025+Czechia+2025+eInvoicing+Country+Sheet';
+const CZ_GFR13 = 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF';
+const cvcz = (type, url, row) => recAt(type, url, `CV-CZ row ${row}`, '2026-12-09');
+const CV_CZ = { CZ: {
+  'b2b.status': cvcz('O', CZ_EC, 1), 'b2c.status': cvcz('O', CZ_EC, 2),
+  simplified: cvcz('S', 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/predbezne-informace-k-vyplneni-kontrolniho-hlaseni.pdf', 3),
+  'b2b.details[0]': cvcz('S', 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Fakturace-dotazy_na_web.PDF', '8 (as edited; ISDOC O on the 2025 Commission page)'),
+  'b2b.details[1]': cvcz('O', CZ_EC25, '9 (as edited)'), 'b2b.formats': cvcz('O', CZ_EC25, 10),
+  'b2g.details[0]': cvcz('O', CZ_EC, '11 (as edited; § 221 O on the 2025 Commission page)'),
+  'b2g.formats': cvcz('O', CZ_EC25, '12 (as edited)'), 'b2g.channel': cvcz('O', CZ_EC, '13 (as edited)'),
+  'sources[0]': cvcz('O', CZ_CFS, 31), 'sources[1]': cvcz('O', CZ_EC, '32 (as edited)'),
+  'sources[2]': cvcz('S', 'https://www.mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace', '33 (as edited)'),
+  'sources[3]': cvcz('S', CZ_GFR13, '34 (as edited)'),
+  'sources[4]': cvcz('S', 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_ke_zmenam_sazeb_DPH_od_1_1_2024.pdf', '35 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
   BG: '2026-11-28',
   CY: '2026-11-29',
-  CZ: '2026-11-29',
+  CZ: '2026-12-09',
   DE: '2026-12-08',
   DK: '2026-11-29',
   EE: '2026-11-29',

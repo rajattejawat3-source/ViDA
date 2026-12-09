@@ -113,18 +113,20 @@ module.exports = {
   }),
 
   CZ: std({
-    vatIdExample: 'CZ12345678', currency: 'CZK', suffix: 's.r.o.', lastReviewed: '2026-11-17',
+    vatIdExample: 'CZ12345678', currency: 'CZK', suffix: 's.r.o.', lastReviewed: '2026-12-09',
     simplified: 'A simplified tax document is allowed up to CZK 10,000 including VAT.',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. No domestic date has been announced before the EU rules of 1 July 2030.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance; the local ISDOC format is widely used.', 'Invoice data is reported monthly in the VAT control statement.'], formats: ['ISDOC (voluntary)'], channel: null },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. No domestic date has been announced before the EU rules of 1 July 2030.', details: ['Paper and electronic tax documents are both valid. An electronic one needs the customer’s consent, which may be given in any form, even tacitly (for example by booking the invoice). The national ISDOC format is used alongside the European standard.', 'Invoice data is reported in the VAT control statement (kontrolní hlášení): monthly, except that natural persons file it with each VAT return, monthly or quarterly. Transactions are listed one by one, except normal-regime invoices below CZK 10,000, which go into a summary; reverse-charge supplies are always listed.'], formats: ['ISDOC (voluntary)'], channel: null },
     b2c: none(),
-    b2g: receiveOnly(),
+    // The shared receiveOnly() text is not used for CZ: CV-CZ rows 11 to 13 cleared Czechia-specific wording (data boxes, not Peppol).
+    b2g: { ...receiveOnly(), details: ['Since 1 October 2016 contracting authorities may not reject an e-invoice that complies with EN 16931 (§ 221 of Act No. 134/2016 Coll. on Public Procurement, which transposes Directive 2014/55/EU); the Commission applies this to contracts above the EU thresholds. Suppliers are not obliged to send e-invoices.'], formats: ['EN 16931 (UBL 2.1 or UN/EDIFACT)', 'ISDOC 5.2 or later'], channel: 'Bilateral, mainly through data boxes (datové schránky); no central e-invoicing platform' },
     timeline: [],
+    // CV-CZ rows 33 to 35: Czech government hosts refuse the proxy, so those sources were seen only as search extracts.
     sources: [
       { title: '2025 Czechia eInvoicing Country Sheet (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/881983570/2025+Czechia+2025+eInvoicing+Country+Sheet', type: 'O' },
-      { title: 'eInvoicing in Czech Republic (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/pages/viewpage.action?pageId=905219569', type: 'O' },
-      { title: 'Elektronická fakturace: základní informace (Ministerstvo financí)', url: 'https://mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace', type: 'O' },
-      { title: 'Informace GFŘ k fakturaci (2013 guidance)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF', type: 'O' },
-      { title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' },
+      { title: 'eInvoicing in Czech Republic (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108881/eInvoicing+in+Czech+Republic', type: 'O' },
+      { title: 'Elektronická fakturace: základní informace (Ministerstvo financí)', url: 'https://www.mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace' },
+      { title: 'Informace GFŘ k fakturaci (2013 guidance)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF' },
+      { title: 'Informace GFŘ ke změnám sazeb DPH od 1. 1. 2024 (books exempt under § 71i)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_ke_zmenam_sazeb_DPH_od_1_1_2024.pdf' },
     ],
   }),
 

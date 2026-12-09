@@ -2227,18 +2227,20 @@ module.exports = {
   }),
 
   CZ: std({
-    vatIdExample: 'CZ12345678', currency: 'CZK', suffix: 's.r.o.', lastReviewed: '2026-11-17',
+    vatIdExample: 'CZ12345678', currency: 'CZK', suffix: 's.r.o.', lastReviewed: '2026-12-09',
     simplified: 'A simplified tax document is allowed up to CZK 10,000 including VAT.',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. No domestic date has been announced before the EU rules of 1 July 2030.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance; the local ISDOC format is widely used.', 'Invoice data is reported monthly in the VAT control statement.'], formats: ['ISDOC (voluntary)'], channel: null },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. No domestic date has been announced before the EU rules of 1 July 2030.', details: ['Paper and electronic tax documents are both valid. An electronic one needs the customer’s consent, which may be given in any form, even tacitly (for example by booking the invoice). The national ISDOC format is used alongside the European standard.', 'Invoice data is reported in the VAT control statement (kontrolní hlášení): monthly, except that natural persons file it with each VAT return, monthly or quarterly. Transactions are listed one by one, except normal-regime invoices below CZK 10,000, which go into a summary; reverse-charge supplies are always listed.'], formats: ['ISDOC (voluntary)'], channel: null },
     b2c: none(),
-    b2g: receiveOnly(),
+    // The shared receiveOnly() text is not used for CZ: CV-CZ rows 11 to 13 cleared Czechia-specific wording (data boxes, not Peppol).
+    b2g: { ...receiveOnly(), details: ['Since 1 October 2016 contracting authorities may not reject an e-invoice that complies with EN 16931 (§ 221 of Act No. 134/2016 Coll. on Public Procurement, which transposes Directive 2014/55/EU); the Commission applies this to contracts above the EU thresholds. Suppliers are not obliged to send e-invoices.'], formats: ['EN 16931 (UBL 2.1 or UN/EDIFACT)', 'ISDOC 5.2 or later'], channel: 'Bilateral, mainly through data boxes (datové schránky); no central e-invoicing platform' },
     timeline: [],
+    // CV-CZ rows 33 to 35: Czech government hosts refuse the proxy, so those sources were seen only as search extracts.
     sources: [
       { title: '2025 Czechia eInvoicing Country Sheet (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/881983570/2025+Czechia+2025+eInvoicing+Country+Sheet', type: 'O' },
-      { title: 'eInvoicing in Czech Republic (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/pages/viewpage.action?pageId=905219569', type: 'O' },
-      { title: 'Elektronická fakturace: základní informace (Ministerstvo financí)', url: 'https://mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace', type: 'O' },
-      { title: 'Informace GFŘ k fakturaci (2013 guidance)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF', type: 'O' },
-      { title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' },
+      { title: 'eInvoicing in Czech Republic (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108881/eInvoicing+in+Czech+Republic', type: 'O' },
+      { title: 'Elektronická fakturace: základní informace (Ministerstvo financí)', url: 'https://www.mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace' },
+      { title: 'Informace GFŘ k fakturaci (2013 guidance)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF' },
+      { title: 'Informace GFŘ ke změnám sazeb DPH od 1. 1. 2024 (books exempt under § 71i)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_ke_zmenam_sazeb_DPH_od_1_1_2024.pdf' },
     ],
   }),
 
@@ -3073,20 +3075,41 @@ const CV_SK = { SK: {
   'sources[4]': cvsk('S', SK_LIST, '41 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification CZ (docs/country-verify/cz-verified.md), checked 9 December 2026.
+// O = opened (the Commission pages, TEDB); S = search extract (financnisprava.gov.cz, mfcr.cz, mf.gov.cz, eet.gov.cz and
+// e-sbirka.gov.cz refuse the proxy; e-Sbírka is a lead only under the house rules).
+const CZ_EC = `${EC}467108881/eInvoicing+in+Czech+Republic`;
+const CZ_EC25 = 'https://ec.europa.eu/digital-building-blocks/sites/pages/viewpage.action?pageId=905219569';
+const CZ_CFS = 'https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/881983570/2025+Czechia+2025+eInvoicing+Country+Sheet';
+const CZ_GFR13 = 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF';
+const cvcz = (type, url, row) => recAt(type, url, `CV-CZ row ${row}`, '2026-12-09');
+const CV_CZ = { CZ: {
+  'b2b.status': cvcz('O', CZ_EC, 1), 'b2c.status': cvcz('O', CZ_EC, 2),
+  simplified: cvcz('S', 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/predbezne-informace-k-vyplneni-kontrolniho-hlaseni.pdf', 3),
+  'b2b.details[0]': cvcz('S', 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Fakturace-dotazy_na_web.PDF', '8 (as edited; ISDOC O on the 2025 Commission page)'),
+  'b2b.details[1]': cvcz('O', CZ_EC25, '9 (as edited)'), 'b2b.formats': cvcz('O', CZ_EC25, 10),
+  'b2g.details[0]': cvcz('O', CZ_EC, '11 (as edited; § 221 O on the 2025 Commission page)'),
+  'b2g.formats': cvcz('O', CZ_EC25, '12 (as edited)'), 'b2g.channel': cvcz('O', CZ_EC, '13 (as edited)'),
+  'sources[0]': cvcz('O', CZ_CFS, 31), 'sources[1]': cvcz('O', CZ_EC, '32 (as edited)'),
+  'sources[2]': cvcz('S', 'https://www.mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace', '33 (as edited)'),
+  'sources[3]': cvcz('S', CZ_GFR13, '34 (as edited)'),
+  'sources[4]': cvcz('S', 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/Informace_GFR_ke_zmenam_sazeb_DPH_od_1_1_2024.pdf', '35 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
   BG: '2026-11-28',
   CY: '2026-11-29',
-  CZ: '2026-11-29',
+  CZ: '2026-12-09',
   DE: '2026-12-08',
   DK: '2026-11-29',
   EE: '2026-11-29',
@@ -3417,6 +3440,9 @@ const RECORDS = [
   // Country verification IT (CV-IT rows 66 and 67, 9 December 2026).
   { cat: 'accommodation', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 66' },
   { cat: 'culture', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 67' },
+  // Country verification CZ (CV-CZ rows 29 and 30, 9 December 2026); the six PR-A CZ cells were re-confirmed (rows 23 to 28).
+  { cat: 'books', state: 'CZ', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CZ row 29 (0% O; § 71i basis S-q, GFŘ rate-change information of 2024)' },
+  { cat: 'air', state: 'CZ', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CZ row 30 (cross-border only)' },
   // Country verification PT (CV-PT rows 40 to 46, 9 December 2026, type S: portaldasfinancas.gov.pt refuses the proxy).
   { cat: 'restaurant', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_circulado_25018_2024.pdf', checked: '2026-12-09', ref: 'CV-PT row 40' },
   { cat: 'books', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 41' },
@@ -3505,6 +3531,7 @@ const CELLS = {
     SK: { rate: 5, basis: REDUCED, note: 'Food only. Non-alcoholic drinks are taxed at 19% and alcoholic drinks at 23%.' },
   },
   books: {
+    CZ: { rate: 0, basis: ZERO, note: 'Exempt with the right to deduct since 1 January 2024 (§ 71i VAT Act): printed and electronic books, including audio recordings of their content. Publications more than 50% advertising or mainly video or music are excluded. Newspapers and periodicals are taxed at 12%.' }, // CV-CZ row 29
     NL: { rate: 9, basis: REDUCED },
     DE: { rate: 7, basis: REDUCED },
     IT: { rate: 4, basis: SUPER_REDUCED },
@@ -3564,6 +3591,7 @@ const CELLS = {
     SK: { rate: null, basis: '', note: '5% applies to the items in the exhaustive list in Annex 7 (CN Chapter 30 among them). TEDB does not give the rate for medicines outside the list.' },
   },
   air: {
+    CZ: { rate: null, basis: '', note: 'Cross-border passenger transport is listed as exempt at 0% (TEDB). The rate for domestic flights is not yet checked.' }, // CV-CZ row 30
     NL: { rate: 21, basis: STANDARD },
     ES: { rate: 10, basis: REDUCED },
     IT: { rate: 10, basis: REDUCED },
@@ -4663,7 +4691,7 @@ const PORTALS = {
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
 // addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S' };
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -5269,12 +5297,22 @@ const MS2 = [
     main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: null, type: O, checked: null },
     rules: [], lastAmendment: null, topics: {} },
   { id: 'cz', code: 'CZ', name: 'Czechia', level: 'ms', lang: ['Czech'], access: 'Free; Czech only',
-    main: { title: 'Zákon č. 235/2004 Sb., o dani z přidané hodnoty', cite: '235/2004 Sb.', url: null, type: O, checked: null },
+    main: { title: 'Zákon č. 235/2004 Sb., o dani z přidané hodnoty', cite: '235/2004 Sb.', url: null, type: O, note: 'Title and number as the European Commission gives them. The act could not be opened (e-Sbírka refuses the proxy), so its text was not read.', checked: '2026-12-09', checkType: 'O' },
     rules: [], lastAmendment: null,
+    // Country verification CZ (CV-CZ rows 4 to 21, 9 December 2026). Czech government hosts refuse the proxy and e-Sbírka is a
+    // lead only, so every section number rests on Financial Administration extracts (S); rates opened on TEDB (O).
     topics: {
-      content: { art: '§ 29', checked: GV4, checkType: 'S' },
-      deadline: { art: '§ 28', checked: GV4, checkType: 'S' },
-      simplified: { art: '§ 30a (content of a simplified tax document)', checked: GV4, checkType: 'S' },
+      content: { art: '§ 29', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: '§ 28 (within 15 days of the day the duty to declare tax arose; for the cases in § 28(4), 15 days from the end of the month)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: '§ 30 (simplified tax document up to CZK 10,000 including VAT); § 30a (its content)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/predbezne-informace-k-vyplneni-kontrolniho-hlaseni.pdf', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: '§ 35 (10 years from the end of the tax period in which the supply took place; storage outside Czechia must be notified to the tax office in advance)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: '§ 26 (a tax document may be on paper or electronic; electronic use needs the customer’s consent, which may be tacit). B2G: § 221 of Act No. 134/2016 Coll. on Public Procurement (authorities may not reject an EN 16931 e-invoice; in force 1 October 2016)', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Fakturace-dotazy_na_web.PDF', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: '§ 92a (domestic reverse charge between VAT payers); § 92e (construction and assembly work, CZ-CPA 41 to 43; since 1 July 2017 also the provision of workers for such work); other cases not checked', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/RPDP_2017.pdf', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: '§ 47: 21% standard, 12% reduced; books exempt with the right to deduct (§ 71i)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      oss: { art: '§ 110a ff. (zvláštní režim jednoho správního místa: Union, non-Union and import schemes); administered by the Tax Office for the South Moravian Region (Brno I); registration and returns through the Moje daně portal', url: 'https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss', checked: '2026-12-09', checkType: 'S' },
+      smallbiz: { art: '§ 6 (from 1 January 2025: domestic turnover above CZK 2,000,000 in a calendar year makes a business a VAT payer from 1 January of the next year; above CZK 2,536,500, from the day after; registration within 10 working days)', url: 'https://financnisprava.gov.cz/cs/financni-sprava/novinky/novinky-2025/informace-ke-zmenam-v-platcovstvi-dph-2025', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: '§§ 101c to 101i: VAT control statement (kontrolní hlášení), electronic XML, since January 2016; legal persons file monthly within 25 days of the end of the month (§ 101e), natural persons with each VAT return', url: 'https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2015Pravni_ramec_KontHlas.pdf', checked: '2026-12-09', checkType: 'S' },
+      penalties: { art: '§ 101h (control statement: CZK 1,000 for a late filing without a request; CZK 50,000 when not filed even in the substitute period; up to CZK 500,000 for seriously obstructing tax administration; other tiers, the 2023 exceptions and halving not checked). Invoice penalties not checked', url: 'https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/sankce', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'dk', code: 'DK', name: 'Denmark', level: 'ms', lang: ['Danish'], access: 'Free (Retsinformation); Danish only; English guidance on skat.dk is not law',
     main: { title: 'Bekendtgørelse af lov om merværdiafgift (momsloven)', cite: 'LBK nr. 209 af 27/02/2024', url: 'https://www.retsinformation.dk/api/pdf/241297', type: O, note: 'Shown as in force (Gældende) in a print of 30 November 2026; amended since by Lov 332/2024, LOV 1473, 1489, 1693, 1694, 1695 and 1703 of December 2024, Lov 1783 of 29/12/2025, LOV 763 of 08/09/2026 and LOV 1001 of 17/11/2026.', checked: GV4, checkType: 'O' },

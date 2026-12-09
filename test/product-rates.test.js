@@ -46,7 +46,7 @@ const REJECTED = [
   ...Object.keys(WORD).map((c) => [c, 'GR']),
   ['books', 'CZ'], ['air', 'CZ'], ['air', 'HU'],
   // PR-B section 2 (17)
-  ['food', 'LT'], ['restaurant', 'LT'], ['air', 'LU'], ['restaurant', 'LV'], ['restaurant', 'MT'],
+  ['food', 'LT'], ['restaurant', 'LT'], ['air', 'LU'], ['restaurant', 'LV'],
   // PT: six cells cleared later in CV-PT rows 40 to 46 (type S); food and air are still not checked.
   ['food', 'PT'], ['air', 'PT'],
   ['air', 'RO'], ['transport', 'RO'], ['air', 'SK'], ['transport', 'SK'],
@@ -55,7 +55,7 @@ const REJECTED = [
 test('PR-A and PR-B: the verified files hold 56 and 63 cleared cells', () => {
   assert.strictEqual(CLEARED.A.length, 56);
   assert.strictEqual(CLEARED.B.length, 63);
-  assert.strictEqual(REJECTED.length, 24 + 17 - 6); // six PT cells cleared later in CV-PT
+  assert.strictEqual(REJECTED.length, 24 + 17 - 6 - 1); // six PT cells cleared later in CV-PT; MT restaurant by owner decision
   assert.strictEqual(ZERO, 'Zero rate (0% with the right to deduct)');
   assert.strictEqual(EXEMPT, 'Exempt (no VAT, no right to deduct)');
 });
@@ -113,15 +113,16 @@ test('no rejected cell is present: the app says the reduced rate is not yet chec
     assert.match(m.rateLabel, /^not yet source-checked for /);
   }
   for (const st of ['CY', 'GR']) assert.ok(Object.values(P.CELLS).every((c) => !Object.hasOwn(c, st)), st);
-  for (const st of ['LT', 'LV', 'MT']) assert.ok(!Object.hasOwn(P.CELLS.restaurant, st), `restaurant ${st}`);
+  for (const st of ['LT', 'LV']) assert.ok(!Object.hasOwn(P.CELLS.restaurant, st), `restaurant ${st}`);
   const pt = assess({ state: 'GR', sector: 'retail', placeOfSupply: 'GR', customer: 'b2c', description: 'books', today: DAY }).invoice.lines[0];
   assert.deepStrictEqual([pt.rate, pt.rateSource], [24, 'unchecked']);
   assert.match(pt.rateNote, /not yet checked/);
   // every cell in the table is either an earlier cell or a PR-A / PR-B cell; nothing else was added
+  // MT restaurant: cleared later by owner decision (closed list, CV-MT row 23), not by PR-B.
   const prStates = new Set([...CLEARED.A, ...CLEARED.B].map((c) => c.st));
   let n = 0;
   for (const [cat, states] of Object.entries(P.CELLS)) for (const st of Object.keys(states)) {
-    if (prStates.has(st)) { n++; assert.ok([...CLEARED.A, ...CLEARED.B].some((c) => c.cat === cat && c.st === st), `${cat} ${st}`); }
+    if (prStates.has(st) && !(cat === 'restaurant' && st === 'MT')) { n++; assert.ok([...CLEARED.A, ...CLEARED.B].some((c) => c.cat === cat && c.st === st), `${cat} ${st}`); }
   }
   assert.strictEqual(n, 56 + 63);
 });

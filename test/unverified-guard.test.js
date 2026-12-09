@@ -405,8 +405,8 @@ test('CV-MT: cleared items carry their record; unopened and rejected sources are
   const lib = require('../src/legal.js').ENTRIES.find((e) => e.code === 'MT');
   ['simplified', 'retention', 'einvoice', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties'].forEach((k) => assert.strictEqual(lib.topics[k].checkType, 'O', k));
   assert.ok(lib.topics.penalties.art.includes('knowingly'), 'art. 77(g) requires knowledge');
-  // MT-1360 rejected: the restaurant cell stays not source-checked.
-  assert.ok(!JSON.stringify(require('../src/products.js').CELLS.restaurant.MT || {}).includes('CV-MT'));
+  // MT-1360: cleared at 18% on the closed-list basis by owner decision (9 December 2026).
+  assert.strictEqual(require('../src/products.js').CELLS.restaurant.MT.rate, 18);
 });
 
 test('CV-NL: cleared items carry their record; vendor pages and unopened articles stay unchecked (docs/country-verify/nl-verified.md)', () => {
@@ -467,8 +467,8 @@ test('CV-DE: cleared items carry their record; BMF-only points are S; ZRE and un
   for (const gone of ['ZRE', 'Several states also oblige', 'ZUGFeRD does not require it', 'almost always above', 'most webshops', 'even when it is the same as the invoice date']) assert.ok(!t.includes(gone), gone);
   assert.ok(de.b2c.details[0].includes('distance sales of goods into Germany'));
   assert.strictEqual(V.record('DE', 'sources[3]'), null);
-  // DE-1298 rejected: the medicines cell stays not source-checked
-  assert.ok(!JSON.stringify(require('../src/products.js').CELLS.medicines.DE || {}).includes('CV-DE'));
+  // DE-1298: cleared at 19% on the closed-list basis by owner decision (9 December 2026).
+  assert.strictEqual(require('../src/products.js').CELLS.medicines.DE.rate, 19);
   const lib = L.ENTRIES.find((e) => e.id === 'de').topics;
   assert.strictEqual(Object.values(lib).filter((x) => x.checkType === 'O').length, 11);
 });

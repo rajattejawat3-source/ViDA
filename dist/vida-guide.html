@@ -2480,19 +2480,20 @@ module.exports = {
   }),
 
   RO: std({
-    vatIdExample: 'RO12345678', currency: 'RON', suffix: 'S.R.L.', lastReviewed: '2026-11-17',
-    b2b: { status: 'mandatory', headline: 'E-invoicing through the national RO e-Factura system is mandatory for domestic B2B, and only an invoice that has passed through it is valid.', details: ['Mandatory since 1 January 2024; since 1 July 2024 the e-Factura invoice is the only legal invoice between established businesses.', 'The invoice must be uploaded within 5 working days of issue.', 'Enforcement for small taxpayers was relaxed until 1 July 2026.'], formats: ['RO_CIUS (UBL 2.1, EN 16931)'], channel: 'RO e-Factura, on the tax authority’s SPV portal' },
-    b2c: { status: 'mandatory', headline: 'Invoices issued to consumers must also be sent to RO e-Factura, since 1 January 2025.', details: ['Law 88/2026, in force since 1 June 2026, made this optional again for individuals identified by personal number (CNP), farmers under the special scheme and foreign cultural institutes.', 'Retail sales documented only with a till receipt are not affected.'], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
+    vatIdExample: 'RO12345678', currency: 'RON', suffix: 'S.R.L.', lastReviewed: '2026-12-09',
+    b2b: { status: 'mandatory', headline: 'E-invoicing through the national RO e-Factura system is mandatory for domestic B2B, and only an invoice that has passed through it is valid.', details: ['Mandatory since 1 January 2024; since 1 July 2024 the e-Factura invoice is the only legal invoice between established businesses.', 'The invoice must be uploaded within 5 working days of issue.'], formats: ['RO_CIUS (UBL 2.1, EN 16931)'], channel: 'RO e-Factura (ANAF), through SPV or the API, directly or through a service provider' },
+    b2c: { status: 'mandatory', headline: 'Invoices issued to consumers must also be sent to RO e-Factura, since 1 January 2025.', details: ['Law 88/2026 (Monitorul Oficial 459 of 29 May 2026), in force since 1 June 2026, took three groups of suppliers out of the RO e-Factura obligation, for B2B and B2C invoices: persons identified for tax purposes only by personal number (CNP), individual farmers under the special scheme for farmers, and cultural institutes of other states working in Romania under intergovernmental agreements. CNP-identified suppliers may opt in by registering in the optional RO e-Factura register.', 'Fiscal receipts from cash registers (OUG 28/1999) that meet the conditions of a simplified invoice are not sent to RO e-Factura.'], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2022.', details: [], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     timeline: [{ date: '1 Jul 2022', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2024', text: 'B2B invoices must be sent to RO e-Factura.' }, { date: '1 Jul 2024', text: 'Only e-Factura invoices are valid for domestic B2B.' }, { date: '1 Jan 2025', text: 'B2C invoices in scope.' }, { date: '1 Jan 2026', text: 'Upload deadline changed to 5 working days.' }],
+    // CV-RO rows 34 to 39: anaf.ro, mfinante.gov.ro and legislatie.just.ro refuse the proxy, so their pages were seen only as search extracts.
     sources: [
       { title: 'eInvoicing in Romania (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108898/eInvoicing+in+Romania', type: 'O' },
-      { title: 'Sistemul național privind factura electronică RO e-Factura (Ministerul Finanțelor)', url: 'https://mfinante.gov.ro/static/10/eFactura/PrezentareE-factura.pdf', type: 'O' },
-      { title: 'OUG nr. 120/2021 (RO e-Factura), original text (ANAF)', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_120_2021.pdf', type: 'O' },
-      { title: 'Codul fiscal (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/171282', type: 'O' },
-      { title: 'Fiscal Requirements: Romania clarifies RO e-Factura rules from July 2026', url: 'https://www.fiscal-requirements.com/news/5740-romania-clarifies-ro-e-factura-rules-from-july-2026' },
-      { title: 'Sovos: Romania B2B and B2C e-invoicing clarifications for 2026', url: 'https://sovos.com/regulatory-updates/vat/romania-b2b-and-b2c-e-invoicing-clarifications-for-2026/' },
-      { title: 'vatcalc: Romania updates RO e-Factura 2026', url: 'https://vatcalc.com/romania/romania-updates-ro-e-factura-2026' },
+      { title: 'Sistemul național privind factura electronică RO e-Factura (Ministerul Finanțelor)', url: 'https://mfinante.gov.ro/static/10/eFactura/PrezentareE-factura.pdf' },
+      { title: 'OUG nr. 120/2021 (RO e-Factura), original text (ANAF)', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_120_2021.pdf' },
+      { title: 'Codul fiscal (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/171282' },
+      { title: 'Legea nr. 88/2026 (RO e-Factura: CNP-identified suppliers, farmers, foreign cultural institutes), Monitorul Oficial 459 of 29 May 2026 (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311108' },
+      { title: 'OUG nr. 89/2025 (5 working days from 1 January 2026), Portal Legislativ', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817' },
+      { title: 'ANAF (AJFP Galați): Termen transmitere factură electronică (2 February 2026)', url: 'https://static.anaf.ro/static/3/Galati/20260202132103_termen%20transmitere%20factura%20electronica.pdf' },
     ],
   }),
 
@@ -3119,14 +3120,42 @@ const CV_IE = { IE: {
   'sources[4]': cvie('S', 'https://www.revenue.ie/en/corporate/press-office/press-releases/2026/pr-021026-phase-one-vat-modernisation.aspx', '15 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification RO (docs/country-verify/ro-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (static.anaf.ro, anaf.ro, mfinante.gov.ro and monitoruloficial.ro
+// refuse the proxy; legislatie.just.ro fails with an HTTP/2 protocol error). The Commission page is out of date on the upload
+// deadline (calendar days) and on CNP-identified suppliers, so those items cite national sources.
+const RO_EC = `${EC}467108898/eInvoicing+in+Romania`;
+const RO_L88 = 'https://legislatie.just.ro/Public/DetaliiDocument/311108';
+const RO_OUG89 = 'https://legislatie.just.ro/Public/DetaliiDocument/305817';
+const RO_GL26 = 'https://static.anaf.ro/static/3/Galati/20260202132103_termen%20transmitere%20factura%20electronica.pdf';
+const RO_IS24 = 'https://static.anaf.ro/static/10/Iasi/material_informativ_13-08-2024.pdf';
+const cvro = (type, url, row) => recAt(type, url, `CV-RO row ${row}`, '2026-12-09');
+const CV_RO = { RO: {
+  'b2b.status': cvro('O', RO_EC, 1), 'b2c.status': cvro('O', RO_EC, 2), 'b2g.status': cvro('O', RO_EC, 3),
+  'b2b.details[0]': cvro('S', RO_IS24, '4 (1 January 2024 O on the Commission page; 1 July 2024 S-p)'),
+  'b2b.details[1]': cvro('S', RO_GL26, '5 (S-q)'),
+  'b2b.formats': cvro('O', RO_EC, 27),
+  'b2b.channel': cvro('S', 'https://mfinante.gov.ro/documents/4398723/5002737/E-facturaFAQ.pdf/62a8d46b-82f5-9954-22aa-29b7ad32fe14?t=1637238487343', '28 (as edited; ANAF platform and service providers O on the Commission page)'),
+  'b2c.details[0]': cvro('S', RO_L88, '7 (as edited; S-q)'),
+  'b2c.details[1]': cvro('S', 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_138_2024.pdf', '8 (as edited)'),
+  'b2c.formats': cvro('O', RO_EC, 29), 'b2c.channel': cvro('O', RO_EC, 30),
+  'b2g.formats': cvro('O', RO_EC, 31), 'b2g.channel': cvro('O', RO_EC, 32),
+  'timeline[0]': cvro('O', RO_EC, 9), 'timeline[1]': cvro('O', RO_EC, 10), 'timeline[2]': cvro('S', RO_IS24, '11 (S-p)'),
+  'timeline[3]': cvro('O', RO_EC, 12), 'timeline[4]': cvro('S', RO_GL26, '13 (S-q)'),
+  'sources[0]': cvro('O', RO_EC, 33), 'sources[1]': cvro('S', 'https://mfinante.gov.ro/static/10/eFactura/PrezentareE-factura.pdf', '34 (as edited)'),
+  'sources[2]': cvro('S', 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_120_2021.pdf', '35 (as edited)'),
+  'sources[3]': cvro('S', 'https://legislatie.just.ro/Public/DetaliiDocument/171282', '36 (as edited)'),
+  'sources[4]': cvro('S', RO_L88, '37 (as edited)'), 'sources[5]': cvro('S', RO_OUG89, '38 (as edited)'), 'sources[6]': cvro('S', RO_GL26, '39 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -3151,7 +3180,7 @@ const STATUS_CHECKED = {
   NL: '2026-12-08',
   PL: '2026-11-30',
   PT: '2026-12-09',
-  RO: '2026-11-29',
+  RO: '2026-12-09',
   SE: '2026-11-29',
   SI: '2026-11-29',
   SK: '2026-12-09',
@@ -3818,7 +3847,7 @@ module.exports = {
     { id: 'pl-5', text: 'Check invoices before sending them. Penalties for KSeF errors (art. 106ni) apply from 1 January 2027 under current law. A law deferring them to 1 January 2028 passed the Sejm on 6 November 2026 (Senate print no. 922); it is not yet in force.', who: 'All taxpayers', scope: 'b2b', deadline: '2027-01-01', checked: true, check: { type: 'S', url: 'https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf', checked: '2026-11-29', ref: 'GV4-2 pl-5', also: { type: 'O', url: 'https://www.gov.pl/web/finanse/ostatni-etap-wdrozenia-ksef-zmiany-od-1-stycznia-2027-r', checked: '2026-11-30', ref: 'CV-PL row 32 (substance; Sejm date and print no. stay S)' } }, source: 'KSeF official guidance (Ministry of Finance); Senate print no. 922' },
   ],
   RO: [
-    { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: '2026-01-01', checked: true, check: { type: 'S', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', checked: '2026-11-29', ref: 'GV4-2 ro-1' }, source: 'Emergency Ordinance 89/2025' },
+    { id: 'ro-1', text: 'Send each domestic B2B invoice to RO e-Factura within 5 working days of issue.', who: 'All businesses', scope: 'b2b', deadline: '2026-01-01', checked: true, check: { type: 'S', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', checked: '2026-12-09', ref: 'CV-RO row 14' }, source: 'Emergency Ordinance 89/2025 (amends art. 10(7) OUG 120/2021)' },
   ],
   GR: [
     { id: 'gr-1', text: 'Issue e-invoices through a certified provider, timologio or myDATAapp.', who: 'Businesses with revenue above €1 million in 2023', scope: 'b2b', deadline: '2026-03-02', checked: true, check: { type: 'S', url: 'https://www.aade.gr/egkyklioi-kai-apofaseis/mydata-diataxeis/1044-17-02-2026', checked: '2026-12-09', ref: 'CV-GR row 9', also: { type: 'O', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108887/eInvoicing+in+Greece', checked: '2026-12-09', ref: 'CV-GR row 9 (2 March 2026 and €1 million)' } }, source: 'AADE decision A.1128/2025, as amended by A.1044/2026' },
@@ -4707,6 +4736,7 @@ const PORTALS = {
   NL: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/btw-melden-eenloketsysteem',
   PL: 'https://podatki.gov.pl/pozostale/tax-free-vat-refund-vap-oss-i-ioss/punkt-kompleksowej-obslugi-oss-i-ioss',
   PT: 'https://www.portaldasfinancas.gov.pt/oss/',
+  RO: 'https://www.anaf.ro/anaf/internet/ANAF/servicii_online/one_stop_shop', // CV-RO row 40 (S)
   SK: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/osob-uprava-uplatnenia-dph',
   ES: 'https://sede.agenciatributaria.gob.es/Sede/en_gb/iva/iva-comercio-electronico/cuestiones-generales.html',
   SE: 'https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/startingandrunningaswedishbusiness/declaringtaxesbusinesses/vat/applytoreportdistancesalesthroughonestopshoposs.4.1997e70d1848dabbac92128.html',
@@ -4714,7 +4744,7 @@ const PORTALS = {
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
 // addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S' };
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S', RO: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -5406,17 +5436,26 @@ const MS2 = [
       penalties: { art: 's. 115(1)(a): €4,000 for not complying with the invoicing rules (Part 9, Chapter 2, ss. 66 to 73) or the regulations on them; s. 115(2): €4,000 for an unregistered person who issues an invoice showing VAT', url: 'https://revisedacts.lawreform.ie/eli/2010/act/31/section/115/revised/en/html', checked: '2026-12-09', checkType: 'O' },
     } },
   { id: 'ro', code: 'RO', name: 'Romania', level: 'ms', lang: ['Romanian'], access: 'Free (legislatie.just.ro); Romanian only',
-    main: { title: 'Legea nr. 227/2015 privind Codul fiscal (Title VII, TVA)', cite: 'Legea 227/2015', url: null, type: O, checked: null },
+    main: { title: 'Legea nr. 227/2015 privind Codul fiscal (Title VII, TVA)', cite: 'Legea 227/2015', url: 'https://legislatie.just.ro/Public/DetaliiDocument/171282', type: O, note: 'Monitorul Oficial 688 of 10 September 2015; in force since 1 January 2016. The portal could not be opened; title and publication seen in search extracts.', checked: '2026-12-09', checkType: 'S' },
     rules: [
-      { title: 'Ordonanța de urgență nr. 120/2021 (RO e-Factura)', cite: 'OUG 120/2021', url: null, type: O, checked: null },
+      { title: 'Ordonanța de urgență nr. 120/2021 (RO e-Factura)', cite: 'OUG 120/2021', url: 'https://legislatie.just.ro/Public/DetaliiDocument/247243', type: O, checked: '2026-12-09' },
       { title: 'Ordonanța de urgență nr. 89/2025 (amends OUG 120/2021), Monitorul Oficial 1203 of 24 December 2025', cite: 'OUG 89/2025', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', type: O, checked: CHECKED },
+      { title: 'Legea nr. 88/2026 (amends art. 10^10 OUG 120/2021), Monitorul Oficial 459 of 29 May 2026', cite: 'Legea 88/2026', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311108', type: O, checked: '2026-12-09' },
     ],
-    lastAmendment: { text: 'OUG 89/2025 of 23 December 2025 (applies from 1 January 2026)', checked: CHECKED },
+    lastAmendment: { text: 'Law 88/2026 of 29 May 2026 (e-Factura amendments apply from 1 June 2026)', checked: '2026-12-09' },
+    // Country verification RO (CV-RO rows 15 to 26, 9 December 2026). Romanian hosts refuse the proxy, so the rows rest on search
+    // extracts except rates (TEDB, O). retention not yet checked: Law 82/1991 art. 25 gives 10 years in older and 5 in newer text.
     topics: {
-      content: { art: 'Cod fiscal art. 319 (mandatory content, incl. the mention \'taxare inversă\'; paragraph number not yet checked)', checked: GV4, checkType: 'S' },
-      deadline: { art: 'art. 319(16) (the 15th of the month after the taxable event; seen in ANAF compilations of 2017 to 2019)', checked: GV4, checkType: 'S' },
-      einvoice: { art: 'OUG 120/2021 as amended by OUG 89/2025: 5 working days from issue, from 1 January 2026 (article number not yet checked)', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_89_2025.pdf', checked: GV4, checkType: 'S' },
-      reverse: { art: 'art. 331 (both supplier and customer VAT-registered); the invoice carries "taxare inversă" (art. 319(20)(m))', checked: GV4, checkType: 'S' },
+      content: { art: 'Cod fiscal art. 319 (mandatory content, incl. the mention \'taxare inversă\'; paragraph number not yet checked)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/171282', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: 'art. 319(16): the invoice is issued by the 15th day of the month after the chargeable event, unless already issued', url: 'https://legislatie.just.ro/Public/DetaliiDocument/315385', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: 'Cod fiscal art. 319: a simplified invoice is allowed where the invoice value including VAT is not more than EUR 100 (paragraph number differs between consolidations; not stated)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/171282', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: 'OUG 120/2021 art. 10(7), as amended by OUG 89/2025: 5 working days from issue, from 1 January 2026; art. 10^1(2^1) sets the same deadline for B2C', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: 'art. 331 (both supplier and customer VAT-registered); the invoice carries "taxare inversă" (art. 319(20)(m))', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: 'art. 291: 21% standard; 11% reduced (art. 291(2)), since 1 August 2025 (Law 141/2025)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      oss: { art: 'Cod fiscal art. 315 (Union scheme), art. 314 (non-Union scheme), art. 315^2 (import scheme); quarterly return form 398', url: 'https://www.anaf.ro/anaf/internet/ANAF/servicii_online/one_stop_shop', checked: '2026-12-09', checkType: 'S' },
+      smallbiz: { art: 'Cod fiscal art. 310: exemption up to RON 395,000 annual turnover, from 1 September 2025 (OG 22/2025); registration by the date the ceiling is exceeded', url: 'https://static.anaf.ro/static/3/Cluj/20250912120026_cj_%20plafon_tva_12sep2025.pdf', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'SAF-T (D406): due the last calendar day of the month after the reporting period (month or quarter); small taxpayers since 1 January 2025 (ANAF Order 407/2025)', url: 'https://static.anaf.ro/static/3/Cluj/20250627121421_cj_saft_27iun2025pdf.pdf', checked: '2026-12-09', checkType: 'S' },
+      penalties: { art: 'OUG 120/2021 art. 13^2: fine of 15% of the invoice total for a B2B invoice not issued under art. 10(1) (also for the recipient who records it); late transmission RON 5,000–10,000 (large taxpayers), 2,500–5,000 (medium), 1,000–2,500 (other legal persons and individuals)', url: 'https://static.anaf.ro/static/10/Galati/Vrancea/termene-E-factura.pdf', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'pt', code: 'PT', name: 'Portugal', level: 'ms', lang: ['Portuguese'], access: 'Free (DRE, Portal das Finanças); Portuguese only; AT has English pages (not law)',
     main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: '2026-12-09', checkType: 'S' },

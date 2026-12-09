@@ -54,6 +54,8 @@ const REWORDED = {
   // CV-PT rows 26, 21, 22 and 25: reworded on search extracts and the opened budget pages.
   'PT.b2g.details[0]': { gone: ['unless the 2027 budget bill moves this to 1 January 2028'] },
   // CV-SK row 6: the "still in parliament" text was rejected; the replacement is not cleared and stays "Not yet checked".
+  // CV-RO row 6: the small-taxpayer relaxation had no official source and was removed.
+  'RO.b2b.details[2]': { gone: ['small taxpayers was relaxed until 1 July 2026'] },
   'SK.b2b.details[2]': { gone: ['still in parliament'] },
   'PT.timeline[2]': { gone: ['Qualified electronic signature required on PDF invoices'] },
   // growth-verification-4 batch 7, part C: simplified limits reworded to the law
@@ -612,4 +614,22 @@ test('CV-IE: cleared items carry their record; Revenue pages are S; B2G is Irela
   const e = L.ENTRIES.find((x) => x.id === 'ie');
   assert.strictEqual(Object.keys(e.topics).length, 11);
   assert.ok(e.topics.oss.art.startsWith('Part 10, Chapter 2'));
+});
+
+test('CV-RO: cleared items carry their record; deadline and CNP rules cite national sources, not the Commission page (docs/country-verify/ro-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const ro = getCountry('RO');
+  for (const k of ['b2b.status', 'b2c.status', 'b2g.status', 'b2b.formats', 'timeline[0]', 'timeline[1]', 'timeline[3]', 'sources[0]']) assert.strictEqual(V.record('RO', k).type, 'O', k);
+  const EC = 'ec.europa.eu';
+  for (const k of ['b2b.details[1]', 'timeline[4]', 'b2c.details[0]']) { const r = V.record('RO', k); assert.ok(r.type === 'S' && !r.url.includes(EC), `${k} must not cite the out-of-date Commission page`); }
+  assert.strictEqual(ro.b2b.details.length, 2, 'row 6: the small-taxpayer line is removed');
+  const t = JSON.stringify(ro);
+  for (const gone of ['fiscal-requirements', 'sovos', 'vatcalc', 'relaxed until 1 July 2026', 'optional again']) assert.ok(!t.toLowerCase().includes(gone), gone);
+  assert.ok(ro.b2c.details[0].startsWith('Law 88/2026 (Monitorul Oficial 459 of 29 May 2026)'));
+  assert.ok(ro.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.strictEqual(V.statusType('RO'), 'O');
+  assert.strictEqual(ro.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'ro');
+  assert.ok(!e.topics.retention, 'retention not yet checked (5 or 10 years)');
+  assert.strictEqual(e.topics.rates.checkType, 'O');
 });

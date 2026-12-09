@@ -569,14 +569,42 @@ const CV_IE = { IE: {
   'sources[4]': cvie('S', 'https://www.revenue.ie/en/corporate/press-office/press-releases/2026/pr-021026-phase-one-vat-modernisation.aspx', '15 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification RO (docs/country-verify/ro-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (static.anaf.ro, anaf.ro, mfinante.gov.ro and monitoruloficial.ro
+// refuse the proxy; legislatie.just.ro fails with an HTTP/2 protocol error). The Commission page is out of date on the upload
+// deadline (calendar days) and on CNP-identified suppliers, so those items cite national sources.
+const RO_EC = `${EC}467108898/eInvoicing+in+Romania`;
+const RO_L88 = 'https://legislatie.just.ro/Public/DetaliiDocument/311108';
+const RO_OUG89 = 'https://legislatie.just.ro/Public/DetaliiDocument/305817';
+const RO_GL26 = 'https://static.anaf.ro/static/3/Galati/20260202132103_termen%20transmitere%20factura%20electronica.pdf';
+const RO_IS24 = 'https://static.anaf.ro/static/10/Iasi/material_informativ_13-08-2024.pdf';
+const cvro = (type, url, row) => recAt(type, url, `CV-RO row ${row}`, '2026-12-09');
+const CV_RO = { RO: {
+  'b2b.status': cvro('O', RO_EC, 1), 'b2c.status': cvro('O', RO_EC, 2), 'b2g.status': cvro('O', RO_EC, 3),
+  'b2b.details[0]': cvro('S', RO_IS24, '4 (1 January 2024 O on the Commission page; 1 July 2024 S-p)'),
+  'b2b.details[1]': cvro('S', RO_GL26, '5 (S-q)'),
+  'b2b.formats': cvro('O', RO_EC, 27),
+  'b2b.channel': cvro('S', 'https://mfinante.gov.ro/documents/4398723/5002737/E-facturaFAQ.pdf/62a8d46b-82f5-9954-22aa-29b7ad32fe14?t=1637238487343', '28 (as edited; ANAF platform and service providers O on the Commission page)'),
+  'b2c.details[0]': cvro('S', RO_L88, '7 (as edited; S-q)'),
+  'b2c.details[1]': cvro('S', 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_138_2024.pdf', '8 (as edited)'),
+  'b2c.formats': cvro('O', RO_EC, 29), 'b2c.channel': cvro('O', RO_EC, 30),
+  'b2g.formats': cvro('O', RO_EC, 31), 'b2g.channel': cvro('O', RO_EC, 32),
+  'timeline[0]': cvro('O', RO_EC, 9), 'timeline[1]': cvro('O', RO_EC, 10), 'timeline[2]': cvro('S', RO_IS24, '11 (S-p)'),
+  'timeline[3]': cvro('O', RO_EC, 12), 'timeline[4]': cvro('S', RO_GL26, '13 (S-q)'),
+  'sources[0]': cvro('O', RO_EC, 33), 'sources[1]': cvro('S', 'https://mfinante.gov.ro/static/10/eFactura/PrezentareE-factura.pdf', '34 (as edited)'),
+  'sources[2]': cvro('S', 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_120_2021.pdf', '35 (as edited)'),
+  'sources[3]': cvro('S', 'https://legislatie.just.ro/Public/DetaliiDocument/171282', '36 (as edited)'),
+  'sources[4]': cvro('S', RO_L88, '37 (as edited)'), 'sources[5]': cvro('S', RO_OUG89, '38 (as edited)'), 'sources[6]': cvro('S', RO_GL26, '39 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -601,7 +629,7 @@ const STATUS_CHECKED = {
   NL: '2026-12-08',
   PL: '2026-11-30',
   PT: '2026-12-09',
-  RO: '2026-11-29',
+  RO: '2026-12-09',
   SE: '2026-11-29',
   SI: '2026-11-29',
   SK: '2026-12-09',

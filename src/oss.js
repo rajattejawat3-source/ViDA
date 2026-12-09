@@ -45,6 +45,7 @@ const PORTALS = {
   NL: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/btw-melden-eenloketsysteem',
   PL: 'https://podatki.gov.pl/pozostale/tax-free-vat-refund-vap-oss-i-ioss/punkt-kompleksowej-obslugi-oss-i-ioss',
   PT: 'https://www.portaldasfinancas.gov.pt/oss/',
+  RO: 'https://www.anaf.ro/anaf/internet/ANAF/servicii_online/one_stop_shop', // CV-RO row 40 (S)
   SK: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/osob-uprava-uplatnenia-dph',
   ES: 'https://sede.agenciatributaria.gob.es/Sede/en_gb/iva/iva-comercio-electronico/cuestiones-generales.html',
   SE: 'https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/startingandrunningaswedishbusiness/declaringtaxesbusinesses/vat/applytoreportdistancesalesthroughonestopshoposs.4.1997e70d1848dabbac92128.html',
@@ -52,7 +53,7 @@ const PORTALS = {
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
 // addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S' };
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S', RO: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },

@@ -366,19 +366,20 @@ module.exports = {
   }),
 
   RO: std({
-    vatIdExample: 'RO12345678', currency: 'RON', suffix: 'S.R.L.', lastReviewed: '2026-11-17',
-    b2b: { status: 'mandatory', headline: 'E-invoicing through the national RO e-Factura system is mandatory for domestic B2B, and only an invoice that has passed through it is valid.', details: ['Mandatory since 1 January 2024; since 1 July 2024 the e-Factura invoice is the only legal invoice between established businesses.', 'The invoice must be uploaded within 5 working days of issue.', 'Enforcement for small taxpayers was relaxed until 1 July 2026.'], formats: ['RO_CIUS (UBL 2.1, EN 16931)'], channel: 'RO e-Factura, on the tax authority’s SPV portal' },
-    b2c: { status: 'mandatory', headline: 'Invoices issued to consumers must also be sent to RO e-Factura, since 1 January 2025.', details: ['Law 88/2026, in force since 1 June 2026, made this optional again for individuals identified by personal number (CNP), farmers under the special scheme and foreign cultural institutes.', 'Retail sales documented only with a till receipt are not affected.'], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
+    vatIdExample: 'RO12345678', currency: 'RON', suffix: 'S.R.L.', lastReviewed: '2026-12-09',
+    b2b: { status: 'mandatory', headline: 'E-invoicing through the national RO e-Factura system is mandatory for domestic B2B, and only an invoice that has passed through it is valid.', details: ['Mandatory since 1 January 2024; since 1 July 2024 the e-Factura invoice is the only legal invoice between established businesses.', 'The invoice must be uploaded within 5 working days of issue.'], formats: ['RO_CIUS (UBL 2.1, EN 16931)'], channel: 'RO e-Factura (ANAF), through SPV or the API, directly or through a service provider' },
+    b2c: { status: 'mandatory', headline: 'Invoices issued to consumers must also be sent to RO e-Factura, since 1 January 2025.', details: ['Law 88/2026 (Monitorul Oficial 459 of 29 May 2026), in force since 1 June 2026, took three groups of suppliers out of the RO e-Factura obligation, for B2B and B2C invoices: persons identified for tax purposes only by personal number (CNP), individual farmers under the special scheme for farmers, and cultural institutes of other states working in Romania under intergovernmental agreements. CNP-identified suppliers may opt in by registering in the optional RO e-Factura register.', 'Fiscal receipts from cash registers (OUG 28/1999) that meet the conditions of a simplified invoice are not sent to RO e-Factura.'], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2022.', details: [], formats: ['RO_CIUS (UBL 2.1)'], channel: 'RO e-Factura' },
     timeline: [{ date: '1 Jul 2022', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2024', text: 'B2B invoices must be sent to RO e-Factura.' }, { date: '1 Jul 2024', text: 'Only e-Factura invoices are valid for domestic B2B.' }, { date: '1 Jan 2025', text: 'B2C invoices in scope.' }, { date: '1 Jan 2026', text: 'Upload deadline changed to 5 working days.' }],
+    // CV-RO rows 34 to 39: anaf.ro, mfinante.gov.ro and legislatie.just.ro refuse the proxy, so their pages were seen only as search extracts.
     sources: [
       { title: 'eInvoicing in Romania (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108898/eInvoicing+in+Romania', type: 'O' },
-      { title: 'Sistemul național privind factura electronică RO e-Factura (Ministerul Finanțelor)', url: 'https://mfinante.gov.ro/static/10/eFactura/PrezentareE-factura.pdf', type: 'O' },
-      { title: 'OUG nr. 120/2021 (RO e-Factura), original text (ANAF)', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_120_2021.pdf', type: 'O' },
-      { title: 'Codul fiscal (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/171282', type: 'O' },
-      { title: 'Fiscal Requirements: Romania clarifies RO e-Factura rules from July 2026', url: 'https://www.fiscal-requirements.com/news/5740-romania-clarifies-ro-e-factura-rules-from-july-2026' },
-      { title: 'Sovos: Romania B2B and B2C e-invoicing clarifications for 2026', url: 'https://sovos.com/regulatory-updates/vat/romania-b2b-and-b2c-e-invoicing-clarifications-for-2026/' },
-      { title: 'vatcalc: Romania updates RO e-Factura 2026', url: 'https://vatcalc.com/romania/romania-updates-ro-e-factura-2026' },
+      { title: 'Sistemul național privind factura electronică RO e-Factura (Ministerul Finanțelor)', url: 'https://mfinante.gov.ro/static/10/eFactura/PrezentareE-factura.pdf' },
+      { title: 'OUG nr. 120/2021 (RO e-Factura), original text (ANAF)', url: 'https://static.anaf.ro/static/10/Anaf/legislatie/OUG_120_2021.pdf' },
+      { title: 'Codul fiscal (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/171282' },
+      { title: 'Legea nr. 88/2026 (RO e-Factura: CNP-identified suppliers, farmers, foreign cultural institutes), Monitorul Oficial 459 of 29 May 2026 (Portal Legislativ)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311108' },
+      { title: 'OUG nr. 89/2025 (5 working days from 1 January 2026), Portal Legislativ', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305817' },
+      { title: 'ANAF (AJFP Galați): Termen transmitere factură electronică (2 February 2026)', url: 'https://static.anaf.ro/static/3/Galati/20260202132103_termen%20transmitere%20factura%20electronica.pdf' },
     ],
   }),
 

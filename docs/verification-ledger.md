@@ -44,7 +44,7 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 | 3 | RO Romania | 49 | 1 | 19 | 0 | 29 | docs/country-verify/ro-research.md | docs/country-verify/ro-verified.md | 44 cleared (19 O, 25 S), 19 of them with edit; 1 rejected; 3 not yet checked; applied in the app on team-updates-14 |
 | 4 | IE Ireland | 40 | 9 | 10 | 0 | 21 | docs/country-verify/ie-research.md | docs/country-verify/ie-verified.md | 31 cleared (22 O, 9 S), 16 of them with edit; 0 rejected; applied in the app on team-updates-14 |
 | 4 | LU Luxembourg | 42 | 4 | 9 | 0 | 29 | docs/country-verify/lu-research.md | verification running | – |
-| 4 | LV Latvia | 41 | 7 | 10 | 0 | 24 | research running | | – |
+| 4 | LV Latvia | 41 | 7 | 10 | 0 | 24 | docs/country-verify/lv-research.md | verification running | – |
 | 4 | SI Slovenia | 39 | 5 | 11 | 0 | 23 | not started | not started | – |
 | 4 | SK Slovakia | 43 | 2 | 11 | 0 | 30 | docs/country-verify/sk-research.md | docs/country-verify/sk-verified.md | 33 cleared (21 O, 12 S), 19 of them with edit; 3 rejected; 5 not yet checked; applied in the app on team-updates-14 |
 | 5 | DK Denmark | 44 | 7 | 9 | 0 | 28 | not started | not started | – |

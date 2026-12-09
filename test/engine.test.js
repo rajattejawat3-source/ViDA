@@ -151,7 +151,7 @@ test('review dates, language and UBL codes', () => {
   // (30 November); MT, NL and FR in the country verifications of 8 December.
   const UPDATED = ['DK', 'EE', 'IT'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT', 'PT', 'HU', 'GR', 'SK', 'CZ', 'IE', 'RO'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT', 'PT', 'HU', 'GR', 'SK', 'CZ', 'IE', 'RO', 'LU'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -500,7 +500,7 @@ test('compare: every pair of member states runs without error', () => {
 test('changes entries are exactly the ones specified', () => {
   const have = STATES.flatMap((c) => (getCountry(c).changes || []).map((x) => `${c}:${x.date}:${x.type}:${x.source}`)).sort();
   assert.deepStrictEqual(have, ['BE:2026-10-27:S:https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', 'DK:2026-09-29:P:null', 'ES:2026-10-05:O:null',
-    'ES:2026-11-25:O:https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', 'GR:2026-09-30:S:https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026', 'LU:2026-07-30:O:null', 'NL:2026-09-11:O:https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven',
+    'ES:2026-11-25:O:https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', 'GR:2026-09-30:S:https://www.aade.gr/egkyklioi-kai-apofaseis/1197-30-09-2026', 'LU:2026-07-30:S:https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html', 'NL:2026-09-11:O:https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven',
     'NL:2026-11-18:O:https://www.internetconsultatie.nl/efactuur/b1', 'PL:2026-09-16:O:https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r', 'PL:2026-11-06:S:https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf',
     'PT:2026-10-08:O:https://www.parlamento.pt/Paginas/2026/outubro/Orcamento-do-Estado-para-2026.aspx?n=6', 'PT:2026-11-24:O:https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352']);
 });

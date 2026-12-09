@@ -289,20 +289,23 @@ module.exports = {
   }),
 
   LU: std({
-    vatIdExample: 'LU12345678', suffix: 'S.à r.l.', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. A bill would phase one in from 2028.', details: ['Bill 8815 was filed on 30 July 2026. As drafted, all businesses must be able to receive e-invoices from 1 January 2028; large and medium-sized businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not yet law.'], formats: ['Peppol BIS Billing 3.0 (expected)'], channel: 'Peppol (expected)' },
+    // Country verification LU (docs/country-verify/lu-verified.md, 9 December 2026): wording below as cleared.
+    vatIdExample: 'LU12345678', suffix: 'S.à r.l.', lastReviewed: '2026-12-09',
+    simplified: 'A simplified invoice is allowed up to €100 including VAT, but not for supplies involving another EU member state.',
+    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. A bill would phase one in from 2028.', details: ['Bill 8815 was filed on 30 July 2026. As drafted, all businesses must be able to receive e-invoices from 1 January 2028; large and medium-sized businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not yet law.'], formats: ['Peppol BIS Billing 3.0 (expected)'], channel: 'Peppol (expected; the bill also allows other technical solutions under conditions)' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 18 March 2023.', details: ['Phased in by company size from May 2022.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
-    national: [peppolRef(['b2g'])],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 18 March 2023.', details: ['Phased in by company size from May 2022.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol, or the MyGuichet.lu web forms (manual entry or upload of a compliant file)' },
+    national: [peppolRef(['b2g'])], // CV-LU row 12: rejected (no official LU source for the BT-10/BT-13 rule); no record. Remove if the COO prefers.
     timeline: [{ date: '18 Mar 2023', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '30 Jul 2026', text: 'Bill 8815 on mandatory B2B e-invoicing filed.' }],
-    changes: [{ date: '2026-07-30', summary: 'Bill 8815 on mandatory B2B e-invoicing filed in parliament. Not yet law.', type: 'O', source: null }],
+    changes: [{ date: '2026-07-30', summary: 'Bill 8815 on mandatory B2B e-invoicing filed in parliament. Not yet law.', type: 'S', source: 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html' }],
+    // CV-LU rows 13, 14, 16 and 17: efacturation.public.lu, chd.lu and wdocs-pub.chd.lu refuse the proxy, so these pages
+    // were seen only as search extracts (titles at the exact URLs) and carry no type.
     sources: [
-      { title: 'Submission of a draft law on e-invoicing between businesses (bill 8815, eFacturation)', url: 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html', type: 'O' },
-      { title: 'Dossier parlementaire 8815 (Chambre des Députés)', url: 'https://www.chd.lu/fr/dossier/8815', type: 'O' },
+      { title: 'Submission of a draft law on e-invoicing between businesses (bill 8815, eFacturation)', url: 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html' },
+      { title: 'Dossier parlementaire 8815 (Chambre des Députés)', url: 'https://www.chd.lu/fr/dossier/8815' },
       { title: 'eInvoicing in Luxembourg (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108893/eInvoicing+in+Luxembourg', type: 'O' },
-      { title: 'KPMG Luxembourg: preparing for mandatory e-invoicing', url: 'https://kpmg.com/lu/en/insights/risk-and-regulation/hitting-send-time-preparing-mandatory-e-invoicing-requirements.html' },
-      { title: 'EY: Luxembourg bill on mandatory e-invoicing', url: 'https://taxnews.ey.com/news/2026-1657' },
+      { title: 'Trois nouveaux projets de loi : TVA, facturation électronique obligatoire et fiscalité des opérateurs de plateformes (Chambre des Députés)', url: 'https://www.chd.lu/en/node/3878' },
+      { title: 'Projet de loi 8815, dépôt du 30 juillet 2026 (Chambre des Députés)', url: 'https://wdocs-pub.chd.lu/docs/Dossiers_parlementaires/8815/20260730_Depot.pdf' },
     ],
   }),
 

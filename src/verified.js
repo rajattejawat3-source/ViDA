@@ -597,14 +597,35 @@ const CV_RO = { RO: {
   'sources[4]': cvro('S', RO_L88, '37 (as edited)'), 'sources[5]': cvro('S', RO_OUG89, '38 (as edited)'), 'sources[6]': cvro('S', RO_GL26, '39 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification LU (docs/country-verify/lu-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (efacturation.public.lu, pfi.public.lu, guichet.public.lu,
+// chd.lu, wdocs-pub.chd.lu and gouvernement.lu refuse the proxy; legilux.public.lu serves only a JavaScript shell).
+const LU_EC = `${EC}467108893/eInvoicing+in+Luxembourg`;
+const LU_EF = 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html';
+const LU_CHD = 'https://www.chd.lu/fr/dossier/8815';
+const LU_FACT = 'https://pfi.public.lu/fr/professionnel/tva/en-cours-activite-economique/que-doivent-contenir-factures.html';
+const cvlu = (type, url, row) => recAt(type, url, `CV-LU row ${row}`, '2026-12-09');
+const CV_LU = { LU: {
+  'b2b.status': cvlu('O', LU_EC, 1),
+  'b2b.details[0]': cvlu('S', LU_EF, '2 (dates O on the Commission page; bill 8815 and filing S-p)'),
+  'b2b.channel': cvlu('S', LU_EF, '10 (as edited; S-p)'),
+  'simplified': cvlu('S', LU_FACT, '11 (as edited; S-q)'),
+  'b2g.details[0]': cvlu('O', LU_EC, 6), 'b2g.formats': cvlu('O', LU_EC, 7), 'b2g.channel': cvlu('O', LU_EC, '8 (as edited)'),
+  'timeline[1]': cvlu('S', LU_CHD, '3 (S-p)'),
+  'changes[0]': cvlu('S', LU_EF, '4 (as edited; S-p)'),
+  'sources[0]': cvlu('S', LU_EF, '13 (as edited)'), 'sources[1]': cvlu('S', LU_CHD, '14 (as edited)'), 'sources[2]': cvlu('O', LU_EC, 15),
+  'sources[3]': cvlu('S', 'https://www.chd.lu/en/node/3878', '16 (as edited)'),
+  'sources[4]': cvlu('S', 'https://wdocs-pub.chd.lu/docs/Dossiers_parlementaires/8815/20260730_Depot.pdf', '17 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -623,7 +644,7 @@ const STATUS_CHECKED = {
   IE: '2026-12-09',
   IT: '2026-12-09',
   LT: '2026-11-29',
-  LU: '2026-11-29',
+  LU: '2026-12-09',
   LV: '2026-11-29',
   MT: '2026-12-08',
   NL: '2026-12-08',

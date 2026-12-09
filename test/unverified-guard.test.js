@@ -56,6 +56,8 @@ const REWORDED = {
   // CV-SK row 6: the "still in parliament" text was rejected; the replacement is not cleared and stays "Not yet checked".
   // CV-RO row 6: the small-taxpayer relaxation had no official source and was removed.
   'RO.b2b.details[2]': { gone: ['small taxpayers was relaxed until 1 July 2026'] },
+  // CV-LU row 11: the €100 limit includes VAT and does not cover supplies involving another member state.
+  'LU.simplified': { gone: [] },
   'SK.b2b.details[2]': { gone: ['still in parliament'] },
   'PT.timeline[2]': { gone: ['Qualified electronic signature required on PDF invoices'] },
   // growth-verification-4 batch 7, part C: simplified limits reworded to the law
@@ -249,7 +251,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   // BE was seen with its official title in the country verification (CV-BE row 41, S)
-  assert.deepStrictEqual(unchecked, ['CY', 'DE', 'HU', 'LT', 'LU', 'LV', 'MT', 'PT', 'SK']);
+  assert.deepStrictEqual(unchecked, ['CY', 'DE', 'HU', 'LT', 'LV', 'MT', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -632,4 +634,23 @@ test('CV-RO: cleared items carry their record; deadline and CNP rules cite natio
   const e = L.ENTRIES.find((x) => x.id === 'ro');
   assert.ok(!e.topics.retention, 'retention not yet checked (5 or 10 years)');
   assert.strictEqual(e.topics.rates.checkType, 'O');
+});
+
+test('CV-LU: cleared items carry their record; large and medium businesses from July 2028; vendor sources gone (docs/country-verify/lu-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const lu = getCountry('LU');
+  for (const k of ['b2b.status', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[2]']) assert.strictEqual(V.record('LU', k).type, 'O', k);
+  for (const k of ['b2b.details[0]', 'b2b.channel', 'simplified', 'timeline[1]', 'changes[0]', 'sources[0]', 'sources[1]', 'sources[3]', 'sources[4]']) assert.strictEqual(V.record('LU', k).type, 'S', k);
+  for (const k of ['b2b.formats', 'national[0]']) assert.strictEqual(V.record('LU', k), null, `${k} not yet checked or rejected`);
+  const t = JSON.stringify(lu);
+  for (const gone of ['kpmg', 'taxnews.ey.com']) assert.ok(!t.toLowerCase().includes(gone), gone);
+  assert.ok(lu.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.ok(lu.b2g.channel.includes('MyGuichet.lu'));
+  const n = T.NODES.find((x) => x.id === 'lu-2028');
+  assert.ok(n.text.includes('large and medium-sized businesses issue from 1 July 2028') && n.source.type === 'O' && /^CV-LU row 5/.test(n.verifiedBy));
+  assert.strictEqual(V.statusType('LU'), 'O');
+  assert.deepStrictEqual(L.NO_RECORD, []);
+  const e = L.ENTRIES.find((x) => x.id === 'lu');
+  assert.ok(e.main.checked && !e.topics.oss);
+  assert.ok(e.topics.penalties.art.includes('EUR 250 to EUR 10,000'));
 });

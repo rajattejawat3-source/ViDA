@@ -454,9 +454,22 @@ const MS2 = [
       simplified: { art: 'art. 80(9) (shorter list of details; the art. 79(14) till-receipt point is not yet checked)', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: GV4, checkType: 'S' },
     } },
   { id: 'lu', code: 'LU', name: 'Luxembourg', level: 'ms', lang: ['French'], access: 'Free (pfi.public.lu); French only',
-    main: { title: 'Loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée', cite: 'Loi TVA 1979', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', type: O, note: 'Informational coordinated text of 1 January 2026; the administration says the only official coordinated text dates from 1979.', checked: CHECKED },
+    main: { title: 'Loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée', cite: 'Loi TVA 1979', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', type: O, note: 'Informational coordinated text of 1 January 2026; the administration says the only official coordinated text dates from 1979.', checked: '2026-12-09', checkType: 'S' },
     rules: [], lastAmendment: { text: 'Informational coordinated text of 1 January 2026', checked: CHECKED },
-    topics: { content: { art: 'art. 62(3) (definition of the invoice and its content; 2018 coordinated text, current version not checked)', checked: GV4, checkType: 'S' } } },
+    // Country verification LU (CV-LU rows 18 to 29, 9 December 2026). Luxembourg hosts refuse the proxy and Legilux serves only a
+    // JavaScript shell, so most rows rest on search extracts; einvoice and rates are O. oss not yet checked.
+    topics: {
+      content: { art: 'Invoice content: issue date and a sequential number, based on one or more series, that identifies the invoice uniquely, plus the other mentions listed by the AED (article not confirmed in the current text)', url: 'https://pfi.public.lu/fr/professionnel/tva/en-cours-activite-economique/que-doivent-contenir-factures.html', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: 'art. 63(5): by the 15th day of the month after the supply; for a down payment, no later than its receipt', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: 'Simplified invoice allowed where the total including VAT is not more than EUR 100; not for supplies involving another member state (article not confirmed in the current text)', url: 'https://pfi.public.lu/fr/professionnel/tva/en-cours-activite-economique/que-doivent-contenir-factures.html', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: 'Invoices kept for 10 years from their date of issue (article not confirmed in the current text)', url: 'https://pfi.public.lu/fr/professionnel/tva/lancement-activite-economique/obligations-assujetti.html', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: 'Law of 16 May 2019 on e-invoicing in public procurement and concession contracts, as amended on 13 December 2021: B2G e-invoices (EN 16931) mandatory for all suppliers since 18 March 2023. No B2B mandate; bill 8815 (filed 30 July 2026) is not law.', url: 'https://legilux.public.lu/eli/etat/leg/loi/2019/05/16/a345/jo', checked: '2026-12-09', checkType: 'O' },
+      reverse: { art: 'Invoice carries the words "Autoliquidation" when the customer is liable for the tax (article not confirmed in the current text)', url: 'https://pfi.public.lu/fr/professionnel/tva/en-cours-activite-economique/que-doivent-contenir-factures.html', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: 'art. 39(3): 17% standard; reduced rates 14%, 8% and 3%', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'art. 57bis: small-business exemption with a national turnover threshold of EUR 50,000 from 1 January 2025 (Union threshold EUR 100,000 for the cross-border scheme); invoices say "TVA non applicable – Article 57bis de la loi modifiée du 12 février 1979" (paragraph numbers not confirmed)', url: 'https://pfi.public.lu/fr/professionnel/tva/sme.html', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'VAT returns through eCDF: monthly above EUR 620,000 turnover, quarterly from EUR 112,000 to EUR 620,000, annual only up to EUR 112,000, plus an annual return. No real-time or e-invoice reporting (articles not confirmed)', url: 'https://guichet.public.lu/fr/entreprises/fiscalite/notions-fiscales/principes-echeances/calendrier-fiscal.html', checked: '2026-12-09', checkType: 'S' },
+      penalties: { art: 'Breaches of the invoicing rules (arts. 62 to 66bis) can be fined EUR 250 to EUR 10,000 per offence (2023 coordinated text; the penalty article and the 2026 text not confirmed)', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2023-01-01.pdf', checked: '2026-12-09', checkType: 'S' },
+    } },
   { id: 'mt', code: 'MT', name: 'Malta', level: 'ms', lang: ['English', 'Maltese'], access: 'Free (legislation.mt)',
     main: { title: 'Value Added Tax Act, Chapter 406 of the Laws of Malta', cite: 'Cap. 406', url: 'https://legislation.mt/eli/cap/406/eng/pdf', type: O, checked: GV4, checkType: 'O' },
     rules: [{ title: 'Electronic Invoicing in Public Procurement Regulations, 2018 (L.N. 404 of 2018)', cite: 'L.N. 404 of 2018', url: 'https://legislation.mt/eli/ln/2018/404/eng/pdf', type: O, checked: '2026-12-08' }],
@@ -486,9 +499,8 @@ const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 // each topic keeps its id, so deep links such as #legal-ee-deadline still open the card) until Growth files a record.
 // The citations stay in the data for that re-check. Keys: '<entry id>.main' or '<entry id>.<topic>'.
 const NO_RECORD = [
-  // Still not found after growth-verification-4 batch 3: PT art. 36(10) and art. 53 (rows 26 and 27), the SK and LU main
-  // acts (M8, M12). Every other entry of the first list was cleared in batches 3 and 7.
-  'lu.main', // pt.einvoice and pt.smallbiz cleared in CV-PT rows 14 and 18
+  // Empty since the country verification: PT rows cleared in CV-PT (rows 14 and 18), sk.main in CV-SK row 16 and lu.main in
+  // CV-LU row 18. Kept so a future rejected legal row can be listed here.
 ];
 NO_RECORD.forEach((key) => {
   const [id, part] = key.split('.');

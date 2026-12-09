@@ -2403,20 +2403,23 @@ module.exports = {
   }),
 
   LU: std({
-    vatIdExample: 'LU12345678', suffix: 'S.à r.l.', lastReviewed: '2026-11-17',
-    simplified: 'A simplified invoice is allowed up to €100.',
-    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. A bill would phase one in from 2028.', details: ['Bill 8815 was filed on 30 July 2026. As drafted, all businesses must be able to receive e-invoices from 1 January 2028; large and medium-sized businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not yet law.'], formats: ['Peppol BIS Billing 3.0 (expected)'], channel: 'Peppol (expected)' },
+    // Country verification LU (docs/country-verify/lu-verified.md, 9 December 2026): wording below as cleared.
+    vatIdExample: 'LU12345678', suffix: 'S.à r.l.', lastReviewed: '2026-12-09',
+    simplified: 'A simplified invoice is allowed up to €100 including VAT, but not for supplies involving another EU member state.',
+    b2b: { status: 'planned', headline: 'No B2B e-invoicing mandate today. A bill would phase one in from 2028.', details: ['Bill 8815 was filed on 30 July 2026. As drafted, all businesses must be able to receive e-invoices from 1 January 2028; large and medium-sized businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not yet law.'], formats: ['Peppol BIS Billing 3.0 (expected)'], channel: 'Peppol (expected; the bill also allows other technical solutions under conditions)' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 18 March 2023.', details: ['Phased in by company size from May 2022.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
-    national: [peppolRef(['b2g'])],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory for all suppliers since 18 March 2023.', details: ['Phased in by company size from May 2022.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol, or the MyGuichet.lu web forms (manual entry or upload of a compliant file)' },
+    national: [peppolRef(['b2g'])], // CV-LU row 12: rejected (no official LU source for the BT-10/BT-13 rule); no record. Remove if the COO prefers.
     timeline: [{ date: '18 Mar 2023', text: 'B2G e-invoicing mandatory for all suppliers.' }, { date: '30 Jul 2026', text: 'Bill 8815 on mandatory B2B e-invoicing filed.' }],
-    changes: [{ date: '2026-07-30', summary: 'Bill 8815 on mandatory B2B e-invoicing filed in parliament. Not yet law.', type: 'O', source: null }],
+    changes: [{ date: '2026-07-30', summary: 'Bill 8815 on mandatory B2B e-invoicing filed in parliament. Not yet law.', type: 'S', source: 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html' }],
+    // CV-LU rows 13, 14, 16 and 17: efacturation.public.lu, chd.lu and wdocs-pub.chd.lu refuse the proxy, so these pages
+    // were seen only as search extracts (titles at the exact URLs) and carry no type.
     sources: [
-      { title: 'Submission of a draft law on e-invoicing between businesses (bill 8815, eFacturation)', url: 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html', type: 'O' },
-      { title: 'Dossier parlementaire 8815 (Chambre des Députés)', url: 'https://www.chd.lu/fr/dossier/8815', type: 'O' },
+      { title: 'Submission of a draft law on e-invoicing between businesses (bill 8815, eFacturation)', url: 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html' },
+      { title: 'Dossier parlementaire 8815 (Chambre des Députés)', url: 'https://www.chd.lu/fr/dossier/8815' },
       { title: 'eInvoicing in Luxembourg (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108893/eInvoicing+in+Luxembourg', type: 'O' },
-      { title: 'KPMG Luxembourg: preparing for mandatory e-invoicing', url: 'https://kpmg.com/lu/en/insights/risk-and-regulation/hitting-send-time-preparing-mandatory-e-invoicing-requirements.html' },
-      { title: 'EY: Luxembourg bill on mandatory e-invoicing', url: 'https://taxnews.ey.com/news/2026-1657' },
+      { title: 'Trois nouveaux projets de loi : TVA, facturation électronique obligatoire et fiscalité des opérateurs de plateformes (Chambre des Députés)', url: 'https://www.chd.lu/en/node/3878' },
+      { title: 'Projet de loi 8815, dépôt du 30 juillet 2026 (Chambre des Députés)', url: 'https://wdocs-pub.chd.lu/docs/Dossiers_parlementaires/8815/20260730_Depot.pdf' },
     ],
   }),
 
@@ -3148,14 +3151,35 @@ const CV_RO = { RO: {
   'sources[4]': cvro('S', RO_L88, '37 (as edited)'), 'sources[5]': cvro('S', RO_OUG89, '38 (as edited)'), 'sources[6]': cvro('S', RO_GL26, '39 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification LU (docs/country-verify/lu-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (efacturation.public.lu, pfi.public.lu, guichet.public.lu,
+// chd.lu, wdocs-pub.chd.lu and gouvernement.lu refuse the proxy; legilux.public.lu serves only a JavaScript shell).
+const LU_EC = `${EC}467108893/eInvoicing+in+Luxembourg`;
+const LU_EF = 'https://efacturation.public.lu/en/actualites/depot-dun-projet-de-loi-sur-la-facturation-electronique-entre-entreprises.html';
+const LU_CHD = 'https://www.chd.lu/fr/dossier/8815';
+const LU_FACT = 'https://pfi.public.lu/fr/professionnel/tva/en-cours-activite-economique/que-doivent-contenir-factures.html';
+const cvlu = (type, url, row) => recAt(type, url, `CV-LU row ${row}`, '2026-12-09');
+const CV_LU = { LU: {
+  'b2b.status': cvlu('O', LU_EC, 1),
+  'b2b.details[0]': cvlu('S', LU_EF, '2 (dates O on the Commission page; bill 8815 and filing S-p)'),
+  'b2b.channel': cvlu('S', LU_EF, '10 (as edited; S-p)'),
+  'simplified': cvlu('S', LU_FACT, '11 (as edited; S-q)'),
+  'b2g.details[0]': cvlu('O', LU_EC, 6), 'b2g.formats': cvlu('O', LU_EC, 7), 'b2g.channel': cvlu('O', LU_EC, '8 (as edited)'),
+  'timeline[1]': cvlu('S', LU_CHD, '3 (S-p)'),
+  'changes[0]': cvlu('S', LU_EF, '4 (as edited; S-p)'),
+  'sources[0]': cvlu('S', LU_EF, '13 (as edited)'), 'sources[1]': cvlu('S', LU_CHD, '14 (as edited)'), 'sources[2]': cvlu('O', LU_EC, 15),
+  'sources[3]': cvlu('S', 'https://www.chd.lu/en/node/3878', '16 (as edited)'),
+  'sources[4]': cvlu('S', 'https://wdocs-pub.chd.lu/docs/Dossiers_parlementaires/8815/20260730_Depot.pdf', '17 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -3174,7 +3198,7 @@ const STATUS_CHECKED = {
   IE: '2026-12-09',
   IT: '2026-12-09',
   LT: '2026-11-29',
-  LU: '2026-11-29',
+  LU: '2026-12-09',
   LV: '2026-11-29',
   MT: '2026-12-08',
   NL: '2026-12-08',
@@ -4744,7 +4768,7 @@ const PORTALS = {
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
 // addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S', RO: 'S' };
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S', RO: 'S', LU: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -5056,9 +5080,9 @@ const NODES = [
     who: ['Companies established in Latvia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
     source: { url: 'https://www.saeima.lv/lv/aktualitates/saeimas-zinas/24961-/34793-obligatie-e-rekini-visiem-uznemumiem-bus-jaievies-no-2028-gada', type: 'O', conf: 'high', label: 'Saeima news' }, checked: CHECKED },
   { id: 'lu-2028', date: '2028-07-01', lane: 'ms', kind: 'ms', status: 'proposed', code: 'LU',
-    title: 'Luxembourg: B2B e-invoicing bill', text: 'Bill 8815 was filed on 30 July 2026 and is in committee. As drafted, all businesses must be able to receive e-invoices from 1 January 2028, large businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not law.',
+    title: 'Luxembourg: B2B e-invoicing bill', text: 'Bill 8815 was filed on 30 July 2026 and is in committee. As drafted, all businesses must be able to receive e-invoices from 1 January 2028, large and medium-sized businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not law.',
     who: ['Businesses established in Luxembourg'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://www.chd.lu/fr/dossier/8815', type: 'O', conf: 'high', label: 'Chamber of Deputies: bill 8815' }, checked: CHECKED },
+    source: { url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108893/eInvoicing+in+Luxembourg', type: 'O', conf: 'high', label: 'European Commission: eInvoicing in Luxembourg' }, checked: '2026-12-09', verifiedBy: 'CV-LU row 5 (dates O on the Commission page; bill 8815 and committee status S-p, chd.lu)' },
   { id: 'es-2027', date: '2027-10-06', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'ES',
     title: 'Spain: B2B e-invoicing above €8 million', text: 'Under Real Decreto 238/2026, businesses with a volume of operations above €8 million must issue B2B e-invoices from 6 October 2027 (12 months after Order HAC/1028/2026 took effect); all others from 6 October 2028.',
     who: ['Businesses established in Spain'], legal: [{ cite: 'Real Decreto 238/2026, final provision 4.1 (BOE-A-2026-7295)' }, { cite: 'Orden HAC/1028/2026, in force 6 October 2026 (BOE-A-2026-20587)' }], actions: [], tools: ['einvoicing'], edges: [],
@@ -5533,9 +5557,22 @@ const MS2 = [
       simplified: { art: 'art. 80(9) (shorter list of details; the art. 79(14) till-receipt point is not yet checked)', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: GV4, checkType: 'S' },
     } },
   { id: 'lu', code: 'LU', name: 'Luxembourg', level: 'ms', lang: ['French'], access: 'Free (pfi.public.lu); French only',
-    main: { title: 'Loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée', cite: 'Loi TVA 1979', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', type: O, note: 'Informational coordinated text of 1 January 2026; the administration says the only official coordinated text dates from 1979.', checked: CHECKED },
+    main: { title: 'Loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée', cite: 'Loi TVA 1979', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', type: O, note: 'Informational coordinated text of 1 January 2026; the administration says the only official coordinated text dates from 1979.', checked: '2026-12-09', checkType: 'S' },
     rules: [], lastAmendment: { text: 'Informational coordinated text of 1 January 2026', checked: CHECKED },
-    topics: { content: { art: 'art. 62(3) (definition of the invoice and its content; 2018 coordinated text, current version not checked)', checked: GV4, checkType: 'S' } } },
+    // Country verification LU (CV-LU rows 18 to 29, 9 December 2026). Luxembourg hosts refuse the proxy and Legilux serves only a
+    // JavaScript shell, so most rows rest on search extracts; einvoice and rates are O. oss not yet checked.
+    topics: {
+      content: { art: 'Invoice content: issue date and a sequential number, based on one or more series, that identifies the invoice uniquely, plus the other mentions listed by the AED (article not confirmed in the current text)', url: 'https://pfi.public.lu/fr/professionnel/tva/en-cours-activite-economique/que-doivent-contenir-factures.html', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: 'art. 63(5): by the 15th day of the month after the supply; for a down payment, no later than its receipt', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: 'Simplified invoice allowed where the total including VAT is not more than EUR 100; not for supplies involving another member state (article not confirmed in the current text)', url: 'https://pfi.public.lu/fr/professionnel/tva/en-cours-activite-economique/que-doivent-contenir-factures.html', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: 'Invoices kept for 10 years from their date of issue (article not confirmed in the current text)', url: 'https://pfi.public.lu/fr/professionnel/tva/lancement-activite-economique/obligations-assujetti.html', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: 'Law of 16 May 2019 on e-invoicing in public procurement and concession contracts, as amended on 13 December 2021: B2G e-invoices (EN 16931) mandatory for all suppliers since 18 March 2023. No B2B mandate; bill 8815 (filed 30 July 2026) is not law.', url: 'https://legilux.public.lu/eli/etat/leg/loi/2019/05/16/a345/jo', checked: '2026-12-09', checkType: 'O' },
+      reverse: { art: 'Invoice carries the words "Autoliquidation" when the customer is liable for the tax (article not confirmed in the current text)', url: 'https://pfi.public.lu/fr/professionnel/tva/en-cours-activite-economique/que-doivent-contenir-factures.html', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: 'art. 39(3): 17% standard; reduced rates 14%, 8% and 3%', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'art. 57bis: small-business exemption with a national turnover threshold of EUR 50,000 from 1 January 2025 (Union threshold EUR 100,000 for the cross-border scheme); invoices say "TVA non applicable – Article 57bis de la loi modifiée du 12 février 1979" (paragraph numbers not confirmed)', url: 'https://pfi.public.lu/fr/professionnel/tva/sme.html', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'VAT returns through eCDF: monthly above EUR 620,000 turnover, quarterly from EUR 112,000 to EUR 620,000, annual only up to EUR 112,000, plus an annual return. No real-time or e-invoice reporting (articles not confirmed)', url: 'https://guichet.public.lu/fr/entreprises/fiscalite/notions-fiscales/principes-echeances/calendrier-fiscal.html', checked: '2026-12-09', checkType: 'S' },
+      penalties: { art: 'Breaches of the invoicing rules (arts. 62 to 66bis) can be fined EUR 250 to EUR 10,000 per offence (2023 coordinated text; the penalty article and the 2026 text not confirmed)', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2023-01-01.pdf', checked: '2026-12-09', checkType: 'S' },
+    } },
   { id: 'mt', code: 'MT', name: 'Malta', level: 'ms', lang: ['English', 'Maltese'], access: 'Free (legislation.mt)',
     main: { title: 'Value Added Tax Act, Chapter 406 of the Laws of Malta', cite: 'Cap. 406', url: 'https://legislation.mt/eli/cap/406/eng/pdf', type: O, checked: GV4, checkType: 'O' },
     rules: [{ title: 'Electronic Invoicing in Public Procurement Regulations, 2018 (L.N. 404 of 2018)', cite: 'L.N. 404 of 2018', url: 'https://legislation.mt/eli/ln/2018/404/eng/pdf', type: O, checked: '2026-12-08' }],
@@ -5565,9 +5602,8 @@ const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 // each topic keeps its id, so deep links such as #legal-ee-deadline still open the card) until Growth files a record.
 // The citations stay in the data for that re-check. Keys: '<entry id>.main' or '<entry id>.<topic>'.
 const NO_RECORD = [
-  // Still not found after growth-verification-4 batch 3: PT art. 36(10) and art. 53 (rows 26 and 27), the SK and LU main
-  // acts (M8, M12). Every other entry of the first list was cleared in batches 3 and 7.
-  'lu.main', // pt.einvoice and pt.smallbiz cleared in CV-PT rows 14 and 18
+  // Empty since the country verification: PT rows cleared in CV-PT (rows 14 and 18), sk.main in CV-SK row 16 and lu.main in
+  // CV-LU row 18. Kept so a future rejected legal row can be listed here.
 ];
 NO_RECORD.forEach((key) => {
   const [id, part] = key.split('.');

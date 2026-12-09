@@ -151,7 +151,7 @@ test('review dates, language and UBL codes', () => {
   // (30 November); MT, NL and FR in the country verifications of 8 December.
   const UPDATED = ['DK', 'EE', 'IT'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT', 'PT'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -233,11 +233,12 @@ test('classify: cleared rates and non-matches', () => {
   assert.ok(classify('office chair', 'NL').message.startsWith('No category in the current table matched'));
   assert.deepStrictEqual(rate('novel', 'NL'), [9], 'novels are books');
   assert.deepStrictEqual(rate('apples', 'NL'), [9], 'plural of a food keyword');
-  // PT: every PT cell was rejected in product-rates batch B, so the rate is not yet source-checked
-  const unchecked = classify('hotel stay', 'PT', 'Portugal').matches[0];
+  // GR: every GR cell was rejected in product-rates batch A, so the rate is not yet source-checked (PT was the example
+  // until CV-PT cleared six PT cells)
+  const unchecked = classify('hotel stay', 'GR', 'Greece').matches[0];
   assert.strictEqual(unchecked.checked, false);
   assert.strictEqual(unchecked.rate, null);
-  assert.strictEqual(unchecked.rateLabel, 'not yet source-checked for Portugal');
+  assert.strictEqual(unchecked.rateLabel, 'not yet source-checked for Greece');
   const es = classify('groceries', 'ES').matches[0];
   assert.strictEqual(es.rate, null);
   assert.ok(es.note.startsWith('Spain taxes basic natural foods at 4%'));
@@ -501,7 +502,7 @@ test('changes entries are exactly the ones specified', () => {
   assert.deepStrictEqual(have, ['BE:2026-10-27:S:https://www.dekamer.be/flwb/pdf/56/1846/56K1846001.pdf', 'DK:2026-09-29:P:null', 'ES:2026-10-05:O:null',
     'ES:2026-11-25:O:https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701', 'GR:2026-09-30:O:null', 'LU:2026-07-30:O:null', 'NL:2026-09-11:O:https://www.rijksoverheid.nl/actueel/nieuws/2026/09/11/kabinet-kiest-voor-invoering-e-facturatie-en-rapportage-voor-bedrijven',
     'NL:2026-11-18:O:https://www.internetconsultatie.nl/efactuur/b1', 'PL:2026-09-16:O:https://www.gov.pl/web/finanse/przedluzenie-odroczenia-kar-za-bledy-w-stosowaniu-ksef-do-konca-2027-r', 'PL:2026-11-06:S:https://www.senat.gov.pl/download/gfx/senat/pl/senatdruki/14864/druk/922.pdf',
-    'PT:2026-10-08:O:null', 'PT:2026-11-24:O:null']);
+    'PT:2026-10-08:O:https://www.parlamento.pt/Paginas/2026/outubro/Orcamento-do-Estado-para-2026.aspx?n=6', 'PT:2026-11-24:O:https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352']);
 });
 
 // ---------- text corrections, legal basis, readiness checklist ----------
@@ -778,7 +779,9 @@ test('Poland and Portugal reflect the November 2026 legislative status', () => {
   assert.ok(pl.b2b.details.some((d) => d.startsWith('The law passed by the Sejm on 6 November 2026 (Senate print 922)') && d.includes('The Senate and the President must still act.')));
   assert.ok(!JSON.stringify(pl).includes('has proposed deferring'));
   assert.ok(pl.b2b.details.some((d) => d === 'Penalties for KSeF errors apply from 1 January 2027. There are none for errors in 2026.'));
-  assert.ok(pt.b2b.details.some((d) => d.includes('would keep accepting PDF invoices until 31 December 2027') && d.includes('approved the bill in the final global vote on 24 November 2026') && !d.includes('is due on')));
+  // CV-PT row 23: PDF accepted until 31 December 2026 (Law 73-A/2025); no qualified-signature rule.
+  assert.ok(pt.b2b.details.some((d) => d.includes('would accept PDF invoices until 31 December 2027') && d.includes('approved the budget in the final global vote on 24 November 2026') && !d.includes('is due on')));
+  assert.ok(!JSON.stringify(pt).includes('qualified electronic signature'));
   assert.strictEqual(require('../src/engine').recentChanges(1)[0].date, '2026-11-25'); // Spain, RDL 43/2026
 });
 
@@ -796,9 +799,9 @@ test('several items: one line each, own rate, VAT breakdown per rate, also in th
   const b2b = assess({ state: 'NL', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', description: 'books, apples' });
   assert.ok(b2b.invoice.lines.every((l) => l.rate === 0));
   // a country with no checked product rates shows the standard rate and says why
-  // (PT: every PT cell was rejected in product-rates batch B; FR books are now cleared at 5.5%)
-  const pt = assess({ state: 'PT', sector: 'retail', placeOfSupply: 'PT', customer: 'b2c', description: 'books' });
-  assert.strictEqual(pt.invoice.lines[0].rate, 23);
+  // (GR: every GR cell was rejected in product-rates batch A; PT books are now cleared at 6% in CV-PT row 41)
+  const pt = assess({ state: 'GR', sector: 'retail', placeOfSupply: 'GR', customer: 'b2c', description: 'books' });
+  assert.strictEqual(pt.invoice.lines[0].rate, 24);
   assert.match(pt.invoice.lines[0].rateNote, /not yet checked/);
   // no description: the sector's sample lines at one rate, as before
   const plain = assess({ state: 'NL', sector: 'retail', placeOfSupply: 'NL', customer: 'b2c' });

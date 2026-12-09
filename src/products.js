@@ -8,7 +8,7 @@
 // BE: 8 cells cleared in CV-BE rows 42–49 (30 November 2026, type O: TEDB vatSearch, situationOn 2026/07/01; RD No. 20 not opened).
 // PR-A: 56 cells for AT, BG, CZ, DK, EE, FI, FR and HU cleared in docs/product-rates-batchA-verified.md (8 December 2026, type O).
 // PR-B: 63 cells for IE, LT, LU, LV, MT, RO, SE, SI and SK cleared in docs/product-rates-batchB-verified.md (8 December 2026, type O).
-// Rejected cells have no entry, so the app says the reduced rate is not yet checked (CY, GR and PT have none at all).
+// Rejected cells have no entry, so the app says the reduced rate is not yet checked (CY and GR have none at all; PT has six, food and air not yet checked).
 // A cell can be a list of dated versions with `until` and/or `from` (ISO dates, inclusive): classify() picks the one in
 // force on the given day (SE food 6% until 31 December 2027, 12% from 1 January 2028; DK books zero-rated from 1 July 2027).
 // IMPORTANT: content is a working draft for professional review, not legal advice.
@@ -173,6 +173,13 @@ const RECORDS = [
   // Country verification IT (CV-IT rows 66 and 67, 9 December 2026).
   { cat: 'accommodation', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 66' },
   { cat: 'culture', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 67' },
+  // Country verification PT (CV-PT rows 40 to 46, 9 December 2026, type S: portaldasfinancas.gov.pt refuses the proxy).
+  { cat: 'restaurant', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_circulado_25018_2024.pdf', checked: '2026-12-09', ref: 'CV-PT row 40' },
+  { cat: 'books', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 41' },
+  { cat: 'medicines', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 42' },
+  { cat: 'transport', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 44' },
+  { cat: 'accommodation', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/despesa/civa/Documents/PIV_25769.pdf', checked: '2026-12-09', ref: 'CV-PT row 45' },
+  { cat: 'culture', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_Circulado_30219_2020.pdf', checked: '2026-12-09', ref: 'CV-PT row 46' },
 ];
 const CHECKS = {};
 for (const r of RECORDS) CHECKS[`${r.cat}:${r.state}`] = { type: r.type, url: r.url, checked: r.checked, ref: r.ref };
@@ -246,6 +253,7 @@ const CELLS = {
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: 9, basis: REDUCED, note: 'Since 1 July 2026. Excluded: alcoholic drinks, and drinking water, soft drinks and similar cold drinks. Fruit juices, tea and coffee are not excluded.' },
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Alcoholic drinks are excluded.' },
+    PT: { rate: 13, basis: REDUCED, note: 'List II, item 3.1 of the VAT Code (mainland rate). Alcoholic drinks and soft drinks are excluded and taxed at 23%.' },
     RO: { rate: 11, basis: REDUCED, note: 'Alcoholic drinks and CN 2202 drinks are excluded.' },
     SE: { rate: 12, basis: REDUCED, note: 'Spirits, wine and strong beer are excluded.' },
     SI: { rate: 9.5, basis: REDUCED, note: 'Preparation of meals only. Alcoholic and non-alcoholic drinks are excluded.' },
@@ -276,6 +284,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Paper and electronic. Material with predominantly adult content is excluded.' },
     LV: { rate: 5, basis: REDUCED, note: 'Printed and electronic books, newspapers and periodicals, in Latvian, Latgalian, Livonian, or an official language of the EU, EEA, Switzerland, an EU candidate country or the OECD. Erotic or pornographic material, advertising, and mainly audiovisual or music content are excluded.' },
     MT: { rate: 5, basis: REDUCED, note: 'Printed matter in CN Chapter 49 (with exclusions), books on physical media, and e-books and audiobooks. Advertising, and mainly video or music content, are excluded.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.1 of the VAT Code (mainland rate); any medium, including digital editions, except publications mainly of video or music.' },
     RO: { rate: 11, basis: REDUCED, note: 'Paper and electronic, including school textbooks, newspapers and magazines. Mainly video, music or advertising content is excluded.' },
     SE: { rate: 6, basis: REDUCED, note: 'Paper and electronic. Products wholly or mainly devoted to advertising are excluded.' },
     SI: { rate: 5, basis: REDUCED, note: 'Paper and electronic. Material with more than 50% advertising, and music, film and games content, are excluded.' },
@@ -302,6 +311,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Proprietary and ready-made medicinal products, pharmaceutical preparations and contraceptives.' },
     LV: { rate: 12, basis: REDUCED, note: 'Medicines registered centrally by the EMA, on the Latvian register, authorised by the State Agency of Medicines, or not requiring registration.' },
     MT: { rate: 0, basis: '', note: 'Pharmaceutical goods (mainly CN Chapter 30) are exempt with credit, in effect 0%. Some medical accessories, such as goods under CN 3005 and 3006, are taxed at 5%.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.5 of the VAT Code (mainland rate): medicines for therapeutic and preventive purposes only.' },
     RO: { rate: 11, basis: REDUCED, note: 'Medicines for human use.' },
     SE: { rate: null, basis: '', note: 'Supplies of medicines to hospitals and of prescription medicines are exempt with a right to deduct (ML 10 kap. 13 §, 13 kap. 10 §). The rate for other medicines has not been source-checked.' },
     SI: { rate: 9.5, basis: REDUCED, note: 'Some exceptions are listed in Art. 49 of the Implementing Rules.' },
@@ -351,6 +361,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Applies where departure and arrival are both in Luxembourg. For rail, taxi and coach journeys that start or end outside Luxembourg, the part within Luxembourg is exempt.' },
     LV: { rate: null, basis: '', note: 'Scheduled domestic passenger transport is taxed at 12% (s.42(4)) and international routes at 0% (s.46(3)). The rate for non-scheduled services such as taxis has not been source-checked.' },
     MT: { rate: null, basis: '', note: 'The item decides. Scheduled bus services, scheduled inter-island sea transport, school and worker transport, and public lifts are exempt with credit (in effect 0%). The rate for taxis and other services has not been source-checked.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.14 of the VAT Code (mainland rate): passenger transport, including hire of vehicles with a driver.' },
     SE: { rate: 6, basis: REDUCED, note: 'Transport where the journey is only of minor importance is excluded. International passenger transport is exempt.' },
     SI: { rate: 9.5, basis: REDUCED, note: 'Rail, other land and water transport. The treatment of international journeys has not been source-checked.' },
   },
@@ -377,6 +388,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Hotels, holiday accommodation and camping.' },
     LV: { rate: 12, basis: REDUCED, note: 'Accommodation in tourist accommodation establishments.' },
     MT: { rate: 7, basis: REDUCED, note: 'Only accommodation that must be licensed under the Malta Travel and Tourism Services Act. Where other goods or services are in the price, 80% of the price is taxed at 7%.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.17 of the VAT Code (mainland rate): hotel-type accommodation, room price only, including breakfast if not billed separately.' },
     RO: { rate: 11, basis: REDUCED, note: 'Hotel and similar accommodation, including camping sites.' },
     SE: { rate: 12, basis: REDUCED, note: 'Room letting in hotels and similar businesses, and camping sites.' },
     SI: { rate: 9.5, basis: REDUCED },
@@ -404,6 +416,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Live streaming is excluded.' },
     LV: { rate: null, basis: '', note: 'Theatre and circus performances, concerts, children\'s and amateur events, and visits to state-recognised museums, exhibitions, zoos and botanical gardens are exempt. Cinemas are not listed.' },
     MT: { rate: 5, basis: REDUCED, note: 'Museums, art exhibitions, concerts and theatres only. Online performances are excluded.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.32 of the VAT Code (mainland rate): admission to shows such as song, dance, music, theatre, cinema and circus. Bullfighting has been taxed at 23% since 2020.' },
     RO: { rate: null, basis: '', note: '11% applies to castles, museums, memorial houses, monuments, and zoological and botanical gardens. TEDB does not show the rate for concerts, theatres or cinemas.' },
     SE: { rate: 6, basis: REDUCED, note: 'Concerts, circus, theatre, opera, ballet, dance events and zoos. Museum services are 6% unless exempt (publicly run or supported museums). Cinemas and amusement parks are taxed at 25%.' },
     SI: { rate: 9.5, basis: REDUCED },

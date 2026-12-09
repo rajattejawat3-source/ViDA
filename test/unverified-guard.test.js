@@ -51,6 +51,9 @@ const REWORDED = {
   'IT.timeline[5]': { gone: ['15 May 2026'] },
   'ES.changes[1]': { gone: ['B2B e-invoicing applies from 6 October 2027 for businesses with turnover above €8 million and from 6 October 2028 for all others.'] },
   'PT.changes[1]': { gone: ['delivered to parliament, would keep accepting PDF invoices'] },
+  // CV-PT rows 26, 21, 22 and 25: reworded on search extracts and the opened budget pages.
+  'PT.b2g.details[0]': { gone: ['unless the 2027 budget bill moves this to 1 January 2028'] },
+  'PT.timeline[2]': { gone: ['Qualified electronic signature required on PDF invoices'] },
   // growth-verification-4 batch 7, part C: simplified limits reworded to the law
   'EE.simplified': { gone: ['A simplified invoice is allowed up to €160 excluding VAT.'] },
   'LV.simplified': { gone: [] },
@@ -278,12 +281,14 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   }
   assert.ok(!tl('IT', '6 Jun 2014'));
   // still not confirmed (GV4-2 section 2; GR 2023 to 2025 conflicts with GV4-1 row 20)
-  for (const [cc, date] of [['BG', '2028 (bill)'], ['PT', '1 Jan 2027'], ['GR', '2023–2025']]) assert.strictEqual(tl(cc, date).verified, false, `${cc} ${date}`);
+  // PT 1 Jan 2027 (the qualified-signature line) was removed in CV-PT row 6.
+  for (const [cc, date] of [['BG', '2028 (bill)'], ['GR', '2023–2025']]) assert.strictEqual(tl(cc, date).verified, false, `${cc} ${date}`);
   // PL 16 Sep 2026: cleared later in the country verification (CV-PL row 21, Ministry page opened)
   assert.ok(hubData('PL').changes.find((c) => c.date === '2026-09-16').verified && hasRecord('PL', 'changes[1]'));
   const detail = (cc, k, part) => { const m = hubData(cc)[k]; const i = m.details.findIndex((d) => d.includes(part)); return i >= 0 ? m.detailsVerified[i] : 'missing'; };
   assert.strictEqual(detail('NL', 'b2g', '18 April 2019'), true);
-  assert.strictEqual(detail('PT', 'b2b', 'ATCUD code and a QR code'), false);
+  // PT ATCUD and QR code: reworded and cleared (S) in CV-PT row 21.
+  assert.strictEqual(detail('PT', 'b2b', 'must carry an ATCUD code, whatever the means of issue'), true);
   assert.strictEqual(detail('CY', 'b2b', 'No date has been found'), false);
   assert.ok(!JSON.stringify(getCountry('LT')).includes('2028'), 'no Lithuanian 2028 target date');
   assert.ok(!JSON.stringify(getCountry('GR').b2g).includes('2025'));
@@ -496,4 +501,20 @@ test('CV-IT: cleared items carry their record; the holiday rule is corrected; Fi
   const lib = L.ENTRIES.find((e) => e.id === 'it');
   assert.strictEqual(Object.values(lib.topics).filter((x) => x.checkType === 'O' && x.checked === '2026-12-09').length, 11);
   assert.ok(Object.values(lib.topics).every((x) => x.art.includes('D.Lgs. 10/2026') || x.art.includes('D.Lgs. 127/2015')));
+});
+
+test('CV-PT: cleared items carry their record; blocked hosts give S; the signature rule and vendor sources are gone (docs/country-verify/pt-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const pt = getCountry('PT');
+  for (const k of ['b2g.status', 'b2b.formats', 'b2g.channel', 'changes[0]', 'changes[1]', 'sources[2]']) assert.strictEqual(V.record('PT', k).type, 'O', k);
+  for (const k of ['simplified', 'b2b.details[0]', 'b2b.details[1]', 'b2b.details[2]', 'national[0]', 'sources[0]', 'sources[3]']) assert.strictEqual(V.record('PT', k).type, 'S', `${k} (blocked host)`);
+  const t = JSON.stringify(pt);
+  for (const gone of ['qualified electronic signature', 'fiscal-requirements', 'groupseres', 'CIUS-PT (voluntary)', 'moves this to 1 January 2028']) assert.ok(!t.includes(gone), gone);
+  assert.strictEqual(pt.lastReviewed, '2026-12-09');
+  const P = require('../src/products.js');
+  assert.deepStrictEqual(['food', 'air'].map((c) => Object.hasOwn(P.CELLS[c], 'PT')), [false, false]);
+  assert.strictEqual(P.CELLS.restaurant.PT.rate, 13);
+  const lib = L.ENTRIES.find((e) => e.id === 'pt').topics;
+  assert.ok(!lib.oss, 'OSS article not yet checked');
+  assert.strictEqual(Object.values(lib).filter((x) => x.checkType === 'S' && x.checked === '2026-12-09').length, 10);
 });

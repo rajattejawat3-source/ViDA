@@ -334,14 +334,21 @@ const MS2 = [
       reverse: { art: 'art. 331 (both supplier and customer VAT-registered); the invoice carries "taxare inversă" (art. 319(20)(m))', checked: GV4, checkType: 'S' },
     } },
   { id: 'pt', code: 'PT', name: 'Portugal', level: 'ms', lang: ['Portuguese'], access: 'Free (DRE, Portal das Finanças); Portuguese only; AT has English pages (not law)',
-    main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: GV4, checkType: 'S' },
+    main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: '2026-12-09', checkType: 'S' },
     rules: [{ title: 'Decreto-Lei n.º 28/2019, de 15 de fevereiro (invoicing software)', cite: 'DL 28/2019', url: 'https://files.dre.pt/1s/2019/02/03300/0124401256.pdf', type: O, checked: CHECKED }],
     lastAmendment: { text: 'Decreto-Lei n.º 35/2025 of 24 March 2025 (art. 53); the Portal das Finanças consolidation is updated to Lei n.º 65/2026 (content not checked)', checked: CHECKED },
+    // Country verification PT (CV-PT rows 9 to 20, 9 December 2026, type S: the CIVA hosts refuse the proxy). oss not yet checked.
     topics: {
-      deadline: { art: 'art. 36, n.º 1 (by the 5th working day after the tax becomes due)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: GV4, checkType: 'S' },
-      simplified: { art: 'art. 40 (EUR 1,000 for retailers selling goods to non-taxable persons; EUR 100 for other supplies; excluding VAT)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', checked: GV4, checkType: 'S' },
-      einvoice: { art: "art. 36, n.º 10 (an electronic invoice needs the recipient's acceptance; AT Ofício-Circulado 30211/2019)", checked: CHECKED },
-      smallbiz: { art: 'art. 53 (exemption up to EUR 15,000 turnover in the previous year; ends in-year if exceeded by more than 25%, that is EUR 18,750)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx', checked: CHECKED },
+      content: { art: 'art. 36, n.º 5 (dated, sequentially numbered, with the listed elements)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: 'art. 36, n.º 1 (by the 5th working day after the tax becomes due)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: 'art. 40 (EUR 1,000 for retailers selling goods to non-taxable persons; EUR 100 for other supplies; excluding VAT)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: 'art. 52 (records and supporting documents kept for the next 10 calendar years; wording from Decreto-Lei 49/2025, from 1 July 2025)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva52.aspx', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: "art. 36, n.º 10 (an electronic invoice needs the recipient's acceptance; authenticity of origin, integrity of content and legibility must be guaranteed)", url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: "art. 2, n.º 1, al. j) (construction services: the buyer established in Portugal is liable) and the other cases of art. 2, n.º 1; art. 36, n.º 13 (invoice wording 'IVA - autoliquidação')", url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/despesa/civa/Documents/Vinculativa_17822.pdf', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: 'art. 18 (mainland: 6% List I, 13% List II, 23% other supplies; the Azores and Madeira set lower rates under art. 18(3))', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/pages/iva18.aspx', checked: '2026-12-09', checkType: 'S' },
+      smallbiz: { art: 'art. 53 (exemption up to EUR 15,000 turnover in the previous year; ends in-year if exceeded by more than 25%, that is EUR 18,750)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'art. 41 (periodic VAT return by the 20th of the second month after the month or quarter; monthly from EUR 650,000 prior-year turnover); invoice data reported to the AT (e-Fatura) by the 5th of the following month', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva41.aspx', checked: '2026-12-09', checkType: 'S' },
+      penalties: { art: 'RGIT art. 128(2) (certified billing software not used where required: EUR 1,500 to 18,750; wording from Lei 7/2021)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/rgit/Pages/rgit-artigo-128-ordm-ra2021_02.aspx', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'sk', code: 'SK', name: 'Slovakia', level: 'ms', lang: ['Slovak'], access: 'Free (Slov-Lex); Slovak only',
     main: { title: 'Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty', cite: '222/2004 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/222/20260101', type: O, note: 'Version in force on 1 January 2026.', checked: CHECKED },
@@ -428,7 +435,7 @@ const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 const NO_RECORD = [
   // Still not found after growth-verification-4 batch 3: PT art. 36(10) and art. 53 (rows 26 and 27), the SK and LU main
   // acts (M8, M12). Every other entry of the first list was cleared in batches 3 and 7.
-  'pt.einvoice', 'pt.smallbiz', 'sk.main', 'lu.main',
+  'sk.main', 'lu.main', // pt.einvoice and pt.smallbiz cleared in CV-PT rows 14 and 18
 ];
 NO_RECORD.forEach((key) => {
   const [id, part] = key.split('.');

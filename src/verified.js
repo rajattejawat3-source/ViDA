@@ -437,7 +437,34 @@ const CV_IT = { IT: {
   'sources[5]': cvit('O', IT_TUIVA, '73 (as edited: Fisco7 replaced)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification PT (docs/country-verify/pt-verified.md), checked 9 December 2026.
+// O = opened (parlamento.pt and the Commission page); S = search extract (portaldasfinancas.gov.pt, espap.gov.pt,
+// files.diariodarepublica.pt and app.parlamento.pt refuse the proxy; diariodarepublica.pt serves only a JavaScript shell).
+const PT_EC = `${EC}467108897/eInvoicing+in+Portugal`;
+const PT_AR_INI = 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352';
+const PT_AR_ART = 'https://www.parlamento.pt/OrcamentoEstado/Paginas/PesquisaIniciativa110XVII.aspx';
+const PT_AR_OCT = 'https://www.parlamento.pt/Paginas/2026/outubro/Orcamento-do-Estado-para-2026.aspx?n=6';
+const PT_FAQ = 'https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages';
+const PT_L73A = 'https://diariodarepublica.pt/dr/analise-juridica/informacoes-gerais/lei/73-a-2025-993270096';
+const PT_ITA = 'https://info.portaldasfinancas.gov.pt/pt/destaques/Paginas/Inspecao_Tributaria_Aduaneira.aspx';
+const PT_P195 = 'https://diariodarepublica.pt/dr/detalhe/portaria/195-2020-140210523';
+const cvpt = (type, url, row) => recAt(type, url, `CV-PT row ${row}`, '2026-12-09');
+const CV_PT = { PT: {
+  'b2g.status': cvpt('O', PT_EC, 3), simplified: cvpt('S', 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', 7),
+  'timeline[1]': cvpt('S', PT_ITA, '5 (as edited)'), 'timeline[2]': cvpt('S', PT_L73A, '6 (as edited)'),
+  'b2b.details[0]': cvpt('S', `${PT_FAQ}/faqs-00883.aspx`, '21 (as edited)'), 'b2b.details[1]': cvpt('S', `${PT_FAQ}/faqs-00978.aspx`, '22 (as edited)'),
+  'b2b.details[2]': cvpt('S', PT_L73A, '23 (as edited; vote O on the initiative page)'), 'b2b.formats': cvpt('O', PT_EC, '24 (as edited)'),
+  'b2c.details[0]': cvpt('S', `${PT_FAQ}/faqs-00883.aspx`, '25 (as edited)'),
+  'b2g.details[0]': cvpt('O', PT_AR_ART, '26 (as edited; 2021 and 2027 dates S-p from eSPap)'),
+  'b2g.formats': cvpt('O', PT_EC, 27), 'b2g.channel': cvpt('O', PT_EC, '28 (as edited)'),
+  'national[0]': cvpt('S', PT_P195, '29 (as edited)'), 'national[1]': cvpt('S', 'https://diariodarepublica.pt/dr/detalhe/despacho/8632-2014-25703782', '30 (as edited)'),
+  'changes[0]': cvpt('O', PT_AR_INI, 34), 'changes[1]': cvpt('O', PT_AR_OCT, '31 (as edited)'),
+  'sources[0]': cvpt('S', 'https://www.espap.gov.pt/spfin/Paginas/spfin.aspx', '35 (as edited)'), 'sources[1]': cvpt('O', PT_EC, 32),
+  'sources[2]': cvpt('O', PT_AR_INI, '36 (as edited)'), 'sources[3]': cvpt('S', `${PT_FAQ}/faqs-00978.aspx`, '37 (as edited)'),
+  'sources[4]': cvpt('S', `${PT_FAQ}/faqs-00883.aspx`, '38 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -468,7 +495,7 @@ const STATUS_CHECKED = {
   MT: '2026-12-08',
   NL: '2026-12-08',
   PL: '2026-11-30',
-  PT: '2026-11-29',
+  PT: '2026-12-09',
   RO: '2026-11-29',
   SE: '2026-11-29',
   SI: '2026-11-29',

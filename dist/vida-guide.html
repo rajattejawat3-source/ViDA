@@ -2446,20 +2446,20 @@ module.exports = {
   }),
 
   PT: std({
-    vatIdExample: 'PT123456789', suffix: 'Lda', lastReviewed: '2026-11-17',
+    vatIdExample: 'PT123456789', suffix: 'Lda', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed up to €100, or up to €1,000 for retailers selling to consumers.',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate; paper or PDF invoices are allowed.', details: ['Every invoice must come from certified software and carry an ATCUD code and a QR code.', 'Invoices must be issued by billing software certified by the tax authority, and billing data is reported monthly (SAF-T).', 'A PDF counts as an e-invoice until 31 December 2026. From 1 January 2027 a PDF invoice needs a qualified electronic signature. As delivered, the 2027 budget bill (Proposta de Lei 110/XVII) would keep accepting PDF invoices until 31 December 2027. Parliament approved the bill in the final global vote on 24 November 2026; the final text and its publication have not been checked, so this date is not confirmed.'], formats: ['CIUS-PT (voluntary)'], channel: null },
-    b2c: none(['Receipts and invoices to consumers also need the ATCUD and QR code.']),
-    b2g: { status: 'phased', headline: 'E-invoicing to public bodies is mandatory for large companies; the start for smaller companies has been postponed several times.', details: ['Large companies have been in scope since 2021. SMEs and micro-enterprises come into scope on 1 January 2027, unless the 2027 budget bill moves this to 1 January 2028.'], formats: ['CIUS-PT (EN 16931)'], channel: 'Public e-invoicing portal (FE-AP, run by eSPap)' },
-    national: [{ label: 'ATCUD code and QR code', value: 'ATCUD: JFX2M8K9-1042', bt: '—', basis: 'Decree-Law 28/2019', note: 'Mandatory on every invoice, paper or electronic, since 2023.' }, { label: 'Software certification statement', value: 'Processado por programa certificado n.º 1234/AT', bt: '—', basis: 'Ordinance 363/2010', note: 'Shows the certified billing software and the document hash characters.' }],
-    changes: [{ date: '2026-11-24', summary: 'Parliament approved the 2027 budget bill (Proposta de Lei 110/XVII) in the final global vote. The final text and its publication in the Diário da República have not been checked, so the PDF-invoice date of 31 December 2027 is not confirmed.', type: 'O', source: null }, { date: '2026-10-08', summary: '2027 budget bill: PDF invoices would still be accepted until 31 December 2027 (‘até 31 de dezembro de 2027 são aceites faturas em ficheiro PDF’). The date the bill was delivered (8 October 2026) is not yet checked.', type: 'O', source: null }],
-    timeline: [{ date: '1 Jan 2021', text: 'B2G e-invoicing mandatory for large companies.' }, { date: '1 Jan 2023', text: 'ATCUD mandatory on all invoices (Portaria 195/2020). QR code required on invoices from certified software.' }, { date: '1 Jan 2027', text: 'Qualified electronic signature required on PDF invoices (may be extended).' }],
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate; paper or PDF invoices are allowed.', details: ['Every invoice and other tax-relevant document must carry an ATCUD code, whatever the means of issue. Businesses that meet any one of the conditions of Article 4(1) of Decree-Law 28/2019 (turnover above €50,000 in the previous year, use of billing software, or organised accounting) must use billing software certified by the tax authority. Documents from certified software must also carry a QR code.', 'Invoice data must reach the tax authority (e-Fatura) by the 5th day of the following month. It can be sent in real time by web service, or as a SAF-T (PT) file.', 'Until 31 December 2026 PDF invoices are accepted and count as electronic invoices for all tax purposes (2026 State Budget, Law 73-A/2025, Article 95(3)). Otherwise an electronic invoice needs the customer’s acceptance, and the authenticity of its origin, the integrity of its content and its legibility must be guaranteed (VAT Code, Article 36(10)). As delivered, the 2027 budget bill (Proposta de Lei 110/XVII) would accept PDF invoices until 31 December 2027. Parliament approved the budget in the final global vote on 24 November 2026; the final wording of that clause and its publication have not been checked, so this date is not confirmed.'], formats: ['Any format agreed with the customer (paper, PDF or structured)'], channel: null },
+    b2c: none(['Invoices and receipts to consumers also need the ATCUD; the QR code is needed when they are issued by certified software.']),
+    b2g: { status: 'phased', headline: 'E-invoicing to public bodies is mandatory for large companies; the start for smaller companies has been postponed several times.', details: ['Large companies have been in scope since 1 January 2021. Under current law, micro, small and medium-sized enterprises, and public bodies acting as contractors, come into scope on 1 January 2027 (Decree-Law 111-B/2017, Article 9(4)). The 2027 State Budget, approved on 24 November 2026, extends the regime of that Article 9(4) (Article 138(2) as approved in committee); the new date and the published law have not been checked, so the 2027 start may move.'], formats: ['CIUS-PT (EN 16931)'], channel: 'FE-AP (eSPap) by web service or AS2, the FE-AP Microportal (fewer than 250 invoices a year), or the portal the public body uses; FE-AP is not mandatory for every public body' },
+    national: [{ label: 'ATCUD code and QR code', value: 'ATCUD: JFX2M8K9-1042', bt: '—', basis: 'Decree-Law 28/2019, art. 7(3); Portaria 195/2020', note: 'The ATCUD is mandatory on every invoice and tax-relevant document, paper or electronic, since 1 January 2023. The QR code is mandatory on documents from certified billing software since 1 January 2021.' }, { label: 'Software certification statement', value: 'AxAx-Processado por programa certificado n.º 1234/AT', bt: '—', basis: 'Ordinance 363/2010, art. 6; Despacho 8632/2014', note: 'Four characters of the document signature, a hyphen, then the certificate number of the billing software.' }],
+    changes: [{ date: '2026-11-24', summary: 'Parliament approved the 2027 budget bill (Proposta de Lei 110/XVII) in the final global vote. The final text and its publication in the Diário da República have not been checked, so the PDF-invoice date of 31 December 2027 is not confirmed.', type: 'O', source: 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352' }, { date: '2026-10-08', summary: '2027 budget bill delivered to Parliament: PDF invoices would still be accepted until 31 December 2027 (‘Até 31 de dezembro de 2027 são aceites faturas em ficheiro PDF’).', type: 'O', source: 'https://www.parlamento.pt/Paginas/2026/outubro/Orcamento-do-Estado-para-2026.aspx?n=6' }],
+    timeline: [{ date: '1 Jan 2021', text: 'B2G e-invoicing mandatory for large companies.' }, { date: '1 Jan 2023', text: 'ATCUD mandatory on all invoices and other tax-relevant documents, whatever the means of issue (Decree-Law 28/2019; Portaria 195/2020). The QR code has been required on documents from certified billing software since 1 January 2021.' }, { date: '31 Dec 2026', text: 'End of the rule that accepts PDF invoices as electronic invoices (2026 State Budget, Law 73-A/2025, Article 95(3)). The 2027 budget, approved by Parliament on 24 November 2026, would extend it to 31 December 2027; the published law has not been checked.' }],
     sources: [
-      { title: 'eSPap: SPFin Fatura Eletrónica', url: 'https://www.espap.gov.pt/spfin/Paginas/spfin.aspx', type: 'O' },
+      { title: 'eSPap: SPFin Fatura Eletrónica', url: 'https://www.espap.gov.pt/spfin/Paginas/spfin.aspx' },
       { title: 'eInvoicing in Portugal (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108897/eInvoicing+in+Portugal', type: 'O' },
-      { title: 'Assembleia da República: Proposta de Lei 110/XVII/2.ª (2027 State Budget), final global vote 24 November 2026', url: 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352' },
-      { title: 'Fiscal Requirements: Portugal, no B2B clearance mandate but strict digital tax controls', url: 'https://www.fiscal-requirements.com/news/5503-portugal-e-invoicing-no-b2b-clearance-mandate-but-strict-digital-tax-controls' },
-      { title: 'Seres: e-invoicing in Portugal, developments for 2027', url: 'https://blog.groupseres.com/en/electronic-invoicing-portugal' },
+      { title: 'Assembleia da República: Proposta de Lei 110/XVII/2.ª (2027 State Budget), approved in the final global vote on 24 November 2026', url: 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352', type: 'O' },
+      { title: 'e-Fatura: reporting invoice data (Portal das Finanças FAQ)', url: 'https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00978.aspx' },
+      { title: 'Séries/ATCUD: scope (Portal das Finanças FAQ)', url: 'https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00883.aspx' },
     ],
   }),
 
@@ -2970,7 +2970,34 @@ const CV_IT = { IT: {
   'sources[5]': cvit('O', IT_TUIVA, '73 (as edited: Fisco7 replaced)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification PT (docs/country-verify/pt-verified.md), checked 9 December 2026.
+// O = opened (parlamento.pt and the Commission page); S = search extract (portaldasfinancas.gov.pt, espap.gov.pt,
+// files.diariodarepublica.pt and app.parlamento.pt refuse the proxy; diariodarepublica.pt serves only a JavaScript shell).
+const PT_EC = `${EC}467108897/eInvoicing+in+Portugal`;
+const PT_AR_INI = 'https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=377352';
+const PT_AR_ART = 'https://www.parlamento.pt/OrcamentoEstado/Paginas/PesquisaIniciativa110XVII.aspx';
+const PT_AR_OCT = 'https://www.parlamento.pt/Paginas/2026/outubro/Orcamento-do-Estado-para-2026.aspx?n=6';
+const PT_FAQ = 'https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages';
+const PT_L73A = 'https://diariodarepublica.pt/dr/analise-juridica/informacoes-gerais/lei/73-a-2025-993270096';
+const PT_ITA = 'https://info.portaldasfinancas.gov.pt/pt/destaques/Paginas/Inspecao_Tributaria_Aduaneira.aspx';
+const PT_P195 = 'https://diariodarepublica.pt/dr/detalhe/portaria/195-2020-140210523';
+const cvpt = (type, url, row) => recAt(type, url, `CV-PT row ${row}`, '2026-12-09');
+const CV_PT = { PT: {
+  'b2g.status': cvpt('O', PT_EC, 3), simplified: cvpt('S', 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', 7),
+  'timeline[1]': cvpt('S', PT_ITA, '5 (as edited)'), 'timeline[2]': cvpt('S', PT_L73A, '6 (as edited)'),
+  'b2b.details[0]': cvpt('S', `${PT_FAQ}/faqs-00883.aspx`, '21 (as edited)'), 'b2b.details[1]': cvpt('S', `${PT_FAQ}/faqs-00978.aspx`, '22 (as edited)'),
+  'b2b.details[2]': cvpt('S', PT_L73A, '23 (as edited; vote O on the initiative page)'), 'b2b.formats': cvpt('O', PT_EC, '24 (as edited)'),
+  'b2c.details[0]': cvpt('S', `${PT_FAQ}/faqs-00883.aspx`, '25 (as edited)'),
+  'b2g.details[0]': cvpt('O', PT_AR_ART, '26 (as edited; 2021 and 2027 dates S-p from eSPap)'),
+  'b2g.formats': cvpt('O', PT_EC, 27), 'b2g.channel': cvpt('O', PT_EC, '28 (as edited)'),
+  'national[0]': cvpt('S', PT_P195, '29 (as edited)'), 'national[1]': cvpt('S', 'https://diariodarepublica.pt/dr/detalhe/despacho/8632-2014-25703782', '30 (as edited)'),
+  'changes[0]': cvpt('O', PT_AR_INI, 34), 'changes[1]': cvpt('O', PT_AR_OCT, '31 (as edited)'),
+  'sources[0]': cvpt('S', 'https://www.espap.gov.pt/spfin/Paginas/spfin.aspx', '35 (as edited)'), 'sources[1]': cvpt('O', PT_EC, 32),
+  'sources[2]': cvpt('O', PT_AR_INI, '36 (as edited)'), 'sources[3]': cvpt('S', `${PT_FAQ}/faqs-00978.aspx`, '37 (as edited)'),
+  'sources[4]': cvpt('S', `${PT_FAQ}/faqs-00883.aspx`, '38 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -3001,7 +3028,7 @@ const STATUS_CHECKED = {
   MT: '2026-12-08',
   NL: '2026-12-08',
   PL: '2026-11-30',
-  PT: '2026-11-29',
+  PT: '2026-12-09',
   RO: '2026-11-29',
   SE: '2026-11-29',
   SI: '2026-11-29',
@@ -3143,7 +3170,7 @@ M["products"] = function (module, exports, require) {
 // BE: 8 cells cleared in CV-BE rows 42–49 (30 November 2026, type O: TEDB vatSearch, situationOn 2026/07/01; RD No. 20 not opened).
 // PR-A: 56 cells for AT, BG, CZ, DK, EE, FI, FR and HU cleared in docs/product-rates-batchA-verified.md (8 December 2026, type O).
 // PR-B: 63 cells for IE, LT, LU, LV, MT, RO, SE, SI and SK cleared in docs/product-rates-batchB-verified.md (8 December 2026, type O).
-// Rejected cells have no entry, so the app says the reduced rate is not yet checked (CY, GR and PT have none at all).
+// Rejected cells have no entry, so the app says the reduced rate is not yet checked (CY and GR have none at all; PT has six, food and air not yet checked).
 // A cell can be a list of dated versions with `until` and/or `from` (ISO dates, inclusive): classify() picks the one in
 // force on the given day (SE food 6% until 31 December 2027, 12% from 1 January 2028; DK books zero-rated from 1 July 2027).
 // IMPORTANT: content is a working draft for professional review, not legal advice.
@@ -3308,6 +3335,13 @@ const RECORDS = [
   // Country verification IT (CV-IT rows 66 and 67, 9 December 2026).
   { cat: 'accommodation', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 66' },
   { cat: 'culture', state: 'IT', type: 'O', url: IT_TUIVA, checked: '2026-12-09', ref: 'CV-IT row 67' },
+  // Country verification PT (CV-PT rows 40 to 46, 9 December 2026, type S: portaldasfinancas.gov.pt refuses the proxy).
+  { cat: 'restaurant', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_circulado_25018_2024.pdf', checked: '2026-12-09', ref: 'CV-PT row 40' },
+  { cat: 'books', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 41' },
+  { cat: 'medicines', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 42' },
+  { cat: 'transport', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 44' },
+  { cat: 'accommodation', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/despesa/civa/Documents/PIV_25769.pdf', checked: '2026-12-09', ref: 'CV-PT row 45' },
+  { cat: 'culture', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_Circulado_30219_2020.pdf', checked: '2026-12-09', ref: 'CV-PT row 46' },
 ];
 const CHECKS = {};
 for (const r of RECORDS) CHECKS[`${r.cat}:${r.state}`] = { type: r.type, url: r.url, checked: r.checked, ref: r.ref };
@@ -3381,6 +3415,7 @@ const CELLS = {
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: 9, basis: REDUCED, note: 'Since 1 July 2026. Excluded: alcoholic drinks, and drinking water, soft drinks and similar cold drinks. Fruit juices, tea and coffee are not excluded.' },
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Alcoholic drinks are excluded.' },
+    PT: { rate: 13, basis: REDUCED, note: 'List II, item 3.1 of the VAT Code (mainland rate). Alcoholic drinks and soft drinks are excluded and taxed at 23%.' },
     RO: { rate: 11, basis: REDUCED, note: 'Alcoholic drinks and CN 2202 drinks are excluded.' },
     SE: { rate: 12, basis: REDUCED, note: 'Spirits, wine and strong beer are excluded.' },
     SI: { rate: 9.5, basis: REDUCED, note: 'Preparation of meals only. Alcoholic and non-alcoholic drinks are excluded.' },
@@ -3411,6 +3446,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Paper and electronic. Material with predominantly adult content is excluded.' },
     LV: { rate: 5, basis: REDUCED, note: 'Printed and electronic books, newspapers and periodicals, in Latvian, Latgalian, Livonian, or an official language of the EU, EEA, Switzerland, an EU candidate country or the OECD. Erotic or pornographic material, advertising, and mainly audiovisual or music content are excluded.' },
     MT: { rate: 5, basis: REDUCED, note: 'Printed matter in CN Chapter 49 (with exclusions), books on physical media, and e-books and audiobooks. Advertising, and mainly video or music content, are excluded.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.1 of the VAT Code (mainland rate); any medium, including digital editions, except publications mainly of video or music.' },
     RO: { rate: 11, basis: REDUCED, note: 'Paper and electronic, including school textbooks, newspapers and magazines. Mainly video, music or advertising content is excluded.' },
     SE: { rate: 6, basis: REDUCED, note: 'Paper and electronic. Products wholly or mainly devoted to advertising are excluded.' },
     SI: { rate: 5, basis: REDUCED, note: 'Paper and electronic. Material with more than 50% advertising, and music, film and games content, are excluded.' },
@@ -3437,6 +3473,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Proprietary and ready-made medicinal products, pharmaceutical preparations and contraceptives.' },
     LV: { rate: 12, basis: REDUCED, note: 'Medicines registered centrally by the EMA, on the Latvian register, authorised by the State Agency of Medicines, or not requiring registration.' },
     MT: { rate: 0, basis: '', note: 'Pharmaceutical goods (mainly CN Chapter 30) are exempt with credit, in effect 0%. Some medical accessories, such as goods under CN 3005 and 3006, are taxed at 5%.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.5 of the VAT Code (mainland rate): medicines for therapeutic and preventive purposes only.' },
     RO: { rate: 11, basis: REDUCED, note: 'Medicines for human use.' },
     SE: { rate: null, basis: '', note: 'Supplies of medicines to hospitals and of prescription medicines are exempt with a right to deduct (ML 10 kap. 13 §, 13 kap. 10 §). The rate for other medicines has not been source-checked.' },
     SI: { rate: 9.5, basis: REDUCED, note: 'Some exceptions are listed in Art. 49 of the Implementing Rules.' },
@@ -3486,6 +3523,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Applies where departure and arrival are both in Luxembourg. For rail, taxi and coach journeys that start or end outside Luxembourg, the part within Luxembourg is exempt.' },
     LV: { rate: null, basis: '', note: 'Scheduled domestic passenger transport is taxed at 12% (s.42(4)) and international routes at 0% (s.46(3)). The rate for non-scheduled services such as taxis has not been source-checked.' },
     MT: { rate: null, basis: '', note: 'The item decides. Scheduled bus services, scheduled inter-island sea transport, school and worker transport, and public lifts are exempt with credit (in effect 0%). The rate for taxis and other services has not been source-checked.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.14 of the VAT Code (mainland rate): passenger transport, including hire of vehicles with a driver.' },
     SE: { rate: 6, basis: REDUCED, note: 'Transport where the journey is only of minor importance is excluded. International passenger transport is exempt.' },
     SI: { rate: 9.5, basis: REDUCED, note: 'Rail, other land and water transport. The treatment of international journeys has not been source-checked.' },
   },
@@ -3512,6 +3550,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Hotels, holiday accommodation and camping.' },
     LV: { rate: 12, basis: REDUCED, note: 'Accommodation in tourist accommodation establishments.' },
     MT: { rate: 7, basis: REDUCED, note: 'Only accommodation that must be licensed under the Malta Travel and Tourism Services Act. Where other goods or services are in the price, 80% of the price is taxed at 7%.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.17 of the VAT Code (mainland rate): hotel-type accommodation, room price only, including breakfast if not billed separately.' },
     RO: { rate: 11, basis: REDUCED, note: 'Hotel and similar accommodation, including camping sites.' },
     SE: { rate: 12, basis: REDUCED, note: 'Room letting in hotels and similar businesses, and camping sites.' },
     SI: { rate: 9.5, basis: REDUCED },
@@ -3539,6 +3578,7 @@ const CELLS = {
     LU: { rate: 3, basis: SUPER_REDUCED, note: 'Live streaming is excluded.' },
     LV: { rate: null, basis: '', note: 'Theatre and circus performances, concerts, children\'s and amateur events, and visits to state-recognised museums, exhibitions, zoos and botanical gardens are exempt. Cinemas are not listed.' },
     MT: { rate: 5, basis: REDUCED, note: 'Museums, art exhibitions, concerts and theatres only. Online performances are excluded.' },
+    PT: { rate: 6, basis: REDUCED, note: 'List I, item 2.32 of the VAT Code (mainland rate): admission to shows such as song, dance, music, theatre, cinema and circus. Bullfighting has been taxed at 23% since 2020.' },
     RO: { rate: null, basis: '', note: '11% applies to castles, museums, memorial houses, monuments, and zoological and botanical gardens. TEDB does not show the rate for concerts, theatres or cinemas.' },
     SE: { rate: 6, basis: REDUCED, note: 'Concerts, circus, theatre, opera, ballet, dance events and zoos. Museum services are 6% unless exempt (publicly run or supported museums). Cinemas and amusement parks are taxed at 25%.' },
     SI: { rate: 9.5, basis: REDUCED },
@@ -5153,14 +5193,21 @@ const MS2 = [
       reverse: { art: 'art. 331 (both supplier and customer VAT-registered); the invoice carries "taxare inversă" (art. 319(20)(m))', checked: GV4, checkType: 'S' },
     } },
   { id: 'pt', code: 'PT', name: 'Portugal', level: 'ms', lang: ['Portuguese'], access: 'Free (DRE, Portal das Finanças); Portuguese only; AT has English pages (not law)',
-    main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: GV4, checkType: 'S' },
+    main: { title: 'Código do IVA (CIVA), Decreto-Lei n.º 394-B/84, de 26 de dezembro, consolidated', cite: 'DL 394-B/84', url: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-34500675', type: O, checked: '2026-12-09', checkType: 'S' },
     rules: [{ title: 'Decreto-Lei n.º 28/2019, de 15 de fevereiro (invoicing software)', cite: 'DL 28/2019', url: 'https://files.dre.pt/1s/2019/02/03300/0124401256.pdf', type: O, checked: CHECKED }],
     lastAmendment: { text: 'Decreto-Lei n.º 35/2025 of 24 March 2025 (art. 53); the Portal das Finanças consolidation is updated to Lei n.º 65/2026 (content not checked)', checked: CHECKED },
+    // Country verification PT (CV-PT rows 9 to 20, 9 December 2026, type S: the CIVA hosts refuse the proxy). oss not yet checked.
     topics: {
-      deadline: { art: 'art. 36, n.º 1 (by the 5th working day after the tax becomes due)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: GV4, checkType: 'S' },
-      simplified: { art: 'art. 40 (EUR 1,000 for retailers selling goods to non-taxable persons; EUR 100 for other supplies; excluding VAT)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', checked: GV4, checkType: 'S' },
-      einvoice: { art: "art. 36, n.º 10 (an electronic invoice needs the recipient's acceptance; AT Ofício-Circulado 30211/2019)", checked: CHECKED },
-      smallbiz: { art: 'art. 53 (exemption up to EUR 15,000 turnover in the previous year; ends in-year if exceeded by more than 25%, that is EUR 18,750)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx', checked: CHECKED },
+      content: { art: 'art. 36, n.º 5 (dated, sequentially numbered, with the listed elements)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: 'art. 36, n.º 1 (by the 5th working day after the tax becomes due)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: 'art. 40 (EUR 1,000 for retailers selling goods to non-taxable persons; EUR 100 for other supplies; excluding VAT)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva40.aspx', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: 'art. 52 (records and supporting documents kept for the next 10 calendar years; wording from Decreto-Lei 49/2025, from 1 July 2025)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva52.aspx', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: "art. 36, n.º 10 (an electronic invoice needs the recipient's acceptance; authenticity of origin, integrity of content and legibility must be guaranteed)", url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva36.aspx', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: "art. 2, n.º 1, al. j) (construction services: the buyer established in Portugal is liable) and the other cases of art. 2, n.º 1; art. 36, n.º 13 (invoice wording 'IVA - autoliquidação')", url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/despesa/civa/Documents/Vinculativa_17822.pdf', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: 'art. 18 (mainland: 6% List I, 13% List II, 23% other supplies; the Azores and Madeira set lower rates under art. 18(3))', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/pages/iva18.aspx', checked: '2026-12-09', checkType: 'S' },
+      smallbiz: { art: 'art. 53 (exemption up to EUR 15,000 turnover in the previous year; ends in-year if exceeded by more than 25%, that is EUR 18,750)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/artigo-53-o-do-civa.aspx', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'art. 41 (periodic VAT return by the 20th of the second month after the month or quarter; monthly from EUR 650,000 prior-year turnover); invoice data reported to the AT (e-Fatura) by the 5th of the following month', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/iva41.aspx', checked: '2026-12-09', checkType: 'S' },
+      penalties: { art: 'RGIT art. 128(2) (certified billing software not used where required: EUR 1,500 to 18,750; wording from Lei 7/2021)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/rgit/Pages/rgit-artigo-128-ordm-ra2021_02.aspx', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'sk', code: 'SK', name: 'Slovakia', level: 'ms', lang: ['Slovak'], access: 'Free (Slov-Lex); Slovak only',
     main: { title: 'Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty', cite: '222/2004 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/222/20260101', type: O, note: 'Version in force on 1 January 2026.', checked: CHECKED },
@@ -5247,7 +5294,7 @@ const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 const NO_RECORD = [
   // Still not found after growth-verification-4 batch 3: PT art. 36(10) and art. 53 (rows 26 and 27), the SK and LU main
   // acts (M8, M12). Every other entry of the first list was cleared in batches 3 and 7.
-  'pt.einvoice', 'pt.smallbiz', 'sk.main', 'lu.main',
+  'sk.main', 'lu.main', // pt.einvoice and pt.smallbiz cleared in CV-PT rows 14 and 18
 ];
 NO_RECORD.forEach((key) => {
   const [id, part] = key.split('.');

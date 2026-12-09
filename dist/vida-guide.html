@@ -2493,18 +2493,19 @@ module.exports = {
   }),
 
   SK: std({
-    vatIdExample: 'SK1234567890', suffix: 's.r.o.', lastReviewed: '2026-11-17',
-    b2b: { status: 'planned', headline: 'Domestic B2B e-invoicing and real-time reporting become mandatory on 1 January 2027.', details: ['Act 385/2025 obliges all Slovak VAT payers, including fixed establishments and sole traders, to issue and receive e-invoices for domestic B2B.', 'Invoices travel over a Peppol-based network through certified delivery service providers.', 'A bill before parliament would waive penalties for late e-invoices until 30 June 2027. The amendment to the VAT Act is still in parliament (Financial Directorate FAQ, 20 November 2026). The 1 January 2027 start is unchanged.', 'Until then paper and PDF invoices remain valid.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Certified delivery service providers (Peppol)' },
-    b2c: none(['Retail sales are recorded in the online cash register system (eKasa).']),
-    b2g: { status: 'planned', headline: 'Public bodies must be able to receive e-invoices; suppliers come under the general mandate from 1 January 2027.', details: [], formats: ['EN 16931'], channel: 'Certified delivery service providers (Peppol)' },
-    national: [peppolRef(['b2b', 'b2g'])],
-    timeline: [{ date: '1 Jan 2027', text: 'Domestic B2B e-invoicing and reporting mandatory.' }, { date: '1 Jul 2030', text: 'Cross-border e-invoicing mandatory.' }],
+    vatIdExample: 'SK1234567890', suffix: 's.r.o.', lastReviewed: '2026-12-09',
+    b2b: { status: 'planned', headline: 'Domestic B2B e-invoicing and real-time reporting become mandatory on 1 January 2027.', details: ['Act 385/2025, which amends the VAT Act, obliges VAT payers to issue e-invoices for domestic supplies between taxable persons established in Slovakia from 1 January 2027. Every taxable person and every non-taxable legal person must be able to receive e-invoices through the Peppol network, VAT-registered or not.', 'Peppol is the default channel: invoices travel through certified delivery service providers (Peppol access points), which pass invoice data to the Financial Directorate. With the customer’s consent another channel may be used; such invoices are not reported to the tax authority until 1 July 2030.', /* CV-SK row 6: rejected; uncleared wording, no record */ 'An amendment to the VAT Act adds a period in the first half of 2027 without fines for missing the 15-day issue deadline and for some reporting errors (Financial Administration news; the exact end date and the published act have not been checked). The 1 January 2027 start is unchanged.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Certified delivery service providers (Peppol)' },
+    b2c: none(['Retail sales are recorded in the eKasa cash register system (Act 384/2025 on sales records, in force since 1 January 2026). An eKasa receipt counts as a simplified invoice up to €400 including VAT.']),
+    b2g: { status: 'planned', headline: 'Public bodies have had to accept EN 16931 e-invoices since 1 August 2019 (Act 215/2019). Suppliers come under the general mandate from 1 January 2027, when a Peppol-based solution replaces the planned IS EFA platform.', details: [], formats: ['EN 16931'], channel: 'Certified delivery service providers (Peppol)' },
+    national: [peppolRef(['b2b', 'b2g'])], // CV-SK row 15: rejected (no official source), so no record
+    timeline: [{ date: '1 Jan 2027', text: 'Domestic B2B e-invoicing and reporting mandatory.' }, { date: '1 Jul 2030', text: 'Intra-EU cross-border e-invoicing and e-reporting mandatory; e-reporting extends to domestic e-invoices sent by any channel. Control statements end after 30 June 2030.' }],
+    // CV-SK rows 37 to 41: financnasprava.sk refuses the proxy, so its pages were seen only as search extracts.
     sources: [
-      { title: 'eFaktúra (Finančná správa)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/e-faktura', type: 'O' },
-      { title: 'Najčastejšie otázky a odpovede k eFaktúre (FAQ, 20.11.2026)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', type: 'O' },
+      { title: 'eFaktúra (Finančná správa)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/e-faktura' },
+      { title: 'Najčastejšie otázky a odpovede k eFaktúre (FAQ, 20.11.2026)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf' },
       { title: 'eInvoicing in Slovakia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108899/eInvoicing+in+Slovakia', type: 'O' },
-      { title: 'VATupdate: Slovakia revises e-invoicing rules ahead of 2027 launch', url: 'https://www.vatupdate.com/2026/10/04/slovakia-revises-e-invoicing-rules-ahead-of-2027-launch/' },
-      { title: 'KPMG: Slovakia VAT e-invoicing implementation 2027', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/05/slovakia-vat-e-invoicing-implementation-2027.html' },
+      { title: 'Slov-Lex: Act 385/2025 Z. z. amending the VAT Act (222/2004 Z. z.)', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2025/385/', type: 'O' },
+      { title: 'Zoznam certifikovaných poskytovateľov doručovacej služby (Finančná správa, 25.11.2026)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Podnikatelia/Dan_z_pridanej_hodnoty/efaktura/2026/2026.11.25_zoznam_cert.pdf' },
     ],
   }),
 
@@ -3052,14 +3053,34 @@ const CV_GR = { GR: {
   'sources[4]': cvgr('S', GR_A1044, '46 (as edited)'), 'sources[5]': cvgr('S', GR_A1197, '47 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification SK (docs/country-verify/sk-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB, Slov-Lex titles); S = search extract (financnasprava.sk, podpora.financnasprava.sk,
+// static.slov-lex.sk, nrsr.sk, mfsr.sk and slovensko.sk refuse the proxy; www.slov-lex.sk serves only a JavaScript shell).
+const SK_EC = `${EC}467108899/eInvoicing+in+Slovakia`;
+const SK_EF = 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/e-faktura';
+const SK_FAQ = 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf';
+const SK_LIST = 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Podnikatelia/Dan_z_pridanej_hodnoty/efaktura/2026/2026.11.25_zoznam_cert.pdf';
+const cvsk = (type, url, row) => recAt(type, url, `CV-SK row ${row}`, '2026-12-09');
+const CV_SK = { SK: {
+  'b2b.status': cvsk('O', SK_EC, 1), 'b2g.status': cvsk('O', SK_EC, '2 (as edited)'),
+  'timeline[0]': cvsk('O', SK_EC, 3), 'timeline[1]': cvsk('O', SK_EC, '4 (as edited)'),
+  'b2b.details[0]': cvsk('O', SK_EC, '7 (as edited)'), 'b2b.details[1]': cvsk('O', SK_EC, '8 (as edited; "certified" S-q on the FS provider list)'),
+  'b2b.formats': cvsk('O', SK_EC, 10), 'b2b.channel': cvsk('O', SK_EC, '11 ("certified" S-q on the FS provider list)'),
+  'b2c.details[0]': cvsk('S', 'https://www.financnasprava.sk/sk/podnikatelia/dane/ekasa/erp', '12 (as edited; Act 384/2025 title O on Slov-Lex)'),
+  'b2g.formats': cvsk('O', SK_EC, 13), 'b2g.channel': cvsk('O', SK_EC, '14 ("certified" S-q on the FS provider list)'),
+  'sources[0]': cvsk('S', SK_EF, '37 (as edited)'), 'sources[1]': cvsk('S', SK_FAQ, '38 (as edited)'),
+  'sources[2]': cvsk('O', SK_EC, 39), 'sources[3]': cvsk('O', 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2025/385/', '40 (as edited)'),
+  'sources[4]': cvsk('S', SK_LIST, '41 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -3087,7 +3108,7 @@ const STATUS_CHECKED = {
   RO: '2026-11-29',
   SE: '2026-11-29',
   SI: '2026-11-29',
-  SK: '2026-11-29',
+  SK: '2026-12-09',
 };
 
 const has = (list, key) => Array.isArray(list) && list.includes(key);
@@ -4942,9 +4963,9 @@ const NODES = [
     // growth-verification-4 batch 2: the 1 January 2028 start is cleared (EC SI, O); chapter 4 is not found.
     unverified: 'chapter 4 of the act applies from 1 April 2027' },
   { id: 'sk-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SK',
-    title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies. All taxable persons must be able to receive e-invoices from 1 January 2027.',
+    title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies, with control statements and e-reporting side by side. Every taxable person and every non-taxable legal person must be able to receive e-invoices through Peppol from 1 January 2027.',
     who: ['Taxable persons established in Slovakia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://www.financnasprava.sk/en/businesses/taxes-businesses/value-added-tax/e-invoicing', type: 'O', conf: 'medium', label: 'Slovak Financial Administration: e-invoicing' }, checked: CHECKED },
+    source: { url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108899/eInvoicing+in+Slovakia', type: 'O', conf: 'high', label: 'European Commission: eInvoicing in Slovakia' }, checked: '2026-12-09', verifiedBy: 'CV-SK row 5' },
   { id: 'de-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
     title: 'Germany: issuing for all domestic B2B', text: 'All domestic B2B invoices must be e-invoices from 1 January 2028.',
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], // CV-DE rows 12 and 13: the BMF FAQ shows a bot check; the facts rest on § 27(38) UStG.
@@ -5346,13 +5367,21 @@ const MS2 = [
       penalties: { art: 'RGIT art. 128(2) (certified billing software not used where required: EUR 1,500 to 18,750; wording from Lei 7/2021)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/rgit/Pages/rgit-artigo-128-ordm-ra2021_02.aspx', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'sk', code: 'SK', name: 'Slovakia', level: 'ms', lang: ['Slovak'], access: 'Free (Slov-Lex); Slovak only',
-    main: { title: 'Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty', cite: '222/2004 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/222/20260101', type: O, note: 'Version in force on 1 January 2026.', checked: CHECKED },
-    rules: [{ title: 'Zákon č. 385/2025 Z. z. (e-invoicing; amends 222/2004)', cite: '385/2025 Z. z.', url: null, type: O, checked: null }],
+    main: { title: 'Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty', cite: '222/2004 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/222/20260101', type: O, note: 'Consolidated version from 1 January 2026, which Slov-Lex gives as the current version on 9 December 2026. The page needs JavaScript; its text was not read.', checked: '2026-12-09', checkType: 'O' },
+    rules: [{ title: 'Zákon č. 385/2025 Z. z. (e-invoicing; amends 222/2004)', cite: '385/2025 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2025/385/', type: O, checked: '2026-12-09' }],
     lastAmendment: { text: 'Act 385/2025 Z. z. (promulgated 19 December 2025; per the Financial Administration)', checked: CHECKED },
+    // Country verification SK (CV-SK rows 16 to 27, 9 December 2026). financnasprava.sk refuses the proxy and www.slov-lex.sk
+    // serves only a JavaScript shell, so the rows rest on search extracts except main and rates (O). oss and penalties not yet checked.
     topics: {
-      content: { art: '§ 74(1)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: GV4, checkType: 'S' },
-      deadline: { art: '§ 73 (15 days from the supply; summary invoice 15 days from the end of the month)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: GV4, checkType: 'S' },
-      einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', checked: R6 },
+      content: { art: '§ 74(1)', url: 'https://podpora.financnasprava.sk/227408-N%C3%A1le%C5%BEitosti-fakt%C3%BAry', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: '§ 73 (15 days from the supply); § 75 (summary invoice covering at most one calendar month, issued within 15 days of the end of that month)', url: 'https://podpora.financnasprava.sk/677075-Vyhotovenie-fakt%C3%BAry-platite%C4%BEom', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: '§ 74(3) (simplified invoice; an eKasa cash-register receipt counts as one up to EUR 400 including VAT)', url: 'https://podpora.financnasprava.sk/405217-Pokladni%C4%8Dn%C3%BD-doklad-z-pokladnice-e-kasa-klient', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: '§ 76 (copies of issued and received invoices kept for 10 years after the end of the year they relate to)', url: 'https://podpora.financnasprava.sk/804707-Uchov%C3%A1vanie-fakt%C3%BAr', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: '§ 69(12) (domestic reverse charge between VAT payers; letter j: construction work in section F of the CPA)', url: 'https://podpora.financnasprava.sk/262148-Uplat%C5%88ovanie--69-ods-12-p%C3%ADsm-j-z%C3%A1kona-o-DPH-v-pr%C3%ADpade-spr%C3%A1vcov-bytov%C3%BDch-domov', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: '23% standard; 19% and 5% reduced (5% goods in Annex 7, accommodation in Annex 7a)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: '§ 4 (registration once turnover exceeds EUR 50,000 in a calendar year: VAT payer from 1 January of the next year, or from the supply that takes turnover above EUR 62,500)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/registracna-povinnost-pre-dph', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: '§ 78a (control statement filed electronically within 25 days of the end of each tax period; abolished after 30 June 2030); from 1 January 2027 data from e-invoices sent through Peppol is reported through the access points (Act 385/2025)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/kontrolny-vykaz-dph', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'si', code: 'SI', name: 'Slovenia', level: 'ms', lang: ['Slovenian'], access: 'Free (PISRS); Slovenian only',
     main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: GV4, checkType: 'S' },
@@ -5430,7 +5459,7 @@ const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 const NO_RECORD = [
   // Still not found after growth-verification-4 batch 3: PT art. 36(10) and art. 53 (rows 26 and 27), the SK and LU main
   // acts (M8, M12). Every other entry of the first list was cleared in batches 3 and 7.
-  'sk.main', 'lu.main', // pt.einvoice and pt.smallbiz cleared in CV-PT rows 14 and 18
+  'lu.main', // pt.einvoice and pt.smallbiz cleared in CV-PT rows 14 and 18
 ];
 NO_RECORD.forEach((key) => {
   const [id, part] = key.split('.');

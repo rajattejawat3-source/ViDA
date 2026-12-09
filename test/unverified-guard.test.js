@@ -53,6 +53,8 @@ const REWORDED = {
   'PT.changes[1]': { gone: ['delivered to parliament, would keep accepting PDF invoices'] },
   // CV-PT rows 26, 21, 22 and 25: reworded on search extracts and the opened budget pages.
   'PT.b2g.details[0]': { gone: ['unless the 2027 budget bill moves this to 1 January 2028'] },
+  // CV-SK row 6: the "still in parliament" text was rejected; the replacement is not cleared and stays "Not yet checked".
+  'SK.b2b.details[2]': { gone: ['still in parliament'] },
   'PT.timeline[2]': { gone: ['Qualified electronic signature required on PDF invoices'] },
   // growth-verification-4 batch 7, part C: simplified limits reworded to the law
   'EE.simplified': { gone: ['A simplified invoice is allowed up to €160 excluding VAT.'] },
@@ -552,4 +554,23 @@ test('CV-GR: cleared items carry their record; aade.gr pages are S; vendor sourc
   for (const k of ['reverse', 'oss']) assert.ok(!e.topics[k], `${k} not yet checked`);
   for (const k of ['rates', 'reporting']) assert.strictEqual(e.topics[k].checkType, 'O', k);
   assert.ok(e.topics.simplified.art.startsWith('art. 10 ν. 4308/2014'));
+});
+
+test('CV-SK: cleared items carry their record; rejected text stays "Not yet checked"; vendor sources are gone (docs/country-verify/sk-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const sk = getCountry('SK');
+  for (const k of ['b2b.status', 'b2g.status', 'timeline[0]', 'timeline[1]', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2g.channel', 'sources[2]', 'sources[3]']) assert.strictEqual(V.record('SK', k).type, 'O', k);
+  for (const k of ['b2c.details[0]', 'sources[0]', 'sources[1]', 'sources[4]']) assert.strictEqual(V.record('SK', k).type, 'S', `${k} (financnasprava.sk refuses the proxy)`);
+  // row 6 (grace period) and row 15 (BT-10 / BT-13) were rejected: no record, so they show "Not yet checked"
+  for (const k of ['b2b.details[2]', 'national[0]']) assert.strictEqual(V.record('SK', k), null, k);
+  assert.strictEqual(hubData('SK').b2b.detailsVerified[2], false);
+  assert.strictEqual(sk.b2b.details.length, 3, 'row 9: the paper and PDF sentence is removed');
+  const t = JSON.stringify(sk);
+  for (const gone of ['vatupdate', 'kpmg', 'still in parliament', '30 June 2027', '28 June 2027', 'sole traders']) assert.ok(!t.toLowerCase().includes(gone.toLowerCase()), gone);
+  assert.ok(sk.b2c.details[0].includes('Act 384/2025'));
+  assert.strictEqual(V.statusType('SK'), 'O');
+  assert.strictEqual(sk.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'sk');
+  assert.strictEqual(e.main.checkType, 'O');
+  for (const k of ['oss', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
 });

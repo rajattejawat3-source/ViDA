@@ -369,13 +369,21 @@ const MS2 = [
       penalties: { art: 'RGIT art. 128(2) (certified billing software not used where required: EUR 1,500 to 18,750; wording from Lei 7/2021)', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/rgit/Pages/rgit-artigo-128-ordm-ra2021_02.aspx', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'sk', code: 'SK', name: 'Slovakia', level: 'ms', lang: ['Slovak'], access: 'Free (Slov-Lex); Slovak only',
-    main: { title: 'Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty', cite: '222/2004 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/222/20260101', type: O, note: 'Version in force on 1 January 2026.', checked: CHECKED },
-    rules: [{ title: 'Zákon č. 385/2025 Z. z. (e-invoicing; amends 222/2004)', cite: '385/2025 Z. z.', url: null, type: O, checked: null }],
+    main: { title: 'Zákon č. 222/2004 Z. z. o dani z pridanej hodnoty', cite: '222/2004 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2004/222/20260101', type: O, note: 'Consolidated version from 1 January 2026, which Slov-Lex gives as the current version on 9 December 2026. The page needs JavaScript; its text was not read.', checked: '2026-12-09', checkType: 'O' },
+    rules: [{ title: 'Zákon č. 385/2025 Z. z. (e-invoicing; amends 222/2004)', cite: '385/2025 Z. z.', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2025/385/', type: O, checked: '2026-12-09' }],
     lastAmendment: { text: 'Act 385/2025 Z. z. (promulgated 19 December 2025; per the Financial Administration)', checked: CHECKED },
+    // Country verification SK (CV-SK rows 16 to 27, 9 December 2026). financnasprava.sk refuses the proxy and www.slov-lex.sk
+    // serves only a JavaScript shell, so the rows rest on search extracts except main and rates (O). oss and penalties not yet checked.
     topics: {
-      content: { art: '§ 74(1)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: GV4, checkType: 'S' },
-      deadline: { art: '§ 73 (15 days from the supply; summary invoice 15 days from the end of the month)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/vyhotovovanie-faktur', checked: GV4, checkType: 'S' },
-      einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', checked: R6 },
+      content: { art: '§ 74(1)', url: 'https://podpora.financnasprava.sk/227408-N%C3%A1le%C5%BEitosti-fakt%C3%BAry', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: '§ 73 (15 days from the supply); § 75 (summary invoice covering at most one calendar month, issued within 15 days of the end of that month)', url: 'https://podpora.financnasprava.sk/677075-Vyhotovenie-fakt%C3%BAry-platite%C4%BEom', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: '§ 74(3) (simplified invoice; an eKasa cash-register receipt counts as one up to EUR 400 including VAT)', url: 'https://podpora.financnasprava.sk/405217-Pokladni%C4%8Dn%C3%BD-doklad-z-pokladnice-e-kasa-klient', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: '§ 76 (copies of issued and received invoices kept for 10 years after the end of the year they relate to)', url: 'https://podpora.financnasprava.sk/804707-Uchov%C3%A1vanie-fakt%C3%BAr', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: 'Act 385/2025 Z. z.: domestic B2B e-invoicing from 1 January 2027 (Financial Administration FAQ)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: '§ 69(12) (domestic reverse charge between VAT payers; letter j: construction work in section F of the CPA)', url: 'https://podpora.financnasprava.sk/262148-Uplat%C5%88ovanie--69-ods-12-p%C3%ADsm-j-z%C3%A1kona-o-DPH-v-pr%C3%ADpade-spr%C3%A1vcov-bytov%C3%BDch-domov', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: '23% standard; 19% and 5% reduced (5% goods in Annex 7, accommodation in Annex 7a)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: '§ 4 (registration once turnover exceeds EUR 50,000 in a calendar year: VAT payer from 1 January of the next year, or from the supply that takes turnover above EUR 62,500)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/registracna-povinnost-pre-dph', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: '§ 78a (control statement filed electronically within 25 days of the end of each tax period; abolished after 30 June 2030); from 1 January 2027 data from e-invoices sent through Peppol is reported through the access points (Act 385/2025)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/kontrolny-vykaz-dph', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'si', code: 'SI', name: 'Slovenia', level: 'ms', lang: ['Slovenian'], access: 'Free (PISRS); Slovenian only',
     main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: GV4, checkType: 'S' },
@@ -453,7 +461,7 @@ const ENTRIES = [...EU_SORTED, ...MS, ...MS2].filter(Boolean);
 const NO_RECORD = [
   // Still not found after growth-verification-4 batch 3: PT art. 36(10) and art. 53 (rows 26 and 27), the SK and LU main
   // acts (M8, M12). Every other entry of the first list was cleared in batches 3 and 7.
-  'sk.main', 'lu.main', // pt.einvoice and pt.smallbiz cleared in CV-PT rows 14 and 18
+  'lu.main', // pt.einvoice and pt.smallbiz cleared in CV-PT rows 14 and 18
 ];
 NO_RECORD.forEach((key) => {
   const [id, part] = key.split('.');

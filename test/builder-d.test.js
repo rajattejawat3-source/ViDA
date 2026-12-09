@@ -59,7 +59,7 @@ const RETITLED = {
 // CV-IT row 70: the Allegato A link moved to the re-issued file of 24 November 2026.
 const MOVED = { IT: { 2: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10_' } };
 // IT: CV-IT row 71, peppol.agid.gov.it refuses the proxy (search result only).
-const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3], PT: [0], HU: [0, 1], GR: [0, 1] }; // PT: CV-PT row 35, espap.gov.pt refuses the proxy; HU: CV-HU rows 12 and 13, NAV hosts refuse the proxy; GR: CV-GR rows 42 and 43, aade.gr returns 403
+const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3], PT: [0], HU: [0, 1], GR: [0, 1], SK: [0, 1] }; // PT: CV-PT row 35, espap.gov.pt refuses the proxy; HU: CV-HU rows 12 and 13, NAV hosts refuse the proxy; GR: CV-GR rows 42 and 43, aade.gr returns 403; SK: CV-SK rows 37 and 38, financnasprava.sk refuses the proxy
  // DE: CV-DE row 74, xeinkauf.de refused by the proxy
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {

@@ -181,9 +181,9 @@ const NODES = [
     // growth-verification-4 batch 2: the 1 January 2028 start is cleared (EC SI, O); chapter 4 is not found.
     unverified: 'chapter 4 of the act applies from 1 April 2027' },
   { id: 'sk-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SK',
-    title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies. All taxable persons must be able to receive e-invoices from 1 January 2027.',
+    title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies, with control statements and e-reporting side by side. Every taxable person and every non-taxable legal person must be able to receive e-invoices through Peppol from 1 January 2027.',
     who: ['Taxable persons established in Slovakia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://www.financnasprava.sk/en/businesses/taxes-businesses/value-added-tax/e-invoicing', type: 'O', conf: 'medium', label: 'Slovak Financial Administration: e-invoicing' }, checked: CHECKED },
+    source: { url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108899/eInvoicing+in+Slovakia', type: 'O', conf: 'high', label: 'European Commission: eInvoicing in Slovakia' }, checked: '2026-12-09', verifiedBy: 'CV-SK row 5' },
   { id: 'de-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'DE',
     title: 'Germany: issuing for all domestic B2B', text: 'All domestic B2B invoices must be e-invoices from 1 January 2028.',
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], // CV-DE rows 12 and 13: the BMF FAQ shows a bot check; the facts rest on § 27(38) UStG.

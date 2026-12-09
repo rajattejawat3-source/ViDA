@@ -379,18 +379,19 @@ module.exports = {
   }),
 
   SK: std({
-    vatIdExample: 'SK1234567890', suffix: 's.r.o.', lastReviewed: '2026-11-17',
-    b2b: { status: 'planned', headline: 'Domestic B2B e-invoicing and real-time reporting become mandatory on 1 January 2027.', details: ['Act 385/2025 obliges all Slovak VAT payers, including fixed establishments and sole traders, to issue and receive e-invoices for domestic B2B.', 'Invoices travel over a Peppol-based network through certified delivery service providers.', 'A bill before parliament would waive penalties for late e-invoices until 30 June 2027. The amendment to the VAT Act is still in parliament (Financial Directorate FAQ, 20 November 2026). The 1 January 2027 start is unchanged.', 'Until then paper and PDF invoices remain valid.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Certified delivery service providers (Peppol)' },
-    b2c: none(['Retail sales are recorded in the online cash register system (eKasa).']),
-    b2g: { status: 'planned', headline: 'Public bodies must be able to receive e-invoices; suppliers come under the general mandate from 1 January 2027.', details: [], formats: ['EN 16931'], channel: 'Certified delivery service providers (Peppol)' },
-    national: [peppolRef(['b2b', 'b2g'])],
-    timeline: [{ date: '1 Jan 2027', text: 'Domestic B2B e-invoicing and reporting mandatory.' }, { date: '1 Jul 2030', text: 'Cross-border e-invoicing mandatory.' }],
+    vatIdExample: 'SK1234567890', suffix: 's.r.o.', lastReviewed: '2026-12-09',
+    b2b: { status: 'planned', headline: 'Domestic B2B e-invoicing and real-time reporting become mandatory on 1 January 2027.', details: ['Act 385/2025, which amends the VAT Act, obliges VAT payers to issue e-invoices for domestic supplies between taxable persons established in Slovakia from 1 January 2027. Every taxable person and every non-taxable legal person must be able to receive e-invoices through the Peppol network, VAT-registered or not.', 'Peppol is the default channel: invoices travel through certified delivery service providers (Peppol access points), which pass invoice data to the Financial Directorate. With the customer’s consent another channel may be used; such invoices are not reported to the tax authority until 1 July 2030.', /* CV-SK row 6: rejected; uncleared wording, no record */ 'An amendment to the VAT Act adds a period in the first half of 2027 without fines for missing the 15-day issue deadline and for some reporting errors (Financial Administration news; the exact end date and the published act have not been checked). The 1 January 2027 start is unchanged.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Certified delivery service providers (Peppol)' },
+    b2c: none(['Retail sales are recorded in the eKasa cash register system (Act 384/2025 on sales records, in force since 1 January 2026). An eKasa receipt counts as a simplified invoice up to €400 including VAT.']),
+    b2g: { status: 'planned', headline: 'Public bodies have had to accept EN 16931 e-invoices since 1 August 2019 (Act 215/2019). Suppliers come under the general mandate from 1 January 2027, when a Peppol-based solution replaces the planned IS EFA platform.', details: [], formats: ['EN 16931'], channel: 'Certified delivery service providers (Peppol)' },
+    national: [peppolRef(['b2b', 'b2g'])], // CV-SK row 15: rejected (no official source), so no record
+    timeline: [{ date: '1 Jan 2027', text: 'Domestic B2B e-invoicing and reporting mandatory.' }, { date: '1 Jul 2030', text: 'Intra-EU cross-border e-invoicing and e-reporting mandatory; e-reporting extends to domestic e-invoices sent by any channel. Control statements end after 30 June 2030.' }],
+    // CV-SK rows 37 to 41: financnasprava.sk refuses the proxy, so its pages were seen only as search extracts.
     sources: [
-      { title: 'eFaktúra (Finančná správa)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/e-faktura', type: 'O' },
-      { title: 'Najčastejšie otázky a odpovede k eFaktúre (FAQ, 20.11.2026)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf', type: 'O' },
+      { title: 'eFaktúra (Finančná správa)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/e-faktura' },
+      { title: 'Najčastejšie otázky a odpovede k eFaktúre (FAQ, 20.11.2026)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Zverejnovanie_dok/Aktualne/DPH/2026/2026.11.20_009_DPH_2026_IM_FAQ_eFakt.pdf' },
       { title: 'eInvoicing in Slovakia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108899/eInvoicing+in+Slovakia', type: 'O' },
-      { title: 'VATupdate: Slovakia revises e-invoicing rules ahead of 2027 launch', url: 'https://www.vatupdate.com/2026/10/04/slovakia-revises-e-invoicing-rules-ahead-of-2027-launch/' },
-      { title: 'KPMG: Slovakia VAT e-invoicing implementation 2027', url: 'https://kpmg.com/us/en/taxnewsflash/news/2026/05/slovakia-vat-e-invoicing-implementation-2027.html' },
+      { title: 'Slov-Lex: Act 385/2025 Z. z. amending the VAT Act (222/2004 Z. z.)', url: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2025/385/', type: 'O' },
+      { title: 'Zoznam certifikovaných poskytovateľov doručovacej služby (Finančná správa, 25.11.2026)', url: 'https://www.financnasprava.sk/_img/pfsedit/Dokumenty_PFS/Podnikatelia/Dan_z_pridanej_hodnoty/efaktura/2026/2026.11.25_zoznam_cert.pdf' },
     ],
   }),
 

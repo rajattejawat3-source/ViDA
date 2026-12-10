@@ -164,18 +164,18 @@ module.exports = {
   }),
 
   FI: std({
-    vatIdExample: 'FI12345678', suffix: 'Oy', lastReviewed: '2026-11-17',
+    vatIdExample: 'FI12345678', suffix: 'Oy', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed up to €400 including VAT.',
-    b2b: { status: 'ondemand', headline: 'A business customer has the right to demand an e-invoice. There is no general mandate and no firm date for one.', details: ['The right applies between businesses with turnover above €10,000. The e-invoice must follow EN 16931.', 'In practice most Finnish B2B invoicing is already electronic, sent through banks and e-invoice operators.', 'The State Treasury consulted in February and March 2026 on options including a general mandate; no bill has followed.'], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'Banks, e-invoice operators or Peppol' },
+    b2b: { status: 'ondemand', headline: 'A business customer has the right to demand an e-invoice. There is no general mandate and no firm date for one.', details: ['A business whose financial-year turnover is above €10,000 may ask another business or a contracting entity to send its invoice as an e-invoice (Act 241/2019, in application from 1 April 2020). The e-invoice must follow EN 16931.', 'Most invoicing in Finland is already electronic (over 90% of all invoices, according to the State Treasury), mostly through the national e-invoice network; many companies are not yet connected to Peppol.', 'The State Treasury consulted from 2 February to 13 March 2026 on an assessment memorandum on legislative options for electronic business documents. No bill for a general B2B e-invoicing mandate has been found.'], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'E-invoice operators or Peppol' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'Central government accepts only e-invoices, and all public bodies must be able to receive them.', details: [], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'E-invoice operators or Peppol' },
-    national: [peppolRef(['b2g'])],
+    b2g: { status: 'mandatory', headline: 'Central government has had to receive EN 16931 e-invoices since 1 April 2019; other contracting entities since 1 April 2020.', details: [], formats: ['Finvoice 3.0', 'TEAPPSXML 3.0', 'Peppol BIS Billing 3.0'], channel: 'E-invoice operators or Peppol; central government also offers two free portals, Handi and the Basware Supplier Portal' },
+    national: [peppolRef(['b2g'])], // CV-FI row 12: rejected (no official source states it); carries no record
     timeline: [{ date: '1 Apr 2020', text: 'Business customers can demand an EN 16931 e-invoice.' }],
     sources: [
       { title: 'eInvoicing in Finland (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108884/eInvoicing+in+Finland', type: 'O' },
-      { title: 'Peppol Authority (State Treasury)', url: 'https://www.valtiokonttori.fi/en/services/public-administration-services/the-state-treasury-is-the-finnish-peppol-authority/', type: 'O' },
-      { title: 'Invoicing the state (State Treasury)', url: 'https://www.valtiokonttori.fi/en/services/government-e-invoices/invoicing-the-state/', type: 'O' },
-      { title: 'VATupdate: Nordic digital tax compliance newsletter, March 2026', url: 'https://www.vatupdate.com/?p=342181' },
+      { title: 'Peppol Authority (State Treasury)', url: 'https://www.valtiokonttori.fi/en/services/public-administration-services/the-state-treasury-is-the-finnish-peppol-authority/' },
+      { title: 'Invoicing the state (State Treasury)', url: 'https://www.valtiokonttori.fi/en/services/government-e-invoices/invoicing-the-state/' },
+      { title: 'Laki hankintayksiköiden ja elinkeinonharjoittajien sähköisestä laskutuksesta 241/2019 (Finlex)', url: 'https://www.finlex.fi/fi/lainsaadanto/2019/241', type: 'O' },
     ],
   }),
 

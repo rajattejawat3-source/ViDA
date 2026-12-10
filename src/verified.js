@@ -18,7 +18,7 @@ const ITEMS = {
   EE: ['b2b.status', 'timeline[1]', 'timeline[2]'],
   // ES timeline indices moved up by one when the 20 Apr 2026 entry came back (GV4-2).
   ES: ['b2c.details[1]', 'timeline[2]', 'timeline[3]', 'timeline[4]', 'timeline[5]', 'changes[0]', 'b2b.status', 'b2b.details[0]'],
-  FI: ['b2b.details[0]', 'b2c.status', 'b2g.status', 'b2b.status'],
+  FI: ['b2b.details[0]', 'b2c.status', 'b2g.status', 'b2b.status', 'b2b.details[1]', 'b2b.details[2]', 'b2b.formats', 'b2b.channel', 'b2g.formats', 'b2g.channel', 'timeline[0]', 'sources[0]', 'sources[1]', 'sources[2]', 'sources[3]'],
   FR: ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'timeline[1]', 'timeline[2]'],
   GR: ['b2b.status', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'changes[0]'],
   HR: ['b2b.details[3]', 'timeline[2]'],
@@ -680,7 +680,26 @@ const CV_EE = { EE: {
   'sources[0]': cvee('S', EE_INV, '12 (as edited; S-q)'), 'sources[1]': cvee('O', EE_EC, 13), 'sources[2]': cvee('O', EE_RPS, '14 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification FI (docs/country-verify/fi-verified.md), checked 9 December 2026.
+// O = opened (the Commission page and Finlex); S = search extract (valtiokonttori.fi and vero.fi refuse the proxy).
+// The Commission page is flagged UNVERIFIED in its footer: cited only where Finlex gives no text.
+const FI_EC = `${EC}467108884/eInvoicing+in+Finland`;
+const FI_A241 = 'https://www.finlex.fi/fi/lainsaadanto/2019/241';
+const cvfi = (type, url, row) => recAt(type, url, `CV-FI row ${row}`, '2026-12-09');
+const CV_FI = { FI: {
+  'b2c.status': cvfi('O', FI_EC, 1), 'b2g.status': cvfi('O', FI_A241, 2), 'timeline[0]': cvfi('O', FI_A241, 3),
+  'b2b.details[0]': cvfi('O', FI_A241, 5),
+  'b2b.details[1]': cvfi('S', 'https://www.valtiokonttori.fi/en/uutinen/unlocking-global-trade-efficiency-with-peppol/', '6 (S-p, as edited)'),
+  'b2b.details[2]': cvfi('S', 'https://www.valtiokonttori.fi/en/uutinen/the-state-treasury-gathers-stakeholder-views-on-the-legislative-impacts-of-electronic-business-documents/', '7 (S-p, as edited)'),
+  'b2b.formats': cvfi('O', FI_EC, 8), 'b2b.channel': cvfi('O', FI_EC, '9 (as edited)'),
+  'b2g.formats': cvfi('O', FI_EC, 10), 'b2g.channel': cvfi('O', FI_EC, '11 (as edited)'),
+  'sources[0]': cvfi('O', FI_EC, 13),
+  'sources[1]': cvfi('S', 'https://www.valtiokonttori.fi/en/services/public-administration-services/the-state-treasury-is-the-finnish-peppol-authority/', '14 (title at exact URL)'),
+  'sources[2]': cvfi('S', 'https://www.valtiokonttori.fi/en/services/government-e-invoices/invoicing-the-state/', '15 (title at exact URL)'),
+  'sources[3]': cvfi('O', FI_A241, '16 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -698,7 +717,7 @@ const STATUS_CHECKED = {
   DK: '2026-11-29',
   EE: '2026-12-09',
   ES: '2026-12-08',
-  FI: '2026-11-29',
+  FI: '2026-12-09',
   FR: '2026-12-08',
   GR: '2026-12-09',
   HR: '2026-11-30',

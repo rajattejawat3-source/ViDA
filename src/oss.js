@@ -31,7 +31,7 @@ const PORTALS = {
   CZ: 'https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss',
   DK: 'https://skat.dk/en-us/businesses/vat/vat-on-international-trade/vat-on-sales-to-private-individuals/sales-to-private-consumers-in-the-eu/vat-one-stop-shop/register-your-business-for-vat-one-stop-shop',
   EE: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/special-schemes-e-commerce-and-services',
-  FI: 'https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/vat/international-commerce/arvonlis%C3%A4veron-erityisj%C3%A4rjestelm%C3%A4t-onestopshop/',
+  FI: 'https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/vat/international-commerce/arvonlis%C3%A4veron-erityisj%C3%A4rjestelm%C3%A4t-onestopshop/how-to-apply-for-vat-special-scheme-registration/',
   FR: 'https://www.impots.gouv.fr/professionnel/je-minscris-au-service-du-guichet-unique-de-tva',
   DE: 'https://www.bzst.de/DE/Unternehmen/Umsatzsteuer/One-Stop-Shop_EU/one_stop_shop_eu_node.html',
   GR: 'https://www.aade.gr/en/oss',

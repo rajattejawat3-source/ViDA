@@ -38,7 +38,7 @@ const REWORDED = {
   'ES.b2b.status': { gone: ['enacted (Royal Decree 238/2026)'] },
   'ES.b2b.details[1]': { gone: ['published in the BOE on 5 October 2026 and took effect'] },
   'ES.timeline[1]': { gone: ['Royal Decree 238/2026 on mandatory B2B e-invoicing in force'] },
-  'FI.b2b.status': { gone: ['since 1 April 2020'] },
+  'FI.b2b.status': { gone: ['e-invoicing since 1 April 2020'] },
   // growth-verification-4 batch 1 wordings (row 42)
   'ES.b2g.status': { gone: ['has been mandatory since 15 January 2015 (Law 25/2013).'] },
   'ES.b2g.details[0]': { gone: ['Each administration may exempt invoices of €5,000 or less'] },
@@ -60,6 +60,7 @@ const REWORDED = {
   'LU.simplified': { gone: [] },
   // CV-SI row 3: the "later than earlier drafts" clause had no official source; chapter 4 (1 April 2027) is now stated.
   'SI.b2b.details[0]': { gone: ['later than earlier drafts'] },
+  'FI.b2b.details[1]': { gone: ['sent through banks'] },
   'EE.b2b.details[0]': { gone: ['the supplier must send an EN 16931 e-invoice'] },
   'SK.b2b.details[2]': { gone: ['still in parliament'] },
   'PT.timeline[2]': { gone: ['Qualified electronic signature required on PDF invoices'] },
@@ -79,7 +80,7 @@ const REWORDED = {
 };
 // Wordings removed by the audit that must not reappear in what the app shows (sources lists are titles, not claims).
 // Real Decreto 238/2026 may be cited again since growth-verification-4 batch 1 opened it on BOE.
-const GONE = ['PDF to each e-invoice for 12 months', 'since 1 April 2020', '5 February 2026',
+const GONE = ['PDF to each e-invoice for 12 months', 'e-invoicing since 1 April 2020', '5 February 2026',
   'category of item', 'tariff subheading', 'per item category', 'the rule since 1 January 2026',
   // growth-verification-4 batch 1, section 2: parts not found on the opened pages
   'fully phased in by March 2024', 'phased in between 2023 and 2025', 'using KSeF for them is optional', 'no date has been announced',
@@ -314,7 +315,7 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   // stamps: an opened page drops "(search extract)"; with every key date checked the stamp says so (GV4-2 onwards)
   assert.ok(HUB.stamp(hubData('CY')).endsWith('official B2B status checked 29 Nov 2026'));
   assert.ok(HUB.stamp(hubData('LT')).endsWith('official B2B status and key dates checked 29 Nov 2026'));
-  assert.ok(HUB.stamp(hubData('FI')).endsWith('official B2B status and key dates checked 29 Nov 2026 (partly from search extracts)'));
+  assert.ok(HUB.stamp(hubData('FI')).endsWith('official B2B status and key dates checked 9 Dec 2026')); // CV-FI
   // DE: every key fact opened in the country verification (CV-DE, 8 December 2026)
   assert.ok(HUB.stamp(hubData('DE')).endsWith('official B2B status and key dates checked 8 Dec 2026'));
   // GR: every key date has a record since CV-GR (9 December 2026); the second phase rests on search extracts.
@@ -716,4 +717,21 @@ test('CV-EE: cleared items carry their record; UBL or CII and Banqup gone; legal
   assert.ok(e.topics.retention.art.includes('§ 36') && !e.topics.retention.art.includes('§ 37'));
   for (const k of ['content', 'deadline', 'simplified', 'retention', 'einvoice', 'reverse', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties']) assert.strictEqual(e.topics[k].checkType, 'O', k);
   assert.ok(!e.topics.simplified.art.includes('till receipt'));
+});
+
+test('CV-FI: cleared items carry their record; banks and VATupdate gone; legal rows from Finlex; BT-10 rule rejected (docs/country-verify/fi-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const fi = getCountry('FI');
+  for (const k of ['b2c.status', 'b2g.status', 'timeline[0]', 'b2b.details[0]', 'b2b.formats', 'b2b.channel', 'b2g.formats', 'b2g.channel', 'sources[0]', 'sources[3]']) assert.strictEqual(V.record('FI', k).type, 'O', k);
+  for (const k of ['b2b.details[1]', 'b2b.details[2]', 'sources[1]', 'sources[2]']) assert.strictEqual(V.record('FI', k).type, 'S', `${k} (valtiokonttori.fi refuses the proxy)`);
+  const t = JSON.stringify(fi);
+  for (const gone of ['vatupdate', 'through banks', 'accepts only e-invoices', 'Banks, e-invoice']) assert.ok(!t.includes(gone), gone);
+  assert.ok(fi.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.ok(fi.b2b.details[2].includes('2 February to 13 March 2026') && fi.b2g.channel.includes('Handi'));
+  assert.ok(!V.record('FI', 'national[0]'), 'row 12 rejected: no record');
+  assert.strictEqual(V.statusType('FI'), 'O');
+  assert.strictEqual(fi.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'fi');
+  for (const k of ['deadline', 'simplified', 'retention', 'einvoice', 'reverse', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties']) assert.strictEqual(e.topics[k].checkType, 'O', k);
+  assert.ok(e.topics.rates.art.includes('25.5%') && e.topics.smallbiz.art.includes('20,000'));
 });

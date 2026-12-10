@@ -70,6 +70,11 @@ test('every cleared cell is present with the exact rate, basis and note, its rec
         assert.ok(m.checked && m.note.includes('catalogues and directories are taxed at 13.5%') && m.check.ref === 'CV-IE row 26 (as edited)', id);
         return;
       }
+      // CV-FI row 32 reworded the FI air note (passenger transport to or from abroad is not taxed, § 71) and re-checked it.
+      if (k === 'A' && cat === 'air' && st === 'FI') {
+        assert.ok(m.checked && m.note.includes('directly to or from abroad is not taxed (§ 71)') && m.check.ref === 'CV-FI row 32', id);
+        return;
+      }
       // CV-LV row 27 added the time-limited 12% rate for bread, milk, poultry meat and eggs (transitional provision 48).
       if (k === 'B' && cat === 'food' && st === 'LV') {
         assert.ok(m.checked && m.note.includes('from 1 July 2026 to 30 June 2027') && m.check.ref.startsWith('CV-LV row 27'), id);
@@ -88,8 +93,8 @@ test('every cleared cell is present with the exact rate, basis and note, its rec
   // the records follow the record lists of the verified files, in order
   for (const k of ['A', 'B']) {
     const recs = P.RECORDS.filter((r) => r.ref.startsWith(`PR-${k} `));
-    // PR-B rows 3 (books IE) and 22 (food LV) were replaced by their CV-IE row 26 and CV-LV row 27 records.
-    const rows = CLEARED[k].map((c, i) => i + 1).filter((i) => !(k === 'B' && (i === 3 || i === 22)));
+    // PR-B rows 3 (books IE) and 22 (food LV) were replaced by their CV-IE row 26 and CV-LV row 27 records; PR-A row 38 (air FI) by CV-FI row 32.
+    const rows = CLEARED[k].map((c, i) => i + 1).filter((i) => !(k === 'B' && (i === 3 || i === 22)) && !(k === 'A' && i === 38));
     assert.deepStrictEqual(recs.map((r) => r.ref), rows.map((i) => `PR-${k} row ${i}`));
   }
   assert.strictEqual(one('food', 'AT').check.ref, 'PR-A row 1');

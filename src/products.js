@@ -89,7 +89,7 @@ const RECORDS = [
   { cat: 'restaurant', state: 'FI', type: 'O', url: FI_AVL, checked: '2026-12-08', ref: 'PR-A row 35' },
   { cat: 'books', state: 'FI', type: 'O', url: FI_AVL, checked: '2026-12-08', ref: 'PR-A row 36' },
   { cat: 'medicines', state: 'FI', type: 'O', url: FI_AVL, checked: '2026-12-08', ref: 'PR-A row 37' },
-  { cat: 'air', state: 'FI', type: 'O', url: FI_AVL, checked: '2026-12-08', ref: 'PR-A row 38' },
+  { cat: 'air', state: 'FI', type: 'O', url: FI_AVL, checked: '2026-12-09', ref: 'CV-FI row 32' },
   { cat: 'transport', state: 'FI', type: 'O', url: FI_AVL, checked: '2026-12-08', ref: 'PR-A row 39' },
   { cat: 'accommodation', state: 'FI', type: 'O', url: FI_AVL, checked: '2026-12-08', ref: 'PR-A row 40' },
   { cat: 'culture', state: 'FI', type: 'O', url: FI_AVL, checked: '2026-12-08', ref: 'PR-A row 41' },
@@ -342,7 +342,7 @@ const CELLS = {
     AT: { rate: null, basis: '', note: 'Domestic air passenger transport is taxed at 13% (§ 10(3) Z 9 UStG). Cross-border passenger transport by aircraft is zero-rated (0% with the right to deduct: § 6(1) Z 3 lit. d with § 12(3)).' },
     DK: { rate: 0, basis: ZERO, note: 'Air passenger transport, transport of passengers\' accompanying belongings and services supplied in connection with it (momsloven § 34(1) no. 22, since 1 January 2025).' },
     EE: { rate: null, basis: '', note: 'Passenger transport in Estonia that is part of an international journey, including passengers\' personal luggage and vehicles, is taxed at 0% (KMS § 15(4) p 13).' },
-    FI: { rate: null, basis: '', note: 'Passenger transport is taxed at 13.5% (§ 85(1) 4). TEDB describes the reduced rate as applying to domestic transport.' },
+    FI: { rate: null, basis: '', note: 'Passenger transport (henkilökuljetus) is taxed at 13.5% (§ 85(1) 4). Passenger transport directly to or from abroad is not taxed (§ 71).' },
     FR: { rate: null, basis: '', note: 'Passenger transport is taxed at 10% (CGI art. 279 b quater). TEDB has no separate row for air transport.' },
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: null, basis: '', note: 'Passenger transport is exempt (VAT Consolidation Act 2010, Sch. 1 para 14(3)).' },

@@ -735,3 +735,20 @@ test('CV-FI: cleared items carry their record; banks and VATupdate gone; legal r
   for (const k of ['deadline', 'simplified', 'retention', 'einvoice', 'reverse', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties']) assert.strictEqual(e.topics[k].checkType, 'O', k);
   assert.ok(e.topics.rates.art.includes('25.5%') && e.topics.smallbiz.art.includes('20,000'));
 });
+
+test('CV-DK: cleared items carry their record; 2005 date, vendor links and BT-49 label gone; legal rows from retsinformation.dk; domestic deadline stays unchecked (docs/country-verify/dk-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const dk = getCountry('DK');
+  for (const k of ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.status', 'b2g.formats', 'b2g.channel', 'simplified', 'timeline[0]', 'timeline[2]', 'sources[0]']) assert.strictEqual(V.record('DK', k).type, 'O', k);
+  for (const k of ['b2b.details[2]', 'sources[1]', 'sources[2]']) assert.strictEqual(V.record('DK', k).type, 'S', `${k} (nemhandel.dk refuses the proxy)`);
+  const t = JSON.stringify(dk);
+  for (const gone of ['fiscal-requirements', 'truecommerce', 'BT-49', '1 Feb 2005', 'since 2005', 'mid-2029', 'OIOUBL 2.1', 'register their customers']) assert.ok(!t.includes(gone), gone);
+  assert.ok(dk.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.ok(dk.b2b.details[1].includes('From 1 March 2027') && dk.b2b.details[1].includes('MitID'));
+  assert.strictEqual(V.statusType('DK'), 'O');
+  assert.strictEqual(dk.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'dk');
+  for (const k of ['content', 'deadline', 'simplified', 'reverse', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties']) assert.strictEqual(e.topics[k].checkType, 'O', k);
+  assert.ok(e.topics.deadline.art.includes('domestic supplies is not yet checked') && e.topics.smallbiz.art.includes('Lov 1693/2024'));
+  assert.ok(!JSON.stringify(e).includes('350,000') || e.topics.smallbiz.art.length > 0);
+});

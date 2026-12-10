@@ -14,7 +14,7 @@ const ITEMS = {
   CY: ['b2g.status'],
   CZ: ['b2b.status', 'b2c.status'],
   DE: ['b2b.status', 'b2b.details[2]', 'b2b.details[3]', 'b2b.details[6]', 'timeline[1]', 'timeline[3]', 'timeline[4]'],
-  DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]'],
+  DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'national[0]', 'simplified', 'timeline[0]', 'sources[0]', 'sources[1]', 'sources[2]'],
   EE: ['b2b.status', 'timeline[1]', 'timeline[2]'],
   // ES timeline indices moved up by one when the 20 Apr 2026 entry came back (GV4-2).
   ES: ['b2c.details[1]', 'timeline[2]', 'timeline[3]', 'timeline[4]', 'timeline[5]', 'changes[0]', 'b2b.status', 'b2b.details[0]'],
@@ -699,14 +699,42 @@ const CV_FI = { FI: {
   'sources[3]': cvfi('O', FI_A241, '16 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification DK (docs/country-verify/dk-verified.md), checked 9 December 2026.
+// O = opened (retsinformation.dk, the Commission page, TEDB); S = search extract (nemhandel.dk and skat.dk refuse the proxy).
+const DK_EC = `${EC}467108882/eInvoicing+in+Denmark`;
+const DK_RI = 'https://www.retsinformation.dk/eli/lta/';
+const DK_NH_3 = 'https://nemhandel.dk/oioubl-30-aflyses-tillmeld-dig-til-naeste-nemhandelsforum-24-februar-i-koebenhavn-0';
+const DK_NH_EF = 'https://nemhandel.dk/e-fakturering-bliver-den-nye-faelles-maade-fakturere';
+const DK_ERST = 'https://nemhandel.dk/sites/default/files/2026-03/Dokumentstrategi_h%C3%B8ringsnotat_ERST_040326_alirodocs-a_WA.pdf';
+const cvdk = (type, url, row) => recAt(type, url, `CV-DK row ${row}`, '2026-12-09');
+const CV_DK = { DK: {
+  'b2b.status': cvdk('O', DK_EC, 1),
+  'b2b.details[0]': cvdk('O', `${DK_RI}2026/811`, '2 (as edited)'),
+  'b2b.details[1]': cvdk('O', `${DK_RI}2026/811`, '3 (as edited; the 1 March 2027 date is the MitID check, § 2(2))'),
+  'b2b.details[2]': cvdk('S', DK_NH_3, '4 (as edited; "cancelled" S-q on the title; "by 2029" O on the Commission page)'),
+  'b2b.formats': cvdk('O', DK_EC, '8 (as edited)'),
+  'b2b.channel': cvdk('O', `${DK_RI}2023/1811`, 9),
+  'b2g.status': cvdk('O', `${DK_RI}2011/206`, '5 (as edited)'),
+  'b2g.details[0]': cvdk('O', `${DK_RI}2011/206`, 10),
+  'b2g.formats': cvdk('O', DK_EC, '11 (as edited)'),
+  'b2g.channel': cvdk('O', `${DK_RI}2023/1811`, 12),
+  'national[0]': cvdk('O', `${DK_RI}2011/206`, '13 (as edited; BT-49 label dropped)'),
+  'simplified': cvdk('O', `${DK_RI}2023/1435`, '14 (as edited)'),
+  'timeline[0]': cvdk('O', `${DK_RI}2011/206`, '6 (replacement text; the 2005 text is rejected)'),
+  'timeline[2]': cvdk('O', DK_EC, '7 (as edited)'),
+  'sources[0]': cvdk('O', DK_EC, 33),
+  'sources[1]': cvdk('S', DK_NH_EF, '34 (as edited)'),
+  'sources[2]': cvdk('S', DK_ERST, '35 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', DK: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -714,7 +742,7 @@ const STATUS_CHECKED = {
   CY: '2026-11-29',
   CZ: '2026-12-09',
   DE: '2026-12-08',
-  DK: '2026-11-29',
+  DK: '2026-12-09',
   EE: '2026-12-09',
   ES: '2026-12-08',
   FI: '2026-12-09',

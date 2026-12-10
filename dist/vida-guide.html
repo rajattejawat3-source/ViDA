@@ -2245,20 +2245,18 @@ module.exports = {
   }),
 
   DK: std({
-    vatIdExample: 'DK12345678', currency: 'DKK', suffix: 'ApS', lastReviewed: '2026-11-29',
-    simplified: 'A simplified invoice is allowed up to DKK 3,000 for sales mainly to consumers.',
-    b2b: { status: 'voluntary', headline: 'No obligation to send B2B e-invoices, but the Bookkeeping Act requires a digital bookkeeping system that can send and receive them.', details: ['Businesses must use a registered digital bookkeeping system able to handle e-invoices in OIOUBL and Peppol BIS.', 'Order 811/2026 took effect on 29 September 2026. From 1 March 2027 bookkeeping-system providers must register their customers for e-invoicing on NemHandel unless the customer opts out.', 'OIOUBL 3.0 was cancelled in early 2026. 2028 to 2029 (planned): move from OIOUBL to Nemhandel BIS 4, expected complete mid-2029.'], formats: ['OIOUBL 2.1 or Peppol BIS Billing 3.0 (voluntary)'], channel: 'NemHandel or Peppol' },
+    vatIdExample: 'DK12345678', currency: 'DKK', suffix: 'ApS', lastReviewed: '2026-12-09',
+    simplified: 'A simplified invoice is allowed for a delivery of up to DKK 3,000. A business that sells only or mainly to private consumers must issue simplified invoices, and a VAT-registered buyer may ask for a full invoice. Services to a private consumer of DKK 5,000 or more need a full invoice.',
+    b2b: { status: 'voluntary', headline: 'No obligation to send B2B e-invoices, but the Bookkeeping Act requires a digital bookkeeping system that can send and receive them.', details: ['Businesses that must file an annual report, or whose net turnover exceeds DKK 300,000 in two consecutive years, must use a digital bookkeeping system: either one registered with the Danish Business Authority or one that meets the requirements of the Bookkeeping Act. Registered standard systems must support automatic sending and receiving of e-invoices through the shared digital infrastructure (the Nemhandel and Peppol networks).', 'Order 811/2026 took effect on 29 September 2026. From 1 March 2027 providers of registered bookkeeping systems must check customers’ identity with MitID. After a customer has confirmed its identity, a provider must tell any customer not yet registered for e-invoicing that it will be registered in Nemhandel unless it objects within four weeks, and must complete the registration within four weeks after that deadline. Sending e-invoices stays voluntary.', 'OIOUBL 3.0 has been cancelled. Planned: OIOUBL is phased out in favour of Nemhandel BIS 4 (based on Peppol BIS 4) by 2029.'], formats: ['OIOUBL (based on UBL 2.1) or Peppol BIS Billing 3.0 (voluntary)'], channel: 'NemHandel or Peppol' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 2005.', details: ['The public buyer is identified by its EAN/GLN location number.'], formats: ['OIOUBL 2.1', 'Peppol BIS Billing 3.0'], channel: 'NemHandel or Peppol' },
-    national: [{ label: 'Public buyer’s EAN/GLN number', value: '5798000012345', bt: 'BT-49', basis: 'NemHandel', note: 'Routes the invoice to the right public body.', structuredOnly: true, only: ['b2g'] }],
-    timeline: [{ date: '2005', text: 'B2G e-invoicing mandatory (OIOXML, from 1 Feb 2005).' }, { date: '2024–2026', text: 'Digital bookkeeping requirements phased in.' }, { date: '2028 to 2029 (planned)', text: 'Move from OIOUBL to Nemhandel BIS 4, expected complete mid-2029.' }],
-    changes: [{ date: '2026-09-29', summary: 'Order 811/2026 took effect. From 1 March 2027 bookkeeping-system providers register their customers for e-invoicing on NemHandel unless the customer opts out.', type: 'P', source: null }],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies is mandatory: bills to public authorities must be sent so that they are received electronically (Order 206/2011), and public bodies receive them through the shared digital infrastructure (Nemhandel and Peppol).', details: ['The public buyer is identified by its EAN/GLN location number.'], formats: ['OIOUBL (based on UBL 2.1)', 'Peppol BIS Billing 3.0'], channel: 'NemHandel or Peppol' },
+    national: [{ label: 'Public buyer’s EAN/GLN number', value: '5798000012345', basis: 'Order 206/2011 § 3(1), § 4(1)', note: 'Routes the invoice to the right public body.', structuredOnly: true, only: ['b2g'] }],
+    timeline: [{ date: '2011', text: 'B2G: bills to public authorities must be sent electronically (Order 206/2011, in force 17 March 2011). Public authorities send and receive OIOUBL from 1 May 2011.' }, { date: '2024–2026', text: 'Digital bookkeeping requirements phased in.' }, { date: '2029 (planned)', text: 'Move from OIOUBL to Nemhandel BIS 4, expected complete by 2029.' }],
+    changes: [{ date: '2026-09-29', summary: 'Order 811/2026 took effect. From 1 March 2027 providers of registered bookkeeping systems must check customers’ identity with MitID, and then tell customers not yet registered for e-invoicing that they will be registered in Nemhandel unless they object within four weeks.', type: 'P', source: null }],
     sources: [
       { title: 'eInvoicing in Denmark (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108882/eInvoicing+in+Denmark', type: 'O' },
-      { title: 'E-fakturering bliver den nye fælles måde at fakturere (Erhvervsstyrelsen)', url: 'https://erhvervsstyrelsen.dk/e-fakturering-bliver-den-nye-faelles-maade-fakturere', type: 'O' },
-      { title: 'Strategi for dokumentstandard for e-faktura i Nemhandel (ERST, consultation note, March 2026)', url: 'https://nemhandel.dk/sites/default/files/2026-03/Dokumentstrategi_h%C3%B8ringsnotat_ERST_040326_alirodocs-a_WA.pdf', type: 'O' },
-      { title: 'Fiscal Requirements: Denmark moves forward with digital bookkeeping as OIOUBL 3.0 is cancelled', url: 'https://www.fiscal-requirements.com/news/4996-denmark-moves-forward-with-digital-bookkeeping-as-oioubl-30-is-cancelled' },
-      { title: 'TrueCommerce: e-invoicing in Denmark', url: 'https://www.truecommerce.com/blog/e-invoicing-in-denmark-current-requirements-and-future-changes/' },
+      { title: 'E-fakturering bliver den nye fælles måde at fakturere (Nemhandel, Erhvervsstyrelsen)', url: 'https://nemhandel.dk/e-fakturering-bliver-den-nye-faelles-maade-fakturere' },
+      { title: 'Strategi for dokumentstandard for e-faktura i Nemhandel (ERST, consultation note, March 2026)', url: 'https://nemhandel.dk/sites/default/files/2026-03/Dokumentstrategi_h%C3%B8ringsnotat_ERST_040326_alirodocs-a_WA.pdf' },
     ],
   }),
 
@@ -2571,7 +2569,7 @@ const ITEMS = {
   CY: ['b2g.status'],
   CZ: ['b2b.status', 'b2c.status'],
   DE: ['b2b.status', 'b2b.details[2]', 'b2b.details[3]', 'b2b.details[6]', 'timeline[1]', 'timeline[3]', 'timeline[4]'],
-  DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]'],
+  DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'national[0]', 'simplified', 'timeline[0]', 'sources[0]', 'sources[1]', 'sources[2]'],
   EE: ['b2b.status', 'timeline[1]', 'timeline[2]'],
   // ES timeline indices moved up by one when the 20 Apr 2026 entry came back (GV4-2).
   ES: ['b2c.details[1]', 'timeline[2]', 'timeline[3]', 'timeline[4]', 'timeline[5]', 'changes[0]', 'b2b.status', 'b2b.details[0]'],
@@ -3256,14 +3254,42 @@ const CV_FI = { FI: {
   'sources[3]': cvfi('O', FI_A241, '16 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification DK (docs/country-verify/dk-verified.md), checked 9 December 2026.
+// O = opened (retsinformation.dk, the Commission page, TEDB); S = search extract (nemhandel.dk and skat.dk refuse the proxy).
+const DK_EC = `${EC}467108882/eInvoicing+in+Denmark`;
+const DK_RI = 'https://www.retsinformation.dk/eli/lta/';
+const DK_NH_3 = 'https://nemhandel.dk/oioubl-30-aflyses-tillmeld-dig-til-naeste-nemhandelsforum-24-februar-i-koebenhavn-0';
+const DK_NH_EF = 'https://nemhandel.dk/e-fakturering-bliver-den-nye-faelles-maade-fakturere';
+const DK_ERST = 'https://nemhandel.dk/sites/default/files/2026-03/Dokumentstrategi_h%C3%B8ringsnotat_ERST_040326_alirodocs-a_WA.pdf';
+const cvdk = (type, url, row) => recAt(type, url, `CV-DK row ${row}`, '2026-12-09');
+const CV_DK = { DK: {
+  'b2b.status': cvdk('O', DK_EC, 1),
+  'b2b.details[0]': cvdk('O', `${DK_RI}2026/811`, '2 (as edited)'),
+  'b2b.details[1]': cvdk('O', `${DK_RI}2026/811`, '3 (as edited; the 1 March 2027 date is the MitID check, § 2(2))'),
+  'b2b.details[2]': cvdk('S', DK_NH_3, '4 (as edited; "cancelled" S-q on the title; "by 2029" O on the Commission page)'),
+  'b2b.formats': cvdk('O', DK_EC, '8 (as edited)'),
+  'b2b.channel': cvdk('O', `${DK_RI}2023/1811`, 9),
+  'b2g.status': cvdk('O', `${DK_RI}2011/206`, '5 (as edited)'),
+  'b2g.details[0]': cvdk('O', `${DK_RI}2011/206`, 10),
+  'b2g.formats': cvdk('O', DK_EC, '11 (as edited)'),
+  'b2g.channel': cvdk('O', `${DK_RI}2023/1811`, 12),
+  'national[0]': cvdk('O', `${DK_RI}2011/206`, '13 (as edited; BT-49 label dropped)'),
+  'simplified': cvdk('O', `${DK_RI}2023/1435`, '14 (as edited)'),
+  'timeline[0]': cvdk('O', `${DK_RI}2011/206`, '6 (replacement text; the 2005 text is rejected)'),
+  'timeline[2]': cvdk('O', DK_EC, '7 (as edited)'),
+  'sources[0]': cvdk('O', DK_EC, 33),
+  'sources[1]': cvdk('S', DK_NH_EF, '34 (as edited)'),
+  'sources[2]': cvdk('S', DK_ERST, '35 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', DK: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -3271,7 +3297,7 @@ const STATUS_CHECKED = {
   CY: '2026-11-29',
   CZ: '2026-12-09',
   DE: '2026-12-08',
-  DK: '2026-11-29',
+  DK: '2026-12-09',
   EE: '2026-12-09',
   ES: '2026-12-08',
   FI: '2026-12-09',
@@ -5477,12 +5503,23 @@ const MS2 = [
       penalties: { art: '§ 101h (control statement: CZK 1,000 for a late filing without a request; CZK 50,000 when not filed even in the substitute period; up to CZK 500,000 for seriously obstructing tax administration; other tiers, the 2023 exceptions and halving not checked). Invoice penalties not checked', url: 'https://financnisprava.gov.cz/cs/dane/dane/dan-z-pridane-hodnoty/kontrolni-hlaseni-dph/sankce', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'dk', code: 'DK', name: 'Denmark', level: 'ms', lang: ['Danish'], access: 'Free (Retsinformation); Danish only; English guidance on skat.dk is not law',
-    main: { title: 'Bekendtgørelse af lov om merværdiafgift (momsloven)', cite: 'LBK nr. 209 af 27/02/2024', url: 'https://www.retsinformation.dk/api/pdf/241297', type: O, note: 'Shown as in force (Gældende) in a print of 30 November 2026; amended since by Lov 332/2024, LOV 1473, 1489, 1693, 1694, 1695 and 1703 of December 2024, Lov 1783 of 29/12/2025, LOV 763 of 08/09/2026 and LOV 1001 of 17/11/2026.', checked: GV4, checkType: 'O' },
+    main: { title: 'Bekendtgørelse af lov om merværdiafgift (momsloven)', cite: 'LBK nr. 209 af 27/02/2024', url: 'https://www.retsinformation.dk/api/pdf/241297', type: O, note: 'Shown as in force (Gældende) in a print of 10 December 2026; amended since by Lov 332/2024 (which repealed § 48), LOV 1473, 1489, 1693 (which inserted § 34(1) no. 22 and Chapter 17 a, including § 71 e) 1694, 1695 and 1703 of December 2024, Lov 1783 of 29/12/2025, LOV 763 of 08/09/2026 and LOV 1001 of 17/11/2026. The print does not show these changes in the text.', checked: GV4, checkType: 'O' },
     rules: [{ title: 'Momsbekendtgørelsen', cite: 'BEK nr. 1435 af 29/11/2023', url: 'https://www.retsinformation.dk/eli/lta/2023/1435', type: O, checked: CHECKED }],
     lastAmendment: null,
+    // Country verification DK (CV-DK rows 15 to 23, 9 December 2026). retsinformation.dk opened; all rows O. The domestic invoice issue
+    // deadline is not checked (skat.dk refuses the proxy); the Bookkeeping Act's penalties were not read.
     topics: {
+      content: { art: 'Momsbekendtgørelsen (BEK 1435/2023) § 58(1) nr. 1-9 (invoice content: date, serial number, seller’s registration number, names and addresses, quantity and kind, date of supply, taxable amount and unit price, rate, VAT amount); duty to issue an invoice: momsloven § 52 a(1)', url: 'https://www.retsinformation.dk/eli/lta/2023/1435', checked: '2026-12-09', checkType: 'O' },
+      deadline: { art: 'Momsloven § 52 b: by the 15th of the month after the supply for intra-EU supplies of goods (§ 34(1) nr. 1-4) and for services to another EU country where the customer owes the VAT; § 52 a(1): a separate invoice for a payment made before the supply is complete. The rule for domestic supplies is not yet checked', url: 'https://www.retsinformation.dk/api/pdf/241297', checked: '2026-12-09', checkType: 'O' },
+      simplified: { art: 'Momsbekendtgørelsen § 66(1): simplified invoice for a delivery of up to DKK 3,000 (date, serial number, seller’s registration number, name and address, quantity and kind, total and VAT amount; the VAT may be given as 20% of the total); § 66(2): required for sellers only or mainly to private consumers; § 66(3): a till receipt may be used; § 66(5): a full invoice for services of DKK 5,000 or more to a private consumer', url: 'https://www.retsinformation.dk/eli/lta/2023/1435', checked: '2026-12-09', checkType: 'O' },
       retention: { art: 'Bogføringsloven (Lov 700/2022) § 12(1): 5 years from the end of the financial year the material relates to (§ 12(2): not retail till rolls)', url: 'https://www.retsinformation.dk/eli/lta/2022/700', checked: GV4, checkType: 'O' },
       einvoice: { art: 'Bogføringsloven § 15(1)(3): digital bookkeeping systems must support automatic sending and receiving of e-invoices (whether a PDF counts is not yet checked)', url: 'https://www.retsinformation.dk/eli/lta/2022/700', checked: GV4, checkType: 'O' },
+      reverse: { art: 'Momsloven § 46(1) nr. 1-12 (the buyer owes the VAT in the listed cases, including services from suppliers not established in Denmark (nr. 3), CO2 allowances (nr. 6), scrap metal (nr. 7), mobile phones (nr. 8), integrated circuits (nr. 9) and game consoles, tablets and laptops (nr. 10)); invoice wording: momsbekendtgørelsen § 59 nr. 3 and § 60, "omvendt betalingspligt, køber afregner momsen" or "reverse charge, buyer settles the VAT"', url: 'https://www.retsinformation.dk/api/pdf/241297', checked: '2026-12-09', checkType: 'O' },
+      rates: { art: 'Momsloven § 33: 25% (the only rate; no reduced rate); § 34: zero rate with the right to deduct (air passenger transport from 1 January 2025, § 34(1) nr. 22; books from 1 July 2027, § 34(1) nr. 18 as amended by LOV 1001/2026); § 13: exemptions without the right to deduct', url: 'https://www.retsinformation.dk/api/pdf/241297', checked: '2026-12-09', checkType: 'O' },
+      oss: { art: 'Momsloven Chapter 16, §§ 66 to 66 y (Union scheme, non-Union scheme and import scheme); registration to start under the Union scheme: § 66 e; quarterly return, filed by the end of the month after the quarter: § 66 g; import scheme only for consignments of up to EUR 150: § 66 l', url: 'https://www.retsinformation.dk/api/pdf/241297', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'Momsloven § 71 e(1) (from 1 January 2025, inserted by Lov 1693/2024 § 1 nr. 5; § 48 repealed by Lov 332/2024 § 1 nr. 22): no registration and no VAT while annual domestic turnover does not exceed DKK 50,000 (subject to § 71 e(3), (4) and (8)); voluntary registration under § 49, for at least 2 calendar years', url: 'https://www.retsinformation.dk/eli/lta/2024/1693', checked: '2026-12-09', checkType: 'O' },
+      reporting: { art: 'Momsloven § 57(2)-(4): monthly return above DKK 50 million of annual taxable supplies (due the 25th of the next month); quarterly above DKK 5 million up to 50 million and half-yearly up to DKK 5 million (due the 1st of the third month after the period); EU sales: momsbekendtgørelsen § 100(1), by the 25th of the month after the period', url: 'https://www.retsinformation.dk/api/pdf/241297', checked: '2026-12-09', checkType: 'O' },
+      penalties: { art: 'Momsloven § 81(1): a fine for intentional or grossly negligent breach of, among others, §§ 52 a, 52 b, 52 c and 57; § 81(3)-(4): a fine or up to 1 year 6 months in prison for tax evasion or for deliberately issuing a false invoice in business (a fine if grossly negligent); § 77: daily fines of at least DKK 1,000 per day for not following certain orders (e.g. under § 47(8)-(9), § 74(5), § 75(9)). The Act sets no fixed amounts for invoice errors. The Bookkeeping Act’s penalties are not checked', url: 'https://www.retsinformation.dk/api/pdf/241297', checked: '2026-12-09', checkType: 'O' },
     } },
   { id: 'ee', code: 'EE', name: 'Estonia', level: 'ms', lang: ['Estonian'], access: 'Free (Riigi Teataja); Estonian only',
     main: { title: 'Käibemaksuseadus (KMS, VAT Act)', cite: 'KMS', url: 'https://www.riigiteataja.ee/akt/130062026129', type: O, note: 'Consolidated version RT I, 30.06.2026, 129, in force from 1 October to 31 December 2026. The address changes with every version; no later version was visible on 10 December 2026.', checked: '2026-12-09', checkType: 'O' },

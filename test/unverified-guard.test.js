@@ -61,6 +61,7 @@ const REWORDED = {
   // CV-SI row 3: the "later than earlier drafts" clause had no official source; chapter 4 (1 April 2027) is now stated.
   'SI.b2b.details[0]': { gone: ['later than earlier drafts'] },
   'FI.b2b.details[1]': { gone: ['sent through banks'] },
+  'BG.b2g.details[1]': { gone: ['would make e-invoicing to public bodies mandatory from 1 January 2028'] },
   'EE.b2b.details[0]': { gone: ['the supplier must send an EN 16931 e-invoice'] },
   'SK.b2b.details[2]': { gone: ['still in parliament'] },
   'PT.timeline[2]': { gone: ['Qualified electronic signature required on PDF invoices'] },
@@ -292,7 +293,8 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.ok(!tl('IT', '6 Jun 2014'));
   // still not confirmed (GV4-2 section 2). GR 2023 to 2025 was cleared later (CV-GR row 2, Commission page opened).
   // PT 1 Jan 2027 (the qualified-signature line) was removed in CV-PT row 6.
-  for (const [cc, date] of [['BG', '2028 (bill)']]) assert.strictEqual(tl(cc, date).verified, false, `${cc} ${date}`);
+  // BG: the "2028 (bill)" node was reworded and is now cleared as a search extract (CV-BG row 6).
+  assert.ok(!tl('BG', '2028 (bill)') && tl('BG', '2028 (proposed)'));
   assert.ok(tl('GR', '2023–2025').verified && hasRecord('GR', 'timeline[0]'));
   // PL 16 Sep 2026: cleared later in the country verification (CV-PL row 21, Ministry page opened)
   assert.ok(hubData('PL').changes.find((c) => c.date === '2026-09-16').verified && hasRecord('PL', 'changes[1]'));
@@ -751,4 +753,21 @@ test('CV-DK: cleared items carry their record; 2005 date, vendor links and BT-49
   for (const k of ['content', 'deadline', 'simplified', 'reverse', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties']) assert.strictEqual(e.topics[k].checkType, 'O', k);
   assert.ok(e.topics.deadline.art.includes('domestic supplies is not yet checked') && e.topics.smallbiz.art.includes('Lov 1693/2024'));
   assert.ok(!JSON.stringify(e).includes('350,000') || e.topics.smallbiz.art.length > 0);
+});
+
+test('CV-BG: cleared items carry their record; the bill has no start date; vatcalc and the public-body 2028 line gone; uncleared legal rows stay unchecked (docs/country-verify/bg-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const bg = getCountry('BG');
+  for (const k of ['b2b.status', 'b2b.details[1]', 'b2b.details[4]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[1]']) assert.strictEqual(V.record('BG', k).type, 'O', k);
+  for (const k of ['b2b.details[0]', 'b2b.details[3]', 'b2c.details[0]', 'timeline[1]', 'sources[0]', 'sources[2]']) assert.strictEqual(V.record('BG', k).type, 'S', `${k} (Bulgarian hosts refuse the proxy)`);
+  const t = JSON.stringify(bg);
+  for (const gone of ['vatcalc', '1 July 2028', '52-602-01-60', 'real-time reporting', 'every 5 minutes', 'UBL or CII', 'Peppol or the authority']) assert.ok(!t.includes(gone), gone);
+  assert.ok(bg.b2b.details[0].includes('start date is not yet confirmed') && bg.b2g.formats[0].startsWith('EN 16931'));
+  assert.ok(bg.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.strictEqual(V.statusType('BG'), 'O');
+  assert.strictEqual(bg.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'bg');
+  for (const k of ['simplified', 'retention', 'einvoice', 'reporting', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
+  for (const k of ['content', 'deadline', 'reverse', 'rates', 'oss', 'smallbiz']) assert.strictEqual(e.topics[k].checkType, 'S', k);
+  assert.ok(!JSON.stringify(e).includes('113(4)') && !JSON.stringify(e).includes('75 000'));
 });

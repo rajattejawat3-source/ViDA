@@ -245,7 +245,16 @@ const MS2 = [
   { id: 'bg', code: 'BG', name: 'Bulgaria', level: 'ms', lang: ['Bulgarian'], access: 'Free (Lex.bg partly paid); Bulgarian only',
     main: { title: 'Закон за данъка върху добавената стойност (ЗДДС, Law on VAT)', cite: 'ЗДДС', url: null, type: O, checked: null },
     rules: [], lastAmendment: null,
-    topics: { content: { art: 'art. 114(1)', url: 'https://www.minfin.bg/upload/933/ZAKON_za_danyk_vyrhu_dobavenata_stojnost.pdf', checked: GV4, checkType: 'S' } } },
+    // Country verification BG (CV-BG rows 11 to 15, 9 December 2026). All Bulgarian hosts refuse the proxy, so every row is a search extract (S).
+    // main, simplified, retention, einvoice, reporting and penalties are not yet checked (no consolidated act opened).
+    topics: {
+      content: { art: 'art. 114(1)', url: 'https://www.minfin.bg/upload/933/ZAKON_za_danyk_vyrhu_dobavenata_stojnost.pdf', checked: '2026-12-09', checkType: 'S' },
+      deadline: { art: 'art. 113: the invoice is issued no later than 5 days after the chargeable event (the paragraph number is not stated)', url: 'https://www.minfin.bg/upload/933/ZAKON_za_danyk_vyrhu_dobavenata_stojnost.pdf', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: 'art. 163a (goods in Annex 2, part I): the supplier writes "обратно начисляване по чл. 163а, ал. 2 ЗДДС" on the invoice; domestic mechanism only', url: 'https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=81407', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: 'art. 66(1): 20% standard; art. 66a: 9% for accommodation; 9% also for baby foods, books and periodicals and baby nappies (TEDB)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'S' },
+      oss: { art: 'Special schemes in the VAT Act (Union and non-Union): registration and the quarterly return are filed in the NRA e-services portal (article not stated)', url: 'https://portal.nra.bg/', checked: '2026-12-09', checkType: 'S' },
+      smallbiz: { art: 'art. 96: compulsory VAT registration from EUR 51 130 turnover; the bill under discussion proposes a different threshold (not confirmed)', url: 'https://nra.bg/wps/wcm/connect/agency/site/taxes/dds-v-balgariya', checked: '2026-12-09', checkType: 'S' },
+    } },
   { id: 'hr', code: 'HR', name: 'Croatia', level: 'ms', lang: ['Croatian'], access: 'Free (Narodne novine); Croatian only',
     // Country verification HR (CV-HR rows 24 to 35, 30 November 2026, all O).
     main: { title: 'Zakon o porezu na dodanu vrijednost (VAT Act), NN 73/2013, as amended (NN 148/2013, 143/2014, 115/2016, 106/2018, 121/2019, 138/2020, 39/2022, 113/2022, 33/2023, 114/2023, 35/2024, 152/2024, 52/2025, 151/2025, 32/2026 and 48/2026; 99/2013 and 153/2013 are Constitutional Court decisions)', cite: 'NN 73/2013', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2013_06_73_1451.html', type: O, note: 'Original 2013 text; Narodne novine publishes no consolidated version. The Tax Administration lists the amendments at porezna-uprava.gov.hr/hr/porez-na-doda-nu-vrijednost/4579.', checked: GV4, checkType: 'O' },

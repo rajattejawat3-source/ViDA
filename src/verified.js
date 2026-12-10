@@ -10,7 +10,7 @@
 const ITEMS = {
   AT: ['b2b.status', 'b2c.status', 'b2g.status', 'simplified', 'timeline[0]'],
   BE: ['b2b.status', 'b2b.details[4]', 'timeline[1]', 'changes[0]'],
-  BG: ['b2b.status', 'b2b.details[0]'],
+  BG: ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'b2b.details[3]', 'b2b.details[4]', 'b2c.details[0]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'timeline[1]', 'sources[0]', 'sources[1]', 'sources[2]'],
   CY: ['b2g.status'],
   CZ: ['b2b.status', 'b2c.status'],
   DE: ['b2b.status', 'b2b.details[2]', 'b2b.details[3]', 'b2b.details[6]', 'timeline[1]', 'timeline[3]', 'timeline[4]'],
@@ -727,18 +727,38 @@ const CV_DK = { DK: {
   'sources[2]': cvdk('S', DK_ERST, '35 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification BG (docs/country-verify/bg-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (nra.bg, minfin.bg and parliament.bg refuse the proxy).
+// No start date for the e-invoicing bill is stated: the bill has passed first reading and a committee report for the second vote exists, but no final text was seen.
+const BG_EC = `${EC}467108878/eInvoicing+in+Bulgaria`;
+const BG_REPORT = 'https://www.parliament.bg/bg/parliamentarycommittees/3793/reports/24711';
+const cvbg = (type, url, row) => recAt(type, url, `CV-BG row ${row}`, '2026-12-09');
+const CV_BG = { BG: {
+  'b2b.status': cvbg('O', BG_EC, '1 (as edited; bill sentence S)'),
+  'b2b.details[0]': cvbg('S', BG_REPORT, '2 (as edited)'),
+  'b2b.details[1]': cvbg('O', BG_EC, '3 (as edited)'),
+  'b2b.details[3]': cvbg('S', 'https://www.minfin.bg/bg/news/13214', '4 (S-p)'),
+  'b2b.details[4]': cvbg('O', BG_EC, '5 (as edited)'),
+  'b2c.details[0]': cvbg('S', 'https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=52955', '28 (as edited)'),
+  'b2g.details[0]': cvbg('O', BG_EC, '8 (as edited)'),
+  'b2g.formats': cvbg('O', BG_EC, 29), 'b2g.channel': cvbg('O', BG_EC, 30),
+  'timeline[1]': cvbg('S', BG_REPORT, '6 (as edited)'),
+  'sources[0]': cvbg('S', 'https://new.nra.bg/wps/portal/nra/taxes/dds-v-balgariya/fakturirane/!ut/p/z0/nZNdU6MwFIZ_ixe9jElbrHDZcbe4a6voXmzlhjmQFCIxgSQw0l-_AXXHcYbK7t0BDu_7nC8c4z2OJbQ8B8uVBOGeH-NVEkXh-jr0Cbm--OaR-2hOboNft0s_nOOfOB5PCINFr7DQu6tdjuMKbIG4PCi8p7zllEnL--_8qa7jNY4zJS17sXgPOZNZNyOGWzYjFl6YmRFVKpkVYJlgElGQUKIWdNEgqgpF-Yz81fwQnua72ZAJ_o0RTe5E2-ZoLEjVcmhBskRC4jCaMmkbh5G8Ylg2UvHUvz8DLx8c8HYVeg93l4EXrSYAV9A9u-JdIMAUzpSdbsPV3WKCKmUCOkbP39TdRCqtjFZZwSQ_PwIF8eSieqT-keRPYEEUfndgge_92GzmxCP_B_ZeNzKCUeR8S5f8zGzJUaW5bPpOC6mQgZTrPk8CqppU8KyQHA14x560gy865y7gX-ah3W0JGNxUDqYbVuG0he-vvtqoelCZfEiUGtSiFEQO2lXoFhvehF55Pmx6PYFvUgvGrA9Q2kYPM8BVGafd8rhlv1GcXoh2e9hZ__3F4_rsD0UjJww!/', '24 (as edited; type S; use the full URL in others.js)'),
+  'sources[1]': cvbg('O', BG_EC, 23), 'sources[2]': cvbg('S', BG_REPORT, '25 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', DK: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', DK: 'O', BG: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
-  BG: '2026-11-28',
+  BG: '2026-12-09',
   CY: '2026-11-29',
   CZ: '2026-12-09',
   DE: '2026-12-08',

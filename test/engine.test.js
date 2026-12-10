@@ -151,7 +151,7 @@ test('review dates, language and UBL codes', () => {
   // (30 November); MT, NL and FR in the country verifications of 8 December.
   const UPDATED = ['DK', 'EE', 'IT'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT', 'PT', 'HU', 'GR', 'SK', 'CZ', 'IE', 'RO', 'LU', 'LV', 'SI', 'EE', 'FI', 'DK'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT', 'PT', 'HU', 'GR', 'SK', 'CZ', 'IE', 'RO', 'LU', 'LV', 'SI', 'EE', 'FI', 'DK', 'BG'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -339,7 +339,7 @@ test('Ireland and Bulgaria B2B wording', () => {
   // growth-verification-2 B33: Revenue's 2026 implementation paper replaces the vatcalc-based phase lines.
   assert.ok(ie.some((t) => t.startsWith('Phase One on 1 November 2028 covers about 2,400 VAT-registered businesses') && t.includes('Phase Two starts on 1 November 2029 and Phase Three on 1 July 2030.')));
   const bg = assess({ state: 'BG', sector: 'retail', placeOfSupply: 'BG', customer: 'b2b' }).verdict.details;
-  assert.ok(bg.some((t) => t.includes('legislation targeted by the end of 2026 and the national system by the end of 2029') && t.includes('has not been confirmed from an official source')));
+  assert.ok(bg.some((t) => t.includes('adoption by the National Assembly by the end of 2026') && t.includes('operational by the end of 2029') && t.includes('The bill before parliament proposes earlier steps')));
 });
 
 test('content that is not cleared does not appear in src/ or public/', () => {
@@ -680,11 +680,9 @@ test('OSS: rate marker, sources, portals and upcoming', () => {
   assert.strictEqual(oss({ home: 'DE' }).outcomes[0].portal.url, PORTALS.DE);
   assert.strictEqual(oss({ home: 'RO' }).outcomes[0].portal.checkType, 'S'); // CV-RO row 40
   assert.strictEqual(oss({ home: 'SI' }).outcomes[0].portal.checkType, 'S'); // CV-SI row 21
-  for (const h of ['BG']) {
-    const p = oss({ home: h }).outcomes[0].portal;
-    assert.strictEqual(p.url, null);
-    assert.ok(p.name);
-  }
+  // CV-BG row 27: Bulgaria now has a portal (the NRA e-services portal, search extract only).
+  assert.strictEqual(oss({ home: 'BG' }).outcomes[0].portal.url, 'https://portal.nra.bg/');
+  assert.strictEqual(oss({ home: 'BG' }).outcomes[0].portal.checkType, 'S');
   // growth-verification-2 D11: handling fee (in force) and import-VAT liability (2028) added.
   assert.deepStrictEqual(r.upcoming.map((u) => u.status), ['In force', 'In force', 'Upcoming', 'Upcoming', 'Upcoming', 'Upcoming', 'Proposed']);
   assert.strictEqual(r.upcoming.length, 7);

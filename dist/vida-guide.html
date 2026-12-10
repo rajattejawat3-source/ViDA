@@ -2372,19 +2372,20 @@ module.exports = {
   }),
 
   LV: std({
-    vatIdExample: 'LV12345678901', suffix: 'SIA', lastReviewed: '2026-11-17',
+    vatIdExample: 'LV12345678901', suffix: 'SIA', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed for a domestic transaction whose value excluding VAT is less than €150.',
-    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['Parliament postponed the start from 2026 to 2028 in June 2025.', 'E-invoice data will also be reported to the State Revenue Service.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Peppol, e-invoice operators or the official e-address' },
+    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['Parliament postponed the start from 2026 to 2028 in June 2025.', 'E-invoice data will also be reported to the State Revenue Service.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'The official e-address, an e-invoice service provider (operator), or another channel the parties agree, such as system integration or e-mail' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'Suppliers to budget institutions have been in scope of structured e-invoicing since 1 January 2026.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Official e-address or Peppol' },
+    b2g: { status: 'mandatory', headline: 'Invoices to budget institutions have had to be structured e-invoices since 1 January 2025 (for contracts concluded by 31 December 2024, from 1 January 2026 at the latest). Their data has gone to the State Revenue Service since 1 January 2026.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'The official e-address (required by direct-administration bodies), the e-mail address the buyer publishes, or a channel set in the contract; foreign suppliers send to direct-administration bodies through Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Jan 2026', text: 'Suppliers to budget institutions in scope of structured e-invoicing.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
+    timeline: [{ date: '1 Jan 2025', text: 'Invoices to budget institutions must be structured e-invoices (contracts concluded by 31 December 2024: from 1 January 2026 at the latest); their data goes to the State Revenue Service from 1 January 2026.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
     sources: [
-      { title: 'E-rēķini (Valsts ieņēmumu dienests)', url: 'https://www.vid.gov.lv/lv/e-rekini', type: 'O' },
-      { title: 'E-rēķinu noformēšanas vadlīnijas (VID, 30.09.2026)', url: 'https://www.vid.gov.lv/lv/media/35808/download', type: 'O' },
+      // CV-LV rows 21 and 22: vid.gov.lv refuses the proxy, so these two VID pages were seen only as search results (title at the exact URL); no type.
+      { title: 'E-rēķini (Valsts ieņēmumu dienests)', url: 'https://www.vid.gov.lv/lv/e-rekini' },
+      { title: 'E-rēķinu noformēšanas vadlīnijas (VID, 30.09.2026)', url: 'https://www.vid.gov.lv/lv/media/35808/download' },
       { title: 'eInvoicing in Latvia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108891/eInvoicing+in+Latvia', type: 'O' },
-      { title: 'Edicom: Latvia postpones B2B e-invoicing mandate to 2028', url: 'https://edicomgroup.com/blog/latvia-electronic-invoicing' },
-      { title: 'Marosa: e-invoicing mandate in Latvia 2028', url: 'https://marosavat.com/e-invoicing-mandate-latvia-2028/' },
+      { title: 'Grozījumi Grāmatvedības likumā, 5 June 2025 (B2B start moved to 1 January 2028), Latvijas Vēstnesis 111, 11.06.2025', url: 'https://likumi.lv/ta/id/361104-grozijumi-gramatvedibas-likuma', type: 'O' },
+      { title: 'Cabinet Regulation No. 749 of 9 December 2025: structured e-invoice circulation and data submission to VID (likumi.lv)', url: 'https://likumi.lv/ta/id/365040', type: 'O' },
     ],
   }),
 
@@ -3172,14 +3173,36 @@ const CV_LU = { LU: {
   'sources[4]': cvlu('S', 'https://wdocs-pub.chd.lu/docs/Dossiers_parlementaires/8815/20260730_Depot.pdf', '17 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification LV (docs/country-verify/lv-verified.md), checked 9 December 2026.
+// O = opened (likumi.lv: Accounting Law, its 2024 and 2025 amending laws, Cabinet Regulations 749 and 154, VAT Act; the
+// Commission page). S = search extract (vid.gov.lv refuses the proxy). B2G started on 1 January 2025; 1 January 2026 is the
+// VID data date for budget-institution invoices.
+const LV_EC = `${EC}467108891/eInvoicing+in+Latvia`;
+const LV_GL = 'https://likumi.lv/ta/id/324249-gramatvedibas-likums';
+const LV_GL25 = 'https://likumi.lv/ta/id/361104-grozijumi-gramatvedibas-likuma';
+const LV_MK749 = 'https://likumi.lv/ta/id/365040';
+const LV_MK154 = 'https://likumi.lv/ta/id/306273';
+const cvlv = (type, url, row) => recAt(type, url, `CV-LV row ${row}`, '2026-12-09');
+const CV_LV = { LV: {
+  'b2b.status': cvlv('O', LV_GL, 1), 'b2g.status': cvlv('O', LV_GL, '2 (as edited)'),
+  'timeline[0]': cvlv('O', LV_GL, '3 (as edited)'), 'timeline[1]': cvlv('O', LV_GL25, 4),
+  'b2b.details[0]': cvlv('O', LV_GL25, 6), 'b2b.details[1]': cvlv('O', LV_MK749, 7),
+  'b2b.formats': cvlv('O', LV_MK749, 8), 'b2b.channel': cvlv('O', LV_MK749, '9 (as edited)'),
+  'b2g.formats': cvlv('O', LV_MK154, 10), 'b2g.channel': cvlv('O', LV_MK154, '11 (as edited)'),
+  'sources[0]': cvlv('S', 'https://www.vid.gov.lv/lv/e-rekini', '21 (as edited: no type)'),
+  'sources[1]': cvlv('S', 'https://www.vid.gov.lv/lv/media/35808/download', '22 (as edited: no type)'),
+  'sources[2]': cvlv('O', LV_EC, 23),
+  'sources[3]': cvlv('O', LV_GL25, '24 (as edited)'), 'sources[4]': cvlv('O', LV_MK749, '25 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -3199,7 +3222,7 @@ const STATUS_CHECKED = {
   IT: '2026-12-09',
   LT: '2026-11-29',
   LU: '2026-12-09',
-  LV: '2026-11-29',
+  LV: '2026-12-09',
   MT: '2026-12-08',
   NL: '2026-12-08',
   PL: '2026-11-30',
@@ -3467,7 +3490,7 @@ const RECORDS = [
   { cat: 'transport', state: 'LU', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 19' },
   { cat: 'accommodation', state: 'LU', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 20' },
   { cat: 'culture', state: 'LU', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 21' },
-  { cat: 'food', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-08', ref: 'PR-B row 22' },
+  { cat: 'food', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-09', ref: 'CV-LV row 27 (as edited: TP 48)' },
   { cat: 'books', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-08', ref: 'PR-B row 23' },
   { cat: 'medicines', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-08', ref: 'PR-B row 24' },
   { cat: 'air', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-08', ref: 'PR-B row 25' },
@@ -3570,7 +3593,7 @@ const CELLS = {
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: null, basis: '', note: 'The item decides. Basic foods such as bread, milk, meat, fruit and vegetables are zero-rated. Some bakery products and food supplements are taxed at 13.5%. Certain other foods (e.g. confectionery) are taxed at 23%. Hot food and catering are taxed at 9%.' },
     LU: { rate: null, basis: '', note: 'Most foodstuffs are taxed at 3%. TEDB lists the qualifying goods by CN code (meat, fish, dairy, eggs, vegetables, fruit, cereals and flour, oils and fats, preparations, non-sweetened water). Goods not on those lists are not shown, so the item decides.' },
-    LV: { rate: null, basis: '', note: 'The item decides. 12% applies to fresh fruit, berries and vegetables (Annex 1, not heat-treated, frozen, salted or dried), to bread, milk, poultry meat and eggs (Annex 2), and to specialised infant food. Other food: no reduced rate in s.42.' },
+    LV: { rate: null, basis: '', note: 'The item decides. 12% applies to fresh fruit, berries and vegetables (Annex 1, not heat-treated, frozen, salted or dried) and to specialised infant food; from 1 July 2026 to 30 June 2027 also to bread, milk, poultry meat and eggs (Annex 2; transitional provision 48). Other food: no reduced rate in s.42.' }, // CV-LV row 27
     MT: { rate: null, basis: '', note: 'The item decides. Food for human consumption is exempt with credit (in effect 0%), but not food supplied in the course of catering. Some listed confectionery and similar items are taxed at 5%.' },
     RO: { rate: 11, basis: REDUCED, note: 'Excluded: alcoholic drinks, non-alcoholic drinks of CN 2202, foods with added sugar of at least 10 g per 100 g (other than infant formula), and food supplements.' },
     SE: [
@@ -4753,7 +4776,7 @@ const PORTALS = {
   HU: 'https://oss.nav.gov.hu/',
   IE: 'https://www.revenue.ie/en/vat/vat-ecommerce/union-scheme/index.aspx',
   IT: 'https://www.agenziaentrate.gov.it/portale/regime-opzionale-oss/regime-oss-ue',
-  LV: 'https://eds.vid.gov.lv/SAKREGv2/M1SSInfo',
+  LV: 'https://www.vid.gov.lv/en/vat-e-commerce-special-scheme-oss', // CV-LV row 26 (S)
   LT: 'https://www.vmi.lt/evmi/e-prekyba-ir-pvm-nuo-2021-m.-liepos-1-d.?lang=lt',
   LU: 'https://pfi.public.lu/fr/professionnel/tva/oss.html',
   MT: 'https://cfr.gov.mt/en/eServices/Pages/OSS-Information.aspx',
@@ -4768,7 +4791,7 @@ const PORTALS = {
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
 // addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S', RO: 'S', LU: 'S' };
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S', RO: 'S', LU: 'S', LV: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -5076,9 +5099,10 @@ const NODES = [
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], // CV-DE rows 12 and 13: the BMF FAQ shows a bot check; the facts rest on § 27(38) UStG.
     source: { label: '§ 27(38) UStG (gesetze-im-internet.de)', url: 'https://www.gesetze-im-internet.de/ustg_1980/__27.html', type: 'O', conf: 'high' }, checked: '2026-12-08', verifiedBy: 'CV-DE row 13' },
   { id: 'lv-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'LV',
-    title: 'Latvia: structured e-invoices for all companies', text: 'The Saeima adopted the Accounting Law amendments on 5 June 2025. Structured e-invoices apply to all Latvian companies from 1 January 2028. Suppliers that are budget institutions have been in scope since 1 January 2026.',
-    who: ['Companies established in Latvia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://www.saeima.lv/lv/aktualitates/saeimas-zinas/24961-/34793-obligatie-e-rekini-visiem-uznemumiem-bus-jaievies-no-2028-gada', type: 'O', conf: 'high', label: 'Saeima news' }, checked: CHECKED },
+    title: 'Latvia: structured e-invoices for all companies', text: 'The Saeima adopted the Accounting Law amendments on 5 June 2025. Invoices between all Latvian companies must be structured e-invoices from 1 January 2028, and their data then goes to the State Revenue Service. Invoices to budget institutions have had to be structured e-invoices since 1 January 2025, and their data has gone to the State Revenue Service since 1 January 2026.',
+    who: ['Companies established in Latvia'], legal: [{ cite: 'Grāmatvedības likums art. 11(14), transitional provisions 8 to 10' }, { cite: 'Law of 5 June 2025 amending the Accounting Law (Latvijas Vēstnesis 111, 11.06.2025)' }], actions: [], tools: ['einvoicing'], edges: [],
+    // CV-LV row 5: likumi.lv opened (type O); saeima.lv refuses the proxy.
+    source: { url: 'https://likumi.lv/ta/id/361104-grozijumi-gramatvedibas-likuma', type: 'O', conf: 'high', label: 'likumi.lv: Grozījumi Grāmatvedības likumā (5 June 2025)' }, checked: '2026-12-09', verifiedBy: 'CV-LV row 5 (likumi.lv opened)' },
   { id: 'lu-2028', date: '2028-07-01', lane: 'ms', kind: 'ms', status: 'proposed', code: 'LU',
     title: 'Luxembourg: B2B e-invoicing bill', text: 'Bill 8815 was filed on 30 July 2026 and is in committee. As drafted, all businesses must be able to receive e-invoices from 1 January 2028, large and medium-sized businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not law.',
     who: ['Businesses established in Luxembourg'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -5540,14 +5564,26 @@ const MS2 = [
     } },
   { id: 'lv', code: 'LV', name: 'Latvia', level: 'ms', lang: ['Latvian'], access: 'Free (likumi.lv); Latvian only',
     main: { title: 'Pievienotās vērtības nodokļa likums (VAT Act)', cite: 'PVN likums', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', type: O, checked: GV4, checkType: 'O' },
-    rules: [{ title: 'Grāmatvedības likums (Accounting Law; structured e-invoices)', cite: 'Grāmatvedības likums', url: 'https://m.likumi.lv/ta/id/324249-gramatvedibas-likums', type: O, checked: CHECKED }],
+    rules: [
+      { title: 'Grāmatvedības likums (Accounting Law; structured e-invoices, art. 11(14) to (16))', cite: 'Grāmatvedības likums', url: 'https://likumi.lv/ta/id/324249-gramatvedibas-likums', type: O, checked: '2026-12-09' },
+      { title: 'Grozījumi Grāmatvedības likumā, 5 June 2025 (B2B moved to 1 January 2028), Latvijas Vēstnesis 111, 11.06.2025', cite: 'Law of 5 June 2025', url: 'https://likumi.lv/ta/id/361104-grozijumi-gramatvedibas-likuma', type: O, checked: '2026-12-09' },
+      { title: 'Ministru kabineta noteikumi Nr. 749, 9 December 2025 (e-invoice circulation and submission to VID), Latvijas Vēstnesis 240, 12.12.2025', cite: 'MK noteikumi Nr. 749', url: 'https://likumi.lv/ta/id/365040', type: O, checked: '2026-12-09' },
+      { title: 'Ministru kabineta noteikumi Nr. 154, 9 April 2019 (B2G e-invoice standard and channels)', cite: 'MK noteikumi Nr. 154', url: 'https://likumi.lv/ta/id/306273', type: O, checked: '2026-12-09' },
+    ],
     lastAmendment: { text: 'Amendments to the Accounting Law on structured e-invoices (adopted 5 June 2025)', checked: CHECKED },
+    // Country verification LV (CV-LV rows 12 to 19, 9 December 2026, all O on likumi.lv).
     topics: {
       content: { art: 'art. 125(1) (point 14: \'pašaprēķins\' where the recipient issues the invoice under art. 130)', checked: GV4, checkType: 'O' },
       deadline: { art: 'art. 131 (invoice issue deadlines; art. 130 is recipient self-billing)', checked: GV4, checkType: 'O' },
       simplified: { art: 'art. 126 (domestic transactions with a value excluding VAT of less than EUR 150)', checked: GV4, checkType: 'O' },
-      einvoice: { art: 'Accounting Law: structured e-invoices between companies from 1 January 2028 (the budget-institution start year is not yet checked)', url: 'https://likumi.lv/ta/id/356316-grozijumi-gramatvedibas-likuma', checked: GV4, checkType: 'S' },
-      reporting: { art: 'Structured e-invoice data is sent to VID from 1 January 2026 by companies dealing with budget institutions (voluntary for others)', url: 'https://www.vid.gov.lv/lv/jaunums/mk-atbalsta-regulejumu-e-rekinu-noformesanai', checked: GV4, checkType: 'S' },
+      retention: { art: 'PVN likums art. 133(4): five years from the invoice date (longer while an art. 102 input-VAT adjustment runs, art. 133(5)); kept in Latvia unless stored electronically with full online access (art. 133(3)). Grāmatvedības likums art. 28 point 5: other supporting documents at least five years', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', checked: '2026-12-09', checkType: 'O' },
+      einvoice: { art: 'Grāmatvedības likums art. 11(14): structured e-invoices for invoices to budget institutions from 1 January 2025 (contracts concluded by 31 December 2024: from 1 January 2026 at the latest) and to other Latvian companies from 1 January 2028 (transitional provisions 8 and 9; date moved from 2026 by the law of 5 June 2025)', url: 'https://likumi.lv/ta/id/324249-gramatvedibas-likums', checked: '2026-12-09', checkType: 'O' },
+      reverse: { art: 'art. 125(1) point 16: the invoice states "nodokļa apgrieztā maksāšana" where the customer is liable; domestic reverse charge in arts. 141 to 143.5 (timber, construction services between registered taxable persons (art. 142(2)), scrap metal, mobile phones and similar devices, grain and technical crops, precious metals, metal semi-finished goods, household electronics)', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', checked: '2026-12-09', checkType: 'O' },
+      rates: { art: 'art. 41(1): standard rate 21%; reduced rates 12% and 5% under art. 42; 0% under arts. 43 to 50. The 12% rate for bread, milk, poultry meat and eggs (art. 42(16) point 2) applies from 1 July 2026 to 30 June 2027 (transitional provision 48)', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', checked: '2026-12-09', checkType: 'O' },
+      oss: { art: 'art. 140.3 (Union scheme; registration through the VID Electronic Declaration System, art. 140.3(3)), art. 140.2 (non-Union scheme), art. 140.4 (import scheme)', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'art. 59(1): no VAT registration needed while domestic supplies in the calendar year do not exceed EUR 50,000 excluding VAT; art. 59(4): if exceeded by no more than EUR 5,000, registration may wait until the end of the year (wording in force since 1 January 2025). Cross-border exemption: art. 139.1', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', checked: '2026-12-09', checkType: 'O' },
+      reporting: { art: 'Grāmatvedības likums transitional provision 10 and Cabinet Regulation No. 749 (9 December 2025): e-invoice data goes to VID once, within five working days of sending (point 14), from 1 January 2026 for invoices to budget institutions and from 1 January 2028 for other companies; others may submit voluntarily from 1 January 2026 (point 18); e-invoices sent through the official e-address reach VID automatically (point 11)', url: 'https://likumi.lv/ta/id/365040', checked: '2026-12-09', checkType: 'O' },
+      penalties: { art: 'PVN likums art. 146(2): 100% of VAT unlawfully charged on an invoice; Grāmatvedības likums art. 43(1): a warning or a fine of up to 86 fine units (EUR 430; one unit is EUR 5, Administrative Liability Law art. 16(2)) for breaching the rules on drawing up supporting documents. No penalty written specifically for a missing structured e-invoice or late VID submission was found', url: 'https://likumi.lv/ta/id/324249-gramatvedibas-likums', checked: '2026-12-09', checkType: 'O' },
     } },
   { id: 'lt', code: 'LT', name: 'Lithuania', level: 'ms', lang: ['Lithuanian'], access: 'Free (e-seimas.lrs.lt, vmi.lt); Lithuanian only',
     main: { title: 'Pridėtinės vertės mokesčio įstatymas, 5 March 2002, No IX-751', cite: 'No IX-751', url: null, type: O, checked: null },

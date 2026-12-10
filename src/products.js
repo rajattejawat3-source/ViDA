@@ -130,7 +130,7 @@ const RECORDS = [
   { cat: 'transport', state: 'LU', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 19' },
   { cat: 'accommodation', state: 'LU', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 20' },
   { cat: 'culture', state: 'LU', type: 'O', url: TEDB, checked: '2026-12-08', ref: 'PR-B row 21' },
-  { cat: 'food', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-08', ref: 'PR-B row 22' },
+  { cat: 'food', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-09', ref: 'CV-LV row 27 (as edited: TP 48)' },
   { cat: 'books', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-08', ref: 'PR-B row 23' },
   { cat: 'medicines', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-08', ref: 'PR-B row 24' },
   { cat: 'air', state: 'LV', type: 'O', url: LV_PVN, checked: '2026-12-08', ref: 'PR-B row 25' },
@@ -233,7 +233,7 @@ const CELLS = {
     // PR-B: docs/product-rates-batchB-verified.md (8 December 2026)
     IE: { rate: null, basis: '', note: 'The item decides. Basic foods such as bread, milk, meat, fruit and vegetables are zero-rated. Some bakery products and food supplements are taxed at 13.5%. Certain other foods (e.g. confectionery) are taxed at 23%. Hot food and catering are taxed at 9%.' },
     LU: { rate: null, basis: '', note: 'Most foodstuffs are taxed at 3%. TEDB lists the qualifying goods by CN code (meat, fish, dairy, eggs, vegetables, fruit, cereals and flour, oils and fats, preparations, non-sweetened water). Goods not on those lists are not shown, so the item decides.' },
-    LV: { rate: null, basis: '', note: 'The item decides. 12% applies to fresh fruit, berries and vegetables (Annex 1, not heat-treated, frozen, salted or dried), to bread, milk, poultry meat and eggs (Annex 2), and to specialised infant food. Other food: no reduced rate in s.42.' },
+    LV: { rate: null, basis: '', note: 'The item decides. 12% applies to fresh fruit, berries and vegetables (Annex 1, not heat-treated, frozen, salted or dried) and to specialised infant food; from 1 July 2026 to 30 June 2027 also to bread, milk, poultry meat and eggs (Annex 2; transitional provision 48). Other food: no reduced rate in s.42.' }, // CV-LV row 27
     MT: { rate: null, basis: '', note: 'The item decides. Food for human consumption is exempt with credit (in effect 0%), but not food supplied in the course of catering. Some listed confectionery and similar items are taxed at 5%.' },
     RO: { rate: 11, basis: REDUCED, note: 'Excluded: alcoholic drinks, non-alcoholic drinks of CN 2202, foods with added sugar of at least 10 g per 100 g (other than infant formula), and food supplements.' },
     SE: [

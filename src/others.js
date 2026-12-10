@@ -258,19 +258,20 @@ module.exports = {
   }),
 
   LV: std({
-    vatIdExample: 'LV12345678901', suffix: 'SIA', lastReviewed: '2026-11-17',
+    vatIdExample: 'LV12345678901', suffix: 'SIA', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed for a domestic transaction whose value excluding VAT is less than €150.',
-    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['Parliament postponed the start from 2026 to 2028 in June 2025.', 'E-invoice data will also be reported to the State Revenue Service.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Peppol, e-invoice operators or the official e-address' },
+    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['Parliament postponed the start from 2026 to 2028 in June 2025.', 'E-invoice data will also be reported to the State Revenue Service.'], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'The official e-address, an e-invoice service provider (operator), or another channel the parties agree, such as system integration or e-mail' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'Suppliers to budget institutions have been in scope of structured e-invoicing since 1 January 2026.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'Official e-address or Peppol' },
+    b2g: { status: 'mandatory', headline: 'Invoices to budget institutions have had to be structured e-invoices since 1 January 2025 (for contracts concluded by 31 December 2024, from 1 January 2026 at the latest). Their data has gone to the State Revenue Service since 1 January 2026.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'The official e-address (required by direct-administration bodies), the e-mail address the buyer publishes, or a channel set in the contract; foreign suppliers send to direct-administration bodies through Peppol' },
     national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Jan 2026', text: 'Suppliers to budget institutions in scope of structured e-invoicing.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
+    timeline: [{ date: '1 Jan 2025', text: 'Invoices to budget institutions must be structured e-invoices (contracts concluded by 31 December 2024: from 1 January 2026 at the latest); their data goes to the State Revenue Service from 1 January 2026.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
     sources: [
-      { title: 'E-rēķini (Valsts ieņēmumu dienests)', url: 'https://www.vid.gov.lv/lv/e-rekini', type: 'O' },
-      { title: 'E-rēķinu noformēšanas vadlīnijas (VID, 30.09.2026)', url: 'https://www.vid.gov.lv/lv/media/35808/download', type: 'O' },
+      // CV-LV rows 21 and 22: vid.gov.lv refuses the proxy, so these two VID pages were seen only as search results (title at the exact URL); no type.
+      { title: 'E-rēķini (Valsts ieņēmumu dienests)', url: 'https://www.vid.gov.lv/lv/e-rekini' },
+      { title: 'E-rēķinu noformēšanas vadlīnijas (VID, 30.09.2026)', url: 'https://www.vid.gov.lv/lv/media/35808/download' },
       { title: 'eInvoicing in Latvia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108891/eInvoicing+in+Latvia', type: 'O' },
-      { title: 'Edicom: Latvia postpones B2B e-invoicing mandate to 2028', url: 'https://edicomgroup.com/blog/latvia-electronic-invoicing' },
-      { title: 'Marosa: e-invoicing mandate in Latvia 2028', url: 'https://marosavat.com/e-invoicing-mandate-latvia-2028/' },
+      { title: 'Grozījumi Grāmatvedības likumā, 5 June 2025 (B2B start moved to 1 January 2028), Latvijas Vēstnesis 111, 11.06.2025', url: 'https://likumi.lv/ta/id/361104-grozijumi-gramatvedibas-likuma', type: 'O' },
+      { title: 'Cabinet Regulation No. 749 of 9 December 2025: structured e-invoice circulation and data submission to VID (likumi.lv)', url: 'https://likumi.lv/ta/id/365040', type: 'O' },
     ],
   }),
 

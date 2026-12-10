@@ -251,7 +251,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   // BE was seen with its official title in the country verification (CV-BE row 41, S)
-  assert.deepStrictEqual(unchecked, ['CY', 'DE', 'HU', 'LT', 'LV', 'MT', 'PT', 'SK']);
+  assert.deepStrictEqual(unchecked, ['CY', 'DE', 'HU', 'LT', 'MT', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -653,4 +653,26 @@ test('CV-LU: cleared items carry their record; large and medium businesses from 
   const e = L.ENTRIES.find((x) => x.id === 'lu');
   assert.ok(e.main.checked && !e.topics.oss);
   assert.ok(e.topics.penalties.art.includes('EUR 250 to EUR 10,000'));
+});
+
+test('CV-LV: B2G starts 1 January 2025; channels follow Cabinet Regulations 749 and 154; Edicom and Marosa gone (docs/country-verify/lv-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const lv = getCountry('LV');
+  for (const k of ['b2b.status', 'b2g.status', 'timeline[0]', 'timeline[1]', 'b2b.details[0]', 'b2b.formats', 'b2b.channel', 'b2g.formats', 'b2g.channel', 'sources[2]', 'sources[3]', 'sources[4]']) assert.strictEqual(V.record('LV', k).type, 'O', k);
+  for (const k of ['sources[0]', 'sources[1]']) assert.strictEqual(V.record('LV', k).type, 'S', `${k} (vid.gov.lv refuses the proxy)`);
+  assert.strictEqual(V.record('LV', 'national[0]'), null, 'row 20 not yet checked');
+  assert.ok(lv.b2g.headline.includes('since 1 January 2025'));
+  assert.strictEqual(lv.timeline[0].date, '1 Jan 2025');
+  assert.ok(lv.b2g.channel.includes('e-address') && lv.b2b.channel.includes('e-address'));
+  const t = JSON.stringify(lv);
+  for (const gone of ['edicom', 'marosa']) assert.ok(!t.toLowerCase().includes(gone), gone);
+  assert.ok(lv.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.strictEqual(V.statusType('LV'), 'O');
+  assert.strictEqual(lv.lastReviewed, '2026-12-09');
+  const n = T.NODES.find((x) => x.id === 'lv-2028');
+  assert.ok(n.text.includes('Invoices to budget institutions have had to be structured e-invoices since 1 January 2025') && n.source.url.includes('361104') && n.checked === '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'lv');
+  assert.strictEqual(Object.keys(e.topics).length, 11);
+  assert.ok(e.topics.rates.art.includes('transitional provision 48'));
+  assert.ok(!Object.hasOwn(require('../src/products.js').CELLS.restaurant, 'LV'), 'restaurant LV waits for the owner (closed-list rule not yet extended)');
 });

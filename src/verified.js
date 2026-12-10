@@ -618,14 +618,36 @@ const CV_LU = { LU: {
   'sources[4]': cvlu('S', 'https://wdocs-pub.chd.lu/docs/Dossiers_parlementaires/8815/20260730_Depot.pdf', '17 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification LV (docs/country-verify/lv-verified.md), checked 9 December 2026.
+// O = opened (likumi.lv: Accounting Law, its 2024 and 2025 amending laws, Cabinet Regulations 749 and 154, VAT Act; the
+// Commission page). S = search extract (vid.gov.lv refuses the proxy). B2G started on 1 January 2025; 1 January 2026 is the
+// VID data date for budget-institution invoices.
+const LV_EC = `${EC}467108891/eInvoicing+in+Latvia`;
+const LV_GL = 'https://likumi.lv/ta/id/324249-gramatvedibas-likums';
+const LV_GL25 = 'https://likumi.lv/ta/id/361104-grozijumi-gramatvedibas-likuma';
+const LV_MK749 = 'https://likumi.lv/ta/id/365040';
+const LV_MK154 = 'https://likumi.lv/ta/id/306273';
+const cvlv = (type, url, row) => recAt(type, url, `CV-LV row ${row}`, '2026-12-09');
+const CV_LV = { LV: {
+  'b2b.status': cvlv('O', LV_GL, 1), 'b2g.status': cvlv('O', LV_GL, '2 (as edited)'),
+  'timeline[0]': cvlv('O', LV_GL, '3 (as edited)'), 'timeline[1]': cvlv('O', LV_GL25, 4),
+  'b2b.details[0]': cvlv('O', LV_GL25, 6), 'b2b.details[1]': cvlv('O', LV_MK749, 7),
+  'b2b.formats': cvlv('O', LV_MK749, 8), 'b2b.channel': cvlv('O', LV_MK749, '9 (as edited)'),
+  'b2g.formats': cvlv('O', LV_MK154, 10), 'b2g.channel': cvlv('O', LV_MK154, '11 (as edited)'),
+  'sources[0]': cvlv('S', 'https://www.vid.gov.lv/lv/e-rekini', '21 (as edited: no type)'),
+  'sources[1]': cvlv('S', 'https://www.vid.gov.lv/lv/media/35808/download', '22 (as edited: no type)'),
+  'sources[2]': cvlv('O', LV_EC, 23),
+  'sources[3]': cvlv('O', LV_GL25, '24 (as edited)'), 'sources[4]': cvlv('O', LV_MK749, '25 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -645,7 +667,7 @@ const STATUS_CHECKED = {
   IT: '2026-12-09',
   LT: '2026-11-29',
   LU: '2026-12-09',
-  LV: '2026-11-29',
+  LV: '2026-12-09',
   MT: '2026-12-08',
   NL: '2026-12-08',
   PL: '2026-11-30',

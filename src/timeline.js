@@ -189,9 +189,10 @@ const NODES = [
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], // CV-DE rows 12 and 13: the BMF FAQ shows a bot check; the facts rest on § 27(38) UStG.
     source: { label: '§ 27(38) UStG (gesetze-im-internet.de)', url: 'https://www.gesetze-im-internet.de/ustg_1980/__27.html', type: 'O', conf: 'high' }, checked: '2026-12-08', verifiedBy: 'CV-DE row 13' },
   { id: 'lv-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'LV',
-    title: 'Latvia: structured e-invoices for all companies', text: 'The Saeima adopted the Accounting Law amendments on 5 June 2025. Structured e-invoices apply to all Latvian companies from 1 January 2028. Suppliers that are budget institutions have been in scope since 1 January 2026.',
-    who: ['Companies established in Latvia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://www.saeima.lv/lv/aktualitates/saeimas-zinas/24961-/34793-obligatie-e-rekini-visiem-uznemumiem-bus-jaievies-no-2028-gada', type: 'O', conf: 'high', label: 'Saeima news' }, checked: CHECKED },
+    title: 'Latvia: structured e-invoices for all companies', text: 'The Saeima adopted the Accounting Law amendments on 5 June 2025. Invoices between all Latvian companies must be structured e-invoices from 1 January 2028, and their data then goes to the State Revenue Service. Invoices to budget institutions have had to be structured e-invoices since 1 January 2025, and their data has gone to the State Revenue Service since 1 January 2026.',
+    who: ['Companies established in Latvia'], legal: [{ cite: 'Grāmatvedības likums art. 11(14), transitional provisions 8 to 10' }, { cite: 'Law of 5 June 2025 amending the Accounting Law (Latvijas Vēstnesis 111, 11.06.2025)' }], actions: [], tools: ['einvoicing'], edges: [],
+    // CV-LV row 5: likumi.lv opened (type O); saeima.lv refuses the proxy.
+    source: { url: 'https://likumi.lv/ta/id/361104-grozijumi-gramatvedibas-likuma', type: 'O', conf: 'high', label: 'likumi.lv: Grozījumi Grāmatvedības likumā (5 June 2025)' }, checked: '2026-12-09', verifiedBy: 'CV-LV row 5 (likumi.lv opened)' },
   { id: 'lu-2028', date: '2028-07-01', lane: 'ms', kind: 'ms', status: 'proposed', code: 'LU',
     title: 'Luxembourg: B2B e-invoicing bill', text: 'Bill 8815 was filed on 30 July 2026 and is in committee. As drafted, all businesses must be able to receive e-invoices from 1 January 2028, large and medium-sized businesses issue from 1 July 2028 and the rest from 1 January 2029. It is not law.',
     who: ['Businesses established in Luxembourg'], legal: [], actions: [], tools: ['einvoicing'], edges: [],

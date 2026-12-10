@@ -273,16 +273,16 @@ module.exports = {
   }),
 
   LT: std({
-    vatIdExample: 'LT123456789', suffix: 'UAB', lastReviewed: '2026-11-17',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and no confirmed date for one.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.', 'Registers of issued and received invoices are reported monthly to the tax authority (i.SAF).'], formats: [], channel: null },
+    vatIdExample: 'LT123456789', suffix: 'UAB', lastReviewed: '2026-12-09',
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and no confirmed date for one.', details: ['Paper invoices and electronic invoices are both valid. An electronic invoice needs the buyer’s prior consent.', 'Registers of issued and received VAT invoices are sent to the tax authority (VMI) through i.SAF for each VAT period, by the 20th day of the following month.'], formats: [], channel: null },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2017; since 1 July 2024 it runs through the SABIS platform.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'SABIS or Peppol' },
-    national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Jul 2017', text: 'B2G e-invoicing mandatory.' }, { date: 'Jul 2024', text: 'SABIS replaces eSąskaita for B2G.' }],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2017. SABIS replaced the E. sąskaita system in 2024: both ran side by side from 1 July, and SABIS has been the only system since 1 September 2024.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'SABIS or Peppol' },
+    national: [peppolRef(['b2g'])], // CV-LT row 13: rejected (no official source for the BT-10/BT-13 rule); no record. Remove if the COO prefers.
+    timeline: [{ date: '1 Jul 2017', text: 'B2G e-invoicing mandatory.' }, { date: 'Jul 2024', text: 'SABIS starts alongside E. sąskaita; sole B2G system from 1 Sep 2024.' }],
     sources: [
       { title: 'eInvoicing in Lithuania (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108892/eInvoicing+in+Lithuania', type: 'O' },
-      { title: 'Elektroninės sąskaitos faktūros paslauga (VMI)', url: 'https://www.vmi.lt/evmi/elektronines-saskaitos-fakturos-paslauga', type: 'O' },
-      { title: 'Banqup: mandatory e-invoicing in the Baltics', url: 'https://www.banqup.com/resources/blog/how-mandatory-e-invoicing-in-the-baltics-will-affect-lithuanian-businesses' },
+      { title: 'Elektroninės sąskaitos faktūros paslauga (VMI)', url: 'https://www.vmi.lt/evmi/elektronines-saskaitos-fakturos-paslauga' },
+      { title: 'SABIS (Nacionalinis bendrųjų funkcijų centras)', url: 'https://nbfc.lrv.lt/lt/sabis/' },
     ],
   }),
 

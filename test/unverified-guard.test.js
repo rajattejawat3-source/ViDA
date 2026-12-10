@@ -256,7 +256,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   // BE was seen with its official title in the country verification (CV-BE row 41, S)
-  assert.deepStrictEqual(unchecked, ['DE', 'HU', 'LT', 'MT', 'PT', 'SK']);
+  assert.deepStrictEqual(unchecked, ['DE', 'HU', 'MT', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -316,7 +316,7 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.ok(L.ENTRIES.find((e) => e.id === 'lv').topics.content.art.startsWith('art. 125(1)'));
   // stamps: an opened page drops "(search extract)"; with every key date checked the stamp says so (GV4-2 onwards)
   assert.ok(HUB.stamp(hubData('CY')).endsWith('official B2B status checked 9 Dec 2026'));
-  assert.ok(HUB.stamp(hubData('LT')).endsWith('official B2B status and key dates checked 29 Nov 2026'));
+  assert.ok(HUB.stamp(hubData('LT')).endsWith('official B2B status and key dates checked 9 Dec 2026 (partly from search extracts)'));
   assert.ok(HUB.stamp(hubData('FI')).endsWith('official B2B status and key dates checked 9 Dec 2026')); // CV-FI
   // DE: every key fact opened in the country verification (CV-DE, 8 December 2026)
   assert.ok(HUB.stamp(hubData('DE')).endsWith('official B2B status and key dates checked 8 Dec 2026'));
@@ -787,4 +787,20 @@ test('CV-CY: cleared items carry their record; Fonoa, UBL or CII, PDF and the 20
   assert.ok(!JSON.stringify(e).includes('15,600') && !JSON.stringify(e).includes('art. 43'));
   const P = require('../src/products.js');
   assert.ok(['food', 'restaurant', 'books', 'medicines', 'transport', 'accommodation', 'culture'].every((c) => Object.hasOwn(P.CELLS[c], 'CY')) && !Object.hasOwn(P.CELLS.air, 'CY'));
+});
+
+test('CV-LT: cleared items carry their record; PDF, Banqup and the SABIS 1 July date gone; BT-10 rule rejected; four legal rows stay unchecked (docs/country-verify/lt-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const lt = getCountry('LT');
+  for (const k of ['b2g.formats', 'b2g.channel', 'sources[0]']) assert.strictEqual(V.record('LT', k).type, 'O', k);
+  for (const k of ['b2b.details[0]', 'b2b.details[1]', 'b2g.status', 'timeline[1]', 'sources[1]', 'sources[2]']) assert.strictEqual(V.record('LT', k).type, 'S', k);
+  const t = JSON.stringify(lt);
+  for (const gone of ['banqup', 'PDF', 'since 1 July 2024', 'monthly']) assert.ok(!t.includes(gone), gone);
+  assert.ok(lt.b2g.headline.includes('since 1 September 2024') && lt.b2b.details[0].includes('prior consent'));
+  assert.ok(lt.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.ok(!V.record('LT', 'national[0]'), 'row 13 rejected: no record');
+  assert.strictEqual(lt.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'lt');
+  for (const k of ['deadline', 'oss', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
+  assert.ok(!JSON.stringify(e).includes('5 March 2002') && e.topics.rates.checkType === 'O' && e.topics.rates.art.includes('21%'));
 });

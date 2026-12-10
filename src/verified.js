@@ -765,7 +765,24 @@ const CV_CY = { CY: {
   'sources[2]': cvcy('O', CY_INV, '21 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification LT (docs/country-verify/lt-verified.md), checked 10 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (e-seimas.lrs.lt answers 403; vmi.lt, nbfc.lrv.lt, finmin.lrv.lt and eimin.lrv.lt refuse the proxy).
+const LT_EC = `${EC}467108892/eInvoicing+in+Lithuania`;
+const LT_ISAF = 'https://www.vmi.lt/evmi/i.saf-registru-teikimo-terminai';
+const LT_EINV = 'https://www.vmi.lt/evmi/elektronines-saskaitos-fakturos-paslauga';
+const LT_SABIS = 'https://nbfc.lrv.lt/lt/sabis/';
+const cvlt = (type, url, row) => recAt(type, url, `CV-LT row ${row}`, '2026-12-09');
+const CV_LT = { LT: {
+  'b2b.details[0]': cvlt('S', LT_EINV, '14 (as edited; consent S-p)'),
+  'b2b.details[1]': cvlt('S', LT_ISAF, '15 (as edited; S-p)'),
+  'b2g.formats': cvlt('O', LT_EC, 16), 'b2g.channel': cvlt('O', LT_EC, 17),
+  'sources[0]': cvlt('O', LT_EC, 18), 'sources[1]': cvlt('S', LT_EINV, '19 (as edited)'),
+  'sources[2]': cvlt('S', LT_SABIS, '20 (as edited; replaces the Banqup blog)'),
+  'b2g.status': cvlt('S', LT_SABIS, 'LT-431 (as edited; three official sources, S-p; Commission page O)'),
+  'timeline[1]': cvlt('S', LT_SABIS, 'LT-435 (as edited; S-p)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY, CV_LT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -790,7 +807,7 @@ const STATUS_CHECKED = {
   HU: '2026-12-09',
   IE: '2026-12-09',
   IT: '2026-12-09',
-  LT: '2026-11-29',
+  LT: '2026-12-09',
   LU: '2026-12-09',
   LV: '2026-12-09',
   MT: '2026-12-08',

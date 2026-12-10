@@ -57,7 +57,7 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 | 6 | BG Bulgaria | 41 | 3 | 6 | 0 | 32 | done (13 confirmed, 10 corrected, 15 not found) | done: 24 cleared (10 O, 14 S), 2 rejected, 12 not yet checked | applied (CV-BG) |
 | 6 | CY Cyprus | 33 | 3 | 3 | 0 | 27 | done (8 confirmed, 17 corrected, 5 not found) | done: 21 cleared (18 O, 3 S), 0 rejected, 9 not yet checked | applied (CV-CY) |
 | 6 | CZ Czechia | 37 | 2 | 10 | 0 | 25 | docs/country-verify/cz-research.md | docs/country-verify/cz-verified.md | 35 cleared (19 O, 16 S), 22 of them with edit; 0 rejected; applied in the app on team-updates-14 |
-| 6 | LT Lithuania | 35 | 6 | 4 | 0 | 25 | done (12 confirmed, 9 corrected, 8 not found) | verifier running | – |
+| 6 | LT Lithuania | 35 | 6 | 4 | 0 | 25 | done (12 confirmed, 9 corrected, 8 not found) | done: 22 cleared (10 O, 12 S), 1 rejected, 6 not yet checked | applied (CV-LT) |
 | 6 | MT Malta | 35 | 6 | 5 | 0 | 24 | docs/country-verify/mt-research.md | docs/country-verify/mt-verified.md | 14 cleared (all O), 11 of them with edit; 2 rejected; 2 not yet checked; applied in the app on team-updates-14 |
 | 6 | SE Sweden | 40 | 10 | 5 | 0 | 25 | done (23 confirmed, 1 corrected, 6 not found) | verifier running | – |
 | 7 | EU EU layer | 121 | 21 | 89 | 0 | 11 | not started | not started | – |

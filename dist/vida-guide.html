@@ -2387,16 +2387,16 @@ module.exports = {
   }),
 
   LT: std({
-    vatIdExample: 'LT123456789', suffix: 'UAB', lastReviewed: '2026-11-17',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and no confirmed date for one.', details: ['Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.', 'Registers of issued and received invoices are reported monthly to the tax authority (i.SAF).'], formats: [], channel: null },
+    vatIdExample: 'LT123456789', suffix: 'UAB', lastReviewed: '2026-12-09',
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate, and no confirmed date for one.', details: ['Paper invoices and electronic invoices are both valid. An electronic invoice needs the buyer’s prior consent.', 'Registers of issued and received VAT invoices are sent to the tax authority (VMI) through i.SAF for each VAT period, by the 20th day of the following month.'], formats: [], channel: null },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2017; since 1 July 2024 it runs through the SABIS platform.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'SABIS or Peppol' },
-    national: [peppolRef(['b2g'])],
-    timeline: [{ date: '1 Jul 2017', text: 'B2G e-invoicing mandatory.' }, { date: 'Jul 2024', text: 'SABIS replaces eSąskaita for B2G.' }],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2017. SABIS replaced the E. sąskaita system in 2024: both ran side by side from 1 July, and SABIS has been the only system since 1 September 2024.', details: [], formats: ['EN 16931 (Peppol BIS Billing 3.0)'], channel: 'SABIS or Peppol' },
+    national: [peppolRef(['b2g'])], // CV-LT row 13: rejected (no official source for the BT-10/BT-13 rule); no record. Remove if the COO prefers.
+    timeline: [{ date: '1 Jul 2017', text: 'B2G e-invoicing mandatory.' }, { date: 'Jul 2024', text: 'SABIS starts alongside E. sąskaita; sole B2G system from 1 Sep 2024.' }],
     sources: [
       { title: 'eInvoicing in Lithuania (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108892/eInvoicing+in+Lithuania', type: 'O' },
-      { title: 'Elektroninės sąskaitos faktūros paslauga (VMI)', url: 'https://www.vmi.lt/evmi/elektronines-saskaitos-fakturos-paslauga', type: 'O' },
-      { title: 'Banqup: mandatory e-invoicing in the Baltics', url: 'https://www.banqup.com/resources/blog/how-mandatory-e-invoicing-in-the-baltics-will-affect-lithuanian-businesses' },
+      { title: 'Elektroninės sąskaitos faktūros paslauga (VMI)', url: 'https://www.vmi.lt/evmi/elektronines-saskaitos-fakturos-paslauga' },
+      { title: 'SABIS (Nacionalinis bendrųjų funkcijų centras)', url: 'https://nbfc.lrv.lt/lt/sabis/' },
     ],
   }),
 
@@ -3319,7 +3319,24 @@ const CV_CY = { CY: {
   'sources[2]': cvcy('O', CY_INV, '21 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification LT (docs/country-verify/lt-verified.md), checked 10 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (e-seimas.lrs.lt answers 403; vmi.lt, nbfc.lrv.lt, finmin.lrv.lt and eimin.lrv.lt refuse the proxy).
+const LT_EC = `${EC}467108892/eInvoicing+in+Lithuania`;
+const LT_ISAF = 'https://www.vmi.lt/evmi/i.saf-registru-teikimo-terminai';
+const LT_EINV = 'https://www.vmi.lt/evmi/elektronines-saskaitos-fakturos-paslauga';
+const LT_SABIS = 'https://nbfc.lrv.lt/lt/sabis/';
+const cvlt = (type, url, row) => recAt(type, url, `CV-LT row ${row}`, '2026-12-09');
+const CV_LT = { LT: {
+  'b2b.details[0]': cvlt('S', LT_EINV, '14 (as edited; consent S-p)'),
+  'b2b.details[1]': cvlt('S', LT_ISAF, '15 (as edited; S-p)'),
+  'b2g.formats': cvlt('O', LT_EC, 16), 'b2g.channel': cvlt('O', LT_EC, 17),
+  'sources[0]': cvlt('O', LT_EC, 18), 'sources[1]': cvlt('S', LT_EINV, '19 (as edited)'),
+  'sources[2]': cvlt('S', LT_SABIS, '20 (as edited; replaces the Banqup blog)'),
+  'b2g.status': cvlt('S', LT_SABIS, 'LT-431 (as edited; three official sources, S-p; Commission page O)'),
+  'timeline[1]': cvlt('S', LT_SABIS, 'LT-435 (as edited; S-p)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY, CV_LT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -3344,7 +3361,7 @@ const STATUS_CHECKED = {
   HU: '2026-12-09',
   IE: '2026-12-09',
   IT: '2026-12-09',
-  LT: '2026-11-29',
+  LT: '2026-12-09',
   LU: '2026-12-09',
   LV: '2026-12-09',
   MT: '2026-12-08',
@@ -4932,7 +4949,7 @@ const PORTALS = {
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
 // addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', BG: 'S', CY: 'S', CZ: 'S', RO: 'S', LU: 'S', LV: 'S', SI: 'S' };
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', BG: 'S', CY: 'S', LT: 'S', CZ: 'S', RO: 'S', LU: 'S', LV: 'S', SI: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -5783,11 +5800,19 @@ const MS2 = [
       penalties: { art: 'PVN likums art. 146(2): 100% of VAT unlawfully charged on an invoice; Grāmatvedības likums art. 43(1): a warning or a fine of up to 86 fine units (EUR 430; one unit is EUR 5, Administrative Liability Law art. 16(2)) for breaching the rules on drawing up supporting documents. No penalty written specifically for a missing structured e-invoice or late VID submission was found', url: 'https://likumi.lv/ta/id/324249-gramatvedibas-likums', checked: '2026-12-09', checkType: 'O' },
     } },
   { id: 'lt', code: 'LT', name: 'Lithuania', level: 'ms', lang: ['Lithuanian'], access: 'Free (e-seimas.lrs.lt, vmi.lt); Lithuanian only',
-    main: { title: 'Pridėtinės vertės mokesčio įstatymas, 5 March 2002, No IX-751', cite: 'No IX-751', url: null, type: O, checked: null },
+    main: { title: 'Pridėtinės vertės mokesčio įstatymas', cite: 'No IX-751', url: null, type: O, note: 'Adoption date not checked; the consolidated text could not be opened (e-seimas.lrs.lt answers 403).', checked: '2026-12-09', checkType: 'S' },
     rules: [], lastAmendment: null,
+    // Country verification LT (CV-LT, 10 December 2026): e-seimas answers 403 and vmi.lt refuses the proxy, so most rows rest on search extracts.
+    // New wording of arts. 79 and 80 from 2026-07-01 was not read.
     topics: {
-      content: { art: 'art. 80', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: GV4, checkType: 'S' },
+      content: { art: 'art. 80', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: '2026-12-09', checkType: 'S' },
       simplified: { art: 'art. 80(9) (shorter list of details; the art. 79(14) till-receipt point is not yet checked)', url: 'https://www.vmi.lt/evmi/pvm-s%C4%85skaitos-fakt%C5%ABros-rekvizitai-80-str.-', checked: GV4, checkType: 'S' },
+      retention: { art: 'art. 78 (VAT invoices for domestic supplies, and invoices received by Lithuanian taxable persons, are kept for 10 years from issue; paragraph not confirmed)', url: 'https://www.vmi.lt/evmi/apskaita-pvm-s%C4%85skait%C5%B3-fakt%C5%ABr%C5%B3-registras-78-str.-', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: 'B2G: e-invoices to public bodies mandatory since 1 July 2017 under the Law on Public Procurement, now through SABIS. B2B and B2C: no mandate; an electronic VAT invoice needs the buyer’s prior consent (article of the VAT Law not confirmed)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108892/eInvoicing+in+Lithuania', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: 'art. 96 (cases where the buyer accounts for the VAT); the invoice carries the note „Atvirkštinis apmokestinimas“ (article for the note not confirmed)', url: 'https://www.vmi.lt/evmi/kiti-atvejai-96-str.-', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: 'art. 19: 21% standard; reduced rates 5% and 12%; the former 9% reduced rate ended on 31 December 2025', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      smallbiz: { art: 'Small-business scheme (SVS) from 1 May 2025: no VAT is charged while the consideration received in the current or previous calendar year does not exceed EUR 45,000; registration is required once it is exceeded (article and paragraph numbers not confirmed)', url: 'https://www.vmi.lt/evmi/svs-lietuvoje', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'VAT return FR0600 (VMI cites arts. 84-86, 88-89 and 115-3): filed electronically by the 25th day of the month after the tax period. Invoice registers are sent to VMI through i.SAF by the 20th day of the month after the period (half-year periods: the 20th of the first month of the next half-year)', url: 'https://www.vmi.lt/evmi/pvm-deklaracija-fr0600-84-86-str.-88-89-str.-115-3-str.-', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'lu', code: 'LU', name: 'Luxembourg', level: 'ms', lang: ['French'], access: 'Free (pfi.public.lu); French only',
     main: { title: 'Loi modifiée du 12 février 1979 concernant la taxe sur la valeur ajoutée', cite: 'Loi TVA 1979', url: 'https://pfi.public.lu/dam-assets/pdf/legislation/tva/loi/loi-tva-2026-01-01.pdf', type: O, note: 'Informational coordinated text of 1 January 2026; the administration says the only official coordinated text dates from 1979.', checked: '2026-12-09', checkType: 'S' },

@@ -32,7 +32,7 @@ const ITEMS = {
   PL: ['b2b.status', 'b2b.details[4]', 'b2b.details[5]', 'timeline[0]', 'timeline[1]', 'timeline[2]', 'changes[0]'],
   PT: ['b2g.status'],
   RO: ['b2b.status', 'b2b.details[0]', 'b2c.status', 'b2g.status', 'timeline[0]', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'b2b.details[1]'],
-  SE: ['b2b.status', 'timeline[1]'],
+  SE: ['b2b.status', 'timeline[1]', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[0]', 'sources[1]', 'sources[2]', 'sources[3]'],
   SI: ['b2b.status', 'b2g.status', 'timeline[1]'],
   SK: ['b2b.status', 'b2g.status', 'timeline[0]', 'timeline[1]'],
 };
@@ -782,14 +782,32 @@ const CV_LT = { LT: {
   'timeline[1]': cvlt('S', LT_SABIS, 'LT-435 (as edited; S-p)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY, CV_LT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification SE (docs/country-verify/se-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB, the Acts on riksdagen.se); S = search extract (regeringen.se and skatteverket.se refuse the proxy).
+const SE_EC = `${EC}467108902/eInvoicing+in+Sweden`;
+const SE_ELAG = 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-20181277-om-elektroniska-fakturor-till_sfs-2018-1277/';
+const SE_ML_URL = 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/';
+const SE_DIR = 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269';
+const SE_PROV = 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html';
+const cvse = (type, url, row) => recAt(type, url, `CV-SE row ${row}`, '2026-12-09');
+const CV_SE = { SE: {
+  'b2b.status': cvse('O', SE_EC, 1), 'timeline[1]': cvse('O', SE_EC, 2),
+  'b2b.details[0]': cvse('O', SE_EC, 3), 'b2g.details[0]': cvse('O', SE_ELAG, '4 (as edited)'),
+  'sources[0]': cvse('O', SE_EC, 5), 'sources[1]': cvse('S', SE_PROV, '6 (as edited)'),
+  'sources[2]': cvse('S', SE_DIR, '7 (as edited)'), 'sources[3]': cvse('O', SE_ELAG, '8 (replaces vatcalc)'),
+  'b2b.details[1]': cvse('O', SE_ML_URL, '9 (as edited)'), 'b2b.formats': cvse('O', SE_EC, '10 (as edited)'),
+  'b2b.channel': cvse('O', SE_EC, '11 (as edited)'), 'b2g.formats': cvse('O', SE_ELAG, '12 (as edited)'),
+  'b2g.channel': cvse('O', SE_EC, 13),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY, CV_LT, CV_SE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', DK: 'O', BG: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', DK: 'O', BG: 'O', SE: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -815,7 +833,7 @@ const STATUS_CHECKED = {
   PL: '2026-11-30',
   PT: '2026-12-09',
   RO: '2026-12-09',
-  SE: '2026-11-29',
+  SE: '2026-12-09',
   SI: '2026-12-09',
   SK: '2026-12-09',
 };

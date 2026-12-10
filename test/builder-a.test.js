@@ -53,10 +53,10 @@ test('country guide: the result heading can take focus, and dates are not ISO', 
   const s = read('public/render.js');
   assert.ok(s.includes('<h2 id="result-h" tabindex="-1">'));
   assert.ok(/head\.focus\(\{ preventScroll: true \}\)/.test(s));
-  // Sweden: a profile not yet in a country verification (Finland was until CV-FI, 9 December 2026).
+  // Sweden: the last profile to be country-verified (CV-SE, 9 December 2026); every profile now carries a verification stamp.
   const r = assess({ state: 'SE', sector: 'wholesale', placeOfSupply: 'NL', customer: 'b2b' });
   // COO audit 1 (R5): the profile date is the drafting date, and the stamp says what was checked.
-  assert.ok(R.summaryText(r, '').includes('Profile drafted 17 November 2026 · official B2B status and key dates checked 29 November 2026 (partly from search extracts)'));
+  assert.ok(R.summaryText(r, '').includes('Profile drafted 9 December 2026 · official B2B status and key dates checked 9 December 2026'));
 });
 
 test('sample invoice line: description first, then qty, price, VAT and net, all escaped', () => {

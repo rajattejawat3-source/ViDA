@@ -420,18 +420,18 @@ module.exports = {
   }),
 
   SE: std({
-    vatIdExample: 'SE123456789001', currency: 'SEK', suffix: 'AB', lastReviewed: '2026-11-17',
+    vatIdExample: 'SE123456789001', currency: 'SEK', suffix: 'AB', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed up to SEK 4,000 including VAT.',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A government inquiry into e-invoicing and reporting was appointed in February 2026.', details: ['The inquiry (Dir. 2026:9) reports by 30 November 2027.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: ['Peppol BIS Billing 3.0 (voluntary)'], channel: 'Peppol (voluntary)' },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A government inquiry into e-invoicing and reporting was appointed in February 2026.', details: ['The inquiry (Dir. 2026:9) reports by 30 November 2027.', 'Paper and electronic invoices are both valid. An e-invoice may be issued only if the recipient approves.'], formats: ['Electronic format the recipient accepts (Peppol BIS Billing 3.0 is the national EN 16931 CIUS)'], channel: 'No channel is prescribed (Peppol is used in public procurement)' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 April 2019.', details: ['Applies to all public procurement contracts entered into from that date.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
-    national: [peppolRef(['b2g'])],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 April 2019.', details: ['Applies to invoices from public procurement started on or after that date, whatever the contract value.'], formats: ['EN 16931 (Peppol BIS Billing 3.0 is the national CIUS; the parties may agree another standard)'], channel: 'Peppol' },
+    national: [peppolRef(['b2g'])], // CV-SE row 14: rejected (no official source for BT-10 / BT-13); no record. Remove if the COO prefers.
     timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: '5 Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
     sources: [
       { title: 'eInvoicing in Sweden (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108902/eInvoicing+in+Sweden', type: 'O' },
-      { title: 'Information to providers: electronic orders and invoices (Skatteverket)', url: 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html', type: 'O' },
-      { title: 'Regeringen: kommittédirektiv Dir. 2026:9', url: 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269' },
-      { title: 'vatcalc: Sweden progresses mandatory e-invoicing', url: 'https://www.vatcalc.com/sweden/sweden-progresses-mandatory-e-invoicing/' },
+      { title: 'Information to providers (Skatteverket)', url: 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html' },
+      { title: 'Regeringen: Moderniserad och brottsförebyggande hantering av mervärdesskatt (Dir. 2026:9)', url: 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269' },
+      { title: 'Lag (2018:1277) om elektroniska fakturor till följd av offentlig upphandling (Riksdagen)', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-20181277-om-elektroniska-fakturor-till_sfs-2018-1277/', type: 'O' },
     ],
   }),
 };

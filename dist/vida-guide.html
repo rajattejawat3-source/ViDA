@@ -2534,18 +2534,18 @@ module.exports = {
   }),
 
   SE: std({
-    vatIdExample: 'SE123456789001', currency: 'SEK', suffix: 'AB', lastReviewed: '2026-11-17',
+    vatIdExample: 'SE123456789001', currency: 'SEK', suffix: 'AB', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed up to SEK 4,000 including VAT.',
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A government inquiry into e-invoicing and reporting was appointed in February 2026.', details: ['The inquiry (Dir. 2026:9) reports by 30 November 2027.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: ['Peppol BIS Billing 3.0 (voluntary)'], channel: 'Peppol (voluntary)' },
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate. A government inquiry into e-invoicing and reporting was appointed in February 2026.', details: ['The inquiry (Dir. 2026:9) reports by 30 November 2027.', 'Paper and electronic invoices are both valid. An e-invoice may be issued only if the recipient approves.'], formats: ['Electronic format the recipient accepts (Peppol BIS Billing 3.0 is the national EN 16931 CIUS)'], channel: 'No channel is prescribed (Peppol is used in public procurement)' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 April 2019.', details: ['Applies to all public procurement contracts entered into from that date.'], formats: ['Peppol BIS Billing 3.0'], channel: 'Peppol' },
-    national: [peppolRef(['b2g'])],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 April 2019.', details: ['Applies to invoices from public procurement started on or after that date, whatever the contract value.'], formats: ['EN 16931 (Peppol BIS Billing 3.0 is the national CIUS; the parties may agree another standard)'], channel: 'Peppol' },
+    national: [peppolRef(['b2g'])], // CV-SE row 14: rejected (no official source for BT-10 / BT-13); no record. Remove if the COO prefers.
     timeline: [{ date: '1 Apr 2019', text: 'B2G e-invoicing mandatory.' }, { date: '5 Feb 2026', text: 'Government inquiry into e-invoicing appointed.' }],
     sources: [
       { title: 'eInvoicing in Sweden (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108902/eInvoicing+in+Sweden', type: 'O' },
-      { title: 'Information to providers: electronic orders and invoices (Skatteverket)', url: 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html', type: 'O' },
-      { title: 'Regeringen: kommittédirektiv Dir. 2026:9', url: 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269' },
-      { title: 'vatcalc: Sweden progresses mandatory e-invoicing', url: 'https://www.vatcalc.com/sweden/sweden-progresses-mandatory-e-invoicing/' },
+      { title: 'Information to providers (Skatteverket)', url: 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html' },
+      { title: 'Regeringen: Moderniserad och brottsförebyggande hantering av mervärdesskatt (Dir. 2026:9)', url: 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269' },
+      { title: 'Lag (2018:1277) om elektroniska fakturor till följd av offentlig upphandling (Riksdagen)', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-20181277-om-elektroniska-fakturor-till_sfs-2018-1277/', type: 'O' },
     ],
   }),
 };
@@ -2586,7 +2586,7 @@ const ITEMS = {
   PL: ['b2b.status', 'b2b.details[4]', 'b2b.details[5]', 'timeline[0]', 'timeline[1]', 'timeline[2]', 'changes[0]'],
   PT: ['b2g.status'],
   RO: ['b2b.status', 'b2b.details[0]', 'b2c.status', 'b2g.status', 'timeline[0]', 'timeline[1]', 'timeline[2]', 'timeline[3]', 'b2b.details[1]'],
-  SE: ['b2b.status', 'timeline[1]'],
+  SE: ['b2b.status', 'timeline[1]', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[0]', 'sources[1]', 'sources[2]', 'sources[3]'],
   SI: ['b2b.status', 'b2g.status', 'timeline[1]'],
   SK: ['b2b.status', 'b2g.status', 'timeline[0]', 'timeline[1]'],
 };
@@ -3336,14 +3336,32 @@ const CV_LT = { LT: {
   'timeline[1]': cvlt('S', LT_SABIS, 'LT-435 (as edited; S-p)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY, CV_LT].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification SE (docs/country-verify/se-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB, the Acts on riksdagen.se); S = search extract (regeringen.se and skatteverket.se refuse the proxy).
+const SE_EC = `${EC}467108902/eInvoicing+in+Sweden`;
+const SE_ELAG = 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-20181277-om-elektroniska-fakturor-till_sfs-2018-1277/';
+const SE_ML_URL = 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/';
+const SE_DIR = 'https://www.regeringen.se/rattsliga-dokument/kommittedirektiv/2026/02/dir.-20269';
+const SE_PROV = 'https://skatteverket.se/servicelankar/otherlanguages/inenglishengelska/informationtoproviderselectronicordersandinvoices.4.7eada0316ed67d728240f4.html';
+const cvse = (type, url, row) => recAt(type, url, `CV-SE row ${row}`, '2026-12-09');
+const CV_SE = { SE: {
+  'b2b.status': cvse('O', SE_EC, 1), 'timeline[1]': cvse('O', SE_EC, 2),
+  'b2b.details[0]': cvse('O', SE_EC, 3), 'b2g.details[0]': cvse('O', SE_ELAG, '4 (as edited)'),
+  'sources[0]': cvse('O', SE_EC, 5), 'sources[1]': cvse('S', SE_PROV, '6 (as edited)'),
+  'sources[2]': cvse('S', SE_DIR, '7 (as edited)'), 'sources[3]': cvse('O', SE_ELAG, '8 (replaces vatcalc)'),
+  'b2b.details[1]': cvse('O', SE_ML_URL, '9 (as edited)'), 'b2b.formats': cvse('O', SE_EC, '10 (as edited)'),
+  'b2b.channel': cvse('O', SE_EC, '11 (as edited)'), 'b2g.formats': cvse('O', SE_ELAG, '12 (as edited)'),
+  'b2g.channel': cvse('O', SE_EC, 13),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY, CV_LT, CV_SE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', DK: 'O', BG: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', DK: 'O', BG: 'O', SE: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -3369,7 +3387,7 @@ const STATUS_CHECKED = {
   PL: '2026-11-30',
   PT: '2026-12-09',
   RO: '2026-12-09',
-  SE: '2026-11-29',
+  SE: '2026-12-09',
   SI: '2026-12-09',
   SK: '2026-12-09',
 };
@@ -5770,11 +5788,19 @@ const MS2 = [
     main: { title: 'Mervärdesskattelag (2023:200)', cite: 'SFS 2023:200', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', type: O, checked: GV4, checkType: 'O' },
     rules: [{ title: 'Bokföringslag (1999:1078)', cite: 'SFS 1999:1078', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', type: O, checked: CHECKED }],
     lastAmendment: null,
+    // Country verification SE (CV-SE rows 15 to 21, 9 December 2026). riksdagen.se opened (ML 2023:200, SFL 2011:1244, Lag 2018:1277); all rows O.
     topics: {
       content: { art: '17 kap. 24 § (25 §: items 9 to 11 may be omitted where the buyer owes the VAT)', checked: GV4, checkType: 'O' },
+      deadline: { art: '17 kap. 16 § (construction services: by the end of the second calendar month after the month of supply); 17 § and 18 § (intra-EU exempt supplies of goods, and services reported in the periodic summary: by the 15th day of the month after the chargeable event). No general deadline for other invoices in 17 kap.', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', checked: '2026-12-09', checkType: 'O' },
       simplified: { art: '17 kap. 26 § (up to SEK 4,000 including VAT, or where trade practice makes full content difficult); minimum content 28 §', checked: GV4, checkType: 'O' },
       retention: { art: 'Bokföringslagen 7 kap. 2 §: until the end of the seventh year after the end of the calendar year in which the financial year ended', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bokforingslag-19991078_sfs-1999-1078/', checked: GV4, checkType: 'O' },
+      einvoice: { art: '17 kap. 20 § (an e-invoice may be issued only if the recipient approves); Lag (2018:1277) 4 and 5 §§ (public procurement: supplier invoices must be e-invoices conforming to the European standard, buyers must receive and process them; in force 1 April 2019)', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-20181277-om-elektroniska-fakturor-till_sfs-2018-1277/', checked: '2026-12-09', checkType: 'O' },
+      reverse: { art: '17 kap. 24 § point 14 (state "omvänd betalningsskyldighet"); domestic reverse charge in 16 kap. 10 to 16 §§: three-party trade (10 §), investment gold (11 §) and raw gold (12 §), construction services (13 §), waste and scrap (14 §), emission allowances (15 §), mobile phones, integrated circuits, consoles, tablets and laptops above SEK 100,000 per invoice (16 §); non-established suppliers in 6 to 9 §§', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', checked: '2026-12-09', checkType: 'O' },
+      rates: { art: '9 kap. 2 § (25%); 12% under 3 to 7 §§ (hotel rooms and camping, restaurant and catering, art, repairs; food from 1 January 2028); 6% under 8 to 19 §§ (passenger transport, books and newspapers, admissions, sport; food until 31 December 2027). From 1 January 2028 food moves to 3 § at 12% (Lag 2026:119)', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', checked: '2026-12-09', checkType: 'O' },
+      oss: { art: '22 kap. 3 to 5 §§ (non-Union scheme, Union scheme, import scheme); identification decisions 9 to 31 §§; declaration and payment 34 to 44 §§. Amended from 1 January 2027 by Lag (2026:1918)', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', checked: '2026-12-09', checkType: 'O' },
       smallbiz: { art: '18 kap. (Lag 2024:942): annual domestic turnover not above SEK 120,000 in the calendar year or either of the two preceding years', checked: GV4, checkType: 'O' },
+      reporting: { art: 'No real-time reporting. Skatteförfarandelagen 35 kap. 2, 3 and 9 §§: periodic summary (periodisk sammanställning) of intra-EU supplies, monthly for goods and quarterly for services, due on the 25th of the following month if filed electronically (otherwise the 20th). Digital reporting for intra-EU B2B transactions under ViDA from 1 July 2030', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/skatteforfarandelag-20111244_sfs-2011-1244/', checked: '2026-12-09', checkType: 'O' },
+      penalties: { art: 'ML 16 kap. 23 § (VAT wrongly charged on an invoice is payable to the State); Skatteförfarandelagen 49 kap. 4, 5 and 11 §§ (skattetillägg of 20% of the tax understated through an incorrect statement); 48 kap. 1 and 6 §§ (förseningsavgift SEK 1,250 for a late periodic summary). No penalty specific to invoice content found', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/skatteforfarandelag-20111244_sfs-2011-1244/', checked: '2026-12-09', checkType: 'O' },
     } },
   { id: 'lv', code: 'LV', name: 'Latvia', level: 'ms', lang: ['Latvian'], access: 'Free (likumi.lv); Latvian only',
     main: { title: 'Pievienotās vērtības nodokļa likums (VAT Act)', cite: 'PVN likums', url: 'https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums', type: O, checked: GV4, checkType: 'O' },

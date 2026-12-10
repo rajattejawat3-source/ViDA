@@ -804,3 +804,19 @@ test('CV-LT: cleared items carry their record; PDF, Banqup and the SABIS 1 July 
   for (const k of ['deadline', 'oss', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
   assert.ok(!JSON.stringify(e).includes('5 March 2002') && e.topics.rates.checkType === 'O' && e.topics.rates.art.includes('21%'));
 });
+
+test('CV-SE: cleared items carry their record; vatcalc and PDF gone; procurement rule says "started on or after"; seven legal rows filled from riksdagen.se (docs/country-verify/se-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const se = getCountry('SE');
+  for (const k of ['b2b.status', 'timeline[1]', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[0]', 'sources[3]']) assert.strictEqual(V.record('SE', k).type, 'O', k);
+  for (const k of ['sources[1]', 'sources[2]']) assert.strictEqual(V.record('SE', k).type, 'S', `${k} (skatteverket.se and regeringen.se refuse the proxy)`);
+  const t = JSON.stringify(se);
+  for (const gone of ['vatcalc', 'PDF', 'entered into from that date', 'Peppol (voluntary)']) assert.ok(!t.includes(gone), gone);
+  assert.ok(se.b2g.details[0].includes('started on or after') && se.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.ok(!V.record('SE', 'national[0]'), 'row 14 rejected: no record');
+  assert.strictEqual(V.statusType('SE'), 'O');
+  assert.strictEqual(se.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'se');
+  for (const k of ['deadline', 'einvoice', 'reverse', 'rates', 'oss', 'reporting', 'penalties']) assert.strictEqual(e.topics[k].checkType, 'O', k);
+  assert.ok(e.topics.penalties.art.includes('No penalty specific to invoice content'));
+});

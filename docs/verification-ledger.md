@@ -49,7 +49,7 @@ Goal per country: every S item becomes O, or is re-confirmed and flagged where o
 | 4 | SK Slovakia | 43 | 2 | 11 | 0 | 30 | docs/country-verify/sk-research.md | docs/country-verify/sk-verified.md | 33 cleared (21 O, 12 S), 19 of them with edit; 3 rejected; 5 not yet checked; applied in the app on team-updates-14 |
 | 5 | DK Denmark | 44 | 7 | 9 | 0 | 28 | done (21 confirmed, 13 corrected, 3 not found) | verifier running | – |
 | 5 | EE Estonia | 39 | 4 | 12 | 0 | 23 | done (21 confirmed, 13 corrected, 1 not found) | verifier running | – |
-| 5 | FI Finland | 39 | 5 | 8 | 0 | 26 | research running | not started | – |
+| 5 | FI Finland | 39 | 5 | 8 | 0 | 26 | done (17 confirmed, 16 corrected, 1 not found) | verifier running | – |
 | 5 | HU Hungary | 43 | 6 | 7 | 0 | 30 | docs/country-verify/hu-research.md | docs/country-verify/hu-verified.md | 27 cleared (21 O, 6 S), 13 of them with edit; 1 rejected; 9 not yet checked; applied in the app on team-updates-14 |
 | 5 | NL Netherlands | 82 | 10 | 27 | 0 | 45 | docs/country-verify/nl-research.md | docs/country-verify/nl-verified.md | 67 cleared (all O), 23 of them with edit; 2 rejected; 3 not yet checked; applied in the app on team-updates-14 |
 | 5 | PT Portugal | 46 | 4 | 9 | 0 | 33 | docs/country-verify/pt-research.md | docs/country-verify/pt-verified.md | 39 cleared (9 O, 30 S), 29 of them with edit; 0 rejected; 3 not yet checked; applied in the app on team-updates-14 |

@@ -11,7 +11,7 @@ const ITEMS = {
   AT: ['b2b.status', 'b2c.status', 'b2g.status', 'simplified', 'timeline[0]'],
   BE: ['b2b.status', 'b2b.details[4]', 'timeline[1]', 'changes[0]'],
   BG: ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'b2b.details[3]', 'b2b.details[4]', 'b2c.details[0]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'timeline[1]', 'sources[0]', 'sources[1]', 'sources[2]'],
-  CY: ['b2g.status'],
+  CY: ['b2g.status', 'b2b.details[0]', 'b2b.details[1]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[0]', 'sources[1]', 'sources[2]'],
   CZ: ['b2b.status', 'b2c.status'],
   DE: ['b2b.status', 'b2b.details[2]', 'b2b.details[3]', 'b2b.details[6]', 'timeline[1]', 'timeline[3]', 'timeline[4]'],
   DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'national[0]', 'simplified', 'timeline[0]', 'sources[0]', 'sources[1]', 'sources[2]'],
@@ -747,7 +747,25 @@ const CV_BG = { BG: {
   'sources[1]': cvbg('O', BG_EC, 23), 'sources[2]': cvbg('S', BG_REPORT, '25 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification CY (docs/country-verify/cy-verified.md), checked 9 December 2026.
+// O = opened (the Commission pages, TEDB); S = search extract (mof.gov.cy, gov.cy, cylaw.org refuse the proxy).
+const CY_EC = `${EC}467108880/eInvoicing+in+Cyprus`;
+const CY_INV = 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-businesses/invoicing_en';
+const CY_GUIDE = 'https://www.mof.gov.cy/mof/tax/taxdep.nsf/All/EE922E632FCBE26EC2258B71002576D0/$file/ENG-%20%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82%20%CE%A6%CE%A0%CE%91.pdf?OpenElement=';
+const cvcy = (type, url, row) => recAt(type, url, `CV-CY row ${row}`, '2026-12-09');
+const CV_CY = { CY: {
+  'b2g.status': cvcy('O', CY_EC, 1),
+  'b2b.details[0]': cvcy('O', CY_EC, '2 (as edited)'),
+  'b2b.details[1]': cvcy('O', CY_INV, '12 (as edited)'),
+  'b2g.details[0]': cvcy('O', CY_EC, '9 (as edited)'),
+  'b2g.formats': cvcy('O', CY_EC, '10 (as edited)'),
+  'b2g.channel': cvcy('O', CY_EC, '11 (as edited)'),
+  'sources[0]': cvcy('O', CY_EC, '19 (as edited)'),
+  'sources[1]': cvcy('S', CY_GUIDE, '20 (as edited)'),
+  'sources[2]': cvcy('O', CY_INV, '21 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -759,7 +777,7 @@ const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
   BG: '2026-12-09',
-  CY: '2026-11-29',
+  CY: '2026-12-09',
   CZ: '2026-12-09',
   DE: '2026-12-08',
   DK: '2026-12-09',

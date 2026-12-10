@@ -2213,16 +2213,15 @@ module.exports = {
   }),
 
   CY: std({
-    vatIdExample: 'CY12345678L', suffix: 'Ltd', lastReviewed: '2026-11-17',
-    // growth-verification-3 section 4: the cleared official links do not address the B2B headline (NOT ADDRESSED).
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate.', details: ['No date has been found for one before the EU rules of 1 July 2030.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: [], channel: null },
+    vatIdExample: 'CY12345678L', suffix: 'Ltd', lastReviewed: '2026-12-09',
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate.', details: ['There is no B2B mandate, and the European Commission’s country page of 19 October 2026 gives no date for one.', 'Electronic invoices are equivalent to paper invoices, but under EU VAT rules the customer must accept them.'], formats: [], channel: null },
     b2c: none(),
-    b2g: receiveOnly(),
+    b2g: { ...receiveOnly(), details: ['Under Directive 2014/55/EU, transposed by the national law of 26 June 2019, every contracting authority must accept and process an EN 16931 e-invoice in public procurement above the EU thresholds. Suppliers may submit e-invoices voluntarily.'], formats: ['EN 16931; Peppol BIS Billing 3.0 is the syntax most used (no national CIUS)'], channel: 'Peppol Access Points or the national platform (Ministry of Finance, through the Cyprus Government gateway portal)' },
     timeline: [],
     sources: [
-      { title: 'eInvoicing in Cyprus (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Cyprus', type: 'O' },
-      { title: 'VAT Guide: Fill in your VAT Return (Tax Department, 2024)', url: 'https://www.mof.gov.cy/mof/tax/taxdep.nsf/All/EE922E632FCBE26EC2258B71002576D0/$file/ENG-%20%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82%20%CE%A6%CE%A0%CE%91.pdf?OpenElement=', type: 'O' },
-      { title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' },
+      { title: 'eInvoicing in Cyprus (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus', type: 'O' },
+      { title: 'VAT Guide: Fill in your VAT Return (Tax Department)', url: 'https://www.mof.gov.cy/mof/tax/taxdep.nsf/All/EE922E632FCBE26EC2258B71002576D0/$file/ENG-%20%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82%20%CE%A6%CE%A0%CE%91.pdf?OpenElement=' },
+      { title: 'VAT invoicing rules in the EU (European Commission)', url: 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-businesses/invoicing_en', type: 'O' },
     ],
   }),
 
@@ -2566,7 +2565,7 @@ const ITEMS = {
   AT: ['b2b.status', 'b2c.status', 'b2g.status', 'simplified', 'timeline[0]'],
   BE: ['b2b.status', 'b2b.details[4]', 'timeline[1]', 'changes[0]'],
   BG: ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'b2b.details[3]', 'b2b.details[4]', 'b2c.details[0]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'timeline[1]', 'sources[0]', 'sources[1]', 'sources[2]'],
-  CY: ['b2g.status'],
+  CY: ['b2g.status', 'b2b.details[0]', 'b2b.details[1]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[0]', 'sources[1]', 'sources[2]'],
   CZ: ['b2b.status', 'b2c.status'],
   DE: ['b2b.status', 'b2b.details[2]', 'b2b.details[3]', 'b2b.details[6]', 'timeline[1]', 'timeline[3]', 'timeline[4]'],
   DK: ['b2b.status', 'b2b.details[2]', 'b2g.status', 'timeline[2]', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'national[0]', 'simplified', 'timeline[0]', 'sources[0]', 'sources[1]', 'sources[2]'],
@@ -3302,7 +3301,25 @@ const CV_BG = { BG: {
   'sources[1]': cvbg('O', BG_EC, 23), 'sources[2]': cvbg('S', BG_REPORT, '25 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification CY (docs/country-verify/cy-verified.md), checked 9 December 2026.
+// O = opened (the Commission pages, TEDB); S = search extract (mof.gov.cy, gov.cy, cylaw.org refuse the proxy).
+const CY_EC = `${EC}467108880/eInvoicing+in+Cyprus`;
+const CY_INV = 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-businesses/invoicing_en';
+const CY_GUIDE = 'https://www.mof.gov.cy/mof/tax/taxdep.nsf/All/EE922E632FCBE26EC2258B71002576D0/$file/ENG-%20%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82%20%CE%A6%CE%A0%CE%91.pdf?OpenElement=';
+const cvcy = (type, url, row) => recAt(type, url, `CV-CY row ${row}`, '2026-12-09');
+const CV_CY = { CY: {
+  'b2g.status': cvcy('O', CY_EC, 1),
+  'b2b.details[0]': cvcy('O', CY_EC, '2 (as edited)'),
+  'b2b.details[1]': cvcy('O', CY_INV, '12 (as edited)'),
+  'b2g.details[0]': cvcy('O', CY_EC, '9 (as edited)'),
+  'b2g.formats': cvcy('O', CY_EC, '10 (as edited)'),
+  'b2g.channel': cvcy('O', CY_EC, '11 (as edited)'),
+  'sources[0]': cvcy('O', CY_EC, '19 (as edited)'),
+  'sources[1]': cvcy('S', CY_GUIDE, '20 (as edited)'),
+  'sources[2]': cvcy('O', CY_INV, '21 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE, CV_FI, CV_DK, CV_BG, CV_CY].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
@@ -3314,7 +3331,7 @@ const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
   BG: '2026-12-09',
-  CY: '2026-11-29',
+  CY: '2026-12-09',
   CZ: '2026-12-09',
   DE: '2026-12-08',
   DK: '2026-12-09',
@@ -3475,7 +3492,7 @@ M["products"] = function (module, exports, require) {
 // BE: 8 cells cleared in CV-BE rows 42–49 (30 November 2026, type O: TEDB vatSearch, situationOn 2026/07/01; RD No. 20 not opened).
 // PR-A: 56 cells for AT, BG, CZ, DK, EE, FI, FR and HU cleared in docs/product-rates-batchA-verified.md (8 December 2026, type O).
 // PR-B: 63 cells for IE, LT, LU, LV, MT, RO, SE, SI and SK cleared in docs/product-rates-batchB-verified.md (8 December 2026, type O).
-// Rejected cells have no entry, so the app says the reduced rate is not yet checked (CY and GR have none at all; PT has six, food and air not yet checked).
+// Rejected cells have no entry, so the app says the reduced rate is not yet checked (GR has none at all, CY only air; PT has six, food and air not yet checked).
 // A cell can be a list of dated versions with `until` and/or `from` (ISO dates, inclusive): classify() picks the one in
 // force on the given day (SE food 6% until 31 December 2027, 12% from 1 January 2028; DK books zero-rated from 1 July 2027).
 // IMPORTANT: content is a working draft for professional review, not legal advice.
@@ -3649,6 +3666,14 @@ const RECORDS = [
   // Country verification CZ (CV-CZ rows 29 and 30, 9 December 2026); the six PR-A CZ cells were re-confirmed (rows 23 to 28).
   { cat: 'books', state: 'CZ', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CZ row 29 (0% O; § 71i basis S-q, GFŘ rate-change information of 2024)' },
   { cat: 'air', state: 'CZ', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CZ row 30 (cross-border only)' },
+  // Country verification CY (CV-CY rows 23 to 30, 9 December 2026; TEDB situationOn 2026/01/01; air not yet checked)
+  { cat: 'food', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 23' },
+  { cat: 'restaurant', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 24' },
+  { cat: 'books', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 25' },
+  { cat: 'medicines', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 26' },
+  { cat: 'transport', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 28' },
+  { cat: 'accommodation', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 29' },
+  { cat: 'culture', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 30' },
   // Country verification PT (CV-PT rows 40 to 46, 9 December 2026, type S: portaldasfinancas.gov.pt refuses the proxy).
   { cat: 'restaurant', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_circulado_25018_2024.pdf', checked: '2026-12-09', ref: 'CV-PT row 40' },
   { cat: 'books', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 41' },
@@ -3691,6 +3716,7 @@ const CELLS = {
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: null, basis: '', note: 'The item decides. Foods listed in Annex 3 UStG (e.g. milk, yoghurt, butter, fresh hen\'s eggs, fresh and frozen vegetables, certain fruit, rice, wheat flour, pasta, bread) are taxed at 4.9% from 1 July 2026 (§ 10(1a)). Other foods listed in Annex 1 (e.g. meat, fish, dairy products, cereals, bakery products) are taxed at 10% (§ 10(2) Z 1 lit. a). Goods listed in Annex 2, such as livestock and live plants, are taxed at 13%.' },
     BG: { rate: null, basis: '', note: 'Foods suitable for babies or small children, specialised milk formulas and dietetic foods for special medical purposes intended for infants are taxed at 9%.' },
+    CY: { rate: null, basis: '', note: 'Foodstuffs (including beverages but excluding alcoholic beverages) are taxed at 5% (TEDB, situation 1 January 2026). Baby milk, baby and adult nappies, women’s hygiene products, and fresh vegetables and fruit are taxed at 0% until 31 December 2026; TEDB does not say what applies afterwards.' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED, note: 'Beverages and water are excluded, except selected drinks: milk and liquid milk products and plant-based milk alternatives.' },
     DK: { rate: 25, basis: STANDARD, note: 'No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 24, basis: STANDARD, note: 'No reduced rate for this category in the Value Added Tax Act (KMS, RT I 30.06.2026, 129) § 15, read in full on 8 December 2026.' },
@@ -3720,6 +3746,7 @@ const CELLS = {
     PL: { rate: 8, basis: REDUCED, note: 'Drinks not listed in Annex 3 or 10, unprocessed goods, and meals containing excluded items (e.g. lobster, caviar) are taxed at their own rate.' },
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 10, basis: REDUCED, note: 'Applies to food and drinks listed in Annex 1 UStG (§ 10(2) Z 1 lit. b).' },
+    CY: { rate: 9, basis: REDUCED, note: 'Restaurant and catering services. TEDB notes that the supply of beverages may be excluded (TEDB, situation 1 January 2026).' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED, note: 'Serving beverages is excluded, except drinking water and selected drinks (milk and liquid milk products, plant-based milk alternatives).' },
     DK: { rate: 25, basis: STANDARD, note: 'No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 24, basis: STANDARD, note: 'No reduced rate for this category in the Value Added Tax Act (KMS, RT I 30.06.2026, 129) § 15, read in full on 8 December 2026.' },
@@ -3737,6 +3764,7 @@ const CELLS = {
     SK: { rate: 5, basis: REDUCED, note: 'Food only. Non-alcoholic drinks are taxed at 19% and alcoholic drinks at 23%.' },
   },
   books: {
+    CY: { rate: 3, basis: SUPER_REDUCED, note: 'Books, newspapers and periodicals under tariff codes 49.01 to 49.05, and audio books for disabled people (TEDB, situation 1 January 2026). TEDB shows no row for e-books.' }, // CV-CY
     CZ: { rate: 0, basis: ZERO, note: 'Exempt with the right to deduct since 1 January 2024 (§ 71i VAT Act): printed and electronic books, including audio recordings of their content. Publications more than 50% advertising or mainly video or music are excluded. Newspapers and periodicals are taxed at 12%.' }, // CV-CZ row 29
     NL: { rate: 9, basis: REDUCED },
     DE: { rate: 7, basis: REDUCED },
@@ -3778,6 +3806,7 @@ const CELLS = {
     PL: { rate: 8, basis: REDUCED, note: 'Applies to medicinal products authorised in Poland or by the EU.' },
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 10, basis: REDUCED, note: 'Medicines (Annex 1 Z 34 UStG). Contraceptives and feminine hygiene products are zero-rated (0% with the right to deduct: § 6(1) Z 5b with § 12(3); TEDB: since 1 January 2026).' },
+    CY: { rate: 5, basis: REDUCED, note: 'Pharmaceutical products for health care, prevention and treatment, including contraception and sanitary protection (TEDB, situation 1 January 2026).' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED },
     DK: { rate: 25, basis: STANDARD, note: 'No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 9, basis: REDUCED, note: 'Medicines named in the list set by regulation, plus contraceptives (KMS § 15(2) p 2).' },
@@ -3829,6 +3858,7 @@ const CELLS = {
     PL: { rate: 8, basis: REDUCED, note: 'Covers rail, urban and suburban, taxi, other land, sea and inland water passenger transport. International carriage of passengers by sea, air or rail is taxed at 0%.' },
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 10, basis: REDUCED, note: 'Passenger transport by all means other than aircraft (§ 10(2) Z 6 UStG). Cross-border passenger transport by rail and ship is zero-rated (0% with the right to deduct: § 6(1) Z 3 lit. d with § 12(3)), except on Lake Constance.' },
+    CY: { rate: null, basis: '', note: 'City and rural buses are taxed at 5%. Taxis and tourist, excursion and intercity buses are taxed at 9% (TEDB, situation 1 January 2026). TEDB shows no row for other modes.' }, // CV-CY
     CZ: { rate: null, basis: '', note: 'Mass land and waterway passenger transport and passenger transport by ski lifts are taxed at 12%.' },
     DK: { rate: null, basis: '', note: 'Passenger transport is exempt (no VAT, no right to deduct) (momsloven § 13(1) no. 15). For transport to or from abroad, the carrier may deduct input VAT (§ 37(8)). The exemption does not cover air transport, which is zero-rated (§ 34(1) no. 22), or commercial bus passenger transport other than scheduled routes; TEDB: tourist buses and similar vehicles are taxed at the standard rate.' },
     EE: { rate: null, basis: '', note: 'Passenger transport in Estonia that is part of an international journey is taxed at 0% (KMS § 15(4) p 13). Transport of sick, injured or disabled persons in vehicles adapted for the purpose is exempt (§ 16(1) p 7).' },
@@ -3855,6 +3885,7 @@ const CELLS = {
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 10, basis: REDUCED, note: 'Includes a customary breakfast where its price is included in the accommodation charge (§ 10(2) Z 3 lit. c UStG). Camping pitches are also taxed at 10% (lit. d).' },
     BG: { rate: 9, basis: REDUCED, note: 'Hotels and similar establishments, holiday accommodation and places for camping or caravans.' },
+    CY: { rate: 9, basis: REDUCED, note: 'Hotels and similar establishments, holiday accommodation, and camping and caravan sites (TEDB, situation 1 January 2026).' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED },
     DK: { rate: 25, basis: STANDARD, note: 'Hotel rooms, rooms let for less than 1 month and camping pitches are excluded from the letting exemption (momsloven § 13(1) no. 8). No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 13, basis: REDUCED, note: 'Accommodation, or accommodation with breakfast. Other goods and services supplied with it are excluded (KMS § 15(1¹)).' },
@@ -3883,6 +3914,7 @@ const CELLS = {
     PL: { rate: 8, basis: REDUCED, note: 'Admission only. Cultural services of public bodies and registered cultural institutions are exempt (art. 43 ust. 1 pkt 33).' },
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 13, basis: REDUCED, note: 'Theatres, music and singing performances, museums, botanical and zoological gardens and nature parks, unless exempt under § 6(1) Z 24 or 25 UStG (§ 10(3) Z 6). Film screenings and circus performances are also taxed at 13% (§ 10(3) Z 7 and 8).' },
+    CY: { rate: 5, basis: REDUCED, note: 'Admission to shows, theatres, circuses, fairs, amusement parks, concerts, museums, zoos, cinemas and exhibitions (TEDB, situation 1 January 2026). The first 140 theatre and circus performances are taxed at 3%. Admission organised by non-profit organisations may be exempt.' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED, note: 'Also botanical gardens, nature reserves and national parks.' },
     DK: { rate: null, basis: '', note: 'Cultural activities such as libraries, museums and zoos are exempt (no VAT, no right to deduct) (momsloven § 13(1) no. 6). The exemption does not cover cinema and theatre performances, concerts and the like; these are taxed at 25%. No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 24, basis: STANDARD, note: 'No reduced rate for this category in the Value Added Tax Act (KMS, RT I 30.06.2026, 129) § 15, read in full on 8 December 2026.' },
@@ -4900,7 +4932,7 @@ const PORTALS = {
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
 // addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', BG: 'S', CZ: 'S', RO: 'S', LU: 'S', LV: 'S', SI: 'S' };
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', BG: 'S', CY: 'S', CZ: 'S', RO: 'S', LU: 'S', LV: 'S', SI: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -5512,8 +5544,15 @@ const MS2 = [
       penalties: { art: 'Zakon o fiskalizaciji NN 89/2025, arts. 71 to 73: a legal person that does not issue, receive or fiscalise an eRačun is fined EUR 3,980 to 66,360 (art. 71(1)(3)); late or incorrect fiscalisation of an eRačun, EUR 2,650 to 66,360 (art. 72(1)(9)); a missing or wrong KPD code, EUR 1,320 to 26,540 (art. 73(1)(18)). VAT Act penalty articles not yet checked', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', checked: GV4, checkType: 'O' },
     } },
   { id: 'cy', code: 'CY', name: 'Cyprus', level: 'ms', lang: ['Greek'], access: 'Free (cylaw.org); Greek only; the Tax Department publishes English guidance, not law',
-    main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: null, type: O, checked: null },
-    rules: [], lastAmendment: null, topics: {} },
+    main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: 'https://www.cylaw.org/nomoi/enop/non-ind/2000_1_95/full.html', type: O, note: 'Title and number seen in CyLaw search results (the Law Office database; the page refuses the proxy) and in the gazette copy of 7 July 2000. The consolidated text, its amendments and the article numbers were not read.', checked: '2026-12-09', checkType: 'S' },
+    rules: [], lastAmendment: null,
+    // Country verification CY (CV-CY rows 6, 8, 13, 14, 10 December 2026). Cypriot government hosts and CyLaw refuse the proxy, so only
+    // the rows backed by the Commission pages and TEDB are filled; every other topic is not yet checked.
+    topics: {
+      einvoice: { art: 'No B2B or B2C e-invoicing mandate. Public procurement: national law of 26 June 2019 (transposing Directive 2014/55/EU); central bodies receive EN 16931 e-invoices from 18 April 2019 and sub-central bodies from 18 April 2020; suppliers may send them voluntarily. Under EU VAT rules an electronic invoice needs the recipient’s acceptance. Article numbers not seen', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus', checked: '2026-12-09', checkType: 'O' },
+      rates: { art: '19% standard; reduced 9%, 5% and 3%; 0% on some listed supplies (TEDB, situation 1 January 2026); the article that sets the rates was not seen', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      reporting: { art: 'No real-time VAT reporting system (European Commission, 19 October 2026). The VAT return deadline and the article were not checked', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus', checked: '2026-12-09', checkType: 'O' },
+    } },
   { id: 'cz', code: 'CZ', name: 'Czechia', level: 'ms', lang: ['Czech'], access: 'Free; Czech only',
     main: { title: 'Zákon č. 235/2004 Sb., o dani z přidané hodnoty', cite: '235/2004 Sb.', url: null, type: O, note: 'Title and number as the European Commission gives them. The act could not be opened (e-Sbírka refuses the proxy), so its text was not read.', checked: '2026-12-09', checkType: 'O' },
     rules: [], lastAmendment: null,

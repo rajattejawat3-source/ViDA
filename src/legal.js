@@ -277,8 +277,15 @@ const MS2 = [
       penalties: { art: 'Zakon o fiskalizaciji NN 89/2025, arts. 71 to 73: a legal person that does not issue, receive or fiscalise an eRačun is fined EUR 3,980 to 66,360 (art. 71(1)(3)); late or incorrect fiscalisation of an eRačun, EUR 2,650 to 66,360 (art. 72(1)(9)); a missing or wrong KPD code, EUR 1,320 to 26,540 (art. 73(1)(18)). VAT Act penalty articles not yet checked', url: 'https://narodne-novine.nn.hr/clanci/sluzbeni/2025_06_89_1233.html', checked: GV4, checkType: 'O' },
     } },
   { id: 'cy', code: 'CY', name: 'Cyprus', level: 'ms', lang: ['Greek'], access: 'Free (cylaw.org); Greek only; the Tax Department publishes English guidance, not law',
-    main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: null, type: O, checked: null },
-    rules: [], lastAmendment: null, topics: {} },
+    main: { title: 'Ο περί Φόρου Προστιθέμενης Αξίας Νόμος του 2000 (VAT Law)', cite: '95(I)/2000', url: 'https://www.cylaw.org/nomoi/enop/non-ind/2000_1_95/full.html', type: O, note: 'Title and number seen in CyLaw search results (the Law Office database; the page refuses the proxy) and in the gazette copy of 7 July 2000. The consolidated text, its amendments and the article numbers were not read.', checked: '2026-12-09', checkType: 'S' },
+    rules: [], lastAmendment: null,
+    // Country verification CY (CV-CY rows 6, 8, 13, 14, 10 December 2026). Cypriot government hosts and CyLaw refuse the proxy, so only
+    // the rows backed by the Commission pages and TEDB are filled; every other topic is not yet checked.
+    topics: {
+      einvoice: { art: 'No B2B or B2C e-invoicing mandate. Public procurement: national law of 26 June 2019 (transposing Directive 2014/55/EU); central bodies receive EN 16931 e-invoices from 18 April 2019 and sub-central bodies from 18 April 2020; suppliers may send them voluntarily. Under EU VAT rules an electronic invoice needs the recipient’s acceptance. Article numbers not seen', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus', checked: '2026-12-09', checkType: 'O' },
+      rates: { art: '19% standard; reduced 9%, 5% and 3%; 0% on some listed supplies (TEDB, situation 1 January 2026); the article that sets the rates was not seen', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      reporting: { art: 'No real-time VAT reporting system (European Commission, 19 October 2026). The VAT return deadline and the article were not checked', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus', checked: '2026-12-09', checkType: 'O' },
+    } },
   { id: 'cz', code: 'CZ', name: 'Czechia', level: 'ms', lang: ['Czech'], access: 'Free; Czech only',
     main: { title: 'Zákon č. 235/2004 Sb., o dani z přidané hodnoty', cite: '235/2004 Sb.', url: null, type: O, note: 'Title and number as the European Commission gives them. The act could not be opened (e-Sbírka refuses the proxy), so its text was not read.', checked: '2026-12-09', checkType: 'O' },
     rules: [], lastAmendment: null,

@@ -99,16 +99,15 @@ module.exports = {
   }),
 
   CY: std({
-    vatIdExample: 'CY12345678L', suffix: 'Ltd', lastReviewed: '2026-11-17',
-    // growth-verification-3 section 4: the cleared official links do not address the B2B headline (NOT ADDRESSED).
-    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate.', details: ['No date has been found for one before the EU rules of 1 July 2030.', 'Paper and PDF invoices are valid. An e-invoice needs the customer’s acceptance.'], formats: [], channel: null },
+    vatIdExample: 'CY12345678L', suffix: 'Ltd', lastReviewed: '2026-12-09',
+    b2b: { status: 'voluntary', headline: 'No B2B e-invoicing mandate.', details: ['There is no B2B mandate, and the European Commission’s country page of 19 October 2026 gives no date for one.', 'Electronic invoices are equivalent to paper invoices, but under EU VAT rules the customer must accept them.'], formats: [], channel: null },
     b2c: none(),
-    b2g: receiveOnly(),
+    b2g: { ...receiveOnly(), details: ['Under Directive 2014/55/EU, transposed by the national law of 26 June 2019, every contracting authority must accept and process an EN 16931 e-invoice in public procurement above the EU thresholds. Suppliers may submit e-invoices voluntarily.'], formats: ['EN 16931; Peppol BIS Billing 3.0 is the syntax most used (no national CIUS)'], channel: 'Peppol Access Points or the national platform (Ministry of Finance, through the Cyprus Government gateway portal)' },
     timeline: [],
     sources: [
-      { title: 'eInvoicing in Cyprus (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing+in+Cyprus', type: 'O' },
-      { title: 'VAT Guide: Fill in your VAT Return (Tax Department, 2024)', url: 'https://www.mof.gov.cy/mof/tax/taxdep.nsf/All/EE922E632FCBE26EC2258B71002576D0/$file/ENG-%20%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82%20%CE%A6%CE%A0%CE%91.pdf?OpenElement=', type: 'O' },
-      { title: 'Fonoa: e-invoicing and digital reporting in the EU', url: 'https://www.fonoa.com/blog/e-invoicing-and-digital-reporting-in-the-eu-upcoming-changes' },
+      { title: 'eInvoicing in Cyprus (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108880/eInvoicing+in+Cyprus', type: 'O' },
+      { title: 'VAT Guide: Fill in your VAT Return (Tax Department)', url: 'https://www.mof.gov.cy/mof/tax/taxdep.nsf/All/EE922E632FCBE26EC2258B71002576D0/$file/ENG-%20%CE%9F%CE%B4%CE%B7%CE%B3%CF%8C%CF%82%20%CE%A6%CE%A0%CE%91.pdf?OpenElement=' },
+      { title: 'VAT invoicing rules in the EU (European Commission)', url: 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-businesses/invoicing_en', type: 'O' },
     ],
   }),
 

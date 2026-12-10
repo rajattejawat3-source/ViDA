@@ -256,7 +256,7 @@ test('R9: checklists, timeline steps, legal library, OSS and product cells follo
   assert.ok((read('src/oss.js').match(/'Commission[^']*OSS Guide[^']*'/g) || []).every((x) => x.includes('(search extract)')), 'OSS Guide sources say search extract');
   const unchecked = Object.keys(OSS.PORTALS).filter((c) => !OSS.PORTAL_CHECK[c]).sort();
   // BE was seen with its official title in the country verification (CV-BE row 41, S)
-  assert.deepStrictEqual(unchecked, ['CY', 'DE', 'HU', 'LT', 'MT', 'PT', 'SK']);
+  assert.deepStrictEqual(unchecked, ['DE', 'HU', 'LT', 'MT', 'PT', 'SK']);
   for (const c of unchecked) assert.strictEqual(assessOss({ supplier: 'eu', what: 'goods-eu-stock', customer: 'consumer', over10k: 'yes', home: c, dest: 'NL' }).outcomes[0].portal.checkType, null, c);
   assert.ok(read('public/render.js').includes("<code>${esc(o.portal.url)}</code>${o.portal.checkType ? '' : ` ${ucTag()}`}"));
   for (const d of ['food', 'restaurant', 'books', 'hotel']) for (const st of ['NL', 'DE', 'ES', 'IT']) {
@@ -302,7 +302,7 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.strictEqual(detail('NL', 'b2g', '18 April 2019'), true);
   // PT ATCUD and QR code: reworded and cleared (S) in CV-PT row 21.
   assert.strictEqual(detail('PT', 'b2b', 'must carry an ATCUD code, whatever the means of issue'), true);
-  assert.strictEqual(detail('CY', 'b2b', 'No date has been found'), false);
+  assert.strictEqual(detail('CY', 'b2b', 'No date has been found'), 'missing'); // CV-CY row 2: reworded, the 1 July 2030 date is gone
   assert.ok(!JSON.stringify(getCountry('LT')).includes('2028'), 'no Lithuanian 2028 target date');
   assert.ok(!JSON.stringify(getCountry('GR').b2g).includes('2025'));
   const pl = hubData('PL').b2c;
@@ -315,7 +315,7 @@ test('GV4-1: the parts the report could not confirm stay "Not yet checked"', () 
   assert.strictEqual(L.ENTRIES.find((e) => e.id === 'ie').topics.retention.art.slice(0, 8), 's. 84(3)');
   assert.ok(L.ENTRIES.find((e) => e.id === 'lv').topics.content.art.startsWith('art. 125(1)'));
   // stamps: an opened page drops "(search extract)"; with every key date checked the stamp says so (GV4-2 onwards)
-  assert.ok(HUB.stamp(hubData('CY')).endsWith('official B2B status checked 29 Nov 2026'));
+  assert.ok(HUB.stamp(hubData('CY')).endsWith('official B2B status checked 9 Dec 2026'));
   assert.ok(HUB.stamp(hubData('LT')).endsWith('official B2B status and key dates checked 29 Nov 2026'));
   assert.ok(HUB.stamp(hubData('FI')).endsWith('official B2B status and key dates checked 9 Dec 2026')); // CV-FI
   // DE: every key fact opened in the country verification (CV-DE, 8 December 2026)
@@ -770,4 +770,21 @@ test('CV-BG: cleared items carry their record; the bill has no start date; vatca
   for (const k of ['simplified', 'retention', 'einvoice', 'reporting', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
   for (const k of ['content', 'deadline', 'reverse', 'rates', 'oss', 'smallbiz']) assert.strictEqual(e.topics[k].checkType, 'S', k);
   assert.ok(!JSON.stringify(e).includes('113(4)') && !JSON.stringify(e).includes('75 000'));
+});
+
+test('CV-CY: cleared items carry their record; Fonoa, UBL or CII, PDF and the 2030 date gone; seven product cells from TEDB; most legal rows stay unchecked (docs/country-verify/cy-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const cy = getCountry('CY');
+  for (const k of ['b2g.status', 'b2b.details[0]', 'b2b.details[1]', 'b2g.details[0]', 'b2g.formats', 'b2g.channel', 'sources[0]', 'sources[2]']) assert.strictEqual(V.record('CY', k).type, 'O', k);
+  assert.strictEqual(V.record('CY', 'sources[1]').type, 'S', 'mof.gov.cy refuses the proxy');
+  const t = JSON.stringify(cy);
+  for (const gone of ['fonoa', 'UBL or CII', 'PDF', '1 July 2030', 'No date has been found']) assert.ok(!t.includes(gone), gone);
+  assert.ok(cy.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.strictEqual(cy.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'cy');
+  for (const k of ['content', 'deadline', 'simplified', 'retention', 'reverse', 'oss', 'smallbiz', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
+  for (const k of ['einvoice', 'rates', 'reporting']) assert.strictEqual(e.topics[k].checkType, 'O', k);
+  assert.ok(!JSON.stringify(e).includes('15,600') && !JSON.stringify(e).includes('art. 43'));
+  const P = require('../src/products.js');
+  assert.ok(['food', 'restaurant', 'books', 'medicines', 'transport', 'accommodation', 'culture'].every((c) => Object.hasOwn(P.CELLS[c], 'CY')) && !Object.hasOwn(P.CELLS.air, 'CY'));
 });

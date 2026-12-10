@@ -8,7 +8,7 @@
 // BE: 8 cells cleared in CV-BE rows 42–49 (30 November 2026, type O: TEDB vatSearch, situationOn 2026/07/01; RD No. 20 not opened).
 // PR-A: 56 cells for AT, BG, CZ, DK, EE, FI, FR and HU cleared in docs/product-rates-batchA-verified.md (8 December 2026, type O).
 // PR-B: 63 cells for IE, LT, LU, LV, MT, RO, SE, SI and SK cleared in docs/product-rates-batchB-verified.md (8 December 2026, type O).
-// Rejected cells have no entry, so the app says the reduced rate is not yet checked (CY and GR have none at all; PT has six, food and air not yet checked).
+// Rejected cells have no entry, so the app says the reduced rate is not yet checked (GR has none at all, CY only air; PT has six, food and air not yet checked).
 // A cell can be a list of dated versions with `until` and/or `from` (ISO dates, inclusive): classify() picks the one in
 // force on the given day (SE food 6% until 31 December 2027, 12% from 1 January 2028; DK books zero-rated from 1 July 2027).
 // IMPORTANT: content is a working draft for professional review, not legal advice.
@@ -182,6 +182,14 @@ const RECORDS = [
   // Country verification CZ (CV-CZ rows 29 and 30, 9 December 2026); the six PR-A CZ cells were re-confirmed (rows 23 to 28).
   { cat: 'books', state: 'CZ', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CZ row 29 (0% O; § 71i basis S-q, GFŘ rate-change information of 2024)' },
   { cat: 'air', state: 'CZ', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CZ row 30 (cross-border only)' },
+  // Country verification CY (CV-CY rows 23 to 30, 9 December 2026; TEDB situationOn 2026/01/01; air not yet checked)
+  { cat: 'food', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 23' },
+  { cat: 'restaurant', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 24' },
+  { cat: 'books', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 25' },
+  { cat: 'medicines', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 26' },
+  { cat: 'transport', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 28' },
+  { cat: 'accommodation', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 29' },
+  { cat: 'culture', state: 'CY', type: 'O', url: TEDB, checked: '2026-12-09', ref: 'CV-CY row 30' },
   // Country verification PT (CV-PT rows 40 to 46, 9 December 2026, type S: portaldasfinancas.gov.pt refuses the proxy).
   { cat: 'restaurant', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_circulado_25018_2024.pdf', checked: '2026-12-09', ref: 'CV-PT row 40' },
   { cat: 'books', state: 'PT', type: 'S', url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/civa_rep/Pages/c-iva-listas.aspx', checked: '2026-12-09', ref: 'CV-PT row 41' },
@@ -224,6 +232,7 @@ const CELLS = {
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: null, basis: '', note: 'The item decides. Foods listed in Annex 3 UStG (e.g. milk, yoghurt, butter, fresh hen\'s eggs, fresh and frozen vegetables, certain fruit, rice, wheat flour, pasta, bread) are taxed at 4.9% from 1 July 2026 (§ 10(1a)). Other foods listed in Annex 1 (e.g. meat, fish, dairy products, cereals, bakery products) are taxed at 10% (§ 10(2) Z 1 lit. a). Goods listed in Annex 2, such as livestock and live plants, are taxed at 13%.' },
     BG: { rate: null, basis: '', note: 'Foods suitable for babies or small children, specialised milk formulas and dietetic foods for special medical purposes intended for infants are taxed at 9%.' },
+    CY: { rate: null, basis: '', note: 'Foodstuffs (including beverages but excluding alcoholic beverages) are taxed at 5% (TEDB, situation 1 January 2026). Baby milk, baby and adult nappies, women’s hygiene products, and fresh vegetables and fruit are taxed at 0% until 31 December 2026; TEDB does not say what applies afterwards.' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED, note: 'Beverages and water are excluded, except selected drinks: milk and liquid milk products and plant-based milk alternatives.' },
     DK: { rate: 25, basis: STANDARD, note: 'No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 24, basis: STANDARD, note: 'No reduced rate for this category in the Value Added Tax Act (KMS, RT I 30.06.2026, 129) § 15, read in full on 8 December 2026.' },
@@ -253,6 +262,7 @@ const CELLS = {
     PL: { rate: 8, basis: REDUCED, note: 'Drinks not listed in Annex 3 or 10, unprocessed goods, and meals containing excluded items (e.g. lobster, caviar) are taxed at their own rate.' },
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 10, basis: REDUCED, note: 'Applies to food and drinks listed in Annex 1 UStG (§ 10(2) Z 1 lit. b).' },
+    CY: { rate: 9, basis: REDUCED, note: 'Restaurant and catering services. TEDB notes that the supply of beverages may be excluded (TEDB, situation 1 January 2026).' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED, note: 'Serving beverages is excluded, except drinking water and selected drinks (milk and liquid milk products, plant-based milk alternatives).' },
     DK: { rate: 25, basis: STANDARD, note: 'No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 24, basis: STANDARD, note: 'No reduced rate for this category in the Value Added Tax Act (KMS, RT I 30.06.2026, 129) § 15, read in full on 8 December 2026.' },
@@ -270,6 +280,7 @@ const CELLS = {
     SK: { rate: 5, basis: REDUCED, note: 'Food only. Non-alcoholic drinks are taxed at 19% and alcoholic drinks at 23%.' },
   },
   books: {
+    CY: { rate: 3, basis: SUPER_REDUCED, note: 'Books, newspapers and periodicals under tariff codes 49.01 to 49.05, and audio books for disabled people (TEDB, situation 1 January 2026). TEDB shows no row for e-books.' }, // CV-CY
     CZ: { rate: 0, basis: ZERO, note: 'Exempt with the right to deduct since 1 January 2024 (§ 71i VAT Act): printed and electronic books, including audio recordings of their content. Publications more than 50% advertising or mainly video or music are excluded. Newspapers and periodicals are taxed at 12%.' }, // CV-CZ row 29
     NL: { rate: 9, basis: REDUCED },
     DE: { rate: 7, basis: REDUCED },
@@ -311,6 +322,7 @@ const CELLS = {
     PL: { rate: 8, basis: REDUCED, note: 'Applies to medicinal products authorised in Poland or by the EU.' },
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 10, basis: REDUCED, note: 'Medicines (Annex 1 Z 34 UStG). Contraceptives and feminine hygiene products are zero-rated (0% with the right to deduct: § 6(1) Z 5b with § 12(3); TEDB: since 1 January 2026).' },
+    CY: { rate: 5, basis: REDUCED, note: 'Pharmaceutical products for health care, prevention and treatment, including contraception and sanitary protection (TEDB, situation 1 January 2026).' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED },
     DK: { rate: 25, basis: STANDARD, note: 'No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 9, basis: REDUCED, note: 'Medicines named in the list set by regulation, plus contraceptives (KMS § 15(2) p 2).' },
@@ -362,6 +374,7 @@ const CELLS = {
     PL: { rate: 8, basis: REDUCED, note: 'Covers rail, urban and suburban, taxi, other land, sea and inland water passenger transport. International carriage of passengers by sea, air or rail is taxed at 0%.' },
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 10, basis: REDUCED, note: 'Passenger transport by all means other than aircraft (§ 10(2) Z 6 UStG). Cross-border passenger transport by rail and ship is zero-rated (0% with the right to deduct: § 6(1) Z 3 lit. d with § 12(3)), except on Lake Constance.' },
+    CY: { rate: null, basis: '', note: 'City and rural buses are taxed at 5%. Taxis and tourist, excursion and intercity buses are taxed at 9% (TEDB, situation 1 January 2026). TEDB shows no row for other modes.' }, // CV-CY
     CZ: { rate: null, basis: '', note: 'Mass land and waterway passenger transport and passenger transport by ski lifts are taxed at 12%.' },
     DK: { rate: null, basis: '', note: 'Passenger transport is exempt (no VAT, no right to deduct) (momsloven § 13(1) no. 15). For transport to or from abroad, the carrier may deduct input VAT (§ 37(8)). The exemption does not cover air transport, which is zero-rated (§ 34(1) no. 22), or commercial bus passenger transport other than scheduled routes; TEDB: tourist buses and similar vehicles are taxed at the standard rate.' },
     EE: { rate: null, basis: '', note: 'Passenger transport in Estonia that is part of an international journey is taxed at 0% (KMS § 15(4) p 13). Transport of sick, injured or disabled persons in vehicles adapted for the purpose is exempt (§ 16(1) p 7).' },
@@ -388,6 +401,7 @@ const CELLS = {
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 10, basis: REDUCED, note: 'Includes a customary breakfast where its price is included in the accommodation charge (§ 10(2) Z 3 lit. c UStG). Camping pitches are also taxed at 10% (lit. d).' },
     BG: { rate: 9, basis: REDUCED, note: 'Hotels and similar establishments, holiday accommodation and places for camping or caravans.' },
+    CY: { rate: 9, basis: REDUCED, note: 'Hotels and similar establishments, holiday accommodation, and camping and caravan sites (TEDB, situation 1 January 2026).' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED },
     DK: { rate: 25, basis: STANDARD, note: 'Hotel rooms, rooms let for less than 1 month and camping pitches are excluded from the letting exemption (momsloven § 13(1) no. 8). No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 13, basis: REDUCED, note: 'Accommodation, or accommodation with breakfast. Other goods and services supplied with it are excluded (KMS § 15(1¹)).' },
@@ -416,6 +430,7 @@ const CELLS = {
     PL: { rate: 8, basis: REDUCED, note: 'Admission only. Cultural services of public bodies and registered cultural institutions are exempt (art. 43 ust. 1 pkt 33).' },
     // PR-A: docs/product-rates-batchA-verified.md (8 December 2026)
     AT: { rate: 13, basis: REDUCED, note: 'Theatres, music and singing performances, museums, botanical and zoological gardens and nature parks, unless exempt under § 6(1) Z 24 or 25 UStG (§ 10(3) Z 6). Film screenings and circus performances are also taxed at 13% (§ 10(3) Z 7 and 8).' },
+    CY: { rate: 5, basis: REDUCED, note: 'Admission to shows, theatres, circuses, fairs, amusement parks, concerts, museums, zoos, cinemas and exhibitions (TEDB, situation 1 January 2026). The first 140 theatre and circus performances are taxed at 3%. Admission organised by non-profit organisations may be exempt.' }, // CV-CY
     CZ: { rate: 12, basis: REDUCED, note: 'Also botanical gardens, nature reserves and national parks.' },
     DK: { rate: null, basis: '', note: 'Cultural activities such as libraries, museums and zoos are exempt (no VAT, no right to deduct) (momsloven § 13(1) no. 6). The exemption does not cover cinema and theatre performances, concerts and the like; these are taxed at 25%. No reduced rate for this category in momsloven (LBK 209/2024, as amended up to LOV 1001/2026) § 33 and § 34, read in full on 8 December 2026.' },
     EE: { rate: 24, basis: STANDARD, note: 'No reduced rate for this category in the Value Added Tax Act (KMS, RT I 30.06.2026, 129) § 15, read in full on 8 December 2026.' },

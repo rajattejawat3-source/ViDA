@@ -177,7 +177,10 @@ test('legal card: collapsed details with summary, progress, show articles, check
   const euChecked = LG.rowList(L.ENTRIES.find((e) => e.id === 'eu-vat-dir'), L).filter((r) => r.checked).length;
   assert.ok(eu.includes(`${euChecked} topics checked`) && !eu.includes('class="lg-prog"'));
   // a state with nothing checked (Poland was until the country verification; Cyprus still is)
-  const pl = LG.cardHtml(L.ENTRIES.find((e) => e.id === 'cy'), L);
+  // A fixed copy of Cyprus with no topic checked (real countries fill up as they are verified; CY has three since CV-CY).
+  const plE = JSON.parse(JSON.stringify(L.ENTRIES.find((e) => e.id === 'cy')));
+  plE.topics = {};
+  const pl = LG.cardHtml(plE, L);
   assert.ok(pl.includes('0 of 11 topics checked') && pl.includes('lg-w0') && pl.includes('No topic has been checked yet') && pl.includes('(11)'));
 });
 

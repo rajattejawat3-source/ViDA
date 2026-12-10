@@ -663,14 +663,31 @@ const CV_SI = { SI: {
   'sources[4]': cvsi('S', 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/storitve/e-racuni/Seznam-bank-in-ponudnikov-e-poti.pdf', '34 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification EE (docs/country-verify/ee-verified.md), checked 9 December 2026 (read 10 December).
+// O = opened (the Commission page; the acts KMS, RPS and MKS, read through the Riigi Teataja public XML API because the HTML pages are
+// a JavaScript shell); S = search extract (emta.ee refuses the proxy). TEDB was not reproduced by the verifier.
+const EE_EC = `${EC}467108883/eInvoicing+in+Estonia`;
+const EE_KMS_URL = 'https://www.riigiteataja.ee/akt/130062026129';
+const EE_RPS = 'https://www.riigiteataja.ee/akt/110072025003';
+const EE_INV = 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/vat-accounting-and-invoices/issuance-invoices';
+const cvee = (type, url, row) => recAt(type, url, `CV-EE row ${row}`, '2026-12-09');
+const CV_EE = { EE: {
+  'b2b.status': cvee('O', EE_RPS, 1), 'timeline[1]': cvee('O', EE_RPS, 3), 'timeline[2]': cvee('O', EE_EC, 4),
+  'b2b.details[0]': cvee('O', EE_RPS, '5 (as edited)'), 'b2b.details[1]': cvee('O', EE_EC, '2 (as edited)'),
+  'b2b.formats': cvee('O', EE_RPS, '6 (as edited; "UBL or CII" rejected)'), 'b2b.channel': cvee('O', EE_EC, 7),
+  'b2g.formats': cvee('O', EE_EC, '8 (as edited)'), 'b2g.channel': cvee('O', EE_EC, 9),
+  simplified: cvee('O', EE_KMS_URL, 10),
+  'sources[0]': cvee('S', EE_INV, '12 (as edited; S-q)'), 'sources[1]': cvee('O', EE_EC, 13), 'sources[2]': cvee('O', EE_RPS, '14 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI, CV_EE].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O', EE: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -679,7 +696,7 @@ const STATUS_CHECKED = {
   CZ: '2026-12-09',
   DE: '2026-12-08',
   DK: '2026-11-29',
-  EE: '2026-11-29',
+  EE: '2026-12-09',
   ES: '2026-12-08',
   FI: '2026-11-29',
   FR: '2026-12-08',

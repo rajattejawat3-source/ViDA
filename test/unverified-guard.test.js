@@ -60,6 +60,7 @@ const REWORDED = {
   'LU.simplified': { gone: [] },
   // CV-SI row 3: the "later than earlier drafts" clause had no official source; chapter 4 (1 April 2027) is now stated.
   'SI.b2b.details[0]': { gone: ['later than earlier drafts'] },
+  'EE.b2b.details[0]': { gone: ['the supplier must send an EN 16931 e-invoice'] },
   'SK.b2b.details[2]': { gone: ['still in parliament'] },
   'PT.timeline[2]': { gone: ['Qualified electronic signature required on PDF invoices'] },
   // growth-verification-4 batch 7, part C: simplified limits reworded to the law
@@ -696,4 +697,23 @@ test('CV-SI: cleared items carry their record; ZIERDED dates from the Gazette; v
   for (const k of ['deadline', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
   assert.ok(!JSON.stringify(e).includes('1,000') && e.topics.rates.checkType === 'O');
   assert.strictEqual(e.topics.einvoice.checkType, 'S', 'pisrs.si was never opened');
+});
+
+test('CV-EE: cleared items carry their record; UBL or CII and Banqup gone; legal rows filled from the current KMS version (docs/country-verify/ee-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const ee = getCountry('EE');
+  for (const k of ['b2b.status', 'b2b.details[0]', 'b2b.details[1]', 'b2b.formats', 'b2b.channel', 'b2g.formats', 'b2g.channel', 'simplified', 'sources[1]', 'sources[2]']) assert.strictEqual(V.record('EE', k).type, 'O', k);
+  assert.strictEqual(V.record('EE', 'sources[0]').type, 'S', 'emta.ee refuses the proxy');
+  const t = JSON.stringify(ee);
+  for (const gone of ['banqup', 'UBL or CII', 'Estonian e-invoice standard']) assert.ok(!t.includes(gone), gone);
+  assert.deepStrictEqual(ee.b2b.formats, ['EN 16931']);
+  assert.ok(ee.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.ok(!V.record('EE', 'national[0]'), 'row 11 rejected: no record');
+  assert.strictEqual(V.statusType('EE'), 'O');
+  assert.strictEqual(ee.lastReviewed, '2026-12-09');
+  const e = L.ENTRIES.find((x) => x.id === 'ee');
+  assert.ok(e.main.url.endsWith('130062026129') && !JSON.stringify(e).includes('130122025021'));
+  assert.ok(e.topics.retention.art.includes('§ 36') && !e.topics.retention.art.includes('§ 37'));
+  for (const k of ['content', 'deadline', 'simplified', 'retention', 'einvoice', 'reverse', 'rates', 'oss', 'smallbiz', 'reporting', 'penalties']) assert.strictEqual(e.topics[k].checkType, 'O', k);
+  assert.ok(!e.topics.simplified.art.includes('till receipt'));
 });

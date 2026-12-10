@@ -149,17 +149,17 @@ module.exports = {
   }),
 
   EE: std({
-    vatIdExample: 'EE123456789', suffix: 'OÜ', lastReviewed: '2026-11-29',
+    vatIdExample: 'EE123456789', suffix: 'OÜ', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed up to €160 excluding VAT, only for passenger transport and invoices printed by parking machines, unattended fuel-station terminals and similar devices.',
-    b2b: { status: 'ondemand', headline: 'No B2B e-invoicing mandate. Since July 2025 the buyer can require an e-invoice (the buyer’s choice principle).', details: ['If the customer is entered in the business register as an e-invoice recipient, the supplier must send an EN 16931 e-invoice unless the parties agree otherwise.', 'The 2027 plan is a real-time VAT reporting system, planned to go live in 2027. It is not a B2B e-invoicing mandate.'], formats: ['EN 16931 (UBL or CII)'], channel: 'E-invoice operators or Peppol' },
+    b2b: { status: 'ondemand', headline: 'No B2B e-invoicing mandate. Since July 2025 the buyer can require an e-invoice (the buyer’s choice principle).', details: ['A customer entered in the business register as an e-invoice recipient may demand an e-invoice from the seller (Accounting Act § 7¹(7)). An e-invoice is presumed correct if it meets EN 16931-1; the parties may agree on another standard.', 'The Commission page reports a real-time VAT reporting system, based on XBRL GL, that is in a test phase and planned to go live in 2027; it lists no real-time reporting mandate yet. It is not a B2B e-invoicing mandate.'], formats: ['EN 16931'], channel: 'E-invoice operators or Peppol' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2019.', details: [], formats: ['EN 16931', 'Estonian e-invoice standard'], channel: 'E-invoice operators or Peppol' },
-    national: [peppolRef(['b2g'])],
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 July 2019.', details: [], formats: ['EN 16931', 'Earlier Estonian XML standard (permitted by agreement, being phased out)'], channel: 'E-invoice operators or Peppol' },
+    national: [peppolRef(['b2g'])], // CV-EE row 11: rejected (no Estonian source states it); carries no record
     timeline: [{ date: '1 Jul 2019', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jul 2025', text: 'Registered business customers can require e-invoices.' }, { date: '2027 (planned)', text: 'Real-time VAT reporting system planned to go live.' }],
     sources: [
-      { title: 'Issuance of invoices (Estonian Tax and Customs Board)', url: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/vat-accounting-and-invoices/issuance-invoices', type: 'O' },
+      { title: 'VAT accounting and invoices: issuance of invoices (Estonian Tax and Customs Board)', url: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/vat-accounting-and-invoices/issuance-invoices' },
       { title: 'eInvoicing in Estonia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108883/eInvoicing+in+Estonia', type: 'O' },
-      { title: 'Banqup: mandatory e-invoicing in the Baltics', url: 'https://www.banqup.com/resources/blog/how-mandatory-e-invoicing-in-the-baltics-will-affect-lithuanian-businesses' },
+      { title: 'Raamatupidamise seadus § 7¹ (Riigi Teataja; the address changes with each version)', url: 'https://www.riigiteataja.ee/akt/110072025003', type: 'O' },
     ],
   }),
 

@@ -51,6 +51,8 @@ const RETITLED = {
   BE: ['Structured electronic invoices between companies are compulsory since 2026 (FPS BOSA e-invoicing site)', 'General questions on the B2B obligation (FPS BOSA e-invoicing FAQ)'],
   // CV-IT row 70: the re-issued Allegato A of 24 November 2026 (url with the final underscore).
   IT: [undefined, undefined, 'Allegato A: specifiche tecniche vers. 1.10 (aggiornate al 24 novembre 2026)'],
+  // CV-EE row 12: the title of the EMTA page itself.
+  EE: ['VAT accounting and invoices: issuance of invoices (Estonian Tax and Customs Board)'],
 };
 // GV3 links a country verification did not keep as O: kept in place but no longer type O (CV-HR row 19: the Fina Peppol
 // page; CV-MT row 10: finance.gov.mt shows a bot check, so the page was never opened; CV-ES row 41: the AEAT calendar was
@@ -60,7 +62,7 @@ const RETITLED = {
 // CZ: CV-CZ row 32, the current Commission page (467108881) replaces the August 2025 pageId=905219569.
 const MOVED = { CZ: { 1: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108881/eInvoicing+in+Czech+Republic', 2: 'https://www.mfcr.cz/cs/verejny-sektor/elektronicka-fakturace/zakladni-informace' }, IT: { 2: 'https://www.agenziaentrate.gov.it/portale/documents/d/guest/allegato-a-specifiche-tecniche-vers-1-10_' } };
 // IT: CV-IT row 71, peppol.agid.gov.it refuses the proxy (search result only).
-const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3], PT: [0], HU: [0, 1], GR: [0, 1], SK: [0, 1], CZ: [2, 3], IE: [0, 1, 2], RO: [1, 2, 3], LU: [0, 1], LV: [0, 1], SI: [1, 2] }; // PT: CV-PT row 35, espap.gov.pt refuses the proxy; HU: CV-HU rows 12 and 13, NAV hosts refuse the proxy; GR: CV-GR rows 42 and 43, aade.gr returns 403; SK: CV-SK rows 37 and 38, financnasprava.sk refuses the proxy; CZ: CV-CZ rows 33 and 34 (www. address), Czech hosts refuse the proxy; IE: CV-IE rows 11 to 13, revenue.ie and ogp.gov.ie refuse the proxy; RO: CV-RO rows 34 to 36, Romanian hosts refuse the proxy; LU: CV-LU rows 13 and 14, Luxembourg hosts refuse the proxy; LV: CV-LV rows 21 and 22, vid.gov.lv refuses the proxy; SI: CV-SI rows 31 and 32, gov.si refuses the proxy
+const REJECTED_LINKS = { HR: [1], MT: [0], ES: [0], DE: [3], AT: [0, 1], IT: [3], PT: [0], HU: [0, 1], GR: [0, 1], SK: [0, 1], CZ: [2, 3], IE: [0, 1, 2], RO: [1, 2, 3], LU: [0, 1], LV: [0, 1], SI: [1, 2], EE: [0] }; // EE: CV-EE row 12, emta.ee refuses the proxy; PT: CV-PT row 35, espap.gov.pt refuses the proxy; HU: CV-HU rows 12 and 13, NAV hosts refuse the proxy; GR: CV-GR rows 42 and 43, aade.gr returns 403; SK: CV-SK rows 37 and 38, financnasprava.sk refuses the proxy; CZ: CV-CZ rows 33 and 34 (www. address), Czech hosts refuse the proxy; IE: CV-IE rows 11 to 13, revenue.ie and ogp.gov.ie refuse the proxy; RO: CV-RO rows 34 to 36, Romanian hosts refuse the proxy; LU: CV-LU rows 13 and 14, Luxembourg hosts refuse the proxy; LV: CV-LV rows 21 and 22, vid.gov.lv refuses the proxy; SI: CV-SI rows 31 and 32, gov.si refuses the proxy
  // DE: CV-DE row 74, xeinkauf.de refused by the proxy
 
 test('D-1: every cleared official link is in its profile, as type O, in the cleared order with the chosen first link first', () => {
@@ -122,7 +124,8 @@ test('D-2: corrections cleared in growth-verification-3', () => {
   // CV-IT opened D.Lgs. 10/2026 on the Gazzetta Ufficiale, so it is now cited; the Fisco7 "15 May 2026" claim is gone.
   assert.ok(!text('IT').includes('15 May 2026'));
   assert.ok(getCountry('NL').b2b.details.some((d) => d.includes('KOR businesses with turnover up to €20,000 a year are exempt from e-invoicing and reporting, also after July 2030')));
-  for (const code of ['DK', 'EE']) assert.strictEqual(getCountry(code).lastReviewed, '2026-11-29', code);
+  assert.strictEqual(getCountry('DK').lastReviewed, '2026-11-29');
+  assert.strictEqual(getCountry('EE').lastReviewed, '2026-12-09'); // CV-EE
   assert.strictEqual(getCountry('IT').lastReviewed, '2026-12-09'); // CV-IT
   // NL was re-checked in the country verification (CV-NL, 8 December 2026).
   assert.strictEqual(getCountry('NL').lastReviewed, '2026-12-08');

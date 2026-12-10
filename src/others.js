@@ -405,18 +405,20 @@ module.exports = {
   }),
 
   SI: std({
-    vatIdExample: 'SI12345678', suffix: 'd.o.o.', lastReviewed: '2026-11-17',
+    vatIdExample: 'SI12345678', suffix: 'd.o.o.', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed to final consumers regardless of amount; to taxable persons or non-taxable legal persons up to €100 excluding VAT.',
-    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['The e-invoicing act, adopted in October 2025 and published on 6 November 2025, sets the start at 1 January 2028, later than earlier drafts. Chapter 4 of the act applies earlier, from 1 April 2027.'], formats: ['EN 16931'], channel: 'E-invoice exchange providers' },
+    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['The e-invoicing act (ZIERDED) was adopted on 23 October 2025 and published on 6 November 2025 (Uradni list RS 85/2025). It applies from 1 January 2028; chapter 4 applies earlier, from 1 April 2027.'], formats: ['e-SLOG', 'EN 16931 syntaxes on the Commission list', 'Other structured formats agreed between the parties'], channel: 'Registered e-invoice providers (list kept by UJP), the Peppol network or direct exchange between the parties’ systems; not by e-mail. Smaller businesses can use the Financial Administration’s free miniBLAGAJNA application.' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2015.', details: [], formats: ['e-SLOG'], channel: 'The public payments administration’s platform (UJP eRačun)' },
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2015.', details: [], formats: ['e-SLOG 2.0', 'EN 16931'], channel: 'The public payments administration’s platform (UJP eRačun)' },
     timeline: [{ date: '1 Jan 2015', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
+    // CV-SI rows 31 to 34: www.gov.si and www.uradni-list.si refuse the proxy, so these four pages were seen only in search
+    // results (titles at the exact URLs; UL3032 also by exact-phrase hits). They carry no `type`.
     sources: [
       { title: 'eInvoicing in Slovenia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108900/eInvoicing+in+Slovenia', type: 'O' },
-      { title: 'E-invoicing of budget users (gov.si, UJP)', url: 'https://www.gov.si/en/registries/services/e-invoicing-of-budget-users/', type: 'O' },
-      { title: 'Koristni napotki pri izmenjavi e-računov (UJP)', url: 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/teme-projekti/e-racun/koristni-napotki-pri-izmenjavi-eracunov.pdf', type: 'O' },
-      { title: 'KPMG: Slovenia, mandatory e-invoicing for B2B transactions', url: 'https://kpmg.com/us/en/taxnewsflash/news/2025/10/slovenia-mandatory-e-invoicing-b2b-transactions.html' },
-      { title: 'sharedserviceslink: Slovenia pushes back mandatory B2B e-invoicing to 2028', url: 'https://www.sharedserviceslink.com/news/slovenia-pushes-back-mandatory-b2b-e-invoicing-to-2028' },
+      { title: 'E-invoicing of budget users (gov.si, UJP)', url: 'https://www.gov.si/en/registries/services/e-invoicing-of-budget-users/' },
+      { title: 'Koristni napotki pri izmenjavi e-računov (UJP)', url: 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/teme-projekti/e-racun/koristni-napotki-pri-izmenjavi-eracunov.pdf' },
+      { title: 'Zakon o izmenjavi elektronskih računov in drugih elektronskih dokumentov (ZIERDED), Uradni list RS 85/2025', url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032' },
+      { title: 'Seznam ponudnikov storitve izmenjave e-računov in e-dokumentov (UJP, 14. 10. 2026)', url: 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/storitve/e-racuni/Seznam-bank-in-ponudnikov-e-poti.pdf' },
     ],
   }),
 

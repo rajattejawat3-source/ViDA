@@ -151,7 +151,7 @@ test('review dates, language and UBL codes', () => {
   // (30 November); MT, NL and FR in the country verifications of 8 December.
   const UPDATED = ['DK', 'EE', 'IT'];
   for (const code of STATES) {
-    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT', 'PT', 'HU', 'GR', 'SK', 'CZ', 'IE', 'RO', 'LU', 'LV'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
+    assert.strictEqual(getCountry(code).lastReviewed, ['AT', 'IT', 'PT', 'HU', 'GR', 'SK', 'CZ', 'IE', 'RO', 'LU', 'LV', 'SI'].includes(code) ? '2026-12-09' : ['MT', 'NL', 'FR', 'ES', 'DE'].includes(code) ? '2026-12-08' : ['BE', 'HR', 'PL'].includes(code) ? '2026-11-30' : UPDATED.includes(code) ? '2026-11-29' : '2026-11-17', code);
   }
   const sel = (state, sector) => assess({ state, sector, placeOfSupply: state, customer: 'b2b' });
   assert.strictEqual(sel('NL', 'services').lang, 'nl');
@@ -679,7 +679,8 @@ test('OSS: rate marker, sources, portals and upcoming', () => {
   assert.strictEqual(oss({ home: 'NL' }).outcomes[0].portal.url, PORTALS.NL);
   assert.strictEqual(oss({ home: 'DE' }).outcomes[0].portal.url, PORTALS.DE);
   assert.strictEqual(oss({ home: 'RO' }).outcomes[0].portal.checkType, 'S'); // CV-RO row 40
-  for (const h of ['BG', 'SI']) {
+  assert.strictEqual(oss({ home: 'SI' }).outcomes[0].portal.checkType, 'S'); // CV-SI row 21
+  for (const h of ['BG']) {
     const p = oss({ home: h }).outcomes[0].portal;
     assert.strictEqual(p.url, null);
     assert.ok(p.name);

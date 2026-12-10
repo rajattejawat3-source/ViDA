@@ -175,11 +175,10 @@ const NODES = [
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], // CV-DE rows 12 and 13: the BMF FAQ shows a bot check; the facts rest on § 27(38) UStG.
     source: { label: '§ 27(38) UStG (gesetze-im-internet.de)', url: 'https://www.gesetze-im-internet.de/ustg_1980/__27.html', type: 'O', conf: 'high' }, checked: '2026-12-08', verifiedBy: 'CV-DE row 12' },
   { id: 'si-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SI',
-    title: 'Slovenia: e-invoicing act applies', text: 'ZIERDED: mandatory B2B e-invoicing from 1 January 2028.',
+    title: 'Slovenia: e-invoicing act applies', text: 'ZIERDED: mandatory B2B e-invoicing from 1 January 2028; chapter 4 of the act applies from 1 April 2027 (art. 28(1)).',
     who: ['Taxable persons established in Slovenia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', type: 'O', conf: 'high', label: 'PISRS: ZIERDED' }, checked: CHECKED,
-    // growth-verification-4 batch 2: the 1 January 2028 start is cleared (EC SI, O); chapter 4 is not found.
-    unverified: 'chapter 4 of the act applies from 1 April 2027' },
+    // CV-SI row 3 (and the out-of-scope re-read): pisrs.si answers 407 and was never opened; Uradni list RS 85/2025 is a search extract (S-q).
+    source: { url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032', type: 'S', conf: 'high', label: 'Uradni list RS 85/2025: ZIERDED' }, checked: '2026-12-09', verifiedBy: 'CV-SI row 3' },
   { id: 'sk-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SK',
     title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies, with control statements and e-reporting side by side. Every taxable person and every non-taxable legal person must be able to receive e-invoices through Peppol from 1 January 2027.',
     who: ['Taxable persons established in Slovakia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],

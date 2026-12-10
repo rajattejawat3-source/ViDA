@@ -2519,18 +2519,20 @@ module.exports = {
   }),
 
   SI: std({
-    vatIdExample: 'SI12345678', suffix: 'd.o.o.', lastReviewed: '2026-11-17',
+    vatIdExample: 'SI12345678', suffix: 'd.o.o.', lastReviewed: '2026-12-09',
     simplified: 'A simplified invoice is allowed to final consumers regardless of amount; to taxable persons or non-taxable legal persons up to €100 excluding VAT.',
-    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['The e-invoicing act, adopted in October 2025 and published on 6 November 2025, sets the start at 1 January 2028, later than earlier drafts. Chapter 4 of the act applies earlier, from 1 April 2027.'], formats: ['EN 16931'], channel: 'E-invoice exchange providers' },
+    b2b: { status: 'planned', headline: 'B2B e-invoicing becomes mandatory on 1 January 2028; it is voluntary until then.', details: ['The e-invoicing act (ZIERDED) was adopted on 23 October 2025 and published on 6 November 2025 (Uradni list RS 85/2025). It applies from 1 January 2028; chapter 4 applies earlier, from 1 April 2027.'], formats: ['e-SLOG', 'EN 16931 syntaxes on the Commission list', 'Other structured formats agreed between the parties'], channel: 'Registered e-invoice providers (list kept by UJP), the Peppol network or direct exchange between the parties’ systems; not by e-mail. Smaller businesses can use the Financial Administration’s free miniBLAGAJNA application.' },
     b2c: none(),
-    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2015.', details: [], formats: ['e-SLOG'], channel: 'The public payments administration’s platform (UJP eRačun)' },
+    b2g: { status: 'mandatory', headline: 'E-invoicing to public bodies has been mandatory since 1 January 2015.', details: [], formats: ['e-SLOG 2.0', 'EN 16931'], channel: 'The public payments administration’s platform (UJP eRačun)' },
     timeline: [{ date: '1 Jan 2015', text: 'B2G e-invoicing mandatory.' }, { date: '1 Jan 2028', text: 'B2B e-invoicing mandatory.' }],
+    // CV-SI rows 31 to 34: www.gov.si and www.uradni-list.si refuse the proxy, so these four pages were seen only in search
+    // results (titles at the exact URLs; UL3032 also by exact-phrase hits). They carry no `type`.
     sources: [
       { title: 'eInvoicing in Slovenia (European Commission)', url: 'https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108900/eInvoicing+in+Slovenia', type: 'O' },
-      { title: 'E-invoicing of budget users (gov.si, UJP)', url: 'https://www.gov.si/en/registries/services/e-invoicing-of-budget-users/', type: 'O' },
-      { title: 'Koristni napotki pri izmenjavi e-računov (UJP)', url: 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/teme-projekti/e-racun/koristni-napotki-pri-izmenjavi-eracunov.pdf', type: 'O' },
-      { title: 'KPMG: Slovenia, mandatory e-invoicing for B2B transactions', url: 'https://kpmg.com/us/en/taxnewsflash/news/2025/10/slovenia-mandatory-e-invoicing-b2b-transactions.html' },
-      { title: 'sharedserviceslink: Slovenia pushes back mandatory B2B e-invoicing to 2028', url: 'https://www.sharedserviceslink.com/news/slovenia-pushes-back-mandatory-b2b-e-invoicing-to-2028' },
+      { title: 'E-invoicing of budget users (gov.si, UJP)', url: 'https://www.gov.si/en/registries/services/e-invoicing-of-budget-users/' },
+      { title: 'Koristni napotki pri izmenjavi e-računov (UJP)', url: 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/teme-projekti/e-racun/koristni-napotki-pri-izmenjavi-eracunov.pdf' },
+      { title: 'Zakon o izmenjavi elektronskih računov in drugih elektronskih dokumentov (ZIERDED), Uradni list RS 85/2025', url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032' },
+      { title: 'Seznam ponudnikov storitve izmenjave e-računov in e-dokumentov (UJP, 14. 10. 2026)', url: 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/storitve/e-racuni/Seznam-bank-in-ponudnikov-e-poti.pdf' },
     ],
   }),
 
@@ -3195,14 +3197,37 @@ const CV_LV = { LV: {
   'sources[3]': cvlv('O', LV_GL25, '24 (as edited)'), 'sources[4]': cvlv('O', LV_MK749, '25 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification SI (docs/country-verify/si-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (pisrs.si answers 407; uradni-list.si, fu.gov.si, gov.si,
+// ujp.gov.si and dz-rs.si refuse the proxy). The Commission page says ZIERDED was published in December 2025; the
+// Gazette issue is dated 6 November 2025, so the publication date cites Uradni list.
+const SI_EC = `${EC}467108900/eInvoicing+in+Slovenia`;
+const SI_UL = 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032';
+const SI_RACUNI = 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc';
+const cvsi = (type, url, row) => recAt(type, url, `CV-SI row ${row}`, '2026-12-09');
+const CV_SI = { SI: {
+  'b2b.status': cvsi('O', SI_EC, 1), 'b2g.status': cvsi('O', SI_EC, 2),
+  'b2b.details[0]': cvsi('S', SI_UL, '3 (as edited; S-q)'),
+  'timeline[1]': cvsi('O', SI_EC, 4),
+  simplified: cvsi('S', SI_RACUNI, '5 (S-q)'),
+  'b2b.formats': cvsi('O', SI_EC, '6 (as edited)'),
+  'b2b.channel': cvsi('O', SI_EC, '7 (as edited; no e-mail, UJP list and miniBLAGAJNA S-q)'),
+  'b2g.formats': cvsi('O', SI_EC, '8 (as edited)'), 'b2g.channel': cvsi('O', SI_EC, 9),
+  'sources[0]': cvsi('O', SI_EC, 30),
+  'sources[1]': cvsi('S', 'https://www.gov.si/en/registries/services/e-invoicing-of-budget-users/', '31 (as edited)'),
+  'sources[2]': cvsi('S', 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/teme-projekti/e-racun/koristni-napotki-pri-izmenjavi-eracunov.pdf', '32 (as edited)'),
+  'sources[3]': cvsi('S', SI_UL, '33 (as edited)'),
+  'sources[4]': cvsi('S', 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/storitve/e-racuni/Seznam-bank-in-ponudnikov-e-poti.pdf', '34 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -3229,7 +3254,7 @@ const STATUS_CHECKED = {
   PT: '2026-12-09',
   RO: '2026-12-09',
   SE: '2026-11-29',
-  SI: '2026-11-29',
+  SI: '2026-12-09',
   SK: '2026-12-09',
 };
 
@@ -4784,6 +4809,7 @@ const PORTALS = {
   PL: 'https://podatki.gov.pl/pozostale/tax-free-vat-refund-vap-oss-i-ioss/punkt-kompleksowej-obslugi-oss-i-ioss',
   PT: 'https://www.portaldasfinancas.gov.pt/oss/',
   RO: 'https://www.anaf.ro/anaf/internet/ANAF/servicii_online/one_stop_shop', // CV-RO row 40 (S)
+  SI: 'https://www.fu.gov.si/en/business_events_businesses/edavki_electronic_tax_management_system/', // CV-SI row 21 (S)
   SK: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/osob-uprava-uplatnenia-dph',
   ES: 'https://sede.agenciatributaria.gob.es/Sede/en_gb/iva/iva-comercio-electronico/cuestiones-generales.html',
   SE: 'https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/startingandrunningaswedishbusiness/declaringtaxesbusinesses/vat/applytoreportdistancesalesthroughonestopshoposs.4.1997e70d1848dabbac92128.html',
@@ -4791,7 +4817,7 @@ const PORTALS = {
 // growth-verification-4 batch 4: IT and PL opened (O); DK, EE, FI, GR, IE and the AT, ES and SE variants above seen as
 // exact addresses in official search results (S); BE seen with its official title (S, CV-BE row 41). The other 13
 // addresses are not yet checked. HR opened in the country verification (CV-HR row 36, O); NL opened (CV-NL row 72, O); FR opened (CV-FR row 46, O).
-const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S', RO: 'S', LU: 'S', LV: 'S' };
+const PORTAL_CHECK = { IT: 'O', PL: 'O', HR: 'O', NL: 'O', FR: 'O', BE: 'S', DK: 'S', EE: 'S', FI: 'S', GR: 'S', IE: 'S', AT: 'S', ES: 'S', SE: 'S', CZ: 'S', RO: 'S', LU: 'S', LV: 'S', SI: 'S' };
 
 const UPCOMING = [
   { date: 'Since 1 July 2026', status: 'In force', text: '€3 customs duty per item in consignments of up to €150, until 1 July 2028. An ‘item’ is all goods in the consignment with the same tariff classification (and description and origin), not each unit: five identical T-shirts are one item. This is customs duty, not VAT.', source: 'Council Regulation (EU) 2026/382; Art. 5(78) Union Customs Code (Commission customs guidance)' },
@@ -5085,11 +5111,10 @@ const NODES = [
     who: ['Businesses established in Germany'], legal: [], actions: [], tools: ['einvoicing'], edges: [], // CV-DE rows 12 and 13: the BMF FAQ shows a bot check; the facts rest on § 27(38) UStG.
     source: { label: '§ 27(38) UStG (gesetze-im-internet.de)', url: 'https://www.gesetze-im-internet.de/ustg_1980/__27.html', type: 'O', conf: 'high' }, checked: '2026-12-08', verifiedBy: 'CV-DE row 12' },
   { id: 'si-2028', date: '2028-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SI',
-    title: 'Slovenia: e-invoicing act applies', text: 'ZIERDED: mandatory B2B e-invoicing from 1 January 2028.',
+    title: 'Slovenia: e-invoicing act applies', text: 'ZIERDED: mandatory B2B e-invoicing from 1 January 2028; chapter 4 of the act applies from 1 April 2027 (art. 28(1)).',
     who: ['Taxable persons established in Slovenia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
-    source: { url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', type: 'O', conf: 'high', label: 'PISRS: ZIERDED' }, checked: CHECKED,
-    // growth-verification-4 batch 2: the 1 January 2028 start is cleared (EC SI, O); chapter 4 is not found.
-    unverified: 'chapter 4 of the act applies from 1 April 2027' },
+    // CV-SI row 3 (and the out-of-scope re-read): pisrs.si answers 407 and was never opened; Uradni list RS 85/2025 is a search extract (S-q).
+    source: { url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032', type: 'S', conf: 'high', label: 'Uradni list RS 85/2025: ZIERDED' }, checked: '2026-12-09', verifiedBy: 'CV-SI row 3' },
   { id: 'sk-2027', date: '2027-01-01', lane: 'ms', kind: 'ms', status: 'upcoming', code: 'SK',
     title: 'Slovakia: transitional period starts', text: 'A transitional period runs from 1 January 2027 to 30 June 2030 for domestic supplies, with control statements and e-reporting side by side. Every taxable person and every non-taxable legal person must be able to receive e-invoices through Peppol from 1 January 2027.',
     who: ['Taxable persons established in Slovakia'], legal: [], actions: [], tools: ['einvoicing'], edges: [],
@@ -5540,17 +5565,24 @@ const MS2 = [
       reporting: { art: '§ 78a (control statement filed electronically within 25 days of the end of each tax period; abolished after 30 June 2030); from 1 January 2027 data from e-invoices sent through Peppol is reported through the access points (Act 385/2025)', url: 'https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/kontrolny-vykaz-dph', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'si', code: 'SI', name: 'Slovenia', level: 'ms', lang: ['Slovenian'], access: 'Free (PISRS); Slovenian only',
-    main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: GV4, checkType: 'S' },
+    main: { title: 'Zakon o davku na dodano vrednost (ZDDV-1)', cite: 'ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO4701', type: O, checked: '2026-12-09', checkType: 'S' },
     rules: [
       { title: 'Pravilnik o izvajanju Zakona o davku na dodano vrednost', cite: 'Pravilnik ZDDV-1', url: 'https://pisrs.si/pregledPredpisa?id=PRAV7542', type: O, checked: CHECKED },
       { title: 'Zakon o izmenjavi elektronskih računov in drugih elektronskih dokumentov (ZIERDED)', cite: 'Uradni list RS 85/2025', url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032', type: O, checked: CHECKED },
     ],
     lastAmendment: { text: 'ZIERDED, Uradni list RS 85/2025 (adopted 23 October 2025, published 6 November 2025, in force 6 December 2025); later ZDDV-1 amendments not checked', checked: CHECKED },
+    // Country verification SI (CV-SI rows 10 to 20, 9 December 2026). Slovenian hosts refuse the proxy (pisrs.si answers 407), so most
+    // rows rest on search extracts; rates is O. deadline and penalties not yet checked (no verbatim official text).
     topics: {
-      content: { art: 'art. 82', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: GV4, checkType: 'S' },
-      simplified: { art: 'art. 83: to final consumers regardless of amount; to taxable persons or non-taxable legal persons up to EUR 100 excluding VAT', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: GV4, checkType: 'S' },
-      reverse: { art: 'art. 76.a (invoice marking for reverse-charge supplies)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Mehanizem_obrnjene_davcne_obveznosti_v_dolocenih_sektorjih.doc', checked: GV4, checkType: 'S' },
-      einvoice: { art: 'ZIERDED: B2B e-invoicing from 1 January 2028 (article number and the chapter 4 date of 1 April 2027 not yet checked)', url: 'https://pisrs.si/pregledPredpisa?id=ZAKO9033', checked: GV4, checkType: 'O' },
+      content: { art: 'art. 82', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: '2026-12-09', checkType: 'S' },
+      simplified: { art: 'art. 83: to final consumers regardless of amount; to taxable persons or non-taxable legal persons up to EUR 100 excluding VAT', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc', checked: '2026-12-09', checkType: 'S' },
+      retention: { art: 'ZDDV-1: 10 years after the end of the year the invoices relate to; 20 years for invoices relating to immovable property (article number, art. 86 in summaries, not seen verbatim)', url: 'https://spot.gov.si/sl/teme/vodenje-poslovnih-knjig', checked: '2026-12-09', checkType: 'S' },
+      einvoice: { art: 'ZIERDED art. 28(1): B2B e-invoicing from 1 January 2028; chapter 4 applies from 1 April 2027', url: 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032', checked: '2026-12-09', checkType: 'S' },
+      reverse: { art: 'art. 76.a (invoice marking for reverse-charge supplies)', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Mehanizem_obrnjene_davcne_obveznosti_v_dolocenih_sektorjih.doc', checked: '2026-12-09', checkType: 'S' },
+      rates: { art: 'art. 41: 22% general; 9.5% reduced (Annex I); 5% special reduced (Annex IV)', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: '2026-12-09', checkType: 'O' },
+      oss: { art: 'ZDDV-1 special schemes VEM-OSS, from 1 July 2021; registration and returns through eDavki (article numbers not yet checked)', url: 'https://www.fu.gov.si/davki_in_druge_dajatve/podrocja/davek_na_dodano_vrednost_ddv/', checked: '2026-12-09', checkType: 'S' },
+      smallbiz: { art: 'art. 94: exempt if turnover in Slovenia did not exceed EUR 60,000 in the previous calendar year and does not exceed it in the current year; within the year the exemption continues until turnover exceeds EUR 66,000', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Splosno_o_DDV.doc', checked: '2026-12-09', checkType: 'S' },
+      reporting: { art: 'No real-time reporting. For tax periods from 1 July 2025 the records of VAT charged and VAT deducted are submitted electronically; FURS then prepares a pre-filled VAT return, delivered through eDavki, which counts as the return unless the taxpayer files one', url: 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Evidenci_obracunanega_DDV_in_odbitka_DDV_ter_predizpolnitev_obracuna_DDV.doc', checked: '2026-12-09', checkType: 'S' },
     } },
   { id: 'se', code: 'SE', name: 'Sweden', level: 'ms', lang: ['Swedish'], access: 'Free (riksdagen.se); Swedish only; no official English translation',
     main: { title: 'Mervärdesskattelag (2023:200)', cite: 'SFS 2023:200', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', type: O, checked: GV4, checkType: 'O' },

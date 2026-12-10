@@ -58,6 +58,8 @@ const REWORDED = {
   'RO.b2b.details[2]': { gone: ['small taxpayers was relaxed until 1 July 2026'] },
   // CV-LU row 11: the €100 limit includes VAT and does not cover supplies involving another member state.
   'LU.simplified': { gone: [] },
+  // CV-SI row 3: the "later than earlier drafts" clause had no official source; chapter 4 (1 April 2027) is now stated.
+  'SI.b2b.details[0]': { gone: ['later than earlier drafts'] },
   'SK.b2b.details[2]': { gone: ['still in parliament'] },
   'PT.timeline[2]': { gone: ['Qualified electronic signature required on PDF invoices'] },
   // growth-verification-4 batch 7, part C: simplified limits reworded to the law
@@ -675,4 +677,23 @@ test('CV-LV: B2G starts 1 January 2025; channels follow Cabinet Regulations 749 
   assert.strictEqual(Object.keys(e.topics).length, 11);
   assert.ok(e.topics.rates.art.includes('transitional provision 48'));
   assert.ok(!Object.hasOwn(require('../src/products.js').CELLS.restaurant, 'LV'), 'restaurant LV waits for the owner (closed-list rule not yet extended)');
+});
+
+test('CV-SI: cleared items carry their record; ZIERDED dates from the Gazette; vendor sources gone; penalties and deadline stay "Not yet checked" (docs/country-verify/si-verified.md)', () => {
+  const V = require('../src/verified.js');
+  const si = getCountry('SI');
+  for (const k of ['b2b.status', 'b2g.status', 'timeline[1]', 'b2b.formats', 'b2b.channel', 'b2g.formats', 'b2g.channel', 'sources[0]']) assert.strictEqual(V.record('SI', k).type, 'O', k);
+  for (const k of ['b2b.details[0]', 'simplified', 'sources[1]', 'sources[2]', 'sources[3]', 'sources[4]']) assert.strictEqual(V.record('SI', k).type, 'S', `${k} (Slovenian hosts refuse the proxy)`);
+  const t = JSON.stringify(si);
+  for (const gone of ['kpmg', 'sharedserviceslink', 'later than earlier drafts']) assert.ok(!t.toLowerCase().includes(gone), gone);
+  assert.ok(si.sources.every((s) => s.type === undefined || s.type === 'O'));
+  assert.ok(si.b2b.channel.includes('not by e-mail') && si.b2b.formats.includes('e-SLOG'));
+  assert.strictEqual(V.statusType('SI'), 'O');
+  assert.strictEqual(si.lastReviewed, '2026-12-09');
+  const n = T.NODES.find((x) => x.id === 'si-2028');
+  assert.ok(n.text.includes('1 April 2027') && n.source.type === 'S' && !n.unverified && /^CV-SI row 3/.test(n.verifiedBy));
+  const e = L.ENTRIES.find((x) => x.id === 'si');
+  for (const k of ['deadline', 'penalties']) assert.ok(!e.topics[k], `${k} not yet checked`);
+  assert.ok(!JSON.stringify(e).includes('1,000') && e.topics.rates.checkType === 'O');
+  assert.strictEqual(e.topics.einvoice.checkType, 'S', 'pisrs.si was never opened');
 });

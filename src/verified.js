@@ -640,14 +640,37 @@ const CV_LV = { LV: {
   'sources[3]': cvlv('O', LV_GL25, '24 (as edited)'), 'sources[4]': cvlv('O', LV_MK749, '25 (as edited)'),
 } };
 
-[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
+// Country verification SI (docs/country-verify/si-verified.md), checked 9 December 2026.
+// O = opened (the Commission page, TEDB); S = search extract (pisrs.si answers 407; uradni-list.si, fu.gov.si, gov.si,
+// ujp.gov.si and dz-rs.si refuse the proxy). The Commission page says ZIERDED was published in December 2025; the
+// Gazette issue is dated 6 November 2025, so the publication date cites Uradni list.
+const SI_EC = `${EC}467108900/eInvoicing+in+Slovenia`;
+const SI_UL = 'https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2025-01-3032';
+const SI_RACUNI = 'https://www.fu.gov.si/fileadmin/Internet/Davki_in_druge_dajatve/Podrocja/Davek_na_dodano_vrednost/Opis/Racuni.doc';
+const cvsi = (type, url, row) => recAt(type, url, `CV-SI row ${row}`, '2026-12-09');
+const CV_SI = { SI: {
+  'b2b.status': cvsi('O', SI_EC, 1), 'b2g.status': cvsi('O', SI_EC, 2),
+  'b2b.details[0]': cvsi('S', SI_UL, '3 (as edited; S-q)'),
+  'timeline[1]': cvsi('O', SI_EC, 4),
+  simplified: cvsi('S', SI_RACUNI, '5 (S-q)'),
+  'b2b.formats': cvsi('O', SI_EC, '6 (as edited)'),
+  'b2b.channel': cvsi('O', SI_EC, '7 (as edited; no e-mail, UJP list and miniBLAGAJNA S-q)'),
+  'b2g.formats': cvsi('O', SI_EC, '8 (as edited)'), 'b2g.channel': cvsi('O', SI_EC, 9),
+  'sources[0]': cvsi('O', SI_EC, 30),
+  'sources[1]': cvsi('S', 'https://www.gov.si/en/registries/services/e-invoicing-of-budget-users/', '31 (as edited)'),
+  'sources[2]': cvsi('S', 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/teme-projekti/e-racun/koristni-napotki-pri-izmenjavi-eracunov.pdf', '32 (as edited)'),
+  'sources[3]': cvsi('S', SI_UL, '33 (as edited)'),
+  'sources[4]': cvsi('S', 'https://www.gov.si/assets/organi-v-sestavi/UJP/datoteke/storitve/e-racuni/Seznam-bank-in-ponudnikov-e-poti.pdf', '34 (as edited)'),
+} };
+
+[GV4_2, GV4_7, CV_BE, CV_HR, CV_PL, CV_MT, CV_NL, CV_FR, CV_ES, CV_DE, CV_AT, CV_IT, CV_PT, CV_HU, CV_GR, CV_SK, CV_CZ, CV_IE, CV_RO, CV_LU, CV_LV, CV_SI].forEach((batch) => Object.keys(batch).forEach((cc) => { RECORDS[cc] = { ...(RECORDS[cc] || {}), ...batch[cc] }; }));
 
 // Standard VAT rates: all 27 cleared against the Commission's Taxes in Europe Database (GV4-1 section 1.6).
 const RATE_RECORD = { type: 'O', source: 'TEDB', url: 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search', checked: GV4_DATE, ref: 'GV4-1 section 1.6' };
 
 // The date of the Growth note that checked the B2B status shown in the profile headline, and its type: 'S' search
 // extract (GV1 to GV3), 'O' a page Growth opened (GV4). null: the B2B status has no saved check.
-const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O' };
+const STATUS_TYPE = { BE: 'O', HR: 'O', PL: 'O', MT: 'O', NL: 'O', FR: 'O', DE: 'O', CY: 'O', FI: 'O', LT: 'O', PT: 'O', ES: 'O', AT: 'O', IT: 'O', HU: 'O', SK: 'O', CZ: 'O', IE: 'O', RO: 'O', LU: 'O', LV: 'O', SI: 'O' };
 const STATUS_CHECKED = {
   AT: '2026-12-09',
   BE: '2026-11-30',
@@ -674,7 +697,7 @@ const STATUS_CHECKED = {
   PT: '2026-12-09',
   RO: '2026-12-09',
   SE: '2026-11-29',
-  SI: '2026-11-29',
+  SI: '2026-12-09',
   SK: '2026-12-09',
 };
 

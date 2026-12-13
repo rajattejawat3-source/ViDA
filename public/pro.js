@@ -1,0 +1,139 @@
+// Pro screen: companies, drafts, posted invoices, credit notes, Peppol file. Talks to /api/pro (src/pro.js).
+// Everything shown comes from the server; the page decides nothing about VAT.
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)']];
+let countries = {}, companyId = null, draftId = null, meta = null;
+
+async function api(path, method, body) {
+  const res = await fetch(path, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { location.href = '/'; throw new Error('Not signed in.'); }
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status, issues: data.issues });
+  return data;
+}
+const say = (t, ok) => { $('msg').textContent = t || ''; $('msg').className = ok ? 'okmsg' : 'err'; };
+const base = () => `/api/pro/companies/${companyId}`;
+const money = (v, cur) => (v == null ? '' : `${Number(v).toFixed(2)} ${cur || ''}`);
+const today = () => new Date().toISOString().slice(0, 10);
+
+function tab(name) {
+  ['list', 'new', 'log'].forEach((t) => { $(`pane-${t}`).hidden = t !== name; $(`tab-${t}`).setAttribute('aria-pressed', String(t === name)); });
+  say('');
+  if (name === 'list') loadList(); if (name === 'log') loadLog();
+}
+
+// ---- companies ----
+async function loadCompanies(select) {
+  const list = await api('/api/pro/companies');
+  list.forEach((c) => { countries[c.id] = c.country; });
+  $('co').innerHTML = list.length ? list.map((c) => `<option value="${c.id}">${esc(c.name)} (${esc(c.vatId)})</option>`).join('') : '<option value="">No company yet</option>';
+  if (select) $('co').value = String(select);
+  companyId = $('co').value ? Number($('co').value) : null;
+  $('work').hidden = !companyId;
+  $('newco').hidden = !!companyId;
+  if (companyId) tab('list');
+}
+$('co').onchange = () => { companyId = Number($('co').value); resetForm(); tab('list'); };
+$('newco-toggle').onclick = () => { $('newco').hidden = !$('newco').hidden; };
+$('newco').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const b = Object.fromEntries(new FormData(e.target).entries());
+    const r = await api('/api/pro/companies', 'POST', b);
+    e.target.reset(); await loadCompanies(r.id); $('newco').hidden = true;
+  } catch (err) { say(err.message); }
+};
+
+// ---- list ----
+async function loadList() {
+  const rows = await api(`${base()}/invoices`);
+  $('empty').hidden = rows.length > 0;
+  $('rows').innerHTML = rows.map((r) => {
+    const label = r.number || '(draft)';
+    const acts = r.status === 'draft'
+      ? `<button type="button" class="sec" data-a="open" data-id="${r.id}">Edit</button> <button type="button" class="sec" data-a="del" data-id="${r.id}">Delete</button>`
+      : `<a href="${base()}/invoices/${r.id}/xml">Peppol file</a>${r.docType === 'invoice' && r.status === 'posted' ? ` <button type="button" class="sec" data-a="credit" data-id="${r.id}" data-n="${esc(r.number)}">Credit note</button>` : ''}`;
+    return `<tr><td>${esc(label)}${r.docType === 'credit' ? ' <span class="muted">(credit note)</span>' : ''}</td><td><span class="st ${r.status}">${r.status}</span></td><td>${esc(r.issueDate || '')}</td><td>${esc(r.buyerName || '')}</td><td class="num">${money(r.gross, r.currency)}</td><td>${acts}</td></tr>`;
+  }).join('');
+}
+$('rows').onclick = async (e) => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = Number(b.dataset.id);
+  try {
+    if (b.dataset.a === 'open') { const d = await api(`${base()}/invoices/${id}`); fill(JSON.parse(d.input)); draftId = id; $('form-title').textContent = 'Edit draft'; tab('new'); }
+    else if (b.dataset.a === 'del') { if (confirm('Delete this draft?')) { await api(`${base()}/invoices/${id}`, 'DELETE'); loadList(); } }
+    else if (b.dataset.a === 'credit') {
+      if (!confirm(`Issue a credit note for the whole of ${b.dataset.n}? It gets its own number and cannot be undone.`)) return;
+      const r = await api(`${base()}/invoices/${id}/credit`, 'POST'); say(`Credit note ${r.number} issued.`, true); loadList();
+    }
+  } catch (err) { say(err.message); showIssues(err.issues); }
+};
+
+// ---- form ----
+function lineRow(l) {
+  const d = document.createElement('div'); d.className = 'lrow';
+  d.innerHTML = `<input aria-label="Description" placeholder="Description" maxlength="120" value="${esc(l.desc)}"><input aria-label="Quantity" inputmode="decimal" placeholder="Qty" value="${esc(l.qty)}"><input aria-label="Unit" placeholder="Unit" maxlength="12" value="${esc(l.unit)}"><input aria-label="Unit price excluding VAT" inputmode="decimal" placeholder="Price" value="${esc(l.price)}"><select aria-label="Goods or services">${KINDS.map(([v, t]) => `<option value="${v}"${v === (l.kind || '') ? ' selected' : ''}>${t}</option>`).join('')}</select><button type="button" class="sec" aria-label="Remove line">×</button>`;
+  d.querySelector('button').onclick = () => { d.remove(); };
+  $('lines').appendChild(d);
+}
+$('addline').onclick = () => lineRow({ qty: '1', unit: 'item' });
+function resetForm() {
+  draftId = null; $('form-title').textContent = 'New invoice'; $('lines').innerHTML = ''; $('issues').innerHTML = '';
+  ['bname', 'baddr', 'bvat', 'bend', 'buyerRef', 'supplyDate', 'dueDate'].forEach((k) => { $(`f-${k}`).value = ''; });
+  $('f-issueDate').value = today(); $('f-customer').value = 'b2b'; $('f-sector').value = 'services';
+  if (countries[companyId]) $('f-pos').value = countries[companyId];
+  lineRow({ qty: '1', unit: 'item' });
+}
+function collect() {
+  const lines = [...$('lines').children].map((r) => { const [d, q, u, p, k] = r.querySelectorAll('input,select'); return { desc: d.value, qty: q.value, unit: u.value, price: p.value, kind: k.value }; }).filter((l) => l.desc.trim());
+  return { sector: $('f-sector').value, placeOfSupply: $('f-pos').value, customer: $('f-customer').value, edit: {
+    issueDate: $('f-issueDate').value, supplyDate: $('f-supplyDate').value, dueDate: $('f-dueDate').value, buyerRef: $('f-buyerRef').value,
+    buyer: { name: $('f-bname').value, address: $('f-baddr').value, vatId: $('f-bvat').value, endpoint: $('f-bend').value }, lines } };
+}
+function fill(i) {
+  const e = i.edit || {}, b = e.buyer || {};
+  $('lines').innerHTML = ''; $('issues').innerHTML = '';
+  $('f-customer').value = i.customer || 'b2b'; $('f-sector').value = i.sector || 'services'; if (i.placeOfSupply) $('f-pos').value = i.placeOfSupply;
+  $('f-issueDate').value = e.issueDate || ''; $('f-supplyDate').value = e.supplyDate || ''; $('f-dueDate').value = e.dueDate || ''; $('f-buyerRef').value = e.buyerRef || '';
+  $('f-bname').value = b.name || ''; $('f-baddr').value = b.address || ''; $('f-bvat').value = b.vatId || ''; $('f-bend').value = b.endpoint || '';
+  (e.lines && e.lines.length ? e.lines : [{ qty: '1', unit: 'item' }]).forEach(lineRow);
+}
+function showIssues(issues, okText) {
+  const list = issues || [];
+  $('issues').innerHTML = list.length ? list.map((i) => `<div class="issue ${i.level}"><strong>${i.level === 'error' ? 'Fix' : 'Look at'}:</strong> ${esc(i.message)}</div>`).join('') : (okText ? `<div class="issue ok">${esc(okText)}</div>` : '');
+}
+async function save() { const body = collect(); const r = draftId ? await api(`${base()}/invoices/${draftId}`, 'PUT', body) : await api(`${base()}/invoices`, 'POST', body); draftId = r.id; return r.id; }
+$('tab-list').onclick = () => tab('list'); $('tab-log').onclick = () => tab('log');
+$('tab-new').onclick = () => { resetForm(); tab('new'); };
+$('cancel').onclick = () => tab('list');
+$('check').onclick = async () => {
+  try { const r = await api(`${base()}/check`, 'POST', collect()); const errs = r.issues.filter((i) => i.level === 'error').length; showIssues(r.issues, 'No problems found. This checks the details only, not whether the customer’s Peppol address is registered.'); say(errs ? `${errs} problem(s) must be fixed before posting.` : ''); }
+  catch (err) { say(err.message); }
+};
+$('pane-new').onsubmit = async (e) => { e.preventDefault(); try { await save(); say('Draft saved.', true); tab('list'); } catch (err) { say(err.message); } };
+$('post').onclick = async () => {
+  try {
+    const id = await save();
+    if (!confirm('Post this invoice? It gets the next number and cannot be changed afterwards.')) return;
+    const r = await api(`${base()}/invoices/${id}/post`, 'POST'); resetForm(); tab('list'); say(`Posted as ${r.number}.`, true);
+  } catch (err) { say(err.message); showIssues(err.issues); }
+};
+
+async function loadLog() {
+  const ev = await api(`${base()}/events`);
+  $('log').innerHTML = ev.map((e) => `<li>${esc(new Date(e.at).toLocaleString())}: ${esc(e.action)}${e.detail ? ` <span class="muted">${esc(e.detail)}</span>` : ''}</li>`).join('') || '<li class="muted">Nothing logged yet.</li>';
+}
+
+(async function start() {
+  try {
+    const me = await api('/api/me'); $('useremail').textContent = me.email;
+    meta = await api('/api/meta');
+    const opt = (list, v, t) => list.map((o) => `<option value="${esc(o[v])}">${esc(o[t])}</option>`).join('');
+    $('co-country').innerHTML = opt(meta.countries.filter((c) => c.live), 'code', 'name');
+    $('f-pos').innerHTML = opt(meta.countries, 'code', 'name');
+    $('f-sector').innerHTML = opt(meta.sectors, 'id', 'name');
+    await loadCompanies();
+    resetForm();
+  } catch (err) { say(err.message); }
+})();

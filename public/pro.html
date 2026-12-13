@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ViDA Updates Pro: invoices</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pro.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><span class="logo">ViDA</span> Updates <span class="edition">Pro</span></a>
+    <div class="userbox"><a href="/">Back to the guide</a> <span id="useremail"></span></div>
+  </header>
+  <main class="pro">
+    <p class="proflag">Prototype. Invoices posted here get a sequential number and cannot be changed afterwards; a mistake is corrected with a credit note. The file is Peppol-ready, not validated, and is not sent anywhere.</p>
+    <p id="msg" class="err" role="alert"></p>
+
+    <section class="card" id="companies">
+      <h2>Company</h2>
+      <div class="row">
+        <label>Issuing company <select id="co"></select></label>
+        <button type="button" id="newco-toggle" class="link">Add a company</button>
+      </div>
+      <form id="newco" hidden>
+        <div class="grid">
+          <label>Name <input name="name" required maxlength="120"></label>
+          <label>Country <select name="country" id="co-country"></select></label>
+          <label>VAT number <input name="vatId" required maxlength="24" placeholder="MT12345634"></label>
+          <label>Address <input name="address" required maxlength="200" placeholder="1 Triq Test, Valletta, Malta"></label>
+          <label>IBAN <input name="iban" maxlength="40"></label>
+          <label>Peppol ID (scheme:identifier) <input name="endpoint" maxlength="110" placeholder="0230:MT12345634"></label>
+          <label>Invoice prefix <input name="invoicePrefix" maxlength="12" value="INV-"></label>
+          <label>Credit note prefix <input name="creditPrefix" maxlength="12" value="CN-"></label>
+        </div>
+        <button type="submit">Create company</button>
+      </form>
+    </section>
+
+    <section id="work" hidden>
+      <nav class="tabs" aria-label="Pro">
+        <button type="button" id="tab-list" aria-pressed="true">Invoices</button>
+        <button type="button" id="tab-new" aria-pressed="false">New invoice</button>
+        <button type="button" id="tab-log" aria-pressed="false">Log</button>
+      </nav>
+
+      <div id="pane-list" class="card">
+        <table class="ptable"><thead><tr><th>Number</th><th>Status</th><th>Date</th><th>Customer</th><th class="num">Total</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <p id="empty" class="muted" hidden>Nothing here yet. Start with “New invoice”.</p>
+      </div>
+
+      <form id="pane-new" class="card" hidden>
+        <h2 id="form-title">New invoice</h2>
+        <div class="grid">
+          <label>Customer type <select id="f-customer"><option value="b2b">Business (B2B)</option><option value="b2c">Consumer (B2C)</option><option value="b2g">Public body (B2G)</option></select></label>
+          <label>Customer’s country <select id="f-pos"></select></label>
+          <label>Sector <select id="f-sector"></select></label>
+          <label>Customer’s order reference <input id="f-buyerRef" maxlength="40"></label>
+          <label>Issue date <input id="f-issueDate" type="date" required></label>
+          <label>Supply date <input id="f-supplyDate" type="date"></label>
+          <label>Due date <input id="f-dueDate" type="date"></label>
+        </div>
+        <h3>Customer</h3>
+        <div class="grid">
+          <label>Name <input id="f-bname" maxlength="120"></label>
+          <label>Address <input id="f-baddr" maxlength="200"></label>
+          <label>VAT number <input id="f-bvat" maxlength="24"></label>
+          <label>Peppol ID (scheme:identifier) <input id="f-bend" maxlength="110" placeholder="0230:MT98765432"></label>
+        </div>
+        <h3>Lines</h3>
+        <div id="lines"></div>
+        <button type="button" id="addline" class="link">Add a line</button>
+        <div id="issues" aria-live="polite"></div>
+        <div class="row">
+          <button type="button" id="check">Check</button>
+          <button type="submit" id="save">Save draft</button>
+          <button type="button" id="post">Post invoice</button>
+          <button type="button" id="cancel" class="link">Cancel</button>
+        </div>
+      </form>
+
+      <div id="pane-log" class="card" hidden><ul id="log" class="plog"></ul></div>
+    </section>
+  </main>
+  <script src="pro.js"></script>
+</body>
+</html>

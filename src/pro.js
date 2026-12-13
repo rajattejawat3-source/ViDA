@@ -4,8 +4,8 @@
 //
 // Rules this file applies, and what stands behind them:
 //  - A posted invoice cannot be changed or deleted (enforced by triggers). A mistake is corrected with a credit note.
-//  - Numbers are sequential with no gaps within one company and one document type (Art. 226(2) VAT Directive: "a
-//    sequential number ... which uniquely identifies the invoice"). Whether Malta allows several series, or sets any other
+//  - Numbers are sequential with no gaps within one company and one document type (Art. 226 VAT Directive, as in the editor: "Sequential invoice number", BT-1; a
+//    gap-free rule is our own choice, not a checked Maltese rule). Whether Malta allows several series, or sets any other
 //    numbering rule, is NOT YET CHECKED (cfr.gov.mt was blocked, docs/country-verify/mt-verified.md).
 //  - A posted invoice must pass the same self-check as the editor (checkInvoice): no errors.
 //  - Peppol file: the identifiers in docs/peppol-bis-check.md. The file is "Peppol-ready, not validated"; sending it needs

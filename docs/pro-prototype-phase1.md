@@ -16,7 +16,7 @@ Runs on the owner's server in the same sqlite file as the accounts. Later, a sub
 | Log | `pro_events`: who posted, credited, when. |
 
 ## Not checked yet (shown as such, not asserted)
-- Maltese numbering rules beyond Art. 226(2) (separate credit-note series, year reset, prefixes): cfr.gov.mt is blocked (mt-verified.md, P-rows). The prefixes are the company's own choice.
+- Maltese numbering rules beyond Art. 226 (separate credit-note series, year reset, prefixes): cfr.gov.mt is blocked (mt-verified.md, P-rows). The prefixes are the company's own choice.
 - Retention period and storage rules for invoices in Malta: not researched.
 - Sending: needs a Peppol access point (pro-decisions.md). Not in phase 1; the file is downloaded.
 - Amounts come from the guide's rate tables; a rate flagged "not yet checked" there is still unchecked here.

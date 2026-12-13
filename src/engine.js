@@ -208,6 +208,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   if (ed) {
     ['number', 'issueDate', 'supplyDate', 'dueDate', 'buyerRef'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
     if (ed.iban) invoice.iban = ed.iban;
+    invoice.buyerRefEntered = !!ed.buyerRef;
     invoice.docType = ed.docType;
     invoice.typeCode = ed.docType === 'credit' ? 381 : 380;
     invoice.format = ed.format;
@@ -217,6 +218,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
     ['seller', 'buyer'].forEach((k) => {
       const p = ed[k];
       if (p.name || p.address || p.vatId) invoice[k] = { ...invoice[k], name: p.name, address: p.address, vatId: k === 'buyer' && customer === 'b2c' && !p.vatId ? null : p.vatId };
+      invoice[k].legalIdRaw = p.legalId || null;
+      invoice[k].legalId = parseEndpoint(p.legalId);
       invoice[k].endpointRaw = p.endpoint || null;
       invoice[k].endpoint = parseEndpoint(p.endpoint);
     });
@@ -420,7 +423,7 @@ function toUbl(inv, c) {
         <cbc:CompanyID>${x(p.vatId)}</cbc:CompanyID>
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:PartyTaxScheme>` : ''}
-      <cac:PartyLegalEntity><cbc:RegistrationName>${x(p.name)}</cbc:RegistrationName></cac:PartyLegalEntity>`;
+      <cac:PartyLegalEntity><cbc:RegistrationName>${x(p.name)}</cbc:RegistrationName>${p.legalId ? `<cbc:CompanyID schemeID="${x(p.legalId.scheme)}">${x(p.legalId.id)}</cbc:CompanyID>` : ''}</cac:PartyLegalEntity>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <${doc} xmlns="urn:oasis:names:specification:ubl:schema:xsd:${doc}-2"
          xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"

@@ -80,7 +80,7 @@ function lineRow(l) {
 $('addline').onclick = () => lineRow({ qty: '1', unit: 'item' });
 function resetForm() {
   draftId = null; $('form-title').textContent = 'New invoice'; $('lines').innerHTML = ''; $('issues').innerHTML = '';
-  ['bname', 'baddr', 'bvat', 'bend', 'buyerRef', 'supplyDate', 'dueDate'].forEach((k) => { $(`f-${k}`).value = ''; });
+  ['bname', 'baddr', 'bvat', 'bend', 'blegal', 'buyerRef', 'supplyDate', 'dueDate'].forEach((k) => { $(`f-${k}`).value = ''; });
   $('f-issueDate').value = today(); $('f-customer').value = 'b2b'; $('f-sector').value = 'services';
   if (countries[companyId]) $('f-pos').value = countries[companyId];
   lineRow({ qty: '1', unit: 'item' });
@@ -89,14 +89,14 @@ function collect() {
   const lines = [...$('lines').children].map((r) => { const [d, q, u, p, k] = r.querySelectorAll('input,select'); return { desc: d.value, qty: q.value, unit: u.value, price: p.value, kind: k.value }; }).filter((l) => l.desc.trim());
   return { sector: $('f-sector').value, placeOfSupply: $('f-pos').value, customer: $('f-customer').value, edit: {
     issueDate: $('f-issueDate').value, supplyDate: $('f-supplyDate').value, dueDate: $('f-dueDate').value, buyerRef: $('f-buyerRef').value,
-    buyer: { name: $('f-bname').value, address: $('f-baddr').value, vatId: $('f-bvat').value, endpoint: $('f-bend').value }, lines } };
+    buyer: { name: $('f-bname').value, address: $('f-baddr').value, vatId: $('f-bvat').value, endpoint: $('f-bend').value, legalId: $('f-blegal').value }, lines } };
 }
 function fill(i) {
   const e = i.edit || {}, b = e.buyer || {};
   $('lines').innerHTML = ''; $('issues').innerHTML = '';
   $('f-customer').value = i.customer || 'b2b'; $('f-sector').value = i.sector || 'services'; if (i.placeOfSupply) $('f-pos').value = i.placeOfSupply;
   $('f-issueDate').value = e.issueDate || ''; $('f-supplyDate').value = e.supplyDate || ''; $('f-dueDate').value = e.dueDate || ''; $('f-buyerRef').value = e.buyerRef || '';
-  $('f-bname').value = b.name || ''; $('f-baddr').value = b.address || ''; $('f-bvat').value = b.vatId || ''; $('f-bend').value = b.endpoint || '';
+  $('f-bname').value = b.name || ''; $('f-baddr').value = b.address || ''; $('f-bvat').value = b.vatId || ''; $('f-bend').value = b.endpoint || ''; $('f-blegal').value = b.legalId || '';
   (e.lines && e.lines.length ? e.lines : [{ qty: '1', unit: 'item' }]).forEach(lineRow);
 }
 function showIssues(issues, okText) {

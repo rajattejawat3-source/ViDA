@@ -44,3 +44,11 @@ Code: `src/sales-list.js` (pure), `salesList` in `src/pro.js`, tab "EC Sales Lis
 - Per customer VAT number and period: goods = category K amounts, services = category AE amounts, for customers whose VAT number is from another member state. Credit notes are deducted in the period they were issued. Only EUR; others are listed as left out.
 - Checked: Malta art. 30(2) VAT Act (recapitulative statement filed electronically through the Commissioner's portal; mt-verified.md rows 19, 20, 37, type O).
 - NOT checked, stated on the screen: Maltese file format, reporting period, deadline, exact columns, corrections, triangulation, and whether AE services to other member states belong on the list. Nothing is described as ready to file. The Netherlands (ICP) format is still to be researched.
+
+## Netherlands, part 1: NLCIUS checks (added)
+Facts used are cleared in docs/country-verify/nl-verified.md (rows 26 to 29, P1.8; all type O): BR-NL-1 and Peppol NL-R-003 (Dutch supplier gives KvK 0106 or OIN 0190 as legal entity ID), BR-NL-2 (purchase order number or buyer reference), BR-NL-10 (Dutch customer's KvK or OIN, when both are Dutch).
+- New field "Company register ID" (scheme:identifier) for supplier and customer, written as `cbc:CompanyID` (BT-30, BT-47) in the file. Seller from the company record.
+- Dutch supplier without KvK/OIN, or without an order reference: error. Dutch customer without KvK/OIN: warning (the rule is for NLCIUS, used for Dutch public bodies). Form and scheme only; the register is not queried.
+- Fixed in the same change: a Peppol file without an order reference carried the guide's sample reference (PO-2026-0457), and a Pro company without an IBAN would have carried the sample IBAN. Both are now errors (rule R003; "add the IBAN").
+- NOT done: an SI-UBL 2.0 / NLCIUS file with its own specification identifier. The identifier string has not been opened on an official page, so it is not written. The Peppol BIS 3.0 file is the Commission-listed preferred format for the Netherlands (nl-verified.md P1.1). Not validated against the NPa Peppol Test Tool.
+- Part 2 (ICP draft, KOR note): waits for the researcher's round (docs/country-verify/nl-pro2-research.md) and an independent verification.

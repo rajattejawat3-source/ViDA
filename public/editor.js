@@ -7,7 +7,7 @@ const ED = (function () {
   const VIES_URL = 'https://ec.europa.eu/taxation_customs/vies/#/vat-validation';
   // What a line is: decided automatically from its description, or chosen here (src/supply.js KINDS).
   const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)'], ['property', 'Services: immovable property'], ['passenger', 'Passenger transport'], ['event', 'Services: event admission'], ['restaurant', 'Services: restaurant, catering'], ['hire', 'Services: short-term hire of transport'], ['electronic', 'Services: electronic, telecom, broadcasting']];
-  const FIELDS = ['docType', 'format', 'number', 'reference', 'buyerRef', 'issueDate', 'supplyDate', 'dueDate', 'original.number', 'original.issueDate', 'seller.name', 'seller.address', 'seller.vatId', 'seller.endpoint', 'buyer.name', 'buyer.address', 'buyer.vatId', 'buyer.endpoint'];
+  const FIELDS = ['docType', 'format', 'number', 'reference', 'buyerRef', 'issueDate', 'supplyDate', 'dueDate', 'original.number', 'original.issueDate', 'seller.name', 'seller.address', 'seller.vatId', 'seller.endpoint', 'seller.legalId', 'buyer.name', 'buyer.address', 'buyer.vatId', 'buyer.endpoint', 'buyer.legalId'];
 
   // Pure: the edit object from field values ({ 'seller.name': '...' }) and lines ([{ desc, qty, unit, price }]).
   // Returns null when nothing has been typed.
@@ -32,8 +32,8 @@ const ED = (function () {
     return {
       values: { docType: inv.docType === 'credit' ? 'credit' : '', format: inv.format === 'peppol' ? 'peppol' : '', number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', buyerRef: inv.buyerRef || '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
         'original.number': p(inv.original).number || '', 'original.issueDate': p(inv.original).issueDate || '',
-        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '', 'seller.endpoint': p(inv.seller).endpointRaw || '',
-        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '', 'buyer.endpoint': p(inv.buyer).endpointRaw || '' },
+        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '', 'seller.endpoint': p(inv.seller).endpointRaw || '', 'seller.legalId': p(inv.seller).legalIdRaw || '',
+        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '', 'buyer.endpoint': p(inv.buyer).endpointRaw || '', 'buyer.legalId': p(inv.buyer).legalIdRaw || '' },
       lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price), kind: l.kindHow === 'chosen' ? l.kind : '' })),
     };
   }

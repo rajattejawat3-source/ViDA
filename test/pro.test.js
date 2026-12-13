@@ -202,3 +202,19 @@ test('sales list: a customer from the supplier\'s own state or a non-EUR amount 
     { docType: 'invoice', number: 'B', issueDate: '2026-05-01', buyerVat: 'DE136695976', xml: xml('USD') }] });
   assert.equal(d.rows.length, 0); assert.equal(d.excluded.length, 2);
 });
+
+// ---- Netherlands, and sample values that must never reach a real file ----
+test('a Dutch company needs KvK or OIN, an order reference and an IBAN before it can post', () => {
+  const nl = (extra) => pro.createCompany(A, { name: 'Acme B.V.', country: 'NL', vatId: 'NL004495445B01', address: 'Kade 1, Delft', iban: 'NL91ABNA0417164300', endpoint: '0106:12345678', ...extra });
+  const inp = (ref) => ({ state: 'NL', sector: 'services', placeOfSupply: 'NL', customer: 'b2b', edit: { issueDate: '2026-12-10', supplyDate: '2026-12-10', dueDate: '2027-01-09', buyerRef: ref, buyer: { name: 'Klant B.V.', address: 'Markt 2, Gouda', vatId: 'NL123456789B01', endpoint: '9944:NL123456789B01', legalId: '0106:87654321' }, lines: [{ desc: 'Advies', qty: 1, unit: 'hours', price: 100, kind: 'services' }] } });
+  const c0 = nl();
+  assert.throws(() => pro.post(A, c0, pro.saveDraft(A, c0, inp('PO-1'))), (e) => e.issues.some((i) => i.field === 'seller.legalId'));
+  const c1 = nl({ legalId: '0106:12345678' });
+  assert.throws(() => pro.post(A, c1, pro.saveDraft(A, c1, inp(''))), (e) => e.issues.some((i) => i.field === 'buyerRef'));
+  const r = pro.post(A, c1, pro.saveDraft(A, c1, inp('PO-1')));
+  const { xml } = pro.xml(A, c1, r.id);
+  assert.match(xml, /<cbc:BuyerReference>PO-1</); assert.doesNotMatch(xml, /PO-2026-0457/);
+  assert.match(xml, /<cbc:CompanyID schemeID="0106">12345678</);
+  const c2 = nl({ legalId: '0106:12345678', iban: '' });
+  assert.throws(() => pro.post(A, c2, pro.saveDraft(A, c2, inp('PO-1'))), (e) => e.issues.some((i) => i.field === 'iban'));
+});

@@ -1359,6 +1359,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
             <label>Address <input data-f="seller.address" maxlength="200"></label>
             <label>VAT number <input data-f="seller.vatId" maxlength="24" autocomplete="off" spellcheck="false" placeholder="NL123456789B01"></label>
             <label>Peppol ID <input data-f="seller.endpoint" maxlength="110" autocomplete="off" spellcheck="false" placeholder="0208:0123456789"></label>
+            <label>Company register ID <input data-f="seller.legalId" maxlength="110" autocomplete="off" spellcheck="false" placeholder="0106:12345678"></label>
             <div class="ed-vat"><button type="button" class="secondary ed-vbtn" data-vies="seller">Check in VIES</button> <button type="button" class="link" id="ed-seller-use" data-use="seller" hidden>Use the VIES name and address</button><p id="ed-seller-vat" class="ed-vstat" aria-live="polite"></p></div>
           </fieldset>
           <fieldset class="ed-party"><legend>Customer</legend>
@@ -1366,6 +1367,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
             <label>Address <input data-f="buyer.address" maxlength="200"></label>
             <label>VAT number <input data-f="buyer.vatId" maxlength="24" autocomplete="off" spellcheck="false" placeholder="DE123456789"></label>
             <label>Peppol ID <input data-f="buyer.endpoint" maxlength="110" autocomplete="off" spellcheck="false" placeholder="9930:DE123456789"></label>
+            <label>Company register ID <input data-f="buyer.legalId" maxlength="110" autocomplete="off" spellcheck="false" placeholder="0106:87654321"></label>
             <div class="ed-vat"><button type="button" class="secondary ed-vbtn" data-vies="buyer">Check in VIES</button> <button type="button" class="link" id="ed-buyer-use" data-use="buyer" hidden>Use the VIES name and address</button><p id="ed-buyer-vat" class="ed-vstat" aria-live="polite"></p></div>
           </fieldset>
         </div>
@@ -4311,7 +4313,7 @@ const num = (v, min, max) => {
 };
 const party = (p) => {
   const o = p && typeof p === 'object' ? p : {};
-  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId), endpoint: str(o.endpoint, LIMITS.endpoint) };
+  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId), endpoint: str(o.endpoint, LIMITS.endpoint), legalId: str(o.legalId, LIMITS.endpoint) };
 };
 
 // edit: anything from the request. Returns null when nothing was entered, else the cleaned edit plus the fields that
@@ -4347,7 +4349,7 @@ function cleanEdit(edit) {
   });
   const any = out.number || out.iban || out.reference || out.buyerRef || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
     || out.docType === 'credit' || out.format === 'peppol' || out.original.number || out.original.issueDate
-    || ['name', 'address', 'vatId', 'endpoint'].some((k) => out.seller[k] || out.buyer[k]);
+    || ['name', 'address', 'vatId', 'endpoint', 'legalId'].some((k) => out.seller[k] || out.buyer[k]);
   if (!any && !bad.length) return null;
   out.bad = bad;
   return out;
@@ -4389,6 +4391,8 @@ function checkInvoice(inv, ctx, edit) {
   if (inv.docType === 'credit' && !(inv.original && inv.original.number)) out.push({ level: 'warning', field: 'original.number', message: 'Enter the number of the invoice this credit note corrects (preceding invoice reference, BT-25), so the customer can match the two.' });
   // Peppol BIS Billing 3.0: both electronic addresses are required (PEPPOL-EN16931-R020, R010), with a scheme from the EAS
   // code list (CL008). Only the form and the scheme are checked, not whether the address is registered on the network.
+  // The sample invoice carries a sample order reference; a real Peppol file needs the customer's own (rule R003).
+  if (inv.format === 'peppol' && !inv.buyerRefEntered) out.push({ level: 'error', field: 'buyerRef', message: 'Peppol file: a buyer reference or purchase order reference is required (rule PEPPOL-EN16931-R003). Enter the customer’s order reference; without it the file would carry the guide’s sample reference.' });
   if (inv.format === 'peppol') {
     [['seller', 'supplier', 'BT-34', 'R020'], ['buyer', 'customer', 'BT-49', 'R010']].forEach(([k, who, bt, rule]) => {
       const raw = inv[k].endpointRaw;
@@ -4396,6 +4400,15 @@ function checkInvoice(inv, ctx, edit) {
       else if (!inv[k].endpoint) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: the ${who}’s electronic address must be written as a four-digit scheme, a colon and the identifier, for example 0208:0123456789.` });
       else if (!PEPPOL.eas.includes(inv[k].endpoint.scheme)) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: ${inv[k].endpoint.scheme} is not in the Peppol electronic address scheme (EAS) code list (rule PEPPOL-EN16931-CL008).` });
     });
+  }
+  // Netherlands. NLCIUS (Forum Standaardisatie usage instruction v1.0.2) BR-NL-1, BR-NL-2, BR-NL-10 and Peppol rule NL-R-003,
+  // all opened on 9 December 2026 (docs/country-verify/nl-verified.md, rows 26 to 29 and P1.8). Only the form and the scheme
+  // are checked, not whether the number exists in the trade register. A KvK number has scheme 0106, an OIN scheme 0190.
+  if (inv.format === 'peppol' && inv.seller.country === 'NL') {
+    const ok = (p) => p.legalId && ['0106', '0190'].includes(p.legalId.scheme);
+    if (!ok(inv.seller)) out.push({ level: 'error', field: 'seller.legalId', message: 'Netherlands: a Dutch supplier must give its KvK number (scheme 0106) or OIN (scheme 0190) as the legal entity identifier, for example 0106:12345678 (NLCIUS BR-NL-1; Peppol rule NL-R-003).' });
+    if (!inv.buyerRefEntered) out.push({ level: 'error', field: 'buyerRef', message: 'Netherlands: a Dutch supplier must give the customer’s purchase order number or buyer reference (NLCIUS BR-NL-2).' });
+    if (inv.buyer.country === 'NL' && !ok(inv.buyer)) out.push({ level: 'warning', field: 'buyer.legalId', message: 'Netherlands: NLCIUS, used for invoices to Dutch public bodies, requires the customer’s KvK number (scheme 0106) or OIN (scheme 0190) when both parties are Dutch (BR-NL-10), for example 0106:12345678.' });
   }
   return { issues: out, sellerVat: sellerCheck, buyerVat: buyerCheck };
 }
@@ -4614,6 +4627,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   if (ed) {
     ['number', 'issueDate', 'supplyDate', 'dueDate', 'buyerRef'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
     if (ed.iban) invoice.iban = ed.iban;
+    invoice.buyerRefEntered = !!ed.buyerRef;
     invoice.docType = ed.docType;
     invoice.typeCode = ed.docType === 'credit' ? 381 : 380;
     invoice.format = ed.format;
@@ -4623,6 +4637,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
     ['seller', 'buyer'].forEach((k) => {
       const p = ed[k];
       if (p.name || p.address || p.vatId) invoice[k] = { ...invoice[k], name: p.name, address: p.address, vatId: k === 'buyer' && customer === 'b2c' && !p.vatId ? null : p.vatId };
+      invoice[k].legalIdRaw = p.legalId || null;
+      invoice[k].legalId = parseEndpoint(p.legalId);
       invoice[k].endpointRaw = p.endpoint || null;
       invoice[k].endpoint = parseEndpoint(p.endpoint);
     });
@@ -4826,7 +4842,7 @@ function toUbl(inv, c) {
         <cbc:CompanyID>${x(p.vatId)}</cbc:CompanyID>
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:PartyTaxScheme>` : ''}
-      <cac:PartyLegalEntity><cbc:RegistrationName>${x(p.name)}</cbc:RegistrationName></cac:PartyLegalEntity>`;
+      <cac:PartyLegalEntity><cbc:RegistrationName>${x(p.name)}</cbc:RegistrationName>${p.legalId ? `<cbc:CompanyID schemeID="${x(p.legalId.scheme)}">${x(p.legalId.id)}</cbc:CompanyID>` : ''}</cac:PartyLegalEntity>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <${doc} xmlns="urn:oasis:names:specification:ubl:schema:xsd:${doc}-2"
          xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
@@ -7085,7 +7101,7 @@ const ED = (function () {
   const VIES_URL = 'https://ec.europa.eu/taxation_customs/vies/#/vat-validation';
   // What a line is: decided automatically from its description, or chosen here (src/supply.js KINDS).
   const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)'], ['property', 'Services: immovable property'], ['passenger', 'Passenger transport'], ['event', 'Services: event admission'], ['restaurant', 'Services: restaurant, catering'], ['hire', 'Services: short-term hire of transport'], ['electronic', 'Services: electronic, telecom, broadcasting']];
-  const FIELDS = ['docType', 'format', 'number', 'reference', 'buyerRef', 'issueDate', 'supplyDate', 'dueDate', 'original.number', 'original.issueDate', 'seller.name', 'seller.address', 'seller.vatId', 'seller.endpoint', 'buyer.name', 'buyer.address', 'buyer.vatId', 'buyer.endpoint'];
+  const FIELDS = ['docType', 'format', 'number', 'reference', 'buyerRef', 'issueDate', 'supplyDate', 'dueDate', 'original.number', 'original.issueDate', 'seller.name', 'seller.address', 'seller.vatId', 'seller.endpoint', 'seller.legalId', 'buyer.name', 'buyer.address', 'buyer.vatId', 'buyer.endpoint', 'buyer.legalId'];
 
   // Pure: the edit object from field values ({ 'seller.name': '...' }) and lines ([{ desc, qty, unit, price }]).
   // Returns null when nothing has been typed.
@@ -7110,8 +7126,8 @@ const ED = (function () {
     return {
       values: { docType: inv.docType === 'credit' ? 'credit' : '', format: inv.format === 'peppol' ? 'peppol' : '', number: inv.number, reference: inv.payRef && inv.payRef !== inv.number ? inv.payRef : '', buyerRef: inv.buyerRef || '', issueDate: inv.issueDate, supplyDate: inv.supplyDate, dueDate: inv.dueDate,
         'original.number': p(inv.original).number || '', 'original.issueDate': p(inv.original).issueDate || '',
-        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '', 'seller.endpoint': p(inv.seller).endpointRaw || '',
-        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '', 'buyer.endpoint': p(inv.buyer).endpointRaw || '' },
+        'seller.name': p(inv.seller).name, 'seller.address': p(inv.seller).address, 'seller.vatId': p(inv.seller).vatId || '', 'seller.endpoint': p(inv.seller).endpointRaw || '', 'seller.legalId': p(inv.seller).legalIdRaw || '',
+        'buyer.name': p(inv.buyer).name, 'buyer.address': p(inv.buyer).address, 'buyer.vatId': p(inv.buyer).vatId || '', 'buyer.endpoint': p(inv.buyer).endpointRaw || '', 'buyer.legalId': p(inv.buyer).legalIdRaw || '' },
       lines: (inv.lines || []).map((l) => ({ desc: l.desc, qty: String(l.qty), unit: l.unit, price: String(l.price), kind: l.kindHow === 'chosen' ? l.kind : '' })),
     };
   }

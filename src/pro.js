@@ -19,7 +19,7 @@ const { checkVatId } = require('./vatnum');
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS pro_companies (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT NOT NULL, vat_id TEXT NOT NULL, address TEXT NOT NULL,
-    iban TEXT, endpoint TEXT, invoice_prefix TEXT NOT NULL DEFAULT 'INV-', credit_prefix TEXT NOT NULL DEFAULT 'CN-', created INTEGER NOT NULL, created_by INTEGER NOT NULL);
+    iban TEXT, endpoint TEXT, invoice_prefix TEXT NOT NULL DEFAULT 'INV-', credit_prefix TEXT NOT NULL DEFAULT 'CN-', created INTEGER NOT NULL, created_by INTEGER NOT NULL, legal_id TEXT);
   CREATE TABLE IF NOT EXISTS pro_members (company_id INTEGER NOT NULL, user_id INTEGER NOT NULL, role TEXT NOT NULL DEFAULT 'owner', PRIMARY KEY (company_id, user_id));
   CREATE TABLE IF NOT EXISTS pro_counters (company_id INTEGER NOT NULL, doc_type TEXT NOT NULL, last_no INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (company_id, doc_type));
   CREATE TABLE IF NOT EXISTS pro_invoices (id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL, doc_type TEXT NOT NULL CHECK (doc_type IN ('invoice','credit')),
@@ -37,6 +37,8 @@ db.exec(`
     OR NEW.net IS NOT OLD.net OR NEW.vat IS NOT OLD.vat OR NEW.gross IS NOT OLD.gross OR NEW.issue_date IS NOT OLD.issue_date OR NEW.doc_type <> OLD.doc_type OR NEW.company_id <> OLD.company_id OR NEW.original_id IS NOT OLD.original_id)
     BEGIN SELECT RAISE(ABORT, 'A posted invoice cannot be changed. Issue a credit note.'); END;
 `);
+
+try { db.exec('ALTER TABLE pro_companies ADD COLUMN legal_id TEXT'); } catch (e) { /* column exists */ }
 
 class ProError extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; Object.assign(this, extra); } }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -57,8 +59,8 @@ function createCompany(userId, b) {
   if (!/^[A-Z]{2}$/.test(country)) throw new ProError('Enter the two-letter country code.');
   const pre = (v, d) => (v == null ? d : s(v, 12).replace(/[^\w\-\/.]/g, ''));
   return tx(() => {
-    const id = Number(db.prepare('INSERT INTO pro_companies (name, country, vat_id, address, iban, endpoint, invoice_prefix, credit_prefix, created, created_by) VALUES (?,?,?,?,?,?,?,?,?,?)')
-      .run(name, country, vatId, address, s(b.iban, 34).replace(/\s/g, '').toUpperCase() || null, s(b.endpoint, 110) || null, pre(b.invoicePrefix, 'INV-'), pre(b.creditPrefix, 'CN-'), Date.now(), userId).lastInsertRowid);
+    const id = Number(db.prepare('INSERT INTO pro_companies (name, country, vat_id, address, iban, endpoint, invoice_prefix, credit_prefix, created, created_by, legal_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .run(name, country, vatId, address, s(b.iban, 34).replace(/\s/g, '').toUpperCase() || null, s(b.endpoint, 110) || null, pre(b.invoicePrefix, 'INV-'), pre(b.creditPrefix, 'CN-'), Date.now(), userId, s(b.legalId, 110) || null).lastInsertRowid);
     db.prepare('INSERT INTO pro_members (company_id, user_id, role) VALUES (?,?,?)').run(id, userId, 'owner');
     log(id, null, userId, 'company.created');
     return id;
@@ -69,7 +71,7 @@ const listCompanies = (userId) => db.prepare('SELECT c.id, c.name, c.country, c.
 // What the editor sends to assess(): the supply facts plus the invoice details. The seller always comes from the company.
 function buildAssessInput(co, input, extra) {
   const i = input || {};
-  const edit = { ...(i.edit || {}), ...extra, seller: { name: co.name, address: co.address, vatId: co.vat_id, endpoint: co.endpoint || '' }, iban: co.iban || '', format: 'peppol' };
+  const edit = { ...(i.edit || {}), ...extra, seller: { name: co.name, address: co.address, vatId: co.vat_id, endpoint: co.endpoint || '', legalId: co.legal_id || '' }, iban: co.iban || '', format: 'peppol' };
   return { state: String(i.state || co.country), sector: String(i.sector || 'services'), placeOfSupply: String(i.placeOfSupply || i.state || co.country), customer: String(i.customer || 'b2b'), description: String(i.description || '').slice(0, 200), edit };
 }
 const run = (a) => { const r = assess(a); if (!r) throw new ProError('This combination of country, sector and customer is not available.'); return r; };
@@ -132,6 +134,8 @@ function finish(co, d, input, docType, userId, original) {
   const ed = input.edit || {};
   const prep = { ...input, edit: { ...ed, docType, number: 'CHECK', issueDate: ed.issueDate || today(), supplyDate: ed.supplyDate || ed.issueDate || today(), dueDate: ed.dueDate || ed.issueDate || today() } };
   const sc = selfCheck(co, prep);
+  // The company's own bank account: without it the file would carry the guide's sample IBAN.
+  if (!co.iban) sc.errors.push({ level: 'error', field: 'iban', message: 'The company has no IBAN. Add it to the company details before posting.' }), sc.issues.push(sc.errors[sc.errors.length - 1]);
   if (sc.errors.length) throw new ProError('The self-check found errors, so the invoice was not posted.', 422, { issues: sc.issues });
   db.prepare('INSERT OR IGNORE INTO pro_counters (company_id, doc_type, last_no) VALUES (?,?,0)').run(co.id, docType);
   const seq = db.prepare('SELECT last_no + 1 AS n FROM pro_counters WHERE company_id = ? AND doc_type = ?').get(co.id, docType).n;

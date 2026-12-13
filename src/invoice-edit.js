@@ -35,7 +35,7 @@ const num = (v, min, max) => {
 };
 const party = (p) => {
   const o = p && typeof p === 'object' ? p : {};
-  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId), endpoint: str(o.endpoint, LIMITS.endpoint) };
+  return { name: str(o.name, LIMITS.name), address: str(o.address, LIMITS.address), vatId: str(o.vatId, LIMITS.vatId), endpoint: str(o.endpoint, LIMITS.endpoint), legalId: str(o.legalId, LIMITS.endpoint) };
 };
 
 // edit: anything from the request. Returns null when nothing was entered, else the cleaned edit plus the fields that
@@ -71,7 +71,7 @@ function cleanEdit(edit) {
   });
   const any = out.number || out.iban || out.reference || out.buyerRef || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
     || out.docType === 'credit' || out.format === 'peppol' || out.original.number || out.original.issueDate
-    || ['name', 'address', 'vatId', 'endpoint'].some((k) => out.seller[k] || out.buyer[k]);
+    || ['name', 'address', 'vatId', 'endpoint', 'legalId'].some((k) => out.seller[k] || out.buyer[k]);
   if (!any && !bad.length) return null;
   out.bad = bad;
   return out;
@@ -113,6 +113,8 @@ function checkInvoice(inv, ctx, edit) {
   if (inv.docType === 'credit' && !(inv.original && inv.original.number)) out.push({ level: 'warning', field: 'original.number', message: 'Enter the number of the invoice this credit note corrects (preceding invoice reference, BT-25), so the customer can match the two.' });
   // Peppol BIS Billing 3.0: both electronic addresses are required (PEPPOL-EN16931-R020, R010), with a scheme from the EAS
   // code list (CL008). Only the form and the scheme are checked, not whether the address is registered on the network.
+  // The sample invoice carries a sample order reference; a real Peppol file needs the customer's own (rule R003).
+  if (inv.format === 'peppol' && !inv.buyerRefEntered) out.push({ level: 'error', field: 'buyerRef', message: 'Peppol file: a buyer reference or purchase order reference is required (rule PEPPOL-EN16931-R003). Enter the customer’s order reference; without it the file would carry the guide’s sample reference.' });
   if (inv.format === 'peppol') {
     [['seller', 'supplier', 'BT-34', 'R020'], ['buyer', 'customer', 'BT-49', 'R010']].forEach(([k, who, bt, rule]) => {
       const raw = inv[k].endpointRaw;
@@ -120,6 +122,15 @@ function checkInvoice(inv, ctx, edit) {
       else if (!inv[k].endpoint) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: the ${who}’s electronic address must be written as a four-digit scheme, a colon and the identifier, for example 0208:0123456789.` });
       else if (!PEPPOL.eas.includes(inv[k].endpoint.scheme)) out.push({ level: 'error', field: `${k}.endpoint`, message: `Peppol file: ${inv[k].endpoint.scheme} is not in the Peppol electronic address scheme (EAS) code list (rule PEPPOL-EN16931-CL008).` });
     });
+  }
+  // Netherlands. NLCIUS (Forum Standaardisatie usage instruction v1.0.2) BR-NL-1, BR-NL-2, BR-NL-10 and Peppol rule NL-R-003,
+  // all opened on 9 December 2026 (docs/country-verify/nl-verified.md, rows 26 to 29 and P1.8). Only the form and the scheme
+  // are checked, not whether the number exists in the trade register. A KvK number has scheme 0106, an OIN scheme 0190.
+  if (inv.format === 'peppol' && inv.seller.country === 'NL') {
+    const ok = (p) => p.legalId && ['0106', '0190'].includes(p.legalId.scheme);
+    if (!ok(inv.seller)) out.push({ level: 'error', field: 'seller.legalId', message: 'Netherlands: a Dutch supplier must give its KvK number (scheme 0106) or OIN (scheme 0190) as the legal entity identifier, for example 0106:12345678 (NLCIUS BR-NL-1; Peppol rule NL-R-003).' });
+    if (!inv.buyerRefEntered) out.push({ level: 'error', field: 'buyerRef', message: 'Netherlands: a Dutch supplier must give the customer’s purchase order number or buyer reference (NLCIUS BR-NL-2).' });
+    if (inv.buyer.country === 'NL' && !ok(inv.buyer)) out.push({ level: 'warning', field: 'buyer.legalId', message: 'Netherlands: NLCIUS, used for invoices to Dutch public bodies, requires the customer’s KvK number (scheme 0106) or OIN (scheme 0190) when both parties are Dutch (BR-NL-10), for example 0106:12345678.' });
   }
   return { issues: out, sellerVat: sellerCheck, buyerVat: buyerCheck };
 }

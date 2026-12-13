@@ -6,7 +6,7 @@ const { cleanEdit, parseEndpoint, PEPPOL } = require('../src/invoice-edit');
 const ED = require('../public/editor.js');
 
 const base = { state: 'NL', sector: 'wholesale', placeOfSupply: 'NL', customer: 'b2b' };
-const parties = { seller: { name: 'Acme B.V.', address: 'Kade 1, Delft', vatId: 'NL004495445B01', endpoint: '0106:12345678' }, buyer: { name: 'Klant B.V.', address: 'Markt 2, Gouda', vatId: 'NL123456789B01', endpoint: '9944:NL123456789B01' } };
+const parties = { seller: { name: 'Acme B.V.', address: 'Kade 1, Delft', vatId: 'NL004495445B01', endpoint: '0106:12345678', legalId: '0106:12345678' }, buyer: { name: 'Klant B.V.', address: 'Markt 2, Gouda', vatId: 'NL123456789B01', endpoint: '9944:NL123456789B01', legalId: '0106:87654321' } };
 
 // Element names directly under the root, in order.
 const topLevel = (xml) => {
@@ -63,7 +63,7 @@ test('credit note without the corrected invoice: a warning, not an error', () =>
 });
 
 test('Peppol file: BIS Billing 3.0 identifiers and both electronic addresses', () => {
-  const r = assess({ ...base, edit: { format: 'peppol', ...parties } });
+  const r = assess({ ...base, edit: { format: 'peppol', buyerRef: 'PO-1', ...parties } });
   const x = r.xml;
   assert.ok(x.includes(`<cbc:CustomizationID>${PEPPOL.customization}</cbc:CustomizationID>`));
   assert.strictEqual(PEPPOL.customization, 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0');
@@ -124,4 +124,25 @@ test('page strings: credit note and Peppol wording are in render.js and the edit
   const html = fs.readFileSync(require.resolve('../public/index.html'), 'utf8');
   for (const s of ['data-f="docType"', 'data-f="format"', 'data-f="original.number"', 'data-f="seller.endpoint"', 'data-f="buyer.endpoint"', 'data-f="buyerRef"', 'id="ed-original"']) assert.ok(html.includes(s), s);
   for (const k of ED.FIELDS) assert.ok(html.includes(`data-f="${k}"`), k);
+});
+
+test('Peppol file: an order reference must be entered, so the sample reference never reaches a real file (R003)', () => {
+  const iss = assess({ ...base, edit: { format: 'peppol', ...parties } }).check.issues;
+  assert.ok(iss.some((i) => i.level === 'error' && i.field === 'buyerRef' && i.message.includes('R003')));
+  assert.ok(!assess({ ...base, edit: { format: 'peppol', buyerRef: 'PO-7', ...parties } }).check.issues.some((i) => i.field === 'buyerRef'));
+});
+
+test('Netherlands: KvK or OIN for a Dutch supplier is an error, for a Dutch customer a warning; the file carries them as CompanyID', () => {
+  const ed = { format: 'peppol', buyerRef: 'PO-1', ...parties };
+  const ok = assess({ ...base, edit: ed });
+  assert.ok(!ok.check.issues.some((i) => /legalId/.test(i.field)));
+  assert.ok(/<cbc:CompanyID schemeID="0106">12345678<\/cbc:CompanyID>/.test(ok.xml) && /<cbc:CompanyID schemeID="0106">87654321<\/cbc:CompanyID>/.test(ok.xml));
+  const none = assess({ ...base, edit: { ...ed, seller: { ...parties.seller, legalId: '' }, buyer: { ...parties.buyer, legalId: '' } } }).check.issues;
+  assert.ok(none.some((i) => i.level === 'error' && i.field === 'seller.legalId' && i.message.includes('BR-NL-1')));
+  assert.ok(none.some((i) => i.level === 'warning' && i.field === 'buyer.legalId' && i.message.includes('BR-NL-10')));
+  const wrong = assess({ ...base, edit: { ...ed, seller: { ...parties.seller, legalId: '0088:123' } } }).check.issues;
+  assert.ok(wrong.some((i) => i.field === 'seller.legalId'));
+  // not applied outside the Netherlands
+  const de = assess({ state: 'DE', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', edit: { ...ed, seller: { ...parties.seller, legalId: '' }, buyer: { ...parties.buyer, vatId: 'DE136695976' } } }).check.issues;
+  assert.ok(!de.some((i) => /legalId/.test(i.field)));
 });

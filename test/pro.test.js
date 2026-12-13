@@ -224,8 +224,9 @@ test('NL: the ICP draft shows its verified rules and lists what is not yet check
   const nl = pro.createCompany(A, { name: 'Acme B.V.', country: 'NL', vatId: 'NL004495445B01', address: 'Kade 1, Delft', iban: 'NL91ABNA0417164300', endpoint: '0106:12345678', legalId: '0106:12345678' });
   const r = pro.salesList(A, nl, '2026-11-01', '2026-11-30');
   assert.match(r.profile.title, /opgaaf ICP/);
-  assert.ok(r.profile.checked.some((t) => /last day of the month after the calendar month/.test(t) && /Stcrt\. 2025, 15981/.test(t)));
-  assert.ok(r.profile.notChecked.some((t) => /quarterly and yearly/.test(t)) && r.profile.notChecked.some((t) => /column list/.test(t)));
+  assert.ok(r.profile.checked.some((t) => /within 1 month after the end of the period/.test(t) && /31 January of the next year/.test(t) && /Stcrt\. 2025, 15981/.test(t)));
+  assert.ok(r.profile.checked.some((t) => /0% rate may not be applied/.test(t)));
+  assert.ok(r.profile.notChecked.some((t) => /message schema/.test(t)) && !r.profile.notChecked.some((t) => /quarterly and yearly/.test(t)));
   assert.ok(!JSON.stringify(r.profile).match(/\b(82|165)\b/), 'VAT-return penalties must not appear for the ICP');
   const mt = pro.salesList(A, co(A), '2026-11-01', '2026-11-30');
   assert.match(mt.profile.title, /Malta/);
@@ -240,4 +241,16 @@ test('NL KOR company: posting is switched off with the reason, the ICP page says
   // KOR cannot be set for another country
   const mtId = pro.createCompany(A, { name: 'X', country: 'MT', vatId: 'MT1', address: 'a', kor: true });
   assert.equal(pro.listCompanies(A).find((x) => x.id === mtId).kor, 0);
+});
+
+test('NL: a service counts in the period it was performed, goods in the period of the invoice date', () => {
+  const xml = (cat) => `<cac:TaxSubtotal><cbc:TaxableAmount currencyID="EUR">100.00</cbc:TaxableAmount><cac:TaxCategory><cbc:ID>${cat}</cbc:ID></cac:TaxCategory></cac:TaxSubtotal>`;
+  const docs = [
+    { docType: 'invoice', number: 'S1', issueDate: '2026-12-03', supplyDate: '2026-11-28', buyerVat: 'DE136695976', xml: xml('AE') },
+    { docType: 'invoice', number: 'G1', issueDate: '2026-12-03', supplyDate: '2026-11-28', buyerVat: 'DE136695976', xml: xml('K') }];
+  const nov = SL.build({ sellerCountry: 'NL', from: '2026-11-01', to: '2026-11-30', docs, servicesBySupplyDate: true });
+  assert.equal(nov.totals.services, 100); assert.equal(nov.totals.goods, 0);
+  const dec = SL.build({ sellerCountry: 'NL', from: '2026-12-01', to: '2026-12-31', docs, servicesBySupplyDate: true });
+  assert.equal(dec.totals.services, 0); assert.equal(dec.totals.goods, 100);
+  assert.equal(SL.build({ sellerCountry: 'MT', from: '2026-11-01', to: '2026-11-30', docs }).totals.services, 0);
 });

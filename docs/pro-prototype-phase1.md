@@ -61,3 +61,10 @@ Facts: docs/country-verify/nl-pro2-research.md and nl-pro2-verified.md (independ
 - KOR (company checkbox, Dutch companies only): posting is switched off with the reason, because a KOR invoice shows no VAT (art. 25a(4), as enacted) and this engine calculates VAT. The ICP tab states that a Dutch KOR business makes no zero-rated intra-Community supplies and, as the Act was enacted (Stb. 2023, 278, art. 25b(2)), is relieved of the ICP duty; the consolidated statute could not be opened.
 - Lead for the COO: ledger item NL-820 (KOR article) is art. 25a, not art. 25 (verifier row 37).
 - Still blocked: wetten.overheid.nl and download.belastingdienst.nl (ICP explanatory-note PDFs). Allowing the second host would probably settle the column list.
+
+## Netherlands, part 3: ICP explanatory note (added)
+After the owner allowed download.belastingdienst.nl, an agent read the 2026 ICP explanatory note (31 pages, June 2026) and wrote docs/country-verify/nl-pro3-verified.md; the CTO re-checked the deadline, the 0% sentence, the period rules and the credit-note sentence against the PDF.
+- Now checked and shown: deadline for all filer types (1 month after the period; quarterly 30 Apr, 31 Jul, 31 Oct, 31 Jan; yearly 31 Jan), the form's sections, goods by invoice date and services by performance date (the draft now groups services by supply date), the services left out, the credit-note rule, and that an incorrect or late ICP can mean the 0% rate may not be applied (goods).
+- The two-month wording belongs to businesses not established in the Netherlands (settles the contradiction in nl-pro2-verified.md row 7).
+- Still not yet checked: field-level columns of the live form, any message schema or upload, fine amounts below the maximum, reversal of the 0% loss, who may use the two-month table, art. 37a statute text.
+- Open discrepancy: the web page on returned goods says "section 3a, negative amount"; the PDF says credit notes go in section 3. Both are shown, attributed.

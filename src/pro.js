@@ -184,11 +184,14 @@ function salesList(userId, companyId, from, to) {
   const ok = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
   if (!ok(from) || !ok(to) || from > to) throw new ProError('Enter a period: a start date and an end date, in the form YYYY-MM-DD.');
   if (Date.parse(to) - Date.parse(from) > 400 * 86400000) throw new ProError('The period is longer than a year.');
-  const docs = db.prepare("SELECT doc_type AS docType, number, issue_date AS issueDate, buyer_vat AS buyerVat, buyer_name AS buyerName, xml FROM pro_invoices WHERE company_id = ? AND status <> 'draft' AND issue_date BETWEEN ? AND ?").all(co.id, from, to);
-  const draft = SL.build({ sellerCountry: co.country, from, to, docs });
+  const profile = SL.profileFor(co.country);
+  // A service is reported in the period it was performed, which can differ from the issue date, so read a month either side.
+  const pad = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
+  const docs = db.prepare("SELECT doc_type AS docType, number, issue_date AS issueDate, buyer_vat AS buyerVat, buyer_name AS buyerName, xml, input FROM pro_invoices WHERE company_id = ? AND status <> 'draft' AND issue_date BETWEEN ? AND ?").all(co.id, pad(from, -120), pad(to, 120))
+    .map((d) => ({ ...d, supplyDate: ((JSON.parse(d.input).edit) || {}).supplyDate || null, input: undefined }));
+  const draft = SL.build({ sellerCountry: co.country, from, to, docs, servicesBySupplyDate: !!profile.servicesByPerformance });
   const last = db.prepare('SELECT status, checked_at FROM pro_vies WHERE id = (SELECT MAX(id) FROM pro_vies WHERE company_id = ? AND vat_id = ?)');
   draft.rows.forEach((r) => { const v = last.get(co.id, r.vatId); r.vies = v ? { status: v.status, checkedAt: v.checked_at } : null; });
-  const profile = SL.profileFor(co.country);
   const out = { draft, supplier: { name: co.name, vatId: co.vat_id, country: co.country }, profile };
   // KOR (Netherlands): a Dutch KOR business makes no zero-rated intra-Community supplies and is relieved of the ICP duty
   // (Stcrt. 2026, 6674 § 8.5; Stb. 2023, 278 art. 25b(2), as enacted; nl-pro2-verified.md row 33).

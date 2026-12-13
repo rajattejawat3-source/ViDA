@@ -173,6 +173,8 @@ const proRoute = (fn) => (req, res) => {
 };
 app.get('/api/pro/companies', auth, proRoute((req) => pro.listCompanies(req.user.id)));
 app.post('/api/pro/companies', auth, proJson, proRoute((req) => ({ id: pro.createCompany(req.user.id, req.body || {}) })));
+app.get('/api/pro/companies/:c', auth, proRoute((req) => pro.companyDetails(req.user.id, req.params.c)));
+app.put('/api/pro/companies/:c', auth, proJson, proRoute((req) => pro.updateCompany(req.user.id, req.params.c, req.body || {})));
 app.get('/api/pro/companies/:c/invoices', auth, proRoute((req) => pro.list(req.user.id, req.params.c)));
 app.post('/api/pro/companies/:c/check', auth, proJson, proRoute((req) => { const co = req.params.c; const r = pro.selfCheck(pro.company(req.user.id, co), req.body || {}); return { issues: r.issues }; }));
 app.post('/api/pro/companies/:c/invoices', auth, proJson, proRoute((req) => ({ id: pro.saveDraft(req.user.id, req.params.c, req.body, null) })));

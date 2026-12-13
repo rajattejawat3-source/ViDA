@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)']];
-let kor = {}, countries = {}, companyId = null, draftId = null, meta = null;
+let kor = {}, countries = {}, companyId = null, draftId = null, meta = null, editing = false;
 
 async function api(path, method, body) {
   const res = await fetch(path, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
@@ -31,15 +31,40 @@ async function loadCompanies(select) {
   if (select) $('co').value = String(select);
   companyId = $('co').value ? Number($('co').value) : null;
   $('work').hidden = !companyId;
-  $('newco').hidden = !!companyId;
+  $('newco').hidden = !!companyId; editing = false; $('editco').hidden = !companyId;
   if (companyId) tab('list');
 }
 $('co').onchange = () => { companyId = Number($('co').value); resetForm(); tab('list'); };
-$('newco-toggle').onclick = () => { $('newco').hidden = !$('newco').hidden; };
+function formMode(edit) {
+  editing = edit;
+  $('co-submit').textContent = edit ? 'Save changes' : 'Create company';
+  $('co-cancel').hidden = !edit;
+  $('co-note').hidden = !edit;
+  if (!edit) { $('co-note').textContent = ''; ['country', 'invoicePrefix', 'creditPrefix'].forEach((n) => { $('newco').elements[n].disabled = false; }); }
+}
+$('newco-toggle').onclick = () => { formMode(false); $('newco').reset(); $('newco').hidden = !$('newco').hidden; };
+$('editco').onclick = async () => {
+  try {
+    const c = await api(base());
+    const f = $('newco').elements;
+    ['name', 'country', 'vatId', 'address', 'iban', 'endpoint', 'legalId', 'invoicePrefix', 'creditPrefix'].forEach((n) => { f[n].value = c[n] || ''; });
+    f.kor.checked = !!c.kor;
+    ['country', 'invoicePrefix', 'creditPrefix'].forEach((n) => { f[n].disabled = c.locked; });
+    formMode(true);
+    $('co-note').textContent = c.locked ? 'The country and the number prefixes cannot be changed because invoices have been posted. Posted invoices keep the details they were issued with; drafts use the new details when you post them.' : 'Drafts and new invoices use these details. Posted invoices keep the details they were issued with.';
+    $('newco').hidden = false; say('');
+  } catch (err) { say(err.message); }
+};
+$('co-cancel').onclick = () => { formMode(false); $('newco').reset(); $('newco').hidden = true; };
 $('newco').onsubmit = async (e) => {
   e.preventDefault();
   try {
     const b = Object.fromEntries(new FormData(e.target).entries()); b.kor = b.kor === 'true';
+    if (editing) {
+      await api(base(), 'PUT', b);
+      formMode(false); e.target.reset(); await loadCompanies(companyId); $('newco').hidden = true; say('Company details saved.', true);
+      return;
+    }
     const r = await api('/api/pro/companies', 'POST', b);
     e.target.reset(); await loadCompanies(r.id); $('newco').hidden = true;
   } catch (err) { say(err.message); }

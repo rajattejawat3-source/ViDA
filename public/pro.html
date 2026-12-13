@@ -20,6 +20,7 @@
       <h2>Company</h2>
       <div class="row">
         <label>Issuing company <select id="co"></select></label>
+        <button type="button" id="editco" class="link" hidden>Edit company</button>
         <button type="button" id="newco-toggle" class="link">Add a company</button>
       </div>
       <form id="newco" hidden>
@@ -35,7 +36,8 @@
           <label>Invoice prefix <input name="invoicePrefix" maxlength="12" value="INV-"></label>
           <label>Credit note prefix <input name="creditPrefix" maxlength="12" value="CN-"></label>
         </div>
-        <button type="submit">Create company</button>
+        <p id="co-note" class="muted" hidden></p>
+        <button type="submit" id="co-submit">Create company</button> <button type="button" id="co-cancel" class="sec" hidden>Cancel</button>
       </form>
     </section>
 

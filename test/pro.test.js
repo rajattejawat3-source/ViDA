@@ -254,3 +254,29 @@ test('NL: a service counts in the period it was performed, goods in the period o
   assert.equal(dec.totals.services, 0); assert.equal(dec.totals.goods, 100);
   assert.equal(SL.build({ sellerCountry: 'MT', from: '2026-11-01', to: '2026-11-30', docs }).totals.services, 0);
 });
+
+test('company details can be edited; country and prefixes lock once something is posted', () => {
+  const c = co(A, { invoicePrefix: 'AA-' });
+  const before = pro.companyDetails(A, c);
+  assert.equal(before.locked, false);
+  pro.updateCompany(A, c, { ...before, name: 'Acme Malta Holdings Ltd', country: 'NL', invoicePrefix: 'BB-' });
+  const mid = pro.companyDetails(A, c);
+  assert.equal(mid.name, 'Acme Malta Holdings Ltd');
+  assert.equal(mid.country, 'NL');
+  assert.equal(mid.invoicePrefix, 'BB-');
+  pro.updateCompany(A, c, { ...mid, country: 'MT', invoicePrefix: 'INV-' });
+  const id = pro.saveDraft(A, c, input());
+  const posted = pro.post(A, c, id);
+  assert.match(posted.number, /^INV-/);
+  const now = pro.companyDetails(A, c);
+  assert.equal(now.locked, true);
+  pro.updateCompany(A, c, { ...now, name: 'Renamed Ltd', country: 'NL', invoicePrefix: 'ZZ-', address: '9 Triq New, Mdina, Malta' });
+  const after = pro.companyDetails(A, c);
+  assert.equal(after.name, 'Renamed Ltd');
+  assert.equal(after.address, '9 Triq New, Mdina, Malta');
+  assert.equal(after.country, 'MT');
+  assert.equal(after.invoicePrefix, 'INV-');
+  assert.ok(pro.events(A, c).some((e) => e.action === 'company.updated'));
+  assert.throws(() => pro.updateCompany(B, c, { ...after }), /not found/);
+  assert.throws(() => pro.updateCompany(A, c, { ...after, name: '' }), /Enter the company/);
+});

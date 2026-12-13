@@ -67,6 +67,29 @@ function createCompany(userId, b) {
     return id;
   });
 }
+// Company details can be corrected later. Country and the number prefixes are fixed once a document has been posted,
+// because they are part of every posted number and of the country rules used. Drafts pick up the new details when posted;
+// posted documents keep what they were issued with.
+const companyDetails = (userId, id) => { const c = member(id, userId); return { id: c.id, name: c.name, country: c.country, vatId: c.vat_id, address: c.address, iban: c.iban || '', endpoint: c.endpoint || '', legalId: c.legal_id || '', kor: !!c.kor, invoicePrefix: c.invoice_prefix, creditPrefix: c.credit_prefix, locked: !!db.prepare("SELECT 1 FROM pro_invoices WHERE company_id = ? AND status <> 'draft'").get(c.id) }; };
+function updateCompany(userId, id, b) {
+  const old = companyDetails(userId, id);
+  const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const name = s(b.name, 120), address = s(b.address, 200), vatId = s(b.vatId, 24);
+  if (!name || !address || !vatId) throw new ProError('Enter the company name, address and VAT number.');
+  const country = old.locked ? old.country : s(b.country, 2).toUpperCase();
+  if (!/^[A-Z]{2}$/.test(country)) throw new ProError('Enter the two-letter country code.');
+  const pre = (v, d) => (v == null ? d : s(v, 12).replace(/[^\w\-\/.]/g, ''));
+  const invoicePrefix = old.locked ? old.invoicePrefix : pre(b.invoicePrefix, old.invoicePrefix) || 'INV-';
+  const creditPrefix = old.locked ? old.creditPrefix : pre(b.creditPrefix, old.creditPrefix) || 'CN-';
+  const next = { name, country, vatId, address, iban: s(b.iban, 34).replace(/\s/g, '').toUpperCase(), endpoint: s(b.endpoint, 110), legalId: s(b.legalId, 110), kor: country === 'NL' && (b.kor === true || b.kor === 'on' || b.kor === 'true'), invoicePrefix, creditPrefix };
+  tx(() => {
+    db.prepare('UPDATE pro_companies SET name=?, country=?, vat_id=?, address=?, iban=?, endpoint=?, legal_id=?, kor=?, invoice_prefix=?, credit_prefix=? WHERE id=?')
+      .run(next.name, next.country, next.vatId, next.address, next.iban || null, next.endpoint || null, next.legalId || null, next.kor ? 1 : 0, next.invoicePrefix, next.creditPrefix, old.id);
+    const changed = Object.keys(next).filter((k) => String(next[k]) !== String(old[k]));
+    log(old.id, null, userId, 'company.updated', { changed, from: Object.fromEntries(changed.map((k) => [k, old[k]])) });
+  });
+  return { id: old.id, locked: old.locked };
+}
 const listCompanies = (userId) => db.prepare('SELECT c.id, c.name, c.country, c.vat_id AS vatId, c.kor FROM pro_companies c JOIN pro_members m ON m.company_id = c.id WHERE m.user_id = ? ORDER BY c.name').all(userId);
 
 // What the editor sends to assess(): the supply facts plus the invoice details. The seller always comes from the company.
@@ -249,4 +272,4 @@ function startViesBatch(userId, companyId) {
 const batchDone = new Map();
 const _setVies = (o) => Object.assign(viesCfg, o);
 
-module.exports = { salesList, salesListCsv, vidaFlags, customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };
+module.exports = { salesList, salesListCsv, vidaFlags, customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, updateCompany, companyDetails, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };

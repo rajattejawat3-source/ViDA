@@ -52,7 +52,7 @@ async function loadList() {
   $('rows').innerHTML = rows.map((r) => {
     const label = r.number || '(draft)';
     const acts = r.status === 'draft'
-      ? `<button type="button" class="sec" data-a="open" data-id="${r.id}">Edit</button> <button type="button" class="sec" data-a="del" data-id="${r.id}">Delete</button>`
+      ? `<button type="button" data-a="post" data-id="${r.id}">Post</button> <button type="button" class="sec" data-a="open" data-id="${r.id}">Edit</button> <button type="button" class="sec" data-a="del" data-id="${r.id}">Delete</button>`
       : `<a href="${base()}/invoices/${r.id}/xml">Peppol file</a>${r.docType === 'invoice' && r.status === 'posted' ? ` <button type="button" class="sec" data-a="credit" data-id="${r.id}" data-n="${esc(r.number)}">Credit note</button>` : ''}`;
     return `<tr><td>${esc(label)}${r.docType === 'credit' ? ' <span class="muted">(credit note)</span>' : ''}</td><td><span class="st ${r.status}">${r.status}</span></td><td>${esc(r.issueDate || '')}</td><td>${esc(r.buyerName || '')}</td><td class="num">${money(r.gross, r.currency)}</td><td>${acts}</td></tr>`;
   }).join('');
@@ -63,6 +63,11 @@ $('rows').onclick = async (e) => {
   try {
     if (b.dataset.a === 'open') { const d = await api(`${base()}/invoices/${id}`); fill(JSON.parse(d.input)); draftId = id; $('form-title').textContent = 'Edit draft'; tab('new'); }
     else if (b.dataset.a === 'del') { if (confirm('Delete this draft?')) { await api(`${base()}/invoices/${id}`, 'DELETE'); loadList(); } }
+    else if (b.dataset.a === 'post') {
+      if (!confirm('Post this invoice? It gets the next number and cannot be changed afterwards.')) return;
+      try { const r = await api(`${base()}/invoices/${id}/post`, 'POST'); say(`Posted as ${r.number}.`, true); loadList(); }
+      catch (err) { if (!err.issues) throw err; const d = await api(`${base()}/invoices/${id}`); fill(JSON.parse(d.input)); draftId = id; $('form-title').textContent = 'Edit draft'; tab('new'); say(err.message); showIssues(err.issues); }
+    }
     else if (b.dataset.a === 'credit') {
       if (!confirm(`Issue a credit note for the whole of ${b.dataset.n}? It gets its own number and cannot be undone.`)) return;
       const r = await api(`${base()}/invoices/${id}/credit`, 'POST'); say(`Credit note ${r.number} issued.`, true); loadList();

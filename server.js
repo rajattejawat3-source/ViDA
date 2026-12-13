@@ -185,6 +185,11 @@ app.get('/api/pro/companies/:c/invoices/:i/xml', auth, proRoute((req) => ({ __xm
 app.get('/api/pro/companies/:c/customers', auth, proRoute((req) => pro.customers(req.user.id, req.params.c)));
 app.post('/api/pro/companies/:c/customers/check', auth, proRoute((req) => pro.startViesBatch(req.user.id, req.params.c)));
 app.get('/api/pro/companies/:c/vida-flags', auth, proRoute((req) => pro.vidaFlags(req.user.id, req.params.c)));
+app.get('/api/pro/companies/:c/sales-list', auth, proRoute((req) => pro.salesList(req.user.id, req.params.c, req.query.from, req.query.to)));
+app.get('/api/pro/companies/:c/sales-list.csv', auth, (req, res) => {
+  try { const r = pro.salesListCsv(req.user.id, req.params.c, req.query.from, req.query.to); res.type('text/csv').set('Content-Disposition', `attachment; filename="${r.name}.csv"`).send(r.csv); }
+  catch (e) { if (e instanceof pro.ProError) res.status(e.status).json({ error: e.message }); else throw e; }
+});
 app.get('/api/pro/companies/:c/events', auth, proRoute((req) => pro.events(req.user.id, req.params.c)));
 
 app.use(express.static(path.join(__dirname, 'public')));

@@ -43,6 +43,7 @@
         <button type="button" id="tab-new" aria-pressed="false">New invoice</button>
         <button type="button" id="tab-cust" aria-pressed="false">Customers</button>
         <button type="button" id="tab-vida" aria-pressed="false">ViDA 2030</button>
+        <button type="button" id="tab-sl" aria-pressed="false">EC Sales List</button>
         <button type="button" id="tab-log" aria-pressed="false">Log</button>
       </nav>
 
@@ -91,6 +92,16 @@
       <div id="pane-vida" class="card" hidden>
         <p class="muted" id="vida-intro"></p>
         <div id="vida"></div>
+      </div>
+
+      <div id="pane-sl" class="card" hidden>
+        <p class="proflag">Draft only, not a file for the tax portal. For Malta, the VAT Act (art. 30(2), checked 8 December 2026) requires a recapitulative statement from every article 10 taxable person, filed electronically through the Commissioner’s portal. <strong>Not yet checked:</strong> the Maltese file format, the reporting period (month or quarter), the deadline, the exact columns and how corrections are reported. Use this list to prepare the statement; confirm those points with the Commissioner’s portal or your adviser.</p>
+        <div class="grid">
+          <label>From <input id="sl-from" type="date"></label>
+          <label>To <input id="sl-to" type="date"></label>
+        </div>
+        <div class="row"><button type="button" id="sl-run">Show draft</button><button type="button" class="sec" id="sl-lm">Last month</button><button type="button" class="sec" id="sl-lq">Last quarter</button><a id="sl-csv" href="#" hidden>Download CSV</a></div>
+        <div id="sl-out"></div>
       </div>
 
       <div id="pane-log" class="card" hidden><ul id="log" class="plog"></ul></div>

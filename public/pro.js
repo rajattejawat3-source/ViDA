@@ -18,7 +18,7 @@ const money = (v, cur) => (v == null ? '' : `${Number(v).toFixed(2)} ${cur || ''
 const today = () => new Date().toISOString().slice(0, 10);
 
 function tab(name) {
-  ['list', 'new', 'cust', 'vida', 'log'].forEach((t) => { $(`pane-${t}`).hidden = t !== name; $(`tab-${t}`).setAttribute('aria-pressed', String(t === name)); });
+  ['list', 'new', 'cust', 'vida', 'sl', 'log'].forEach((t) => { $(`pane-${t}`).hidden = t !== name; $(`tab-${t}`).setAttribute('aria-pressed', String(t === name)); });
   say('');
   if (name === 'list') loadList(); if (name === 'log') loadLog(); if (name === 'cust') loadCust(); if (name === 'vida') loadVida();
 }
@@ -104,7 +104,7 @@ function showIssues(issues, okText) {
   $('issues').innerHTML = list.length ? list.map((i) => `<div class="issue ${i.level}"><strong>${i.level === 'error' ? 'Fix' : 'Look at'}:</strong> ${esc(i.message)}</div>`).join('') : (okText ? `<div class="issue ok">${esc(okText)}</div>` : '');
 }
 async function save() { const body = collect(); const r = draftId ? await api(`${base()}/invoices/${draftId}`, 'PUT', body) : await api(`${base()}/invoices`, 'POST', body); draftId = r.id; return r.id; }
-$('tab-list').onclick = () => tab('list'); $('tab-vida').onclick = () => tab('vida'); $('tab-cust').onclick = () => tab('cust'); $('tab-log').onclick = () => tab('log');
+$('tab-list').onclick = () => tab('list'); $('tab-sl').onclick = () => tab('sl'); $('tab-vida').onclick = () => tab('vida'); $('tab-cust').onclick = () => tab('cust'); $('tab-log').onclick = () => tab('log');
 $('tab-new').onclick = () => { resetForm(); tab('new'); };
 $('cancel').onclick = () => tab('list');
 $('check').onclick = async () => {
@@ -166,4 +166,23 @@ async function loadVida() {
   $('vida-intro').textContent = `Your posted invoices against the rules that apply to intra-EU B2B invoices from ${r.starts} (${left > 0 ? `${left} days away` : 'now in force'}). Nothing here is a requirement today. Each flag names its rule and shows the type of source (O: an official page was opened; S: a search extract only) and the date it was checked.${r.summary.invoices ? ` ${r.summary.action} of ${r.summary.invoices} invoice(s) would need action.` : ''}`;
   const lbl = { ok: 'fine', action: 'would need action', info: 'to know', na: 'not applicable' };
   $('vida').innerHTML = r.items.map((it) => `<h3>${esc(it.number)} <span class="muted">${esc(it.buyerName || '')}, ${esc(it.issueDate || '')}</span></h3>` + it.flags.map((f) => `<div class="issue ${f.level === 'action' ? 'error' : f.level === 'ok' ? 'ok' : f.level === 'info' ? 'warning' : ''}"><strong>${esc(f.title)}</strong> <span class="muted">(${lbl[f.level]})</span><br>${esc(f.text)}<br><span class="muted">Rule: ${f.source ? `<a href="${esc(f.source.url)}" target="_blank" rel="noopener">${esc(f.source.label)}</a>, source type ${esc(f.source.type)}` : 'no source on record'}; checked ${esc(f.checked || 'not yet')}${f.unverified ? `. Not yet checked: ${esc(f.unverified)}` : ''}</span></div>`).join('')).join('') || '<p class="muted">No posted invoices yet.</p>';
+}
+
+// ---- EC Sales List draft ----
+const iso = (d) => d.toISOString().slice(0, 10);
+function setPeriod(from, to) { $('sl-from').value = iso(from); $('sl-to').value = iso(to); }
+$('sl-lm').onclick = () => { const n = new Date(); setPeriod(new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, 1)), new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), 0))); loadSl(); };
+$('sl-lq').onclick = () => { const n = new Date(), q = Math.floor(n.getUTCMonth() / 3); setPeriod(new Date(Date.UTC(n.getUTCFullYear(), (q - 1) * 3, 1)), new Date(Date.UTC(n.getUTCFullYear(), q * 3, 0))); loadSl(); };
+$('sl-run').onclick = () => loadSl();
+async function loadSl() {
+  const from = $('sl-from').value, to = $('sl-to').value, q = `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+  $('sl-csv').hidden = true;
+  try {
+    const { draft, supplier } = await api(`${base()}/sales-list?${q}`);
+    const vies = (v) => (!v ? 'not checked' : v.status === 'valid' ? 'valid' : v.status === 'invalid' ? 'NOT registered' : 'VIES did not answer');
+    $('sl-out').innerHTML = `<h3>${esc(supplier.name)} (${esc(supplier.vatId)}), ${esc(draft.from)} to ${esc(draft.to)}</h3>` + (draft.rows.length ? `<table class="ptable"><thead><tr><th>Customer VAT number</th><th>Name</th><th class="num">Goods (EUR)</th><th class="num">Services (EUR)</th><th>VIES</th><th>Documents</th></tr></thead><tbody>${draft.rows.map((r) => `<tr><td>${esc(r.vatId)}</td><td>${esc(r.name || '')}</td><td class="num">${r.goods.toFixed(2)}</td><td class="num">${r.services.toFixed(2)}</td><td>${vies(r.vies)}</td><td>${esc(r.documents.join(', '))}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="2">Total</th><th class="num">${draft.totals.goods.toFixed(2)}</th><th class="num">${draft.totals.services.toFixed(2)}</th><th colspan="2"></th></tr></tfoot></table>` : '<p class="muted">No intra-EU supplies of goods or reverse-charged services to customers in other member states in this period.</p>')
+      + `<p class="muted">Goods = exempt intra-Community supplies (category K). Services = reverse-charged supplies (category AE) to a customer with a VAT number from another member state. Credit notes are deducted in the period they were issued (how corrections must be reported is not checked). Only euro amounts are counted.</p>`
+      + (draft.excluded.length ? `<div class="issue warning"><strong>Left out:</strong><ul>${draft.excluded.map((x) => `<li>${esc(x.number)}: ${esc(x.reason)}</li>`).join('')}</ul></div>` : '');
+    $('sl-csv').href = `${base()}/sales-list.csv?${q}`; $('sl-csv').hidden = false; say('');
+  } catch (err) { say(err.message); }
 }

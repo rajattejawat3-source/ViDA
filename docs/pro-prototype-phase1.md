@@ -38,3 +38,9 @@ Code: `src/vida-flags.js` (pure), `vidaFlags` in `src/pro.js`, tab "ViDA 2030". 
 - 10-day issue rule: only for category K (intra-EU goods) and AE (customer pays the VAT). The supply date stands in for the chargeable event; a payment on account is not modelled.
 - Digital reporting: an information flag for cross-border K/AE invoices. Not a legal conclusion.
 - Not done: the Art 222 text that applies from 1 July 2028 (not yet checked in the timeline), national 2030 dates (NL plan, IE phases) per customer country, the customer's 5-day transmission duty.
+
+## EC Sales List draft (added)
+Code: `src/sales-list.js` (pure), `salesList` in `src/pro.js`, tab "EC Sales List", CSV download.
+- Per customer VAT number and period: goods = category K amounts, services = category AE amounts, for customers whose VAT number is from another member state. Credit notes are deducted in the period they were issued. Only EUR; others are listed as left out.
+- Checked: Malta art. 30(2) VAT Act (recapitulative statement filed electronically through the Commissioner's portal; mt-verified.md rows 19, 20, 37, type O).
+- NOT checked, stated on the screen: Maltese file format, reporting period, deadline, exact columns, corrections, triangulation, and whether AE services to other member states belong on the list. Nothing is described as ready to file. The Netherlands (ICP) format is still to be researched.

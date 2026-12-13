@@ -165,3 +165,40 @@ test('ViDA flags: read from posted invoices of one company only', () => {
   assert.ok(r.items[0].flags.some((x) => x.rule === 'invoice-rules-2030' && x.level === 'action'));
   assert.throws(() => pro.vidaFlags(B, c), /not found/);
 });
+
+// ---- EC Sales List draft ----
+const SL = require('../src/sales-list');
+const sale = (c, over) => {
+  const i = { state: 'MT', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', edit: { issueDate: '2026-11-20', supplyDate: '2026-11-20', buyerRef: 'PO', buyer: { name: 'DE GmbH', address: 'Str 1, Berlin', vatId: 'DE136695976', endpoint: '9930:DE136695976' }, lines: [{ desc: 'Printer paper', qty: 1, unit: 'pcs', price: 100, kind: 'goods' }] }, ...over };
+  return pro.post(A, c, pro.saveDraft(A, c, i));
+};
+test('sales list: exempt goods per customer for the period; credit notes deducted; other periods and domestic left out', () => {
+  const c = co(A);
+  const a = sale(c), b = sale(c);
+  sale(c, { edit: { ...{ issueDate: '2026-12-05', supplyDate: '2026-12-05', buyerRef: 'PO', buyer: { name: 'DE GmbH', address: 'Str 1, Berlin', vatId: 'DE136695976', endpoint: '9930:DE136695976' }, lines: [{ desc: 'Printer paper', qty: 1, unit: 'pcs', price: 50, kind: 'goods' }] } } });
+  pro.post(A, c, pro.saveDraft(A, c, input())); // domestic services at 18%: not on the list
+  const r = pro.salesList(A, c, '2026-11-01', '2026-11-30');
+  assert.equal(r.draft.rows.length, 1);
+  assert.equal(r.draft.rows[0].vatId, 'DE136695976'); assert.equal(r.draft.rows[0].goods, 200); assert.equal(r.draft.rows[0].services, 0);
+  assert.deepEqual(r.draft.rows[0].documents, [a.number, b.number]);
+  assert.equal(pro.salesList(A, c, '2026-12-01', '2026-12-31').draft.rows[0].goods, 50);
+  pro.credit(A, c, a.id); // credit note is issued today (2026-12-13 or later): deducted in its own period
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal(pro.salesList(A, c, today, today).draft.rows[0].goods, -100);
+  assert.throws(() => pro.salesList(B, c, '2026-11-01', '2026-11-30'), /not found/);
+  assert.throws(() => pro.salesList(A, c, '2026-12-01', '2026-11-01'), /period/);
+});
+test('sales list: CSV is marked as a draft, totals add up, formula characters are neutralised', () => {
+  const d = SL.build({ sellerCountry: 'MT', from: '2026-11-01', to: '2026-11-30', docs: [] });
+  d.rows.push({ vatId: 'DE1', name: '=cmd', goods: 1.5, services: 2, documents: ['X'] }); d.totals = { goods: 1.5, services: 2 };
+  const csv = SL.toCsv(d, { vatId: 'MT1' });
+  assert.match(csv, /^# DRAFT, not a portal file/);
+  assert.match(csv, /'=cmd/); assert.match(csv, /Total,1\.50,2\.00/);
+});
+test('sales list: a customer from the supplier\'s own state or a non-EUR amount is listed as left out, not counted', () => {
+  const xml = (cur) => `<cac:TaxSubtotal><cbc:TaxableAmount currencyID="${cur}">10.00</cbc:TaxableAmount><cac:TaxCategory><cbc:ID>K</cbc:ID></cac:TaxCategory></cac:TaxSubtotal>`;
+  const d = SL.build({ sellerCountry: 'MT', from: '2026-01-01', to: '2026-12-31', docs: [
+    { docType: 'invoice', number: 'A', issueDate: '2026-05-01', buyerVat: 'MT98765432', xml: xml('EUR') },
+    { docType: 'invoice', number: 'B', issueDate: '2026-05-01', buyerVat: 'DE136695976', xml: xml('USD') }] });
+  assert.equal(d.rows.length, 0); assert.equal(d.excluded.length, 2);
+});

@@ -14,6 +14,7 @@ const { db } = require('./db');
 const { assess } = require('./engine');
 const vies = require('./vies');
 const VF = require('./vida-flags');
+const SL = require('./sales-list');
 const { checkVatId } = require('./vatnum');
 
 db.exec(`
@@ -169,6 +170,20 @@ function vidaFlags(userId, companyId) {
   return { starts: VF.START, summary: VF.summarise(items), items };
 }
 
+// ---- EC Sales List draft (src/sales-list.js) ----
+function salesList(userId, companyId, from, to) {
+  const co = member(companyId, userId);
+  const ok = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
+  if (!ok(from) || !ok(to) || from > to) throw new ProError('Enter a period: a start date and an end date, in the form YYYY-MM-DD.');
+  if (Date.parse(to) - Date.parse(from) > 400 * 86400000) throw new ProError('The period is longer than a year.');
+  const docs = db.prepare("SELECT doc_type AS docType, number, issue_date AS issueDate, buyer_vat AS buyerVat, buyer_name AS buyerName, xml FROM pro_invoices WHERE company_id = ? AND status <> 'draft' AND issue_date BETWEEN ? AND ?").all(co.id, from, to);
+  const draft = SL.build({ sellerCountry: co.country, from, to, docs });
+  const last = db.prepare('SELECT status, checked_at FROM pro_vies WHERE id = (SELECT MAX(id) FROM pro_vies WHERE company_id = ? AND vat_id = ?)');
+  draft.rows.forEach((r) => { const v = last.get(co.id, r.vatId); r.vies = v ? { status: v.status, checkedAt: v.checked_at } : null; });
+  return { draft, supplier: { name: co.name, vatId: co.vat_id, country: co.country } };
+}
+const salesListCsv = (userId, companyId, from, to) => { const r = salesList(userId, companyId, from, to); return { csv: SL.toCsv(r.draft, r.supplier), name: `sales-list-draft-${from}-${to}` }; };
+
 // ---- customers and the batch VIES check ----
 // The customer list is every buyer VAT number on the company's invoices (drafts included). The batch asks VIES one number at
 // a time, with a pause between calls and one batch per company at a time, because VIES limits concurrent requests.
@@ -218,4 +233,4 @@ function startViesBatch(userId, companyId) {
 const batchDone = new Map();
 const _setVies = (o) => Object.assign(viesCfg, o);
 
-module.exports = { vidaFlags, customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };
+module.exports = { salesList, salesListCsv, vidaFlags, customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };

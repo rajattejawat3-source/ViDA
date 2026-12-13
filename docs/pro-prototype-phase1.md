@@ -78,3 +78,6 @@ Code: `src/invoice-check.js` (pure, runs in the browser; shared with the server 
 - Says on the page, in the result and in the Privacy view: nothing is uploaded or stored, and it is NOT a conformance validation (no Schematron). Points to the Dutch Peppol Test Tool by name for that.
 - Not done: CII, the full EN 16931 and Peppol rule sets, country rules beyond NL, line-level allowance and charge arithmetic, checking that addresses exist on the network.
 - Note: the pre-existing "Pro" teaser page says the Pro file will be "checked against the official rules"; that is a future promise and no validation is run yet.
+
+## Change feeds (week 3)
+Code: `src/feeds.js`, written by `scripts/build-site.js` to `feeds/<country>.atom` and `feeds/all.atom`; linked from each country page and the country index. Only changes with a saved check (`isChecked(code, 'changes[i]')`) are included; entries carry the source type. 12 dated changes exist today, so most country feeds are empty until `changes` lists grow. Email alerts need mail infrastructure and stay a Pro item.

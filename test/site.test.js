@@ -39,3 +39,33 @@ test('beta build: banner on every page, noindex everywhere, robots.txt disallows
   }
   assert.strictEqual(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
 });
+
+test('Atom feeds: one per member state plus all, only checked changes, valid shape', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vida-feed-test-'));
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build-site.js')], { env: { ...process.env, SITE_OUT: out, SITE_URL: 'https://example.org/guide', SITE_BETA: '0' }, stdio: 'ignore' });
+  const feeds = fs.readdirSync(path.join(out, 'feeds'));
+  assert.strictEqual(feeds.length, 28);
+  const all = fs.readFileSync(path.join(out, 'feeds', 'all.atom'), 'utf8');
+  assert.ok(all.startsWith('<?xml version="1.0" encoding="utf-8"?>') && all.includes('<feed xmlns="http://www.w3.org/2005/Atom">'));
+  assert.ok(all.includes('<link rel="self" type="application/atom+xml" href="https://example.org/guide/feeds/all.atom"/>'));
+  const entries = all.match(/<entry>/g) || [];
+  const { listCountries, getCountry, isChecked } = require('../src/countries');
+  let checked = 0;
+  for (const { code } of listCountries()) (getCountry(code).changes || []).forEach((ch, i) => { if (isChecked(code, `changes[${i}]`)) checked++; });
+  assert.strictEqual(entries.length, checked);
+  const dates = [...all.matchAll(/<entry>[^]*?<updated>([^<]+)<\/updated>/g)].map((m) => m[1]);
+  assert.deepStrictEqual(dates, dates.slice().sort().reverse(), 'newest first');
+  for (const f of feeds) assert.ok(/<id>https:\/\/example\.org\/guide\/feeds\//.test(fs.readFileSync(path.join(out, 'feeds', f), 'utf8')), f);
+  const de = fs.readFileSync(path.join(out, 'country', 'germany', 'index.html'), 'utf8');
+  assert.ok(de.includes('feeds/germany.atom'));
+});
+test('feeds: unchecked changes, bad dates and markup in text are handled', () => {
+  const { atom } = require('../src/feeds');
+  const x = atom([
+    { code: 'XX', country: 'Xland', slug: 'xland', date: '2026-12-01', summary: 'A <b>&</b> change', type: 'O', verified: true },
+    { code: 'XX', country: 'Xland', slug: 'xland', date: '2026-12-02', summary: 'Unchecked', type: 'S', verified: false },
+    { code: 'XX', country: 'Xland', slug: 'xland', date: 'tomorrow', summary: 'Bad date', verified: true }], { title: 'T', subtitle: 'S', feedUrl: 'https://e/f', pageUrl: 'https://e/', siteUrl: 'https://e/', fallbackUpdated: '2026-01-01' });
+  assert.strictEqual((x.match(/<entry>/g) || []).length, 1);
+  assert.ok(x.includes('A &lt;b&gt;&amp;&lt;/b&gt; change') && !x.includes('Unchecked') && !x.includes('Bad date'));
+  assert.ok(atom([], { title: 'T', subtitle: 'S', feedUrl: 'u', pageUrl: 'p', siteUrl: 's', fallbackUpdated: '2026-01-01' }).includes('<updated>2026-01-01T00:00:00Z</updated>'));
+});

@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
-const { listCountries, getCountry, hubData } = require('../src/countries');
+const { listCountries, getCountry, hubData, isChecked } = require('../src/countries');
+const { atom } = require('../src/feeds');
 
 const root = path.join(__dirname, '..');
 const siteUrl = (process.env.SITE_URL || 'https://rajattejawat3-source.github.io/ViDA/').replace(/\/?$/, '/');
@@ -99,11 +100,12 @@ const countryPage = (c) => {
 <p>${esc(`${hd.lastReviewed ? `Profile drafted ${hd.lastReviewed}` : 'Initial draft'} · ${require('../public/hub.js').stamp(hd).split(' · ').slice(1).join(' · ')}. Items marked “not yet checked” have no saved check against an official source.`)}</p>
 ${mode('Business to business (B2B)', hd.b2b)}${mode('Business to consumer (B2C)', hd.b2c)}${mode('Business to government (B2G)', hd.b2g)}${tl}${src}
 <p><a class="cta" href="${siteUrl}#legal-${c.code.toLowerCase()}">VAT law citations for ${esc(c.name)}</a></p>
-<p><a href="${siteUrl}#country-${c.code.toLowerCase()}">Open ${esc(c.name)} in the interactive guide</a> for key dates, law citations, the sample invoice and the numbered requirements.</p>`;
+<p><a href="${siteUrl}#country-${c.code.toLowerCase()}">Open ${esc(c.name)} in the interactive guide</a> for key dates, law citations, the sample invoice and the numbered requirements.</p>
+<p><a href="${siteUrl}feeds/${c.slug}.atom" rel="alternate" type="application/atom+xml">Subscribe to changes in ${esc(c.name)} (Atom feed)</a>. Only changes with a saved check are listed.</p>`;
   return shell(url, title, desc, body, (unverified(p) ? NOINDEX : '') + jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url, inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'ViDA Updates', url: siteUrl } }));
 };
 const indexPage = shell(`${siteUrl}country/`, 'E-invoicing requirements by EU member state | ViDA Updates', 'E-invoicing requirements for each of the 27 EU member states.',
-  `<h1>E-invoicing by EU member state</h1><p class="lead">B2B, B2C and B2G requirements for all 27 member states, with key dates and official sources.</p><ul class="grid">${countries.map((c) => `<li><a href="${siteUrl}country/${c.slug}/">${esc(c.name)}</a></li>`).join('')}</ul>`);
+  `<h1>E-invoicing by EU member state</h1><p class="lead">B2B, B2C and B2G requirements for all 27 member states, with key dates and official sources.</p><ul class="grid">${countries.map((c) => `<li><a href="${siteUrl}country/${c.slug}/">${esc(c.name)}</a></li>`).join('')}</ul><p><a href="${siteUrl}feeds/all.atom" rel="alternate" type="application/atom+xml">Subscribe to all changes (Atom feed)</a>, or use the feed on a country page. Only changes with a saved check are listed.</p>`);
 
 // 3. write everything
 fs.rmSync(outDir, { recursive: true, force: true });
@@ -111,6 +113,11 @@ const write = (rel, text) => { const f = path.join(outDir, rel); fs.mkdirSync(pa
 write('index.html', home);
 write('country/index.html', indexPage);
 countries.forEach((c) => write(`country/${c.slug}/index.html`, countryPage(c)));
+// 4. Atom feeds of the checked changes: one per member state and one for all
+const changeEntries = countries.flatMap((c) => (c.p.changes || []).map((ch, i) => ({ code: c.code, country: c.name, slug: c.slug, date: ch.date, summary: ch.summary, type: ch.type, verified: isChecked(c.code, `changes[${i}]`) })));
+const feedDay = new Date().toISOString().slice(0, 10);
+countries.forEach((c) => write(`feeds/${c.slug}.atom`, atom(changeEntries.filter((e) => e.code === c.code), { title: `ViDA Updates: ${c.name}`, subtitle: `Checked changes to e-invoicing and VAT rules in ${c.name}`, feedUrl: `${siteUrl}feeds/${c.slug}.atom`, pageUrl: `${siteUrl}country/${c.slug}/`, siteUrl, fallbackUpdated: c.p.lastReviewed || feedDay })));
+write('feeds/all.atom', atom(changeEntries, { title: 'ViDA Updates: all member states', subtitle: 'Checked changes to e-invoicing and VAT rules, newest first', feedUrl: `${siteUrl}feeds/all.atom`, pageUrl: `${siteUrl}country/`, siteUrl, fallbackUpdated: feedDay }));
 write('404.html', shell(`${siteUrl}404.html`, 'Page not found | ViDA Updates', 'Page not found.', `<h1>Page not found</h1><p><a href="${siteUrl}">Go to the ViDA Updates</a></p>`));
 const day = new Date().toISOString().slice(0, 10);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[siteUrl, `${siteUrl}country/`, ...countries.filter((c) => !unverified(c.p)).map((c) => `${siteUrl}country/${c.slug}/`)].map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);

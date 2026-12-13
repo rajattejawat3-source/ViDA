@@ -31,3 +31,10 @@ Code: `src/vies.js` (lookup, shared with the editor's `/api/vies`), customers an
 - Every check is kept with its date and result (valid, not registered, or VIES did not answer). "Did not answer" is never shown as invalid and is tried again in the next batch.
 - "Needs attention": the customer has a posted exempt intra-Community supply (category K) and no valid VIES result on file.
 - Not done: scheduled re-checks, a stored proof document (the date and the result are kept; the VIES consultation number is not requested), checking before posting.
+
+## ViDA 2030 flags (added)
+Code: `src/vida-flags.js` (pure), `vidaFlags` in `src/pro.js`, tab "ViDA 2030". Rules and sources come from the timeline nodes (`einvoice-definition-2030`, `invoice-rules-2030`, `dr-start`: EUR-Lex Directive (EU) 2025/516, type O, checked 28 Nov 2026); each flag shows them.
+- Structured file: always met by a Pro invoice (Peppol BIS 3.0).
+- 10-day issue rule: only for category K (intra-EU goods) and AE (customer pays the VAT). The supply date stands in for the chargeable event; a payment on account is not modelled.
+- Digital reporting: an information flag for cross-border K/AE invoices. Not a legal conclusion.
+- Not done: the Art 222 text that applies from 1 July 2028 (not yet checked in the timeline), national 2030 dates (NL plan, IE phases) per customer country, the customer's 5-day transmission duty.

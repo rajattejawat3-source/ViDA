@@ -18,9 +18,9 @@ const money = (v, cur) => (v == null ? '' : `${Number(v).toFixed(2)} ${cur || ''
 const today = () => new Date().toISOString().slice(0, 10);
 
 function tab(name) {
-  ['list', 'new', 'cust', 'log'].forEach((t) => { $(`pane-${t}`).hidden = t !== name; $(`tab-${t}`).setAttribute('aria-pressed', String(t === name)); });
+  ['list', 'new', 'cust', 'vida', 'log'].forEach((t) => { $(`pane-${t}`).hidden = t !== name; $(`tab-${t}`).setAttribute('aria-pressed', String(t === name)); });
   say('');
-  if (name === 'list') loadList(); if (name === 'log') loadLog(); if (name === 'cust') loadCust();
+  if (name === 'list') loadList(); if (name === 'log') loadLog(); if (name === 'cust') loadCust(); if (name === 'vida') loadVida();
 }
 
 // ---- companies ----
@@ -104,7 +104,7 @@ function showIssues(issues, okText) {
   $('issues').innerHTML = list.length ? list.map((i) => `<div class="issue ${i.level}"><strong>${i.level === 'error' ? 'Fix' : 'Look at'}:</strong> ${esc(i.message)}</div>`).join('') : (okText ? `<div class="issue ok">${esc(okText)}</div>` : '');
 }
 async function save() { const body = collect(); const r = draftId ? await api(`${base()}/invoices/${draftId}`, 'PUT', body) : await api(`${base()}/invoices`, 'POST', body); draftId = r.id; return r.id; }
-$('tab-list').onclick = () => tab('list'); $('tab-cust').onclick = () => tab('cust'); $('tab-log').onclick = () => tab('log');
+$('tab-list').onclick = () => tab('list'); $('tab-vida').onclick = () => tab('vida'); $('tab-cust').onclick = () => tab('cust'); $('tab-log').onclick = () => tab('log');
 $('tab-new').onclick = () => { resetForm(); tab('new'); };
 $('cancel').onclick = () => tab('list');
 $('check').onclick = async () => {
@@ -158,3 +158,12 @@ async function loadCust() {
   if (r.running) poll = setTimeout(loadCust, 3000);
 }
 $('viesall').onclick = async () => { try { await api(`${base()}/customers/check`, 'POST'); loadCust(); } catch (err) { say(err.message); } };
+
+// ---- ViDA 2030 flags ----
+async function loadVida() {
+  const r = await api(`${base()}/vida-flags`);
+  const left = Math.ceil((Date.parse(r.starts) - Date.now()) / 86400000);
+  $('vida-intro').textContent = `Your posted invoices against the rules that apply to intra-EU B2B invoices from ${r.starts} (${left > 0 ? `${left} days away` : 'now in force'}). Nothing here is a requirement today. Each flag names its rule and shows the type of source (O: an official page was opened; S: a search extract only) and the date it was checked.${r.summary.invoices ? ` ${r.summary.action} of ${r.summary.invoices} invoice(s) would need action.` : ''}`;
+  const lbl = { ok: 'fine', action: 'would need action', info: 'to know', na: 'not applicable' };
+  $('vida').innerHTML = r.items.map((it) => `<h3>${esc(it.number)} <span class="muted">${esc(it.buyerName || '')}, ${esc(it.issueDate || '')}</span></h3>` + it.flags.map((f) => `<div class="issue ${f.level === 'action' ? 'error' : f.level === 'ok' ? 'ok' : f.level === 'info' ? 'warning' : ''}"><strong>${esc(f.title)}</strong> <span class="muted">(${lbl[f.level]})</span><br>${esc(f.text)}<br><span class="muted">Rule: ${f.source ? `<a href="${esc(f.source.url)}" target="_blank" rel="noopener">${esc(f.source.label)}</a>, source type ${esc(f.source.type)}` : 'no source on record'}; checked ${esc(f.checked || 'not yet')}${f.unverified ? `. Not yet checked: ${esc(f.unverified)}` : ''}</span></div>`).join('')).join('') || '<p class="muted">No posted invoices yet.</p>';
+}

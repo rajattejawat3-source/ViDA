@@ -184,6 +184,7 @@ app.get('/api/pro/companies/:c/invoices/:i', auth, proRoute((req) => pro.get(req
 app.get('/api/pro/companies/:c/invoices/:i/xml', auth, proRoute((req) => ({ __xml: true, ...pro.xml(req.user.id, req.params.c, req.params.i) })));
 app.get('/api/pro/companies/:c/customers', auth, proRoute((req) => pro.customers(req.user.id, req.params.c)));
 app.post('/api/pro/companies/:c/customers/check', auth, proRoute((req) => pro.startViesBatch(req.user.id, req.params.c)));
+app.get('/api/pro/companies/:c/vida-flags', auth, proRoute((req) => pro.vidaFlags(req.user.id, req.params.c)));
 app.get('/api/pro/companies/:c/events', auth, proRoute((req) => pro.events(req.user.id, req.params.c)));
 
 app.use(express.static(path.join(__dirname, 'public')));

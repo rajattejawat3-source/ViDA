@@ -42,6 +42,7 @@
         <button type="button" id="tab-list" aria-pressed="true">Invoices</button>
         <button type="button" id="tab-new" aria-pressed="false">New invoice</button>
         <button type="button" id="tab-cust" aria-pressed="false">Customers</button>
+        <button type="button" id="tab-vida" aria-pressed="false">ViDA 2030</button>
         <button type="button" id="tab-log" aria-pressed="false">Log</button>
       </nav>
 
@@ -85,6 +86,11 @@
         <div class="row"><button type="button" id="viesall">Check all with VIES</button><span id="viesstate" class="muted"></span></div>
         <table class="ptable"><thead><tr><th>VAT number</th><th>Customer</th><th class="num">Invoices</th><th>Format</th><th>VIES result</th></tr></thead><tbody id="custrows"></tbody></table>
         <p id="custempty" class="muted" hidden>No customer VAT numbers yet.</p>
+      </div>
+
+      <div id="pane-vida" class="card" hidden>
+        <p class="muted" id="vida-intro"></p>
+        <div id="vida"></div>
       </div>
 
       <div id="pane-log" class="card" hidden><ul id="log" class="plog"></ul></div>

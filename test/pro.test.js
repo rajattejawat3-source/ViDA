@@ -138,3 +138,30 @@ test('customer list: a well-formed number shows format ok with no message', () =
   const cu = pro.customers(A, c).customers[0];
   assert.equal(cu.format, 'ok'); assert.equal(cu.formatMessage, null);
 });
+
+// ---- ViDA 2030 flags ----
+const VF = require('../src/vida-flags');
+test('ViDA flags: each flag carries its rule, source type and check date from the timeline', () => {
+  const f = VF.flags({ docType: 'invoice', issueDate: '2026-12-20', supplyDate: '2026-12-01', sellerCountry: 'MT', buyerCountry: 'DE', categories: ['K'], structured: true });
+  assert.deepEqual(f.map((x) => x.rule), ['einvoice-definition-2030', 'invoice-rules-2030', 'dr-start']);
+  f.forEach((x) => { assert.ok(x.source && x.source.type && x.source.url, x.rule); assert.match(x.checked, /^2026-/); });
+  assert.equal(f[1].level, 'action'); assert.match(f[1].text, /19 days/);
+  assert.equal(f[0].level, 'ok'); assert.equal(f[2].level, 'info');
+});
+test('ViDA flags: 10 days is on time; a domestic standard-rate invoice is not under the rule; credit notes get none', () => {
+  assert.equal(VF.flags({ docType: 'invoice', issueDate: '2026-12-11', supplyDate: '2026-12-01', sellerCountry: 'MT', buyerCountry: 'DE', categories: ['K'], structured: true })[1].level, 'ok');
+  const dom = VF.flags({ docType: 'invoice', issueDate: '2026-12-30', supplyDate: '2026-12-01', sellerCountry: 'MT', buyerCountry: 'MT', categories: ['S'], structured: true });
+  assert.equal(dom.find((x) => x.rule === 'invoice-rules-2030').level, 'na');
+  assert.ok(!dom.some((x) => x.rule === 'dr-start'));
+  assert.deepEqual(VF.flags({ docType: 'credit' }), []);
+});
+test('ViDA flags: read from posted invoices of one company only', () => {
+  const c = co(A);
+  const i = { state: 'MT', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', edit: { issueDate: '2026-12-20', supplyDate: '2026-12-01', buyerRef: 'PO', buyer: { name: 'DE GmbH', address: 'Str 1, Berlin', vatId: 'DE136695976', endpoint: '9930:DE136695976' }, lines: [{ desc: 'Printer paper', qty: 1, unit: 'pcs', price: 100, kind: 'goods' }] } };
+  pro.post(A, c, pro.saveDraft(A, c, i));
+  pro.saveDraft(A, c, i);
+  const r = pro.vidaFlags(A, c);
+  assert.equal(r.items.length, 1); assert.equal(r.summary.action, 1);
+  assert.ok(r.items[0].flags.some((x) => x.rule === 'invoice-rules-2030' && x.level === 'action'));
+  assert.throws(() => pro.vidaFlags(B, c), /not found/);
+});

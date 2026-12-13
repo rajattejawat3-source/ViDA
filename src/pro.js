@@ -13,6 +13,7 @@
 const { db } = require('./db');
 const { assess } = require('./engine');
 const vies = require('./vies');
+const VF = require('./vida-flags');
 const { checkVatId } = require('./vatnum');
 
 db.exec(`
@@ -156,6 +157,18 @@ const xml = (userId, companyId, id) => { const r = db.prepare('SELECT xml, numbe
 const events = (userId, companyId) => db.prepare('SELECT id, invoice_id AS invoiceId, at, action, detail FROM pro_events WHERE company_id = ? ORDER BY id DESC LIMIT 200').all(member(companyId, userId).id);
 const discard = (userId, companyId, id) => { const d = get(userId, companyId, id); if (d.status !== 'draft') throw new ProError('A posted invoice cannot be deleted. Issue a credit note.', 409); db.prepare('DELETE FROM pro_invoices WHERE id = ?').run(d.id); };
 
+// ---- ViDA 2030 flags on posted invoices (src/vida-flags.js) ----
+function vidaFlags(userId, companyId) {
+  const co = member(companyId, userId);
+  const rows = db.prepare("SELECT id, number, issue_date, buyer_name, input, xml FROM pro_invoices WHERE company_id = ? AND doc_type = 'invoice' AND status <> 'draft' ORDER BY id DESC").all(co.id);
+  const items = rows.map((r) => {
+    const input = JSON.parse(r.input), ed = input.edit || {};
+    const cats = [...new Set([...(r.xml || '').matchAll(/<cac:TaxCategory>\s*<cbc:ID>(\w+)<\/cbc:ID>/g)].map((m) => m[1]))];
+    return { id: r.id, number: r.number, issueDate: r.issue_date, buyerName: r.buyer_name, flags: VF.flags({ docType: 'invoice', issueDate: r.issue_date, supplyDate: ed.supplyDate, sellerCountry: co.country, buyerCountry: input.placeOfSupply, categories: cats, structured: !!r.xml }) };
+  });
+  return { starts: VF.START, summary: VF.summarise(items), items };
+}
+
 // ---- customers and the batch VIES check ----
 // The customer list is every buyer VAT number on the company's invoices (drafts included). The batch asks VIES one number at
 // a time, with a pause between calls and one batch per company at a time, because VIES limits concurrent requests.
@@ -205,4 +218,4 @@ function startViesBatch(userId, companyId) {
 const batchDone = new Map();
 const _setVies = (o) => Object.assign(viesCfg, o);
 
-module.exports = { customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };
+module.exports = { vidaFlags, customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };

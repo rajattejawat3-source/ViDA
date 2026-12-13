@@ -131,8 +131,10 @@ ${read('public/termpop.js')}
 
 const index = read('public/index.html');
 const between = (a, b) => index.slice(index.indexOf(a) + a.length, index.indexOf(b));
-const navMarkup = between('<!-- nav:start -->', '<!-- nav:end -->').replace('aria-label="Main" hidden>', 'aria-label="Main">');
-const viewsMarkup = between('<!-- views:start -->', '<!-- views:end -->');
+// PRO_URL is where Pro sign-in lives; without it the links open the Pro information page.
+const proHref = process.env.PRO_URL ? process.env.PRO_URL.replace(/"/g, '') : '#pro';
+const navMarkup = between('<!-- nav:start -->', '<!-- nav:end -->').replace('aria-label="Main" hidden>', 'aria-label="Main">').replace(/href="pro\.html"/g, `href="${proHref}"`);
+const viewsMarkup = between('<!-- views:start -->', '<!-- views:end -->').replace(/href="pro\.html"/g, `href="${proHref}"`);
 const disclaimer = index.slice(index.indexOf('<p class="disclaimer">'), index.indexOf('</p>', index.indexOf('<p class="disclaimer">')) + 4);
 
 const html = `<title>ViDA Updates</title>

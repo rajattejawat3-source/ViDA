@@ -41,6 +41,7 @@
       <nav class="tabs" aria-label="Pro">
         <button type="button" id="tab-list" aria-pressed="true">Invoices</button>
         <button type="button" id="tab-new" aria-pressed="false">New invoice</button>
+        <button type="button" id="tab-cust" aria-pressed="false">Customers</button>
         <button type="button" id="tab-log" aria-pressed="false">Log</button>
       </nav>
 
@@ -78,6 +79,13 @@
           <button type="button" id="cancel" class="link">Cancel</button>
         </div>
       </form>
+
+      <div id="pane-cust" class="card" hidden>
+        <p class="muted">Every customer VAT number on your invoices. VIES is the European Commission’s check of whether a VAT number is registered; one number is asked at a time, with a pause. “Needs attention” means you posted a VAT-exempt intra-Community supply to this customer and there is no valid VIES result on file.</p>
+        <div class="row"><button type="button" id="viesall">Check all with VIES</button><span id="viesstate" class="muted"></span></div>
+        <table class="ptable"><thead><tr><th>VAT number</th><th>Customer</th><th class="num">Invoices</th><th>Format</th><th>VIES result</th></tr></thead><tbody id="custrows"></tbody></table>
+        <p id="custempty" class="muted" hidden>No customer VAT numbers yet.</p>
+      </div>
 
       <div id="pane-log" class="card" hidden><ul id="log" class="plog"></ul></div>
     </section>

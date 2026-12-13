@@ -89,7 +89,7 @@ test('editor UI helpers: edit object, sample round trip, issue list and VAT stat
 test('server: /api/vies exists behind sign-in with its own limit; /api/assess passes the edit', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'server.js'), 'utf8');
   assert.ok(src.includes("app.post('/api/vies', auth, viesLimit,"));
-  assert.ok(src.includes('rest-api/check-vat-number'));
+  assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'vies.js'), 'utf8').includes('rest-api/check-vat-number'));
   assert.ok(/edit: b\.edit && typeof b\.edit === 'object'/.test(src));
 });
 

@@ -12,6 +12,8 @@
 //    a Peppol access point (docs/pro-decisions.md), which this phase does not include.
 const { db } = require('./db');
 const { assess } = require('./engine');
+const vies = require('./vies');
+const { checkVatId } = require('./vatnum');
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS pro_companies (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT NOT NULL, vat_id TEXT NOT NULL, address TEXT NOT NULL,
@@ -22,6 +24,10 @@ db.exec(`
     status TEXT NOT NULL CHECK (status IN ('draft','posted','credited')), seq INTEGER, number TEXT, issue_date TEXT, currency TEXT, net REAL, vat REAL, gross REAL,
     buyer_name TEXT, buyer_vat TEXT, input TEXT NOT NULL, xml TEXT, original_id INTEGER, created INTEGER NOT NULL, posted INTEGER, created_by INTEGER NOT NULL,
     UNIQUE (company_id, number), UNIQUE (company_id, doc_type, seq));
+  -- Every VIES check is kept (date and result), the newest one is what the customer list shows.
+  CREATE TABLE IF NOT EXISTS pro_vies (id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL, vat_id TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('valid','invalid','unavailable')),
+    name TEXT, address TEXT, vies_date TEXT, checked_at INTEGER NOT NULL, error TEXT);
+  CREATE INDEX IF NOT EXISTS pro_vies_idx ON pro_vies (company_id, vat_id, id);
   CREATE TABLE IF NOT EXISTS pro_events (id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL, invoice_id INTEGER, user_id INTEGER, at INTEGER NOT NULL, action TEXT NOT NULL, detail TEXT);
   -- A posted document keeps its content for good: only the status of an invoice may change (posted -> credited).
   CREATE TRIGGER IF NOT EXISTS pro_no_delete_posted BEFORE DELETE ON pro_invoices WHEN OLD.status <> 'draft' BEGIN SELECT RAISE(ABORT, 'A posted invoice cannot be deleted. Issue a credit note.'); END;
@@ -150,4 +156,53 @@ const xml = (userId, companyId, id) => { const r = db.prepare('SELECT xml, numbe
 const events = (userId, companyId) => db.prepare('SELECT id, invoice_id AS invoiceId, at, action, detail FROM pro_events WHERE company_id = ? ORDER BY id DESC LIMIT 200').all(member(companyId, userId).id);
 const discard = (userId, companyId, id) => { const d = get(userId, companyId, id); if (d.status !== 'draft') throw new ProError('A posted invoice cannot be deleted. Issue a credit note.', 409); db.prepare('DELETE FROM pro_invoices WHERE id = ?').run(d.id); };
 
-module.exports = { company: (u, c) => member(c, u), ProError, createCompany, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };
+// ---- customers and the batch VIES check ----
+// The customer list is every buyer VAT number on the company's invoices (drafts included). The batch asks VIES one number at
+// a time, with a pause between calls and one batch per company at a time, because VIES limits concurrent requests.
+// A number VIES could not answer for is stored as 'unavailable' (not as invalid) and is tried again in the next batch.
+const viesCfg = { lookup: vies.lookup, pauseMs: 1500 };
+const running = new Set();
+function customers(userId, companyId) {
+  const co = member(companyId, userId);
+  const rows = db.prepare("SELECT buyer_vat AS vatId, MAX(buyer_name) AS name, COUNT(*) AS invoices, SUM(doc_type = 'invoice' AND status <> 'draft' AND xml LIKE '%<cbc:ID>K</cbc:ID>%') AS exemptInvoices FROM pro_invoices WHERE company_id = ? AND COALESCE(buyer_vat, '') <> '' GROUP BY buyer_vat ORDER BY name").all(co.id);
+  // Drafts carry the VAT number only inside the stored input, so read it from there too.
+  const seen = new Set(rows.map((r) => r.vatId));
+  db.prepare("SELECT input FROM pro_invoices WHERE company_id = ? AND status = 'draft'").all(co.id).forEach((d) => {
+    const b = ((JSON.parse(d.input).edit || {}).buyer) || {};
+    const v = String(b.vatId || '').trim();
+    if (v && !seen.has(v)) { seen.add(v); rows.push({ vatId: v, name: b.name || null, invoices: 1, exemptInvoices: 0 }); }
+  });
+  const last = db.prepare('SELECT * FROM pro_vies WHERE id = (SELECT MAX(id) FROM pro_vies WHERE company_id = ? AND vat_id = ?)');
+  return { running: running.has(co.id), customers: rows.map((r) => {
+    const f = checkVatId(r.vatId), c = last.get(co.id, r.vatId.replace(/[\s.-]/g, '').toUpperCase());
+    return { ...r, exemptInvoices: r.exemptInvoices || 0, format: f.status, formatMessage: f.status === 'ok' ? null : f.message,
+      vies: c ? { status: c.status, name: c.name, address: c.address, viesDate: c.vies_date, checkedAt: c.checked_at, error: c.error } : null,
+      // The exemption for an intra-Community supply needs a customer identified in another member state (src/supply.js).
+      attention: r.exemptInvoices > 0 && (!c || c.status !== 'valid') };
+  }) };
+}
+function startViesBatch(userId, companyId) {
+  const co = member(companyId, userId);
+  if (running.has(co.id)) throw new ProError('A check is already running for this company.', 409);
+  const todo = customers(userId, co.id).customers.filter((c) => c.format !== 'invalid').map((c) => c.vatId.replace(/[\s.-]/g, '').toUpperCase());
+  if (!todo.length) throw new ProError('There are no customer VAT numbers to check.');
+  running.add(co.id);
+  log(co.id, null, userId, 'vies.batch.started', { count: todo.length });
+  const done = (async () => {
+    let ok = 0, bad = 0, unavailable = 0;
+    for (let i = 0; i < todo.length; i++) {
+      if (i && viesCfg.pauseMs) await new Promise((r) => setTimeout(r, viesCfg.pauseMs));
+      const ins = (st, r, err) => db.prepare('INSERT INTO pro_vies (company_id, vat_id, status, name, address, vies_date, checked_at, error) VALUES (?,?,?,?,?,?,?,?)').run(co.id, todo[i], st, r && r.name, r && r.address, r && r.requestDate, Date.now(), err || null);
+      try { const r = await viesCfg.lookup(todo[i]); ins(r.valid ? 'valid' : 'invalid', r); if (r.valid) ok++; else bad++; }
+      catch (e) { ins('unavailable', null, String(e.message).slice(0, 200)); unavailable++; }
+    }
+    running.delete(co.id);
+    log(co.id, null, userId, 'vies.batch.finished', { valid: ok, invalid: bad, unavailable });
+  })().catch(() => { running.delete(co.id); });
+  batchDone.set(co.id, done);
+  return { started: todo.length };
+}
+const batchDone = new Map();
+const _setVies = (o) => Object.assign(viesCfg, o);
+
+module.exports = { customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };

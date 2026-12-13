@@ -23,3 +23,11 @@ Runs on the owner's server in the same sqlite file as the accounts. Later, a sub
 
 ## Next
 Screen for companies, drafts and posted list; partial credit notes; then batch VIES, ViDA 2030 flags, EC Sales List draft.
+
+## Batch VIES check (added after phase 1)
+Code: `src/vies.js` (lookup, shared with the editor's `/api/vies`), customers and batch in `src/pro.js`, tab "Customers" on the Pro screen.
+- Customer list = every buyer VAT number on the company's invoices and drafts.
+- "Check all with VIES" asks one number at a time with a 1.5 s pause, one batch per company at once (VIES limits concurrent requests).
+- Every check is kept with its date and result (valid, not registered, or VIES did not answer). "Did not answer" is never shown as invalid and is tried again in the next batch.
+- "Needs attention": the customer has a posted exempt intra-Community supply (category K) and no valid VIES result on file.
+- Not done: scheduled re-checks, a stored proof document (the date and the result are kept; the VIES consultation number is not requested), checking before posting.

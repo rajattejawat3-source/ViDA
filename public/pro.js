@@ -18,9 +18,9 @@ const money = (v, cur) => (v == null ? '' : `${Number(v).toFixed(2)} ${cur || ''
 const today = () => new Date().toISOString().slice(0, 10);
 
 function tab(name) {
-  ['list', 'new', 'log'].forEach((t) => { $(`pane-${t}`).hidden = t !== name; $(`tab-${t}`).setAttribute('aria-pressed', String(t === name)); });
+  ['list', 'new', 'cust', 'log'].forEach((t) => { $(`pane-${t}`).hidden = t !== name; $(`tab-${t}`).setAttribute('aria-pressed', String(t === name)); });
   say('');
-  if (name === 'list') loadList(); if (name === 'log') loadLog();
+  if (name === 'list') loadList(); if (name === 'log') loadLog(); if (name === 'cust') loadCust();
 }
 
 // ---- companies ----
@@ -104,7 +104,7 @@ function showIssues(issues, okText) {
   $('issues').innerHTML = list.length ? list.map((i) => `<div class="issue ${i.level}"><strong>${i.level === 'error' ? 'Fix' : 'Look at'}:</strong> ${esc(i.message)}</div>`).join('') : (okText ? `<div class="issue ok">${esc(okText)}</div>` : '');
 }
 async function save() { const body = collect(); const r = draftId ? await api(`${base()}/invoices/${draftId}`, 'PUT', body) : await api(`${base()}/invoices`, 'POST', body); draftId = r.id; return r.id; }
-$('tab-list').onclick = () => tab('list'); $('tab-log').onclick = () => tab('log');
+$('tab-list').onclick = () => tab('list'); $('tab-cust').onclick = () => tab('cust'); $('tab-log').onclick = () => tab('log');
 $('tab-new').onclick = () => { resetForm(); tab('new'); };
 $('cancel').onclick = () => tab('list');
 $('check').onclick = async () => {
@@ -137,3 +137,24 @@ async function loadLog() {
     resetForm();
   } catch (err) { say(err.message); }
 })();
+
+// ---- customers and the batch VIES check ----
+let poll = null;
+async function loadCust() {
+  clearTimeout(poll);
+  const r = await api(`${base()}/customers`);
+  $('custempty').hidden = r.customers.length > 0;
+  $('viesall').disabled = r.running || !r.customers.length;
+  $('viesstate').textContent = r.running ? 'Checking… this takes a moment per number.' : '';
+  $('custrows').innerHTML = r.customers.map((c) => {
+    const v = c.vies;
+    const res = !v ? '<span class="muted">not checked</span>'
+      : v.status === 'valid' ? `<span class="st posted">valid</span> ${esc(v.name || '')} <span class="muted">${esc(new Date(v.checkedAt).toLocaleDateString())}</span>`
+      : v.status === 'invalid' ? `<span class="st credited">not registered</span> <span class="muted">${esc(new Date(v.checkedAt).toLocaleDateString())}</span>`
+      : `<span class="st draft">VIES did not answer</span> <span class="muted">${esc(new Date(v.checkedAt).toLocaleDateString())}; try again later</span>`;
+    const fmt = c.format === 'ok' ? 'ok' : esc(c.formatMessage || c.format);
+    return `<tr><td>${esc(c.vatId)}</td><td>${esc(c.name || '')}${c.attention ? ' <span class="st credited">needs attention</span>' : ''}</td><td class="num">${c.invoices}</td><td>${fmt}</td><td>${res}</td></tr>`;
+  }).join('');
+  if (r.running) poll = setTimeout(loadCust, 3000);
+}
+$('viesall').onclick = async () => { try { await api(`${base()}/customers/check`, 'POST'); loadCust(); } catch (err) { say(err.message); } };

@@ -84,3 +84,57 @@ test('the log records who did what', () => {
   pro.post(A, c, id); pro.credit(A, c, id);
   assert.deepEqual(pro.events(A, c).map((e) => e.action).reverse(), ['company.created', 'draft.created', 'invoice.posted', 'credit.posted', 'invoice.credited']);
 });
+
+// ---- batch VIES check ----
+test('batch VIES: lists buyers, checks each once with a pause setting, keeps the history, marks unavailable separately', async () => {
+  const c = co(A);
+  const mk = (n, vat, k) => { const i = input(n); i.edit.buyer.vatId = vat; if (k) { i.placeOfSupply = 'DE'; i.edit.lines[0].kind = 'goods'; i.sector = 'wholesale'; } return i; };
+  pro.post(A, c, pro.saveDraft(A, c, mk('Good Ltd', 'MT98765432')));
+  pro.post(A, c, pro.saveDraft(A, c, mk('Good Ltd', 'MT98765432')));
+  pro.saveDraft(A, c, mk('Draft Ltd', 'MT11111111'));
+  pro.saveDraft(A, c, mk('Busy Ltd', 'MT22222222'));
+  const before = pro.customers(A, c);
+  assert.equal(before.customers.length, 3);
+  assert.equal(before.customers.find((x) => x.vatId === 'MT98765432').invoices, 2);
+  assert.ok(before.customers.every((x) => x.vies === null));
+  const calls = [];
+  pro._setVies({ pauseMs: 0, lookup: async (v) => { calls.push(v); if (v === 'MT22222222') throw new Error('VIES did not answer.'); return { vatId: v, valid: v === 'MT98765432', name: 'REG NAME', address: 'REG ADDR', requestDate: '2026-12-13+01:00' }; } });
+  assert.deepEqual(pro.startViesBatch(A, c), { started: 3 });
+  assert.throws(() => pro.startViesBatch(A, c), /already running/);
+  assert.equal(pro.customers(A, c).running, true);
+  await pro._wait(c);
+  assert.equal(calls.length, 3);
+  const after = pro.customers(A, c);
+  assert.equal(after.running, false);
+  const by = Object.fromEntries(after.customers.map((x) => [x.vatId, x.vies]));
+  assert.equal(by.MT98765432.status, 'valid'); assert.equal(by.MT98765432.name, 'REG NAME');
+  assert.equal(by.MT11111111.status, 'invalid');
+  assert.equal(by.MT22222222.status, 'unavailable'); assert.match(by.MT22222222.error, /did not answer/);
+  await pro.startViesBatch(A, c); await pro._wait(c);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM pro_vies WHERE company_id = ?').get(c).n, 6); // history is kept
+});
+
+test('batch VIES: another company\'s customers are not visible or checkable, and nothing to check is an error', () => {
+  const c = co(A), o = co(B);
+  assert.throws(() => pro.customers(B, c), /not found/);
+  assert.throws(() => pro.startViesBatch(B, c), /not found/);
+  assert.throws(() => pro.startViesBatch(B, o), /no customer VAT numbers/);
+});
+
+test('a customer with exempt (category K) invoices and no valid VIES result needs attention', async () => {
+  const c = co(A);
+  const i = { state: 'MT', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', edit: { issueDate: '2026-12-10', buyerRef: 'PO', buyer: { name: 'DE GmbH', address: 'Str 1, Berlin', vatId: 'DE136695976', endpoint: '9930:DE136695976' }, lines: [{ desc: 'Printer paper', qty: 1, unit: 'pcs', price: 100, kind: 'goods' }] } };
+  const r = pro.post(A, c, pro.saveDraft(A, c, i));
+  const cu = pro.customers(A, c).customers[0];
+  assert.equal(cu.exemptInvoices, 1, JSON.stringify(r));
+  assert.equal(cu.attention, true);
+  pro._setVies({ pauseMs: 0, lookup: async (v) => ({ vatId: v, valid: true, name: 'X', address: 'Y', requestDate: 'd' }) });
+  pro.startViesBatch(A, c); await pro._wait(c);
+  assert.equal(pro.customers(A, c).customers[0].attention, false);
+});
+
+test('customer list: a well-formed number shows format ok with no message', () => {
+  const c = co(A); const i = input('Good Ltd'); pro.saveDraft(A, c, i);
+  const cu = pro.customers(A, c).customers[0];
+  assert.equal(cu.format, 'ok'); assert.equal(cu.formatMessage, null);
+});

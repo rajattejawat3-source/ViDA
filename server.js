@@ -139,23 +139,9 @@ function viesLimit(req, res, next) {
   next();
 }
 app.post('/api/vies', auth, viesLimit, async (req, res) => {
-  const { normalise, PREFIX } = require('./src/vatnum');
-  const n = normalise((req.body || {}).vatId);
-  const cc = n.slice(0, 2), num = n.slice(2);
-  if (!PREFIX.includes(cc) || !/^[A-Z0-9+*]{2,12}$/.test(num)) return res.status(400).json({ error: 'Enter a VAT number that starts with a member state prefix, for example DE123456789.' });
-  try {
-    const r = await fetch('https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ countryCode: cc, vatNumber: num }), signal: AbortSignal.timeout(15000),
-    });
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !j) return res.status(502).json({ error: 'VIES did not answer. Try again later, or check the number on the VIES website.' });
-    if (j.userError && j.userError !== 'VALID' && j.userError !== 'INVALID') return res.status(502).json({ error: `VIES could not check the number now (${String(j.userError).slice(0, 40)}). Try again later.` });
-    const clean = (v) => (typeof v === 'string' && v.trim() && v.trim() !== '---' ? v.replace(/\s*\n\s*/g, ', ').replace(/^, |, $/g, '').trim() : null);
-    res.json({ vatId: cc + num, valid: j.valid === true, name: clean(j.name), address: clean(j.address), requestDate: typeof j.requestDate === 'string' ? j.requestDate : null });
-  } catch (e) {
-    res.status(502).json({ error: 'VIES did not answer. Try again later, or check the number on the VIES website.' });
-  }
+  const { lookup, ViesError } = require('./src/vies');
+  try { res.json(await lookup((req.body || {}).vatId)); }
+  catch (e) { if (e instanceof ViesError) res.status(e.status).json({ error: e.message }); else throw e; }
 });
 
 app.post('/api/compare', auth, (req, res) => {
@@ -196,6 +182,8 @@ app.post('/api/pro/companies/:c/invoices/:i/post', auth, proRoute((req) => pro.p
 app.post('/api/pro/companies/:c/invoices/:i/credit', auth, proRoute((req) => pro.credit(req.user.id, req.params.c, req.params.i)));
 app.get('/api/pro/companies/:c/invoices/:i', auth, proRoute((req) => pro.get(req.user.id, req.params.c, req.params.i)));
 app.get('/api/pro/companies/:c/invoices/:i/xml', auth, proRoute((req) => ({ __xml: true, ...pro.xml(req.user.id, req.params.c, req.params.i) })));
+app.get('/api/pro/companies/:c/customers', auth, proRoute((req) => pro.customers(req.user.id, req.params.c)));
+app.post('/api/pro/companies/:c/customers/check', auth, proRoute((req) => pro.startViesBatch(req.user.id, req.params.c)));
 app.get('/api/pro/companies/:c/events', auth, proRoute((req) => pro.events(req.user.id, req.params.c)));
 
 app.use(express.static(path.join(__dirname, 'public')));

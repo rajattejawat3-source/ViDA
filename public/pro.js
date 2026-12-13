@@ -9,6 +9,7 @@ async function api(path, method, body) {
   const res = await fetch(path, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) { location.href = '/'; throw new Error('Not signed in.'); }
+  if (res.status === 404 && !data.error) throw new Error('The server does not know this action. It is probably still running an older version: stop it with Ctrl + C, run npm start again, then reload this page.');
   if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status, issues: data.issues });
   return data;
 }

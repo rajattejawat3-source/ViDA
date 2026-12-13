@@ -52,3 +52,12 @@ Facts used are cleared in docs/country-verify/nl-verified.md (rows 26 to 29, P1.
 - Fixed in the same change: a Peppol file without an order reference carried the guide's sample reference (PO-2026-0457), and a Pro company without an IBAN would have carried the sample IBAN. Both are now errors (rule R003; "add the IBAN").
 - NOT done: an SI-UBL 2.0 / NLCIUS file with its own specification identifier. The identifier string has not been opened on an official page, so it is not written. The Peppol BIS 3.0 file is the Commission-listed preferred format for the Netherlands (nl-verified.md P1.1). Not validated against the NPa Peppol Test Tool.
 - Part 2 (ICP draft, KOR note): waits for the researcher's round (docs/country-verify/nl-pro2-research.md) and an independent verification.
+
+## Netherlands, part 2: ICP draft and KOR (added)
+Facts: docs/country-verify/nl-pro2-research.md and nl-pro2-verified.md (independent verification, 13 December 2026; every row used is type O and marked SHOW).
+- The "EC Sales List" tab now shows a country profile from the server (`profileFor` in src/sales-list.js): what is checked, with its source, and what is not yet checked. NL: who files, which supplies, ICP total = VAT return section 3b, monthly deadline (Besluit of 1 May 2025), corrections (credit note, section 3a), channels, fine structure and maximum.
+- Not yet checked, shown as such: deadline for quarterly and yearly filers, the full column list, any ICP file schema, fine amounts below the maximum, whether a late ICP loses the 0% rate, triangulation and own-goods transfers, which period a service belongs in. Never shown for the ICP: the EUR 82 and EUR 165 figures (VAT return penalties).
+- No file is produced for the Belastingdienst; the CSV stays a draft for the accountant.
+- KOR (company checkbox, Dutch companies only): posting is switched off with the reason, because a KOR invoice shows no VAT (art. 25a(4), as enacted) and this engine calculates VAT. The ICP tab states that a Dutch KOR business makes no zero-rated intra-Community supplies and, as the Act was enacted (Stb. 2023, 278, art. 25b(2)), is relieved of the ICP duty; the consolidated statute could not be opened.
+- Lead for the COO: ledger item NL-820 (KOR article) is art. 25a, not art. 25 (verifier row 37).
+- Still blocked: wetten.overheid.nl and download.belastingdienst.nl (ICP explanatory-note PDFs). Allowing the second host would probably settle the column list.

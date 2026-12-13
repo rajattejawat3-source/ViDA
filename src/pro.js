@@ -19,7 +19,7 @@ const { checkVatId } = require('./vatnum');
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS pro_companies (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT NOT NULL, vat_id TEXT NOT NULL, address TEXT NOT NULL,
-    iban TEXT, endpoint TEXT, invoice_prefix TEXT NOT NULL DEFAULT 'INV-', credit_prefix TEXT NOT NULL DEFAULT 'CN-', created INTEGER NOT NULL, created_by INTEGER NOT NULL, legal_id TEXT);
+    iban TEXT, endpoint TEXT, invoice_prefix TEXT NOT NULL DEFAULT 'INV-', credit_prefix TEXT NOT NULL DEFAULT 'CN-', created INTEGER NOT NULL, created_by INTEGER NOT NULL, legal_id TEXT, kor INTEGER NOT NULL DEFAULT 0);
   CREATE TABLE IF NOT EXISTS pro_members (company_id INTEGER NOT NULL, user_id INTEGER NOT NULL, role TEXT NOT NULL DEFAULT 'owner', PRIMARY KEY (company_id, user_id));
   CREATE TABLE IF NOT EXISTS pro_counters (company_id INTEGER NOT NULL, doc_type TEXT NOT NULL, last_no INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (company_id, doc_type));
   CREATE TABLE IF NOT EXISTS pro_invoices (id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL, doc_type TEXT NOT NULL CHECK (doc_type IN ('invoice','credit')),
@@ -39,6 +39,7 @@ db.exec(`
 `);
 
 try { db.exec('ALTER TABLE pro_companies ADD COLUMN legal_id TEXT'); } catch (e) { /* column exists */ }
+try { db.exec('ALTER TABLE pro_companies ADD COLUMN kor INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* column exists */ }
 
 class ProError extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; Object.assign(this, extra); } }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -59,14 +60,14 @@ function createCompany(userId, b) {
   if (!/^[A-Z]{2}$/.test(country)) throw new ProError('Enter the two-letter country code.');
   const pre = (v, d) => (v == null ? d : s(v, 12).replace(/[^\w\-\/.]/g, ''));
   return tx(() => {
-    const id = Number(db.prepare('INSERT INTO pro_companies (name, country, vat_id, address, iban, endpoint, invoice_prefix, credit_prefix, created, created_by, legal_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-      .run(name, country, vatId, address, s(b.iban, 34).replace(/\s/g, '').toUpperCase() || null, s(b.endpoint, 110) || null, pre(b.invoicePrefix, 'INV-'), pre(b.creditPrefix, 'CN-'), Date.now(), userId, s(b.legalId, 110) || null).lastInsertRowid);
+    const id = Number(db.prepare('INSERT INTO pro_companies (name, country, vat_id, address, iban, endpoint, invoice_prefix, credit_prefix, created, created_by, legal_id, kor) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(name, country, vatId, address, s(b.iban, 34).replace(/\s/g, '').toUpperCase() || null, s(b.endpoint, 110) || null, pre(b.invoicePrefix, 'INV-'), pre(b.creditPrefix, 'CN-'), Date.now(), userId, s(b.legalId, 110) || null, country === 'NL' && (b.kor === true || b.kor === 'on' || b.kor === 'true') ? 1 : 0).lastInsertRowid);
     db.prepare('INSERT INTO pro_members (company_id, user_id, role) VALUES (?,?,?)').run(id, userId, 'owner');
     log(id, null, userId, 'company.created');
     return id;
   });
 }
-const listCompanies = (userId) => db.prepare('SELECT c.id, c.name, c.country, c.vat_id AS vatId FROM pro_companies c JOIN pro_members m ON m.company_id = c.id WHERE m.user_id = ? ORDER BY c.name').all(userId);
+const listCompanies = (userId) => db.prepare('SELECT c.id, c.name, c.country, c.vat_id AS vatId, c.kor FROM pro_companies c JOIN pro_members m ON m.company_id = c.id WHERE m.user_id = ? ORDER BY c.name').all(userId);
 
 // What the editor sends to assess(): the supply facts plus the invoice details. The seller always comes from the company.
 function buildAssessInput(co, input, extra) {
@@ -131,6 +132,9 @@ function credit(userId, companyId, invoiceId) {
 }
 
 function finish(co, d, input, docType, userId, original) {
+  // Dutch small business scheme (KOR): a KOR invoice shows no VAT at all (art. 25a(4) Wet OB 1968, as enacted by Stb. 2023, 278;
+  // docs/country-verify/nl-pro2-verified.md rows 26, 27). The invoice engine here calculates VAT, so it cannot produce one yet.
+  if (co.kor) throw new ProError('This company uses the small business scheme (KOR). A KOR invoice shows no VAT and must say the scheme is used; the Pro invoice engine does not produce such invoices yet, so posting is switched off for this company.', 422);
   const ed = input.edit || {};
   const prep = { ...input, edit: { ...ed, docType, number: 'CHECK', issueDate: ed.issueDate || today(), supplyDate: ed.supplyDate || ed.issueDate || today(), dueDate: ed.dueDate || ed.issueDate || today() } };
   const sc = selfCheck(co, prep);
@@ -184,7 +188,12 @@ function salesList(userId, companyId, from, to) {
   const draft = SL.build({ sellerCountry: co.country, from, to, docs });
   const last = db.prepare('SELECT status, checked_at FROM pro_vies WHERE id = (SELECT MAX(id) FROM pro_vies WHERE company_id = ? AND vat_id = ?)');
   draft.rows.forEach((r) => { const v = last.get(co.id, r.vatId); r.vies = v ? { status: v.status, checkedAt: v.checked_at } : null; });
-  return { draft, supplier: { name: co.name, vatId: co.vat_id, country: co.country } };
+  const profile = SL.profileFor(co.country);
+  const out = { draft, supplier: { name: co.name, vatId: co.vat_id, country: co.country }, profile };
+  // KOR (Netherlands): a Dutch KOR business makes no zero-rated intra-Community supplies and is relieved of the ICP duty
+  // (Stcrt. 2026, 6674 § 8.5; Stb. 2023, 278 art. 25b(2), as enacted; nl-pro2-verified.md row 33).
+  if (co.kor) out.profile = { ...profile, kor: 'This company uses the small business scheme (KOR). A Dutch KOR business does not make zero-rated intra-Community supplies, and as the Act was enacted (Stb. 2023, 278, art. 25b(2)) it is relieved of the ICP duty. The consolidated statute text could not be opened, so confirm with your adviser before relying on this.' };
+  return out;
 }
 const salesListCsv = (userId, companyId, from, to) => { const r = salesList(userId, companyId, from, to); return { csv: SL.toCsv(r.draft, r.supplier), name: `sales-list-draft-${from}-${to}` }; };
 

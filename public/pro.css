@@ -20,3 +20,5 @@
 .muted { color: var(--muted); } .plog { list-style: none; margin: 0; padding: 0; font-size: 14px; } .plog li { padding: 5px 0; border-bottom: 1px solid var(--line); }
 .okmsg { color: var(--ok); margin: 0; min-height: 1em; }
 .userbox a { color: #fff; margin-right: 12px; }
+.pro label.chk { flex-direction: row; align-items: center; gap: 8px; } .pro label.chk input { width: auto; }
+.pro details { margin: 8px 0; font-size: 14px; } .pro summary { cursor: pointer; font-weight: 600; }

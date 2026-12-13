@@ -218,3 +218,26 @@ test('a Dutch company needs KvK or OIN, an order reference and an IBAN before it
   const c2 = nl({ legalId: '0106:12345678', iban: '' });
   assert.throws(() => pro.post(A, c2, pro.saveDraft(A, c2, inp('PO-1'))), (e) => e.issues.some((i) => i.field === 'iban'));
 });
+
+// ---- Netherlands part 2: ICP draft and KOR ----
+test('NL: the ICP draft shows its verified rules and lists what is not yet checked; Malta keeps its own text', () => {
+  const nl = pro.createCompany(A, { name: 'Acme B.V.', country: 'NL', vatId: 'NL004495445B01', address: 'Kade 1, Delft', iban: 'NL91ABNA0417164300', endpoint: '0106:12345678', legalId: '0106:12345678' });
+  const r = pro.salesList(A, nl, '2026-11-01', '2026-11-30');
+  assert.match(r.profile.title, /opgaaf ICP/);
+  assert.ok(r.profile.checked.some((t) => /last day of the month after the calendar month/.test(t) && /Stcrt\. 2025, 15981/.test(t)));
+  assert.ok(r.profile.notChecked.some((t) => /quarterly and yearly/.test(t)) && r.profile.notChecked.some((t) => /column list/.test(t)));
+  assert.ok(!JSON.stringify(r.profile).match(/\b(82|165)\b/), 'VAT-return penalties must not appear for the ICP');
+  const mt = pro.salesList(A, co(A), '2026-11-01', '2026-11-30');
+  assert.match(mt.profile.title, /Malta/);
+  assert.equal(pro.salesList(A, nl, '2026-11-01', '2026-11-30').profile.kor, undefined);
+});
+test('NL KOR company: posting is switched off with the reason, the ICP page says no zero-rated supplies and no ICP duty (as enacted)', () => {
+  const k = pro.createCompany(A, { name: 'Klein B.V.', country: 'NL', vatId: 'NL004495445B01', address: 'Kade 1, Delft', iban: 'NL91ABNA0417164300', endpoint: '0106:12345678', legalId: '0106:12345678', kor: true });
+  assert.equal(pro.listCompanies(A).find((x) => x.id === k).kor, 1);
+  const inp = { state: 'NL', sector: 'services', placeOfSupply: 'NL', customer: 'b2b', edit: { issueDate: '2026-12-10', supplyDate: '2026-12-10', dueDate: '2027-01-09', buyerRef: 'PO', buyer: { name: 'K', address: 'x, y', vatId: 'NL123456789B01', endpoint: '9944:NL123456789B01', legalId: '0106:87654321' }, lines: [{ desc: 'Advies', qty: 1, unit: 'hours', price: 100, kind: 'services' }] } };
+  assert.throws(() => pro.post(A, k, pro.saveDraft(A, k, inp)), (e) => e.status === 422 && /small business scheme/.test(e.message));
+  assert.match(pro.salesList(A, k, '2026-11-01', '2026-11-30').profile.kor, /art\. 25b\(2\)/);
+  // KOR cannot be set for another country
+  const mtId = pro.createCompany(A, { name: 'X', country: 'MT', vatId: 'MT1', address: 'a', kor: true });
+  assert.equal(pro.listCompanies(A).find((x) => x.id === mtId).kor, 0);
+});

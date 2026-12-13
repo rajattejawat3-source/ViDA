@@ -31,6 +31,7 @@
           <label>IBAN <input name="iban" maxlength="40"></label>
           <label>Peppol ID (scheme:identifier) <input name="endpoint" maxlength="110" placeholder="0230:MT12345634"></label>
           <label>Company register ID, scheme:identifier (Netherlands: KvK 0106 or OIN 0190) <input name="legalId" maxlength="110" placeholder="0106:12345678"></label>
+          <label class="chk"><input type="checkbox" name="kor" value="true"> Dutch company using the small business scheme (KOR)</label>
           <label>Invoice prefix <input name="invoicePrefix" maxlength="12" value="INV-"></label>
           <label>Credit note prefix <input name="creditPrefix" maxlength="12" value="CN-"></label>
         </div>
@@ -97,7 +98,7 @@
       </div>
 
       <div id="pane-sl" class="card" hidden>
-        <p class="proflag">Draft only, not a file for the tax portal. For Malta, the VAT Act (art. 30(2), checked 8 December 2026) requires a recapitulative statement from every article 10 taxable person, filed electronically through the Commissioner’s portal. <strong>Not yet checked:</strong> the Maltese file format, the reporting period (month or quarter), the deadline, the exact columns and how corrections are reported. Use this list to prepare the statement; confirm those points with the Commissioner’s portal or your adviser.</p>
+        <div id="sl-info"></div>
         <div class="grid">
           <label>From <input id="sl-from" type="date"></label>
           <label>To <input id="sl-to" type="date"></label>

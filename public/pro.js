@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)']];
-let countries = {}, companyId = null, draftId = null, meta = null;
+let kor = {}, countries = {}, companyId = null, draftId = null, meta = null;
 
 async function api(path, method, body) {
   const res = await fetch(path, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
@@ -26,7 +26,7 @@ function tab(name) {
 // ---- companies ----
 async function loadCompanies(select) {
   const list = await api('/api/pro/companies');
-  list.forEach((c) => { countries[c.id] = c.country; });
+  list.forEach((c) => { countries[c.id] = c.country; kor[c.id] = !!c.kor; });
   $('co').innerHTML = list.length ? list.map((c) => `<option value="${c.id}">${esc(c.name)} (${esc(c.vatId)})</option>`).join('') : '<option value="">No company yet</option>';
   if (select) $('co').value = String(select);
   companyId = $('co').value ? Number($('co').value) : null;
@@ -39,7 +39,7 @@ $('newco-toggle').onclick = () => { $('newco').hidden = !$('newco').hidden; };
 $('newco').onsubmit = async (e) => {
   e.preventDefault();
   try {
-    const b = Object.fromEntries(new FormData(e.target).entries());
+    const b = Object.fromEntries(new FormData(e.target).entries()); b.kor = b.kor === 'true';
     const r = await api('/api/pro/companies', 'POST', b);
     e.target.reset(); await loadCompanies(r.id); $('newco').hidden = true;
   } catch (err) { say(err.message); }
@@ -174,14 +174,18 @@ function setPeriod(from, to) { $('sl-from').value = iso(from); $('sl-to').value 
 $('sl-lm').onclick = () => { const n = new Date(); setPeriod(new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, 1)), new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), 0))); loadSl(); };
 $('sl-lq').onclick = () => { const n = new Date(), q = Math.floor(n.getUTCMonth() / 3); setPeriod(new Date(Date.UTC(n.getUTCFullYear(), (q - 1) * 3, 1)), new Date(Date.UTC(n.getUTCFullYear(), q * 3, 0))); loadSl(); };
 $('sl-run').onclick = () => loadSl();
+$('co').addEventListener('change', () => { $('sl-info').innerHTML = ''; $('sl-out').innerHTML = ''; });
 async function loadSl() {
   const from = $('sl-from').value, to = $('sl-to').value, q = `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
   $('sl-csv').hidden = true;
   try {
-    const { draft, supplier } = await api(`${base()}/sales-list?${q}`);
+    const { draft, supplier, profile } = await api(`${base()}/sales-list?${q}`);
+    $('sl-info').innerHTML = `<div class="proflag"><strong>Draft only, not a file for the tax portal.</strong> ${esc(profile.title)}.${profile.kor ? `<br><strong>Small business scheme (KOR):</strong> ${esc(profile.kor)}` : ''}</div>`
+      + (profile.checked.length ? `<details open><summary>What is checked</summary><ul>${profile.checked.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>` : '')
+      + `<details open><summary>Not yet checked</summary><ul>${profile.notChecked.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>`;
     const vies = (v) => (!v ? 'not checked' : v.status === 'valid' ? 'valid' : v.status === 'invalid' ? 'NOT registered' : 'VIES did not answer');
     $('sl-out').innerHTML = `<h3>${esc(supplier.name)} (${esc(supplier.vatId)}), ${esc(draft.from)} to ${esc(draft.to)}</h3>` + (draft.rows.length ? `<table class="ptable"><thead><tr><th>Customer VAT number</th><th>Name</th><th class="num">Goods (EUR)</th><th class="num">Services (EUR)</th><th>VIES</th><th>Documents</th></tr></thead><tbody>${draft.rows.map((r) => `<tr><td>${esc(r.vatId)}</td><td>${esc(r.name || '')}</td><td class="num">${r.goods.toFixed(2)}</td><td class="num">${r.services.toFixed(2)}</td><td>${vies(r.vies)}</td><td>${esc(r.documents.join(', '))}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="2">Total</th><th class="num">${draft.totals.goods.toFixed(2)}</th><th class="num">${draft.totals.services.toFixed(2)}</th><th colspan="2"></th></tr></tfoot></table>` : '<p class="muted">No intra-EU supplies of goods or reverse-charged services to customers in other member states in this period.</p>')
-      + `<p class="muted">Goods = exempt intra-Community supplies (category K). Services = reverse-charged supplies (category AE) to a customer with a VAT number from another member state. Credit notes are deducted in the period they were issued (how corrections must be reported is not checked). Only euro amounts are counted.</p>`
+      + `<p class="muted">Goods = exempt intra-Community supplies (category K). Services = reverse-charged supplies (category AE) to a customer with a VAT number from another member state. Credit notes are deducted in the period they were issued. Only euro amounts are counted.</p>`
       + (draft.excluded.length ? `<div class="issue warning"><strong>Left out:</strong><ul>${draft.excluded.map((x) => `<li>${esc(x.number)}: ${esc(x.reason)}</li>`).join('')}</ul></div>` : '');
     $('sl-csv').href = `${base()}/sales-list.csv?${q}`; $('sl-csv').hidden = false; say('');
   } catch (err) { say(err.message); }

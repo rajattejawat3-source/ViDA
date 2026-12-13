@@ -23,6 +23,7 @@ const SR = (function () {
     { route: 'home', title: 'ViDA timeline', sub: 'Every ViDA step from 2025 to 2035', kw: 'overview home deadlines dates flow chart pillars' },
     { route: 'countries', title: 'Member states', sub: 'All 27 member states at a glance', kw: 'countries map status overview' },
     { route: 'einvoicing', title: 'Country guide', sub: 'Requirements by member state, sector and customer', kw: 'sample invoice requirements e-invoicing checklist product vat rate' },
+    { route: 'checker', title: 'Invoice checker', sub: 'Check a UBL e-invoice file in your browser', kw: 'validate xml ubl peppol check invoice file credit note errors' },
     { route: 'compare', title: 'Compare countries', sub: 'Two to four member states side by side', kw: 'comparison side by side change log' },
     { route: 'oss', title: 'OSS and IOSS guide', sub: 'Which scheme applies to sales to consumers', kw: 'one stop shop import distance sales union non-union' },
     { route: 'platform-economy', title: 'Platform economy', sub: 'ViDA Pillar 2: platforms as deemed suppliers', kw: 'pillar 2 deemed supplier accommodation transport platforms' },

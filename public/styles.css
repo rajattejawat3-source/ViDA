@@ -1083,3 +1083,13 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 @media print { .reqfold > ol, .pl-more > .pl-text { display: block !important; } }
 .edition { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: .8; margin-left: 4px; vertical-align: middle; }
 .pro-list li { margin: 6px 0; }
+
+/* invoice checker */
+#checker textarea { width: 100%; font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); }
+.chk-caveat { background: var(--hl); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.chk-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; } .chk-file input { width: auto; }
+.chk-sum { background: var(--bg); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 8px 0; }
+.chk-head { font-weight: 600; } .chk-head.bad { color: var(--err); } .chk-head.good { color: var(--ok); }
+#chk-out .issue { margin: 4px 0; padding: 6px 10px; border-radius: 6px; border-left: 4px solid var(--grey); background: var(--bg); font-size: 14px; }
+#chk-out .issue.error { border-color: var(--err); } #chk-out .issue.warning { border-color: var(--warn); } .chk-note { color: var(--muted); font-size: 13px; }
+#chk-run { background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 7px; padding: 9px 16px; }

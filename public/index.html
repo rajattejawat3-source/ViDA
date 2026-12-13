@@ -24,6 +24,7 @@
           <button type="button" class="navbtn" data-section="einvoicing" aria-haspopup="true" aria-expanded="false" aria-controls="menu-einvoicing">E-invoicing</button>
           <div class="navmenu" id="menu-einvoicing">
             <a class="menuitem" href="#einvoicing" data-route="einvoicing"><span class="mt">Country guide</span><span class="md">Requirements by member state, sector and customer</span></a>
+            <a class="menuitem" href="#checker" data-route="checker"><span class="mt">Invoice checker</span><span class="md">Check a UBL invoice file in your browser; nothing is uploaded</span></a>
             <a class="menuitem" href="#compare" data-route="compare"><span class="mt">Compare countries</span><span class="md">Two to four countries side by side, with a change log</span></a>
             <a class="menuitem" href="#einvoicing" data-route="einvoicing" data-focus="product"><span class="mt">Product VAT treatment</span><span class="md">Type a product description to see its VAT rate</span></a>
           </div>
@@ -495,6 +496,18 @@
       <div id="ro-out"></div>
       <p class="viewfoot"></p>
     </div>
+    <div id="view-checker" class="view" hidden>
+      <header class="viewhead"><p class="eyebrow">E-invoicing</p><h1 class="hometitle">Invoice checker</h1>
+        <p class="lead">Paste or open a UBL e-invoice or credit note and see, in plain language, what is missing or does not add up. The file is read in this browser and is not uploaded, sent or stored.</p></header>
+      <section class="card" id="checker">
+        <p class="chk-caveat"><strong>This is not a conformance validation.</strong> It checks the invoice’s content, the VAT numbers’ format, the totals and some Peppol and Dutch rules. It does not run the official EN 16931 or Peppol validation artefacts, so a clean result does not mean a network or tax authority will accept the file. For that, use an official validator, for example the Dutch Peppol Test Tool (test.peppolautoriteit.nl).</p>
+        <label for="chk-text">Invoice file (UBL XML)</label>
+        <textarea id="chk-text" rows="10" spellcheck="false" autocomplete="off" placeholder="&lt;Invoice xmlns=&quot;urn:oasis:names:specification:ubl:schema:xsd:Invoice-2&quot; …"></textarea>
+        <div class="row chk-row"><button type="button" id="chk-run">Check</button><label class="chk-file">Open a file <input type="file" id="chk-file" accept=".xml,text/xml,application/xml"></label><button type="button" id="chk-clear" class="link">Clear</button></div>
+        <div id="chk-out" aria-live="polite"></div>
+      </section>
+      <p class="viewfoot"></p>
+    </div>
     <div id="view-pro" class="view" hidden>
       <p class="eyebrow">ViDA Updates Pro</p>
       <h1 class="hometitle">From manual to invoicing tool</h1>
@@ -532,6 +545,10 @@
           <li>It uses no cookies and no analytics.</li>
           <li>It keeps a few conveniences in your browser only: the date of your last visit (so What's new can mark what is new), your readiness checklist ticks and similar settings. They never leave your device.</li>
         </ul>
+        <h2>The invoice checker</h2>
+        <ul>
+          <li>The invoice file you paste or open is read in your browser by the page itself. It is not uploaded, sent to any server or stored; closing or clearing the page removes it.</li>
+        </ul>
         <h2>Links to other sites</h2>
         <ul>
           <li>External links, such as the official sources and the Google Calendar and Outlook calendar links, open other sites. Those sites apply their own privacy terms.</li>
@@ -549,7 +566,11 @@
   </main>
 
   <script src="render.js"></script>
+  <script src="shared/vatnum.js"></script>
+  <script src="shared/peppol.js"></script>
+  <script src="shared/invoice-check.js"></script>
   <script src="editor.js"></script>
+  <script src="checker.js"></script>
   <script src="timeline.js"></script>
   <script src="legal.js"></script>
   <script src="search.js"></script>

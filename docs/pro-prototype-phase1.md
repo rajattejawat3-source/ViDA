@@ -68,3 +68,13 @@ After the owner allowed download.belastingdienst.nl, an agent read the 2026 ICP 
 - The two-month wording belongs to businesses not established in the Netherlands (settles the contradiction in nl-pro2-verified.md row 7).
 - Still not yet checked: field-level columns of the live form, any message schema or upload, fine amounts below the maximum, reversal of the 0% loss, who may use the two-month table, art. 37a statute text.
 - Open discrepancy: the web page on returned goods says "section 3a, negative amount"; the PDF says credit notes go in section 3. Both are shown, attributed.
+
+---
+# Manual, weeks 2 to 4 (CTO log)
+## Invoice checker v1 (weeks 2 and 3)
+Code: `src/invoice-check.js` (pure, runs in the browser; shared with the server page through `/shared/*.js`, bundled in the static build), `public/checker.js`, view `#checker` under E-invoicing, tests in `test/invoice-check.test.js`.
+- Reads UBL Invoice and CreditNote text (paste or open a file, up to 2 MB). Own small XML reader: no DTD, no entity expansion, depth limit. CII is refused with a message.
+- Checks: content requirements as in the editor; VAT number formats (vatnum); VAT breakdown (rate × amount, categories with no VAT must have a 0% rate, K and AE need the customer's VAT number and an exemption reason); totals add up (lines, VAT, with VAT, amount due); Peppol BIS 3.0 (identifiers, addresses and EAS scheme, buyer reference, no empty elements); Dutch NLCIUS rules for a Dutch supplier.
+- Says on the page, in the result and in the Privacy view: nothing is uploaded or stored, and it is NOT a conformance validation (no Schematron). Points to the Dutch Peppol Test Tool by name for that.
+- Not done: CII, the full EN 16931 and Peppol rule sets, country rules beyond NL, line-level allowance and charge arithmetic, checking that addresses exist on the network.
+- Note: the pre-existing "Pro" teaser page says the Pro file will be "checked against the official rules"; that is a future promise and no validation is run yet.

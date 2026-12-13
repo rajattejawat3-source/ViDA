@@ -192,6 +192,8 @@ app.get('/api/pro/companies/:c/sales-list.csv', auth, (req, res) => {
 });
 app.get('/api/pro/companies/:c/events', auth, proRoute((req) => pro.events(req.user.id, req.params.c)));
 
+// Browser copies of the pure modules the invoice checker uses; only these three files are served from src/.
+app.get('/shared/:f', (req, res, next) => (['vatnum.js', 'peppol.js', 'invoice-check.js'].includes(req.params.f) ? res.sendFile(path.join(__dirname, 'src', req.params.f)) : next()));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Final error handler: always answer with JSON, never a stack trace.

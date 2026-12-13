@@ -43,7 +43,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;
 
-const mods = ['nl', 'de', 'es', 'it', 'others', 'verified', 'countries', 'products', 'checklists', 'vatnum', 'supply', 'invoice-edit', 'engine', 'oss', 'timeline', 'legal', 'glossary'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
+const mods = ['nl', 'de', 'es', 'it', 'others', 'verified', 'countries', 'products', 'checklists', 'vatnum', 'peppol', 'invoice-check', 'supply', 'invoice-edit', 'engine', 'oss', 'timeline', 'legal', 'glossary'].map((m) => `M[${JSON.stringify(m)}] = function (module, exports, require) {\n${read(`src/${m}.js`)}\n};`).join('\n');
 // The published page's address, used by "Copy link". Override with PUBLIC_URL (an empty value disables it).
 const DEFAULT_PUBLIC_URL = 'https://claude.ai/artifact/Jdfz2m1g7BGTuk2qkVUvfy';
 const publicUrl = process.env.PUBLIC_URL !== undefined ? process.env.PUBLIC_URL : DEFAULT_PUBLIC_URL;
@@ -54,10 +54,11 @@ window.VIDA_BASE_URL = ${base};
 var M = {}, C = {};
 function require(n) { n = n.replace('./', ''); if (!C[n]) { var m = { exports: {} }; C[n] = m; M[n](m, m.exports, require); } return C[n].exports; }
 ${mods}
-window.guide = { countries: require('countries').listCountries(), map: require('countries').b2bMap(), hub: require('countries').hubAll(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal'), glossary: require('glossary') };
+window.guide = { check: require('invoice-check').check, countries: require('countries').listCountries(), map: require('countries').b2bMap(), hub: require('countries').hubAll(), meta: require('engine').meta(), assess: require('engine').assess, compare: require('engine').compare, recentChanges: require('engine').recentChanges, assessOss: require('oss').assessOss, timeline: require('timeline'), legal: require('legal'), glossary: require('glossary') };
 })();
 ${read('public/render.js')}
 ${read('public/editor.js')}
+${read('public/checker.js')}
 ${read('public/timeline.js')}
 ${read('public/legal.js')}
 ${read('public/search.js')}
@@ -102,6 +103,7 @@ ${read('public/termpop.js')}
     countries: g.countries,
     assess: function (sel) { return g.assessOss(sel); }
   });
+  initChecker({ check: g.check, openCountry: true });
   initHome({ recentChanges: g.recentChanges });
   var go = function (r) { router.go(r); };
   initMap({ data: g.map, go: go, openCountry: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); } });

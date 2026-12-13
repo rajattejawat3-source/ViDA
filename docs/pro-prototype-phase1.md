@@ -86,3 +86,11 @@ Code: `src/feeds.js`, written by `scripts/build-site.js` to `feeds/<country>.ato
 
 - `#readiness`: one question per checked checklist item (Done, Not yet, Does not apply, Not sure). Answers stay in this browser (localStorage `vida.readiness.v1`). Shows position, next checked deadline and a to-do list ordered by deadline. Items without a saved check show "date not yet checked".
 - `#for-accountants`: Manual versus Pro table with honest status wording (planned items marked planned; the many-clients workspace needs a data-protection review first).
+
+### Peppol test before posting (owner request, 13 Dec 2026)
+
+- A draft must pass "Run Peppol test" before it can be posted; the server enforces this (`needsTest`), the Post button in the form stays disabled until the test passes.
+- The test is stricter than the self-check: no errors and no warnings, the customer's Peppol ID filled in, and the finished UBL is read back by the invoice checker (src/invoice-check.js).
+- The pass is tied to a hash of the draft content and the company details. Editing either means testing again.
+- Credit notes are not gated (they copy a posted invoice that already passed).
+- This is our own test, not the official Peppol validation (the official Schematron rules are not run). The screen says so.

@@ -10,7 +10,7 @@ async function api(path, method, body) {
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) { location.href = '/'; throw new Error('Not signed in.'); }
   if (res.status === 404 && !data.error) throw new Error('The server does not know this action. It is probably still running an older version: stop it with Ctrl + C, run npm start again, then reload this page.');
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status, issues: data.issues });
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status, issues: data.issues, needsTest: data.needsTest });
   return data;
 }
 const say = (t, ok) => { $('msg').textContent = t || ''; $('msg').className = ok ? 'okmsg' : 'err'; };
@@ -33,7 +33,7 @@ async function loadCompanies(select) {
   companyId = $('co').value ? Number($('co').value) : null;
   $('work').hidden = !companyId;
   $('newco').hidden = !!companyId; editing = false; $('editco').hidden = !companyId;
-  if (companyId) tab('list');
+  if (companyId) { resetForm(); tab('list'); }
 }
 $('co').onchange = () => { companyId = Number($('co').value); resetForm(); tab('list'); };
 function formMode(edit) {
@@ -92,7 +92,7 @@ $('rows').onclick = async (e) => {
     else if (b.dataset.a === 'post') {
       if (!confirm('Post this invoice? It gets the next number and cannot be changed afterwards.')) return;
       try { const r = await api(`${base()}/invoices/${id}/post`, 'POST'); say(`Posted as ${r.number}.`, true); loadList(); }
-      catch (err) { if (!err.issues) throw err; const d = await api(`${base()}/invoices/${id}`); fill(JSON.parse(d.input)); draftId = id; $('form-title').textContent = 'Edit draft'; tab('new'); say(err.message); showIssues(err.issues); }
+      catch (err) { if (!err.issues && !err.needsTest) throw err; const d = await api(`${base()}/invoices/${id}`); fill(JSON.parse(d.input)); draftId = id; $('form-title').textContent = 'Edit draft'; tab('new'); say(err.message); showIssues(err.issues); setTested(false); }
     }
     else if (b.dataset.a === 'credit') {
       if (!confirm(`Issue a credit note for the whole of ${b.dataset.n}? It gets its own number and cannot be undone.`)) return;
@@ -109,7 +109,9 @@ function lineRow(l) {
   $('lines').appendChild(d);
 }
 $('addline').onclick = () => lineRow({ qty: '1', unit: 'item' });
+function setTested(v) { $('post').disabled = !v; $('post').title = v ? '' : 'Run the Peppol test first'; }
 function resetForm() {
+  setTested(false);
   draftId = null; $('form-title').textContent = 'New invoice'; $('lines').innerHTML = ''; $('issues').innerHTML = '';
   ['bname', 'baddr', 'bvat', 'bend', 'blegal', 'buyerRef', 'supplyDate', 'dueDate'].forEach((k) => { $(`f-${k}`).value = ''; });
   $('f-issueDate').value = today(); $('f-customer').value = 'b2b'; $('f-sector').value = 'services';
@@ -123,6 +125,7 @@ function collect() {
     buyer: { name: $('f-bname').value, address: $('f-baddr').value, vatId: $('f-bvat').value, endpoint: $('f-bend').value, legalId: $('f-blegal').value }, lines } };
 }
 function fill(i) {
+  setTested(false);
   const e = i.edit || {}, b = e.buyer || {};
   $('lines').innerHTML = ''; $('issues').innerHTML = '';
   $('f-customer').value = i.customer || 'b2b'; $('f-sector').value = i.sector || 'services'; if (i.placeOfSupply) $('f-pos').value = i.placeOfSupply;
@@ -143,12 +146,23 @@ $('check').onclick = async () => {
   catch (err) { say(err.message); }
 };
 $('pane-new').onsubmit = async (e) => { e.preventDefault(); try { await save(); say('Draft saved.', true); tab('list'); } catch (err) { say(err.message); } };
+$('pane-new').addEventListener('input', () => setTested(false));
+$('pane-new').addEventListener('change', () => setTested(false));
+$('ptest').onclick = async () => {
+  try {
+    const id = await save();
+    const r = await api(`${base()}/invoices/${id}/peppol-test`, 'POST');
+    showIssues(r.issues, 'Peppol test passed. You can post this invoice now.');
+    setTested(r.passed);
+    say(r.passed ? 'Peppol test passed. This is our own test, not the official Peppol validation.' : 'Peppol test not passed. Fix the points below, then test again.', r.passed);
+  } catch (err) { setTested(false); say(err.message); showIssues(err.issues); }
+};
 $('post').onclick = async () => {
   try {
     const id = await save();
     if (!confirm('Post this invoice? It gets the next number and cannot be changed afterwards.')) return;
     const r = await api(`${base()}/invoices/${id}/post`, 'POST'); resetForm(); tab('list'); say(`Posted as ${r.number}.`, true);
-  } catch (err) { say(err.message); showIssues(err.issues); }
+  } catch (err) { if (err.needsTest) setTested(false); say(err.message); showIssues(err.issues); }
 };
 
 async function loadLog() {

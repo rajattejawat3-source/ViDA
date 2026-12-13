@@ -10,6 +10,8 @@ const pro = require('../src/pro');
 const mkUser = (e) => Number(db.prepare("INSERT INTO users (email, pw, created) VALUES (?, 'x', 'now')").run(e).lastInsertRowid);
 const A = mkUser('a@example.test'), B = mkUser('b@example.test');
 const co = (u, extra) => pro.createCompany(u, { name: 'Acme Malta Ltd', country: 'MT', vatId: 'MT12345634', address: '1 Triq Test, Valletta, Malta', iban: 'MT84MALT011000012345MTLCAST001S', endpoint: '0230:MT12345634', ...extra });
+// Posting needs a passed Peppol test on the current draft; this runs it first (a failed test is left for post to report).
+const postT = (u, c, id) => { try { pro.peppolTest(u, c, id); } catch (e) { /* post reports what is wrong */ } return pro.post(u, c, id); };
 const input = (n = 'Buyer Ltd') => ({ state: 'MT', sector: 'services', placeOfSupply: 'MT', customer: 'b2b', edit: {
   issueDate: '2026-12-10', supplyDate: '2026-12-10', dueDate: '2027-01-09', buyerRef: 'PO-1',
   buyer: { name: n, address: '2 Triq Buyer, Sliema, Malta', vatId: 'MT98765432', endpoint: '0230:MT98765432' },
@@ -25,24 +27,24 @@ test('a company belongs to its members only', () => {
 
 test('posting gives gap-free sequential numbers per company and document type', () => {
   const c1 = co(A), c2 = co(B);
-  const nums = [1, 2, 3].map(() => pro.post(A, c1, pro.saveDraft(A, c1, input())).number);
+  const nums = [1, 2, 3].map(() => postT(A, c1, pro.saveDraft(A, c1, input())).number);
   assert.deepEqual(nums, ['INV-00001', 'INV-00002', 'INV-00003']);
-  assert.equal(pro.post(B, c2, pro.saveDraft(B, c2, input())).number, 'INV-00001');
+  assert.equal(postT(B, c2, pro.saveDraft(B, c2, input())).number, 'INV-00001');
 });
 
 test('a failed self-check posts nothing and uses no number', () => {
   const c = co(A);
   const bad = input(); bad.edit.buyer.endpoint = '';
   const d = pro.saveDraft(A, c, bad);
-  assert.throws(() => pro.post(A, c, d), (e) => e.status === 422 && e.issues.some((i) => i.field === 'buyer.endpoint'));
+  assert.throws(() => postT(A, c, d), (e) => e.status === 422 && e.issues.some((i) => i.field === 'buyer.endpoint'));
   assert.equal(pro.get(A, c, d).status, 'draft');
-  assert.equal(pro.post(A, c, pro.saveDraft(A, c, input())).number, 'INV-00001');
+  assert.equal(postT(A, c, pro.saveDraft(A, c, input())).number, 'INV-00001');
 });
 
 test('a posted invoice cannot be edited or deleted, by the API or the database', () => {
   const c = co(A);
   const id = pro.saveDraft(A, c, input());
-  pro.post(A, c, id);
+  postT(A, c, id);
   assert.throws(() => pro.saveDraft(A, c, input('Other'), id), /credit note/);
   assert.throws(() => pro.discard(A, c, id), /credit note/);
   assert.throws(() => db.prepare("UPDATE pro_invoices SET gross = 1 WHERE id = ?").run(id), /cannot be changed/);
@@ -52,7 +54,7 @@ test('a posted invoice cannot be edited or deleted, by the API or the database',
 test('the file is Peppol BIS 3.0 and carries the number, the company IBAN and both addresses', () => {
   const c = co(A);
   const id = pro.saveDraft(A, c, input());
-  const r = pro.post(A, c, id);
+  const r = postT(A, c, id);
   const { xml } = pro.xml(A, c, id);
   assert.match(xml, /billing:3\.0<\/cbc:CustomizationID>/);
   assert.match(xml, /<cbc:ID>INV-00001<\/cbc:ID>/);
@@ -65,7 +67,7 @@ test('the file is Peppol BIS 3.0 and carries the number, the company IBAN and bo
 test('a credit note takes its own number, names the invoice and marks it credited, once', () => {
   const c = co(A);
   const id = pro.saveDraft(A, c, input());
-  const inv = pro.post(A, c, id);
+  const inv = postT(A, c, id);
   const cn = pro.credit(A, c, id);
   assert.equal(cn.number, 'CN-00001');
   assert.equal(pro.get(A, c, id).status, 'credited');
@@ -81,16 +83,16 @@ test('a credit note takes its own number, names the invoice and marks it credite
 test('the log records who did what', () => {
   const c = co(A);
   const id = pro.saveDraft(A, c, input());
-  pro.post(A, c, id); pro.credit(A, c, id);
-  assert.deepEqual(pro.events(A, c).map((e) => e.action).reverse(), ['company.created', 'draft.created', 'invoice.posted', 'credit.posted', 'invoice.credited']);
+  postT(A, c, id); pro.credit(A, c, id);
+  assert.deepEqual(pro.events(A, c).map((e) => e.action).reverse(), ['company.created', 'draft.created', 'peppol.test', 'invoice.posted', 'credit.posted', 'invoice.credited']);
 });
 
 // ---- batch VIES check ----
 test('batch VIES: lists buyers, checks each once with a pause setting, keeps the history, marks unavailable separately', async () => {
   const c = co(A);
   const mk = (n, vat, k) => { const i = input(n); i.edit.buyer.vatId = vat; if (k) { i.placeOfSupply = 'DE'; i.edit.lines[0].kind = 'goods'; i.sector = 'wholesale'; } return i; };
-  pro.post(A, c, pro.saveDraft(A, c, mk('Good Ltd', 'MT98765432')));
-  pro.post(A, c, pro.saveDraft(A, c, mk('Good Ltd', 'MT98765432')));
+  postT(A, c, pro.saveDraft(A, c, mk('Good Ltd', 'MT98765432')));
+  postT(A, c, pro.saveDraft(A, c, mk('Good Ltd', 'MT98765432')));
   pro.saveDraft(A, c, mk('Draft Ltd', 'MT11111111'));
   pro.saveDraft(A, c, mk('Busy Ltd', 'MT22222222'));
   const before = pro.customers(A, c);
@@ -124,7 +126,7 @@ test('batch VIES: another company\'s customers are not visible or checkable, and
 test('a customer with exempt (category K) invoices and no valid VIES result needs attention', async () => {
   const c = co(A);
   const i = { state: 'MT', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', edit: { issueDate: '2026-12-10', buyerRef: 'PO', buyer: { name: 'DE GmbH', address: 'Str 1, Berlin', vatId: 'DE136695976', endpoint: '9930:DE136695976' }, lines: [{ desc: 'Printer paper', qty: 1, unit: 'pcs', price: 100, kind: 'goods' }] } };
-  const r = pro.post(A, c, pro.saveDraft(A, c, i));
+  const r = postT(A, c, pro.saveDraft(A, c, i));
   const cu = pro.customers(A, c).customers[0];
   assert.equal(cu.exemptInvoices, 1, JSON.stringify(r));
   assert.equal(cu.attention, true);
@@ -158,7 +160,7 @@ test('ViDA flags: 10 days is on time; a domestic standard-rate invoice is not un
 test('ViDA flags: read from posted invoices of one company only', () => {
   const c = co(A);
   const i = { state: 'MT', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', edit: { issueDate: '2026-12-20', supplyDate: '2026-12-01', buyerRef: 'PO', buyer: { name: 'DE GmbH', address: 'Str 1, Berlin', vatId: 'DE136695976', endpoint: '9930:DE136695976' }, lines: [{ desc: 'Printer paper', qty: 1, unit: 'pcs', price: 100, kind: 'goods' }] } };
-  pro.post(A, c, pro.saveDraft(A, c, i));
+  postT(A, c, pro.saveDraft(A, c, i));
   pro.saveDraft(A, c, i);
   const r = pro.vidaFlags(A, c);
   assert.equal(r.items.length, 1); assert.equal(r.summary.action, 1);
@@ -170,13 +172,13 @@ test('ViDA flags: read from posted invoices of one company only', () => {
 const SL = require('../src/sales-list');
 const sale = (c, over) => {
   const i = { state: 'MT', sector: 'wholesale', placeOfSupply: 'DE', customer: 'b2b', edit: { issueDate: '2026-11-20', supplyDate: '2026-11-20', buyerRef: 'PO', buyer: { name: 'DE GmbH', address: 'Str 1, Berlin', vatId: 'DE136695976', endpoint: '9930:DE136695976' }, lines: [{ desc: 'Printer paper', qty: 1, unit: 'pcs', price: 100, kind: 'goods' }] }, ...over };
-  return pro.post(A, c, pro.saveDraft(A, c, i));
+  return postT(A, c, pro.saveDraft(A, c, i));
 };
 test('sales list: exempt goods per customer for the period; credit notes deducted; other periods and domestic left out', () => {
   const c = co(A);
   const a = sale(c), b = sale(c);
   sale(c, { edit: { ...{ issueDate: '2026-12-05', supplyDate: '2026-12-05', buyerRef: 'PO', buyer: { name: 'DE GmbH', address: 'Str 1, Berlin', vatId: 'DE136695976', endpoint: '9930:DE136695976' }, lines: [{ desc: 'Printer paper', qty: 1, unit: 'pcs', price: 50, kind: 'goods' }] } } });
-  pro.post(A, c, pro.saveDraft(A, c, input())); // domestic services at 18%: not on the list
+  postT(A, c, pro.saveDraft(A, c, input())); // domestic services at 18%: not on the list
   const r = pro.salesList(A, c, '2026-11-01', '2026-11-30');
   assert.equal(r.draft.rows.length, 1);
   assert.equal(r.draft.rows[0].vatId, 'DE136695976'); assert.equal(r.draft.rows[0].goods, 200); assert.equal(r.draft.rows[0].services, 0);
@@ -208,15 +210,15 @@ test('a Dutch company needs KvK or OIN, an order reference and an IBAN before it
   const nl = (extra) => pro.createCompany(A, { name: 'Acme B.V.', country: 'NL', vatId: 'NL004495445B01', address: 'Kade 1, Delft', iban: 'NL91ABNA0417164300', endpoint: '0106:12345678', ...extra });
   const inp = (ref) => ({ state: 'NL', sector: 'services', placeOfSupply: 'NL', customer: 'b2b', edit: { issueDate: '2026-12-10', supplyDate: '2026-12-10', dueDate: '2027-01-09', buyerRef: ref, buyer: { name: 'Klant B.V.', address: 'Markt 2, Gouda', vatId: 'NL123456789B01', endpoint: '9944:NL123456789B01', legalId: '0106:87654321' }, lines: [{ desc: 'Advies', qty: 1, unit: 'hours', price: 100, kind: 'services' }] } });
   const c0 = nl();
-  assert.throws(() => pro.post(A, c0, pro.saveDraft(A, c0, inp('PO-1'))), (e) => e.issues.some((i) => i.field === 'seller.legalId'));
+  assert.throws(() => postT(A, c0, pro.saveDraft(A, c0, inp('PO-1'))), (e) => e.issues.some((i) => i.field === 'seller.legalId'));
   const c1 = nl({ legalId: '0106:12345678' });
-  assert.throws(() => pro.post(A, c1, pro.saveDraft(A, c1, inp(''))), (e) => e.issues.some((i) => i.field === 'buyerRef'));
-  const r = pro.post(A, c1, pro.saveDraft(A, c1, inp('PO-1')));
+  assert.throws(() => postT(A, c1, pro.saveDraft(A, c1, inp(''))), (e) => e.issues.some((i) => i.field === 'buyerRef'));
+  const r = postT(A, c1, pro.saveDraft(A, c1, inp('PO-1')));
   const { xml } = pro.xml(A, c1, r.id);
   assert.match(xml, /<cbc:BuyerReference>PO-1</); assert.doesNotMatch(xml, /PO-2026-0457/);
   assert.match(xml, /<cbc:CompanyID schemeID="0106">12345678</);
   const c2 = nl({ legalId: '0106:12345678', iban: '' });
-  assert.throws(() => pro.post(A, c2, pro.saveDraft(A, c2, inp('PO-1'))), (e) => e.issues.some((i) => i.field === 'iban'));
+  assert.throws(() => postT(A, c2, pro.saveDraft(A, c2, inp('PO-1'))), (e) => e.issues.some((i) => i.field === 'iban'));
 });
 
 // ---- Netherlands part 2: ICP draft and KOR ----
@@ -236,7 +238,7 @@ test('NL KOR company: posting is switched off with the reason, the ICP page says
   const k = pro.createCompany(A, { name: 'Klein B.V.', country: 'NL', vatId: 'NL004495445B01', address: 'Kade 1, Delft', iban: 'NL91ABNA0417164300', endpoint: '0106:12345678', legalId: '0106:12345678', kor: true });
   assert.equal(pro.listCompanies(A).find((x) => x.id === k).kor, 1);
   const inp = { state: 'NL', sector: 'services', placeOfSupply: 'NL', customer: 'b2b', edit: { issueDate: '2026-12-10', supplyDate: '2026-12-10', dueDate: '2027-01-09', buyerRef: 'PO', buyer: { name: 'K', address: 'x, y', vatId: 'NL123456789B01', endpoint: '9944:NL123456789B01', legalId: '0106:87654321' }, lines: [{ desc: 'Advies', qty: 1, unit: 'hours', price: 100, kind: 'services' }] } };
-  assert.throws(() => pro.post(A, k, pro.saveDraft(A, k, inp)), (e) => e.status === 422 && /small business scheme/.test(e.message));
+  assert.throws(() => postT(A, k, pro.saveDraft(A, k, inp)), (e) => e.status === 422 && /small business scheme/.test(e.message));
   assert.match(pro.salesList(A, k, '2026-11-01', '2026-11-30').profile.kor, /art\. 25b\(2\)/);
   // KOR cannot be set for another country
   const mtId = pro.createCompany(A, { name: 'X', country: 'MT', vatId: 'MT1', address: 'a', kor: true });
@@ -266,7 +268,7 @@ test('company details can be edited; country and prefixes lock once something is
   assert.equal(mid.invoicePrefix, 'BB-');
   pro.updateCompany(A, c, { ...mid, country: 'MT', invoicePrefix: 'INV-' });
   const id = pro.saveDraft(A, c, input());
-  const posted = pro.post(A, c, id);
+  const posted = postT(A, c, id);
   assert.match(posted.number, /^INV-/);
   const now = pro.companyDetails(A, c);
   assert.equal(now.locked, true);
@@ -279,4 +281,33 @@ test('company details can be edited; country and prefixes lock once something is
   assert.ok(pro.events(A, c).some((e) => e.action === 'company.updated'));
   assert.throws(() => pro.updateCompany(B, c, { ...after }), /not found/);
   assert.throws(() => pro.updateCompany(A, c, { ...after, name: '' }), /Enter the company/);
+});
+
+test('posting needs a passed Peppol test on the current content and company details', () => {
+  const c = co(A);
+  const id = pro.saveDraft(A, c, input());
+  assert.throws(() => pro.post(A, c, id), (e) => e.status === 422 && e.needsTest === true);
+  const t = pro.peppolTest(A, c, id);
+  assert.equal(t.passed, true, JSON.stringify(t.issues));
+  // any change to the draft means testing again
+  const i2 = input(); i2.edit.lines[0].price = 150;
+  pro.saveDraft(A, c, i2, id);
+  assert.throws(() => pro.post(A, c, id), (e) => e.needsTest === true);
+  assert.equal(pro.peppolTest(A, c, id).passed, true);
+  // so does a change to the company details
+  pro.updateCompany(A, c, { ...pro.companyDetails(A, c), address: '5 Triq Other, Mdina, Malta' });
+  assert.throws(() => pro.post(A, c, id), (e) => e.needsTest === true);
+  pro.peppolTest(A, c, id);
+  assert.match(pro.post(A, c, id).number, /^INV-/);
+});
+
+test('the Peppol test fails without the customer’s Peppol address and on warnings, and says why', () => {
+  const c = co(A);
+  const i = input(); i.edit.buyer.endpoint = '';
+  const id = pro.saveDraft(A, c, i);
+  const t = pro.peppolTest(A, c, id);
+  assert.equal(t.passed, false);
+  assert.ok(t.issues.some((x) => x.field === 'buyer.endpoint'));
+  assert.throws(() => pro.post(A, c, id), (e) => e.status === 422);
+  assert.throws(() => pro.peppolTest(B, c, id), /not found/);
 });

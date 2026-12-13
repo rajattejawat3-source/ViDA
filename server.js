@@ -169,7 +169,7 @@ const pro = require('./src/pro');
 const proJson = express.json({ limit: '60kb' });
 const proRoute = (fn) => (req, res) => {
   try { const r = fn(req); if (r && r.__xml) { res.type('application/xml').set('Content-Disposition', `attachment; filename="${String(r.number).replace(/[^\w.-]/g, '_')}.xml"`).send(r.xml); } else res.json(r === undefined ? { ok: true } : r); }
-  catch (e) { if (e instanceof pro.ProError) res.status(e.status).json({ error: e.message, issues: e.issues }); else throw e; }
+  catch (e) { if (e instanceof pro.ProError) res.status(e.status).json({ error: e.message, issues: e.issues, needsTest: e.needsTest }); else throw e; }
 };
 app.get('/api/pro/companies', auth, proRoute((req) => pro.listCompanies(req.user.id)));
 app.post('/api/pro/companies', auth, proJson, proRoute((req) => ({ id: pro.createCompany(req.user.id, req.body || {}) })));
@@ -180,6 +180,7 @@ app.post('/api/pro/companies/:c/check', auth, proJson, proRoute((req) => { const
 app.post('/api/pro/companies/:c/invoices', auth, proJson, proRoute((req) => ({ id: pro.saveDraft(req.user.id, req.params.c, req.body, null) })));
 app.put('/api/pro/companies/:c/invoices/:i', auth, proJson, proRoute((req) => ({ id: pro.saveDraft(req.user.id, req.params.c, req.body, req.params.i) })));
 app.delete('/api/pro/companies/:c/invoices/:i', auth, proRoute((req) => pro.discard(req.user.id, req.params.c, req.params.i)));
+app.post('/api/pro/companies/:c/invoices/:i/peppol-test', auth, proRoute((req) => pro.peppolTest(req.user.id, req.params.c, req.params.i)));
 app.post('/api/pro/companies/:c/invoices/:i/post', auth, proRoute((req) => pro.post(req.user.id, req.params.c, req.params.i)));
 app.post('/api/pro/companies/:c/invoices/:i/credit', auth, proRoute((req) => pro.credit(req.user.id, req.params.c, req.params.i)));
 app.get('/api/pro/companies/:c/invoices/:i', auth, proRoute((req) => pro.get(req.user.id, req.params.c, req.params.i)));

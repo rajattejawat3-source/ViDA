@@ -16,6 +16,8 @@ const vies = require('./vies');
 const VF = require('./vida-flags');
 const SL = require('./sales-list');
 const { checkVatId } = require('./vatnum');
+const crypto = require('node:crypto');
+const IC = require('./invoice-check');
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS pro_companies (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT NOT NULL, vat_id TEXT NOT NULL, address TEXT NOT NULL,
@@ -39,6 +41,7 @@ db.exec(`
 `);
 
 try { db.exec('ALTER TABLE pro_companies ADD COLUMN legal_id TEXT'); } catch (e) { /* column exists */ }
+try { db.exec('ALTER TABLE pro_invoices ADD COLUMN peppol_test TEXT'); } catch (e) { /* column exists */ }
 try { db.exec('ALTER TABLE pro_companies ADD COLUMN kor INTEGER NOT NULL DEFAULT 0'); } catch (e) { /* column exists */ }
 
 class ProError extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; Object.assign(this, extra); } }
@@ -131,7 +134,7 @@ function post(userId, companyId, draftId) {
     const d = db.prepare('SELECT * FROM pro_invoices WHERE id = ? AND company_id = ?').get(Number(draftId), co.id);
     if (!d) throw new ProError('Invoice not found.', 404);
     if (d.status !== 'draft') throw new ProError('This invoice is already posted.', 409);
-    return finish(co, d, JSON.parse(d.input), 'invoice', userId, null);
+    return finish(co, d, JSON.parse(d.input), 'invoice', userId, null, true);
   });
 }
 
@@ -154,7 +157,49 @@ function credit(userId, companyId, invoiceId) {
   });
 }
 
-function finish(co, d, input, docType, userId, original) {
+// The Peppol test: a draft must pass it, on exactly its current content and company details, before it can be posted.
+// It is stricter than the self-check: no errors and no warnings, the customer's Peppol address filled in, and the finished
+// file is read back by the invoice checker. It is our own test, not the official Peppol validation.
+const prepare = (co, input, docType) => {
+  const ed = input.edit || {};
+  return { ...input, edit: { ...ed, docType, number: 'CHECK', issueDate: ed.issueDate || today(), supplyDate: ed.supplyDate || ed.issueDate || today(), dueDate: ed.dueDate || ed.issueDate || today() } };
+};
+const testHash = (co, prep) => crypto.createHash('sha256').update(JSON.stringify([prep, co.name, co.country, co.vat_id, co.address, co.iban || '', co.endpoint || '', co.legal_id || '', co.kor ? 1 : 0])).digest('hex');
+function runPeppolTest(co, input, docType) {
+  const prep = prepare(co, input, docType);
+  const issues = [];
+  const add = (level, field, message) => { if (!issues.some((i) => i.message === message)) issues.push({ level, field, message }); };
+  if (co.kor) add('error', 'kor', 'This company uses the small business scheme (KOR); Pro cannot produce a KOR invoice yet.');
+  if (!co.iban) add('error', 'iban', 'The company has no IBAN. Add it to the company details.');
+  const sc = selfCheck(co, prep);
+  sc.issues.forEach((i) => add(i.level, i.field, i.message));
+  const endpoint = (((prep.edit || {}).buyer) || {}).endpoint;
+  if (!String(endpoint || '').trim()) add('error', 'buyer.endpoint', 'The customer’s Peppol ID (scheme:identifier) is missing. The test needs it.');
+  let fileChecked = false;
+  if (!issues.some((i) => i.level === 'error')) {
+    try {
+      const r = run(buildAssessInput(co, prep, { ...prep.edit, number: 'TEST' }));
+      const out = IC.check(r.xml);
+      if (!out.ok) add('error', 'file', `The finished file could not be read back: ${out.error}`);
+      else { fileChecked = true; out.issues.forEach((i) => add(i.level, i.field, i.message)); }
+    } catch (e) { add('error', 'file', 'The Peppol file could not be built from these details.'); }
+  }
+  const passed = !issues.some((i) => i.level === 'error' || i.level === 'warning');
+  return { passed, issues, fileChecked, hash: testHash(co, prep) };
+}
+function peppolTest(userId, companyId, draftId) {
+  const co = member(companyId, userId);
+  const d = db.prepare('SELECT * FROM pro_invoices WHERE id = ? AND company_id = ?').get(Number(draftId), co.id);
+  if (!d) throw new ProError('Invoice not found.', 404);
+  if (d.status !== 'draft') throw new ProError('Only a draft is tested.', 409);
+  const r = runPeppolTest(co, JSON.parse(d.input), 'invoice');
+  const at = Date.now();
+  db.prepare('UPDATE pro_invoices SET peppol_test = ? WHERE id = ?').run(JSON.stringify({ hash: r.hash, passed: r.passed, at }), d.id);
+  log(co.id, d.id, userId, 'peppol.test', { passed: r.passed, problems: r.issues.length });
+  return { passed: r.passed, issues: r.issues, at, note: 'This is our own test of the Peppol file, not the official Peppol validation.' };
+}
+
+function finish(co, d, input, docType, userId, original, requireTest) {
   // Dutch small business scheme (KOR): a KOR invoice shows no VAT at all (art. 25a(4) Wet OB 1968, as enacted by Stb. 2023, 278;
   // docs/country-verify/nl-pro2-verified.md rows 26, 27). The invoice engine here calculates VAT, so it cannot produce one yet.
   if (co.kor) throw new ProError('This company uses the small business scheme (KOR). A KOR invoice shows no VAT and must say the scheme is used; the Pro invoice engine does not produce such invoices yet, so posting is switched off for this company.', 422);
@@ -164,6 +209,10 @@ function finish(co, d, input, docType, userId, original) {
   // The company's own bank account: without it the file would carry the guide's sample IBAN.
   if (!co.iban) sc.errors.push({ level: 'error', field: 'iban', message: 'The company has no IBAN. Add it to the company details before posting.' }), sc.issues.push(sc.errors[sc.errors.length - 1]);
   if (sc.errors.length) throw new ProError('The self-check found errors, so the invoice was not posted.', 422, { issues: sc.issues });
+  if (requireTest) {
+    let t = null; try { t = JSON.parse(d.peppol_test || 'null'); } catch (e) { /* none */ }
+    if (!t || !t.passed || t.hash !== testHash(co, prep)) throw new ProError('Run the Peppol test on this draft first. It must pass on the current content before the invoice can be posted. Any change to the invoice or the company details means testing again.', 422, { needsTest: true });
+  }
   db.prepare('INSERT OR IGNORE INTO pro_counters (company_id, doc_type, last_no) VALUES (?,?,0)').run(co.id, docType);
   const seq = db.prepare('SELECT last_no + 1 AS n FROM pro_counters WHERE company_id = ? AND doc_type = ?').get(co.id, docType).n;
   const number = `${docType === 'credit' ? co.credit_prefix : co.invoice_prefix}${String(seq).padStart(5, '0')}`;
@@ -272,4 +321,4 @@ function startViesBatch(userId, companyId) {
 const batchDone = new Map();
 const _setVies = (o) => Object.assign(viesCfg, o);
 
-module.exports = { salesList, salesListCsv, vidaFlags, customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, updateCompany, companyDetails, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };
+module.exports = { salesList, salesListCsv, vidaFlags, customers, startViesBatch, _setVies, _wait: (id) => batchDone.get(id), company: (u, c) => member(c, u), ProError, createCompany, peppolTest, updateCompany, companyDetails, listCompanies, saveDraft, post, credit, selfCheck, list, get, xml, events, discard };

@@ -79,10 +79,12 @@
         <div id="lines"></div>
         <button type="button" id="addline" class="link">Add a line</button>
         <div id="issues" aria-live="polite"></div>
+        <p id="ptest-note" class="muted">To post, the invoice must first pass the Peppol test. Any change after the test means testing again. The test is our own check of the Peppol file, not the official Peppol validation.</p>
         <div class="row">
           <button type="button" id="check">Check</button>
           <button type="submit" id="save">Save draft</button>
-          <button type="button" id="post">Post invoice</button>
+          <button type="button" id="ptest">Run Peppol test</button>
+          <button type="button" id="post" disabled>Post invoice</button>
           <button type="button" id="cancel" class="link">Cancel</button>
         </div>
       </form>

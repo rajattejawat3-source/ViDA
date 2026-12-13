@@ -4,7 +4,7 @@ const { checkVatId } = require('./vatnum');
 const { KINDS } = require('./supply');
 
 const MAX_LINES = 20;
-const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40, endpoint: 110 };
+const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40, endpoint: 110, iban: 34 };
 
 // Peppol BIS Billing 3.0 (May 2026 release), opened on docs.peppol.eu on 9 December 2026 (docs/peppol-bis-check.md).
 const PEPPOL = {
@@ -45,6 +45,7 @@ function cleanEdit(edit) {
   const bad = [];
   const out = { number: str(edit.number, LIMITS.number), reference: str(edit.reference, LIMITS.reference), buyerRef: str(edit.buyerRef, LIMITS.reference), seller: party(edit.seller), buyer: party(edit.buyer) };
   // Credit note (UBL CreditNote, type code 381) and the invoice it corrects (BT-25, BT-26); file format EN 16931 or Peppol.
+  out.iban = str(edit.iban, LIMITS.iban).replace(/\s/g, '').toUpperCase();
   out.docType = edit.docType === 'credit' ? 'credit' : 'invoice';
   out.format = edit.format === 'peppol' ? 'peppol' : 'en16931';
   const og = edit.original && typeof edit.original === 'object' ? edit.original : {};
@@ -68,7 +69,7 @@ function cleanEdit(edit) {
     const kind = str(o.kind, 12);
     out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price, kind: Object.hasOwn(KINDS, kind) ? kind : null });
   });
-  const any = out.number || out.reference || out.buyerRef || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
+  const any = out.number || out.iban || out.reference || out.buyerRef || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
     || out.docType === 'credit' || out.format === 'peppol' || out.original.number || out.original.issueDate
     || ['name', 'address', 'vatId', 'endpoint'].some((k) => out.seller[k] || out.buyer[k]);
   if (!any && !bad.length) return null;

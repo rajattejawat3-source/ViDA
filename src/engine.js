@@ -207,6 +207,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   let check = null;
   if (ed) {
     ['number', 'issueDate', 'supplyDate', 'dueDate', 'buyerRef'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
+    if (ed.iban) invoice.iban = ed.iban;
     invoice.docType = ed.docType;
     invoice.typeCode = ed.docType === 'credit' ? 381 : 380;
     invoice.format = ed.format;

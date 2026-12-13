@@ -59,6 +59,7 @@ window.guide = { check: require('invoice-check').check, countries: require('coun
 ${read('public/render.js')}
 ${read('public/editor.js')}
 ${read('public/checker.js')}
+${read('public/readiness.js')}
 ${read('public/timeline.js')}
 ${read('public/legal.js')}
 ${read('public/search.js')}
@@ -104,6 +105,7 @@ ${read('public/termpop.js')}
     assess: function (sel) { return g.assessOss(sel); }
   });
   initChecker({ check: g.check, openCountry: true });
+  initReadiness({ countries: g.countries.filter(function (c) { return c.live; }), assess: function (sel) { return Promise.resolve(g.assess(sel)); } });
   initHome({ recentChanges: g.recentChanges });
   var go = function (r) { router.go(r); };
   initMap({ data: g.map, go: go, openCountry: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); } });

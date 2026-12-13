@@ -96,6 +96,7 @@ async function showApp(user) {
       assess: (sel) => api('/api/oss', sel),
     });
     initChecker({ check: window.CHK.check, openCountry: true });
+    initReadiness({ countries: metaData.countries.filter((c) => c.live), assess: (sel) => api('/api/assess', sel) });
     initHome({ recentChanges: () => api('/api/recent-changes') });
     const openCountry = async (code) => { $('state').value = code; $('pos').value = code; await showResult(true); router.show('einvoicing'); };
     const go = (r) => router.go(r);

@@ -81,3 +81,8 @@ Code: `src/invoice-check.js` (pure, runs in the browser; shared with the server 
 
 ## Change feeds (week 3)
 Code: `src/feeds.js`, written by `scripts/build-site.js` to `feeds/<country>.atom` and `feeds/all.atom`; linked from each country page and the country index. Only changes with a saved check (`isChecked(code, 'changes[i]')`) are included; entries carry the source type. 12 dated changes exist today, so most country feeds are empty until `changes` lists grow. Email alerts need mail infrastructure and stay a Pro item.
+
+### Manual week 4: readiness questionnaire and accountants page
+
+- `#readiness`: one question per checked checklist item (Done, Not yet, Does not apply, Not sure). Answers stay in this browser (localStorage `vida.readiness.v1`). Shows position, next checked deadline and a to-do list ordered by deadline. Items without a saved check show "date not yet checked".
+- `#for-accountants`: Manual versus Pro table with honest status wording (planned items marked planned; the many-clients workspace needs a data-protection review first).

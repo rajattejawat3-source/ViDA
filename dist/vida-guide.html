@@ -1103,6 +1103,14 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 #chk-out .issue.error { border-color: var(--err); } #chk-out .issue.warning { border-color: var(--warn); } .chk-note { color: var(--muted); font-size: 13px; }
 #chk-run { background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 7px; padding: 9px 16px; }
 
+/* readiness check, accountant page */
+.rd-pick { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 12px; } .rd-pick label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); min-width: 200px; }
+.rd-q { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; } .rd-q legend { font-weight: 600; padding: 0 6px; } .rd-n { color: var(--muted); font-weight: 400; }
+.rd-ans { display: flex; flex-wrap: wrap; gap: 6px 18px; } .rd-ans label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; } .rd-ans input { width: auto; }
+.rd-sum { background: var(--bg); } .rd-next { color: var(--ink); }
+.acc-table th, .acc-table td { vertical-align: top; text-align: left; padding: 8px; border-bottom: 1px solid var(--line); font-size: 14px; } .acc-table thead th { font-size: 13px; color: var(--muted); }
+@media (max-width: 700px) { .acc-table, .acc-table tbody, .acc-table tr, .acc-table th, .acc-table td { display: block; } .acc-table thead { display: none; } .acc-table td::before { content: attr(data-l); font-weight: 600; display: block; } }
+
 body { font-family: var(--font-body); }
 h1, h2, h3, .brand, .inv-title { font-family: var(--font-head); text-wrap: balance; }
 main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -1127,6 +1135,7 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
           <div class="navmenu" id="menu-einvoicing">
             <a class="menuitem" href="#einvoicing" data-route="einvoicing"><span class="mt">Country guide</span><span class="md">Requirements by member state, sector and customer</span></a>
             <a class="menuitem" href="#checker" data-route="checker"><span class="mt">Invoice checker</span><span class="md">Check a UBL invoice file in your browser; nothing is uploaded</span></a>
+            <a class="menuitem" href="#readiness" data-route="readiness"><span class="mt">Readiness check</span><span class="md">Answer a few questions and see what is left to do</span></a>
             <a class="menuitem" href="#compare" data-route="compare"><span class="mt">Compare countries</span><span class="md">Two to four countries side by side, with a change log</span></a>
             <a class="menuitem" href="#einvoicing" data-route="einvoicing" data-focus="product"><span class="mt">Product VAT treatment</span><span class="md">Type a product description to see its VAT rate</span></a>
           </div>
@@ -1571,6 +1580,47 @@ main, .top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-ri
         <textarea id="chk-text" rows="10" spellcheck="false" autocomplete="off" placeholder="&lt;Invoice xmlns=&quot;urn:oasis:names:specification:ubl:schema:xsd:Invoice-2&quot; …"></textarea>
         <div class="row chk-row"><button type="button" id="chk-run">Check</button><label class="chk-file">Open a file <input type="file" id="chk-file" accept=".xml,text/xml,application/xml"></label><button type="button" id="chk-clear" class="link">Clear</button></div>
         <div id="chk-out" aria-live="polite"></div>
+      </section>
+      <p class="viewfoot"></p>
+    </div>
+    <div id="view-readiness" class="view" hidden>
+      <header class="viewhead"><p class="eyebrow">E-invoicing</p><h1 class="hometitle">Readiness check</h1>
+        <p class="lead">Pick a country and the type of customer you invoice, then answer one question per step. You get the steps still open, soonest deadline first. Your answers stay in this browser.</p></header>
+      <section class="card" id="readiness">
+        <div class="rd-pick">
+          <label>Country <select id="rd-state"></select></label>
+          <label>You invoice <select id="rd-customer"><option value="b2b">Businesses (B2B)</option><option value="b2g">Public bodies (B2G)</option><option value="b2c">Consumers (B2C)</option></select></label>
+          <button type="button" id="rd-clear" class="link">Clear my answers</button>
+        </div>
+        <p id="rd-err" class="err" role="alert"></p>
+        <div id="rd-result" aria-live="polite"></div>
+        <div id="rd-questions"></div>
+      </section>
+      <p class="viewfoot"></p>
+    </div>
+    <div id="view-accountants" class="view" hidden>
+      <header class="viewhead"><p class="eyebrow">For accountants</p><h1 class="hometitle">Manual and Pro</h1>
+        <p class="lead">The Manual is free and keeps nothing about you or your clients. Pro is a prototype that goes one step further: it keeps the invoices and does the repeat work.</p></header>
+      <section class="card">
+        <table class="cmp-table acc-table">
+          <thead><tr><th>You want to…</th><th>Manual (free)</th><th>Pro (prototype)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Know a country’s rules and dates</th><td data-l="Manual (free): "><a href="#countries">Country guide</a>, <a href="#compare">compare</a>, <a href="#legal">legal library</a>, <a href="#whats-new">what’s new</a>; every fact shows whether it is checked</td><td data-l="Pro (prototype): ">The same data, shown next to your invoices</td></tr>
+            <tr><th scope="row">Be told when something changes</th><td data-l="Manual (free): ">Atom feed per country on the published site (checked changes only)</td><td data-l="Pro (prototype): ">Email alerts: planned</td></tr>
+            <tr><th scope="row">See where a client stands</th><td data-l="Manual (free): "><a href="#readiness">Readiness check</a>: answers kept in your browser only</td><td data-l="Pro (prototype): ">Planned: per client company</td></tr>
+            <tr><th scope="row">Try an invoice</th><td data-l="Manual (free): "><a href="#einvoicing">Sample invoice and editor</a>; nothing is stored</td><td data-l="Pro (prototype): ">Post invoices with gap-free numbers; a posted invoice is locked and corrected by a credit note</td></tr>
+            <tr><th scope="row">Check an e-invoice file</th><td data-l="Manual (free): "><a href="#checker">Invoice checker</a> (UBL): runs in your browser, not a conformance validation</td><td data-l="Pro (prototype): ">The same checks run before an invoice is posted</td></tr>
+            <tr><th scope="row">Get a Peppol file</th><td data-l="Manual (free): ">Download from the editor (Peppol-ready, not validated)</td><td data-l="Pro (prototype): ">Stored with each posted invoice; sending needs a Peppol access point and is not built</td></tr>
+            <tr><th scope="row">Check customers’ VAT numbers</th><td data-l="Manual (free): ">One number at a time in the editor (VIES)</td><td data-l="Pro (prototype): ">Whole customer list in one run, with the date and result kept</td></tr>
+            <tr><th scope="row">Prepare an EC Sales List</th><td data-l="Manual (free): ">Not available</td><td data-l="Pro (prototype): ">On-screen draft and CSV for Malta and the Netherlands; not a file for the tax portal, and some national points are marked not yet checked</td></tr>
+            <tr><th scope="row">Prepare for ViDA 2030</th><td data-l="Manual (free): ">Timeline and country guide</td><td data-l="Pro (prototype): ">Flags on each posted invoice, with the rule, source type and check date</td></tr>
+            <tr><th scope="row">Work for many clients</th><td data-l="Manual (free): ">Not available</td><td data-l="Pro (prototype): ">Planned. It would hold your clients’ data on a server, so it needs a data-protection review before anyone outside tests it</td></tr>
+          </tbody>
+        </table>
+        <h2>Countries</h2>
+        <p>Pro covers Malta and the Netherlands first. A country is added only after its rules and formats are checked against official sources.</p>
+        <h2>Where Pro stands</h2>
+        <p>Pro is a prototype on the ViDA Updates server for testing, not a finished product. <a href="#pro">What Pro will do</a>. To try it, sign in and open “Pro invoices” at the top of the page.</p>
       </section>
       <p class="viewfoot"></p>
     </div>
@@ -7066,10 +7116,10 @@ function initOssStepper() {
 // ---------- views, routing and navigation ----------
 // The four role starting points share one view (view-roles); each has its own hash.
 const ROLE_ROUTES = ['for-advisers', 'for-in-house', 'for-software', 'for-platforms'];
-const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary', 'privacy', 'legal-notice', 'pro', 'checker'].concat(ROLE_ROUTES);
-const VIEW_IDS = Object.assign({ home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary', privacy: 'view-privacy', 'legal-notice': 'view-legal-notice', pro: 'view-pro', checker: 'view-checker' },
+const ROUTES = ['home', 'einvoicing', 'compare', 'oss', 'platform-economy', 'legal', 'law-compare', 'countries', 'country', 'whats-new', 'how-we-check', 'glossary', 'privacy', 'legal-notice', 'pro', 'checker', 'readiness', 'for-accountants'].concat(ROLE_ROUTES);
+const VIEW_IDS = Object.assign({ home: 'view-home', einvoicing: 'view-einvoicing', compare: 'view-compare', oss: 'view-oss', 'platform-economy': 'view-platform', legal: 'view-legal', 'law-compare': 'view-lawcompare', countries: 'view-countries', country: 'view-country', 'whats-new': 'view-updates', 'how-we-check': 'view-method', glossary: 'view-glossary', privacy: 'view-privacy', 'legal-notice': 'view-legal-notice', pro: 'view-pro', checker: 'view-checker', readiness: 'view-readiness', 'for-accountants': 'view-accountants' },
   Object.fromEntries(ROLE_ROUTES.map((r) => [r, 'view-roles'])));
-const NAV_SECTION = Object.assign({ home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal', privacy: '', 'legal-notice': '', pro: '', checker: 'einvoicing' },
+const NAV_SECTION = Object.assign({ home: 'timeline', einvoicing: 'einvoicing', compare: 'einvoicing', oss: 'oss', 'platform-economy': 'platform', legal: 'legal', 'law-compare': 'legal', countries: 'countries', country: 'countries', 'whats-new': 'timeline', 'how-we-check': '', glossary: 'legal', privacy: '', 'legal-notice': '', pro: '', checker: 'einvoicing', readiness: 'einvoicing', 'for-accountants': '' },
   Object.fromEntries(ROLE_ROUTES.map((r) => [r, ''])));
 
 // Pure: maps a location hash to a view name. Anything unknown, hostile or not a string is home.
@@ -7267,7 +7317,7 @@ function initNav(go) {
 // The browser tab title for each view; the member-state page sets its own.
 const VIEW_TITLES = { home: 'ViDA timeline', einvoicing: 'Country guide', compare: 'Compare countries', oss: 'OSS and IOSS guide', 'platform-economy': 'Platform economy',
   legal: 'Legal library', 'law-compare': 'Compare EU and national law', countries: 'Member states', country: 'Member states', 'whats-new': "What's new", 'how-we-check': 'How we check', glossary: 'Glossary',
-  privacy: 'Privacy', 'legal-notice': 'Legal notice', pro: 'ViDA Updates Pro', checker: 'Invoice checker', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
+  privacy: 'Privacy', 'legal-notice': 'Legal notice', pro: 'ViDA Updates Pro', checker: 'Invoice checker', readiness: 'Readiness check', 'for-accountants': 'For accountants', 'for-advisers': 'For tax advisers', 'for-in-house': 'For in-house tax teams', 'for-software': 'For software vendors', 'for-platforms': 'For platform operators' };
 const viewTitle = (route) => `${VIEW_TITLES[route] || 'ViDA timeline'} · ViDA Updates`;
 
 // opts: { lastChecked: ISO date for the view footers (latestChecked()), run(noScroll): renders the current e-invoicing selection, skipDefault(): true when the hash names a scenario that is rendered elsewhere,
@@ -7520,6 +7570,71 @@ function initChecker(opts) {
   };
 }
 if (typeof module !== 'undefined') module.exports = { initChecker };
+
+// Readiness questionnaire: for a member state and customer type, one question per checklist item ("have you done this?").
+// Only items with a saved check keep their date; the others are listed as "date not yet checked". Answers stay in this browser.
+const RD = (function () {
+  const ANSWERS = [['done', 'Done'], ['todo', 'Not yet'], ['na', 'Does not apply to me'], ['unsure', 'Not sure']];
+  const KEY = 'vida.readiness.v1';
+
+  // Pure. items: checklist items from assess(); answers: { itemId: 'done' | 'todo' | 'na' | 'unsure' }.
+  // Returns { counts, todo, unsure, done, na, next } where todo and unsure are ordered by checked deadline (soonest first, undated last).
+  function summarise(items, answers) {
+    const a = answers || {};
+    const rows = (items || []).map((i) => ({ ...i, answer: ANSWERS.some((x) => x[0] === a[i.id]) ? a[i.id] : null }));
+    const byDate = (x, y) => (x.dateVerified && x.deadline ? (y.dateVerified && y.deadline ? (x.deadline < y.deadline ? -1 : x.deadline > y.deadline ? 1 : 0) : -1) : (y.dateVerified && y.deadline ? 1 : 0));
+    const pick = (k) => rows.filter((r) => r.answer === k);
+    const todo = pick('todo').sort(byDate), unsure = pick('unsure').sort(byDate);
+    const open = todo.concat(unsure).filter((r) => r.dateVerified && r.deadline && r.daysTo != null).sort(byDate);
+    return { total: rows.length, answered: rows.filter((r) => r.answer).length, counts: { done: pick('done').length, todo: todo.length, na: pick('na').length, unsure: unsure.length }, todo, unsure, done: pick('done'), na: pick('na'), unanswered: rows.filter((r) => !r.answer), next: open[0] || null };
+  }
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* storage may be unavailable */ } };
+  return { ANSWERS, summarise, load, save };
+})();
+if (typeof module !== 'undefined') module.exports = { RD };
+
+function initReadiness(opts) {
+  const o = opts || {};
+  if (typeof $ !== 'function' || !$('rd-state')) return;
+  const opt = (list) => list.map((c) => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join('');
+  $('rd-state').innerHTML = opt(o.countries); $('rd-state').value = 'NL';
+  let items = [], saved = RD.load(), key = '';
+  const scope = () => `${$('rd-state').value}:${$('rd-customer').value}`;
+  const day = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
+  const meta = (i) => (i.dateVerified === true ? `${esc(i.who)} · ${i.deadline ? esc(day(i.deadline)) : 'no deadline'} · ${esc(i.status)}${i.daysTo != null ? ` · ${esc(i.daysTo)} ${i.daysTo === 1 ? 'day' : 'days'} to go` : ''}` : `${esc(i.who)} · date not yet checked`);
+  function renderQuestions() {
+    const answers = saved[key] || {};
+    $('rd-questions').innerHTML = items.length ? items.map((i, n) => `<fieldset class="rd-q"><legend><span class="rd-n">${n + 1}</span> ${esc(i.text)}</legend><p class="cmeta">${meta(i)} · Source: ${esc(i.source)}</p>
+      <div class="rd-ans">${RD.ANSWERS.map(([v, t]) => `<label><input type="radio" name="rd-${esc(i.id)}" value="${v}" data-id="${esc(i.id)}"${answers[i.id] === v ? ' checked' : ''}> ${t}</label>`).join('')}</div></fieldset>`).join('')
+      : '<p class="muted">No checked readiness items for this country and customer type yet.</p>';
+  }
+  function renderResult() {
+    const s = RD.summarise(items, saved[key] || {});
+    const list = (arr) => `<ul>${arr.map((r) => `<li>${esc(r.text)} <span class="cmeta">${meta(r)}</span></li>`).join('')}</ul>`;
+    $('rd-result').innerHTML = !items.length ? '' : `<section class="card rd-sum"><h3>Your position</h3>
+      <p>${s.answered} of ${s.total} answered: ${s.counts.done} done, ${s.counts.todo} to do, ${s.counts.unsure} not sure, ${s.counts.na} not applicable.</p>
+      ${s.next ? `<p class="rd-next"><strong>Next deadline:</strong> ${esc(s.next.text)} (${esc(day(s.next.deadline))}, ${s.next.daysTo} ${s.next.daysTo === 1 ? 'day' : 'days'} to go).</p>` : s.counts.todo + s.counts.unsure ? '<p>No checked deadline is ahead of you among the open items.</p>' : ''}
+      ${s.todo.length ? `<h4>To do</h4>${list(s.todo)}` : ''}${s.unsure.length ? `<h4>Check these</h4>${list(s.unsure)}` : ''}
+      <p class="muted">Dates come only from items with a saved check against an official source; the rest say “date not yet checked”. The list is not complete: other steps may apply to you. Your answers stay in this browser. Pro keeps this for every client company and checks each invoice against it: <a href="#for-accountants">Manual and Pro for accountants</a>.</p></section>`;
+  }
+  async function load() {
+    key = scope();
+    $('rd-err').textContent = '';
+    try {
+      const r = await o.assess({ state: $('rd-state').value, sector: 'services', placeOfSupply: $('rd-state').value, customer: $('rd-customer').value, description: '' });
+      items = (r && r.checklist && r.checklist.items) || [];
+    } catch (e) { items = []; $('rd-err').textContent = 'Could not load the questions.'; }
+    renderQuestions(); renderResult();
+  }
+  $('rd-state').onchange = load; $('rd-customer').onchange = load;
+  $('rd-questions').onchange = (e) => {
+    const t = e.target; if (!t || !t.dataset || !t.dataset.id) return;
+    saved = RD.load(); saved[key] = { ...(saved[key] || {}), [t.dataset.id]: t.value }; RD.save(saved); renderResult();
+  };
+  $('rd-clear').onclick = () => { saved = RD.load(); delete saved[key]; RD.save(saved); renderQuestions(); renderResult(); };
+  load();
+}
 
 // ViDA timeline: the landing page flow chart. Pure helpers (layout, today marker, edges, markup) come first,
 // then initTimeline() wires them to the page. Data comes from src/timeline.js and src/legal.js.
@@ -8619,6 +8734,8 @@ const SR = (function () {
     { route: 'countries', title: 'Member states', sub: 'All 27 member states at a glance', kw: 'countries map status overview' },
     { route: 'einvoicing', title: 'Country guide', sub: 'Requirements by member state, sector and customer', kw: 'sample invoice requirements e-invoicing checklist product vat rate' },
     { route: 'checker', title: 'Invoice checker', sub: 'Check a UBL e-invoice file in your browser', kw: 'validate xml ubl peppol check invoice file credit note errors' },
+    { route: 'readiness', title: 'Readiness check', sub: 'Answer a few questions and see what is left to do', kw: 'readiness questionnaire checklist deadlines preparation' },
+    { route: 'for-accountants', title: 'For accountants: Manual and Pro', sub: 'What the free Manual does and what Pro adds', kw: 'accountant bookkeeper clients pro manual invoicing' },
     { route: 'compare', title: 'Compare countries', sub: 'Two to four member states side by side', kw: 'comparison side by side change log' },
     { route: 'oss', title: 'OSS and IOSS guide', sub: 'Which scheme applies to sales to consumers', kw: 'one stop shop import distance sales union non-union' },
     { route: 'platform-economy', title: 'Platform economy', sub: 'ViDA Pillar 2: platforms as deemed suppliers', kw: 'pillar 2 deemed supplier accommodation transport platforms' },
@@ -9766,6 +9883,7 @@ if (typeof module !== 'undefined') module.exports = GP;
     assess: function (sel) { return g.assessOss(sel); }
   });
   initChecker({ check: g.check, openCountry: true });
+  initReadiness({ countries: g.countries.filter(function (c) { return c.live; }), assess: function (sel) { return Promise.resolve(g.assess(sel)); } });
   initHome({ recentChanges: g.recentChanges });
   var go = function (r) { router.go(r); };
   initMap({ data: g.map, go: go, openCountry: function (code) { $('state').value = code; $('pos').value = code; show(true); router.show('einvoicing'); } });

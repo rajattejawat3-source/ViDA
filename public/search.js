@@ -24,6 +24,8 @@ const SR = (function () {
     { route: 'countries', title: 'Member states', sub: 'All 27 member states at a glance', kw: 'countries map status overview' },
     { route: 'einvoicing', title: 'Country guide', sub: 'Requirements by member state, sector and customer', kw: 'sample invoice requirements e-invoicing checklist product vat rate' },
     { route: 'checker', title: 'Invoice checker', sub: 'Check a UBL e-invoice file in your browser', kw: 'validate xml ubl peppol check invoice file credit note errors' },
+    { route: 'readiness', title: 'Readiness check', sub: 'Answer a few questions and see what is left to do', kw: 'readiness questionnaire checklist deadlines preparation' },
+    { route: 'for-accountants', title: 'For accountants: Manual and Pro', sub: 'What the free Manual does and what Pro adds', kw: 'accountant bookkeeper clients pro manual invoicing' },
     { route: 'compare', title: 'Compare countries', sub: 'Two to four member states side by side', kw: 'comparison side by side change log' },
     { route: 'oss', title: 'OSS and IOSS guide', sub: 'Which scheme applies to sales to consumers', kw: 'one stop shop import distance sales union non-union' },
     { route: 'platform-economy', title: 'Platform economy', sub: 'ViDA Pillar 2: platforms as deemed suppliers', kw: 'pillar 2 deemed supplier accommodation transport platforms' },

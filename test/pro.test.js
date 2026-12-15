@@ -311,3 +311,21 @@ test('the Peppol test fails without the customer’s Peppol address and on warni
   assert.throws(() => pro.post(A, c, id), (e) => e.status === 422);
   assert.throws(() => pro.peppolTest(B, c, id), /not found/);
 });
+
+test('VAT-exempt lines: posted with no VAT only with the user’s own reason; not in the EC Sales List', () => {
+  const c = co(A);
+  const mk = (reason) => { const i = input(); i.edit.exemptReason = reason; i.edit.lines = [{ desc: 'Training course', qty: 1, unit: 'item', price: 500, kind: 'exemptservices' }]; return i; };
+  const d1 = pro.saveDraft(A, c, mk(''));
+  assert.throws(() => postT(A, c, d1), (e) => e.status === 422 && e.issues.some((i) => i.field === 'exemptReason'));
+  const d2 = pro.saveDraft(A, c, mk('Exempt: own wording and basis'));
+  assert.equal(pro.peppolTest(A, c, d2).passed, true);
+  const posted = pro.post(A, c, d2);
+  const xml = pro.xml(A, c, d2).xml;
+  assert.match(xml, /<cbc:ID>E<\/cbc:ID>/);
+  assert.match(xml, /<cbc:TaxExemptionReason>Exempt: own wording and basis<\/cbc:TaxExemptionReason>/);
+  assert.equal(pro.get(A, c, d2).vat, 0);
+  assert.equal(pro.get(A, c, d2).gross, pro.get(A, c, d2).net);
+  assert.equal(pro.salesList(A, c, '2026-12-01', '2026-12-31').draft.rows.length, 0);
+  assert.match(pro.credit(A, c, d2).number, /^CN-/); // the credit note keeps the exempt treatment
+  assert.ok(posted.number);
+});

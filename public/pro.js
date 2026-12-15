@@ -2,7 +2,7 @@
 // Everything shown comes from the server; the page decides nothing about VAT.
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)']];
+const KINDS = [['', 'Auto'], ['goods', 'Goods'], ['services', 'Services (general rule)'], ['exemptgoods', 'VAT-exempt goods (no VAT charged)'], ['exemptservices', 'VAT-exempt services (no VAT charged)']];
 let kor = {}, countries = {}, companyId = null, draftId = null, meta = null, editing = false;
 
 async function api(path, method, body) {
@@ -113,7 +113,7 @@ function setTested(v) { $('post').disabled = !v; $('post').title = v ? '' : 'Run
 function resetForm() {
   setTested(false);
   draftId = null; $('form-title').textContent = 'New invoice'; $('lines').innerHTML = ''; $('issues').innerHTML = '';
-  ['bname', 'baddr', 'bvat', 'bend', 'blegal', 'buyerRef', 'supplyDate', 'dueDate'].forEach((k) => { $(`f-${k}`).value = ''; });
+  ['bname', 'baddr', 'bvat', 'bend', 'blegal', 'buyerRef', 'exemptReason', 'supplyDate', 'dueDate'].forEach((k) => { $(`f-${k}`).value = ''; });
   $('f-issueDate').value = today(); $('f-customer').value = 'b2b'; $('f-sector').value = 'services';
   if (countries[companyId]) $('f-pos').value = countries[companyId];
   lineRow({ qty: '1', unit: 'item' });
@@ -121,7 +121,7 @@ function resetForm() {
 function collect() {
   const lines = [...$('lines').children].map((r) => { const [d, q, u, p, k] = r.querySelectorAll('input,select'); return { desc: d.value, qty: q.value, unit: u.value, price: p.value, kind: k.value }; }).filter((l) => l.desc.trim());
   return { sector: $('f-sector').value, placeOfSupply: $('f-pos').value, customer: $('f-customer').value, edit: {
-    issueDate: $('f-issueDate').value, supplyDate: $('f-supplyDate').value, dueDate: $('f-dueDate').value, buyerRef: $('f-buyerRef').value,
+    issueDate: $('f-issueDate').value, supplyDate: $('f-supplyDate').value, dueDate: $('f-dueDate').value, buyerRef: $('f-buyerRef').value, exemptReason: $('f-exemptReason').value,
     buyer: { name: $('f-bname').value, address: $('f-baddr').value, vatId: $('f-bvat').value, endpoint: $('f-bend').value, legalId: $('f-blegal').value }, lines } };
 }
 function fill(i) {
@@ -129,7 +129,7 @@ function fill(i) {
   const e = i.edit || {}, b = e.buyer || {};
   $('lines').innerHTML = ''; $('issues').innerHTML = '';
   $('f-customer').value = i.customer || 'b2b'; $('f-sector').value = i.sector || 'services'; if (i.placeOfSupply) $('f-pos').value = i.placeOfSupply;
-  $('f-issueDate').value = e.issueDate || ''; $('f-supplyDate').value = e.supplyDate || ''; $('f-dueDate').value = e.dueDate || ''; $('f-buyerRef').value = e.buyerRef || '';
+  $('f-issueDate').value = e.issueDate || ''; $('f-supplyDate').value = e.supplyDate || ''; $('f-dueDate').value = e.dueDate || ''; $('f-buyerRef').value = e.buyerRef || ''; $('f-exemptReason').value = e.exemptReason || '';
   $('f-bname').value = b.name || ''; $('f-baddr').value = b.address || ''; $('f-bvat').value = b.vatId || ''; $('f-bend').value = b.endpoint || ''; $('f-blegal').value = b.legalId || '';
   (e.lines && e.lines.length ? e.lines : [{ qty: '1', unit: 'item' }]).forEach(lineRow);
 }

@@ -100,4 +100,4 @@ Code: `src/feeds.js`, written by `scripts/build-site.js` to `feeds/<country>.ato
 - Two line kinds chosen by the user, never guessed: "VAT-exempt goods" and "VAT-exempt services" (no VAT charged). In the country guide the choice is the "VAT treatment of these items" select next to the product description; in the invoice editor it is the per-line "Goods or services" select.
 - An exempt line is category E, 0%, no VAT; the invoice shows "VAT exempt". The treatment is labelled "not yet checked": the app does not decide whether a supply is exempt under the national law.
 - The reason (BT-120) is the user's own text ("Why no VAT is charged, with the legal basis"); the app writes no article or exemption code of its own. A Peppol file without it is an error; otherwise a warning.
-- The Pro invoice form does not offer exempt lines yet (Pro posting would need the same reason field).
+- Pro posting offers the same two line kinds and the reason field. Posting an exempt line without the reason is refused; the Peppol test also fails without it. Exempt lines never appear in the EC Sales List (only categories K and AE do).

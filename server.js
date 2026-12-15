@@ -121,7 +121,7 @@ app.get('/api/glossary', auth, (req, res) => res.json(require('./src/glossary'))
 app.get('/api/recent-changes', auth, (req, res) => res.json(recentChanges(5)));
 app.post('/api/assess', auth, (req, res) => {
   const b = req.body || {};
-  const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer), description: String(b.description || '').slice(0, 200), edit: b.edit && typeof b.edit === 'object' ? b.edit : null });
+  const result = assess({ state: String(b.state), sector: String(b.sector), placeOfSupply: String(b.placeOfSupply), customer: String(b.customer), description: String(b.description || '').slice(0, 200), vatMode: ['exemptgoods', 'exemptservices'].includes(b.vatMode) ? b.vatMode : '', edit: b.edit && typeof b.edit === 'object' ? b.edit : null });
   if (!result) return res.status(400).json({ error: 'Invalid selection.' });
   res.json(result);
 });

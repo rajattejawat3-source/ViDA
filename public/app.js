@@ -120,7 +120,7 @@ async function showApp(user) {
 }
 
 // ---------- result ----------
-const selection = () => ({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value });
+const selection = () => ({ state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value, vatMode: $('vatmode').value });
 // Invoice editor: the server version can ask VIES through /api/vies.
 const editor = initEditor({
   run: () => showResult(true),

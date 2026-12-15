@@ -13,6 +13,9 @@ const KINDS = {
   restaurant: { nature: 'services', name: 'Restaurant and catering services' },
   hire: { nature: 'services', name: 'Short-term hire of a means of transport' },
   electronic: { nature: 'services', name: 'Telecommunications, broadcasting and electronic services' },
+  // Chosen by the user only, never guessed: the app does not decide whether a supply is exempt.
+  exemptgoods: { nature: 'goods', name: 'VAT-exempt goods (no VAT charged)' },
+  exemptservices: { nature: 'services', name: 'VAT-exempt services (no VAT charged)' },
 };
 
 // Words that mark a line as a service of a given kind. Checked in this order; the first kind with a match wins.
@@ -65,6 +68,9 @@ function treat(kind, ctx) {
   // Wording below is as cleared by Growth (docs/place-of-supply-verified.md, PS-1 to PS-14).
   const placeB2B = `Not an exemption and not the general reverse charge. ${C} VAT applies. Until 30 June 2028, whether the supplier registers there or ${C} makes the customer pay the VAT depends on ${C}’s rules. From 1 July 2028 the customer must pay it if the supplier is neither established nor VAT-registered in ${C} and the customer is VAT-registered there. The invoice follows ${C}’s invoicing rules, or the supplier’s own state’s rules where the customer pays the VAT. It goes in the recapitulative statement only from 1 July 2028, and only where the customer pays the VAT.`;
   const placeB2C = `${C} VAT applies; the supplier declares it through a registration in ${C} or, where it applies, the Union OSS.`;
+  // The user says the supply is exempt: no VAT is charged, wherever it is supplied. Whether it really is exempt depends on the
+  // national VAT law and is not checked here.
+  if (kind === 'exemptgoods' || kind === 'exemptservices') return { ruleId: 'user-exempt', basis: 'Chosen by you; the app does not check it against the national VAT law', verified: false, taxState: supplier, category: 'E', charge: false, payer: 'none', rule: 'Marked by you as a VAT-exempt supply: no VAT is charged', mention: null, note: 'You chose this treatment. The app does not check whether the supply is exempt under the national VAT law. State the legal basis of the exemption on the invoice.' };
   if (!crossBorder) return r('domestic', { ...domestic, rule: `Supplied in ${S}: ${S} VAT` });
   switch (kind) {
     case 'goods':

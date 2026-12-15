@@ -23,7 +23,7 @@ const SECTORS = {
 const ART48 = 'Passenger transport is taxed where the transport takes place, in proportion to the distance (Art. 48 VAT Directive).';
 const ART148 = 'Fuel, aircraft and related services for airlines operating chiefly on international routes are exempt (Art. 148 VAT Directive).';
 // Invoice wording for a line that carries no VAT (BT-120), by EN 16931 VAT category.
-const MENTION = { K: 'Exempt intra-Community supply of goods (Art. 138(1) Directive 2006/112/EC)', AE: 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' };
+const MENTION = { E: 'VAT exempt: no VAT is charged', K: 'Exempt intra-Community supply of goods (Art. 138(1) Directive 2006/112/EC)', AE: 'Reverse charge – VAT to be accounted for by the customer (Art. 196 VAT Directive)' };
 const SAMPLE_DOMESTIC = 'The sample invoice shows the supplier’s domestic treatment.';
 const PRODUCT_NOTE = 'The sample invoice has one line for each item you entered, each with the VAT rate for its category.';
 
@@ -52,7 +52,7 @@ function buildChecklist(state, crossBorder, customer, todayIso) {
 }
 
 // edit (optional): the invoice editor's details { number, reference, issueDate, supplyDate, dueDate, seller, buyer, lines }.
-function assess({ state, sector, placeOfSupply, customer, description, today, edit }) {
+function assess({ state, sector, placeOfSupply, customer, description, today, edit, vatMode }) {
   const c = getCountry(state);
   const pos = getCountry(placeOfSupply);
   const sec = Object.hasOwn(SECTORS, sector) ? SECTORS[sector] : null;
@@ -76,7 +76,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
     const rs = t.taxState || c;
     return { text, kind, t, rateState: rs, cls: rs.code === c.code ? first : classify(text, rs.code, rs.name, today) };
   };
-  const items = (editLines ? editLines.map((l) => ({ text: l.desc, chosen: l.kind })) : splitItems(description).map((text) => ({ text, chosen: null })))
+  const items = (editLines ? editLines.map((l) => ({ text: l.desc, chosen: l.kind })) : splitItems(description).map((text) => ({ text, chosen: vatMode === 'exemptgoods' || vatMode === 'exemptservices' ? vatMode : null })))
     .map((x) => lineCase(x.text, x.chosen));
   const allMatches = [];
   items.forEach((it) => it.cls.matches.forEach((m) => { if (!allMatches.some((x) => x.id === m.id)) allMatches.push(m); }));
@@ -147,6 +147,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   // matched with a single rate, else that state's standard rate, with a note saying why.
   const itemLine = (it) => {
     const base = { desc: it.text, ...treatFields(it.kind, it.t) };
+    if (it.t.category === 'E') return { ...base, rate: 0, rateSource: 'exempt', rateNote: 'Marked as VAT exempt: no VAT is charged. Whether the supply is exempt is not checked here.', rateVerified: true };
     if (!it.t.charge) return { ...base, rate: 0, rateSource: 'reverse', rateNote: null, rateVerified: true };
     if (isAirline && it.kind.kind === 'passenger') return { ...base, rate: airlineRate, rateSource: 'sector', rateNote: null, rateVerified: airlineVerified };
     const rs = it.rateState, ms = it.cls.matches, one = ms.length === 1 ? ms[0] : null;
@@ -162,18 +163,18 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
   const sectorRate = !sectorT.charge ? 0 : isAirline ? airlineRate : (sectorT.taxState || c).standardRate;
   const invLines = (hasItems
     ? items.map((it, i) => Object.assign({ qty: 1, unit: 'item', price: 100.0 }, editLines ? { qty: editLines[i].qty, unit: editLines[i].unit, price: editLines[i].price } : {}, itemLine(it)))
-    : sectorLines.map(([desc, qty, unit, price]) => ({ desc, qty, unit, price, ...treatFields(sectorKind, sectorT), rate: sectorRate, rateSource: sectorT.charge ? 'sector' : 'reverse', rateNote: null, rateVerified: !sectorT.charge || airlineVerified })))
+    : sectorLines.map(([desc, qty, unit, price]) => ({ desc, qty, unit, price, ...treatFields(sectorKind, sectorT), rate: sectorRate, rateSource: sectorT.charge ? 'sector' : (sectorT.category === 'E' ? 'exempt' : 'reverse'), rateNote: null, rateVerified: !sectorT.charge || airlineVerified })))
     .map((l, i) => Object.assign(l, { id: i + 1, net: round2(l.qty * l.price) }));
   // reverseCharge: at least one line where the customer accounts for the VAT or the supply is an exempt intra-Community
   // supply; the customer's VAT number is then mandatory.
   const reverseCharge = invLines.some((l) => l.category === 'K' || l.category === 'AE');
-  const hasK = invLines.some((l) => l.category === 'K'), hasAE = invLines.some((l) => l.category === 'AE');
+  const hasK = invLines.some((l) => l.category === 'K'), hasAE = invLines.some((l) => l.category === 'AE'), hasE = invLines.some((l) => l.category === 'E');
   const productRate = invLines.some((l) => l.rateSource === 'product') ? true : null;
   // VAT breakdown per rate (EN 16931 BG-23): one taxable amount and one VAT amount for each rate on the invoice.
   const byRate = {};
   // One group per VAT category and rate (an exempt intra-Community supply and a reverse-charged service are both 0% but
   // separate groups, each with its own wording).
-  invLines.forEach((l) => { const k = `${l.category}|${l.rate}`; byRate[k] = byRate[k] || { rate: l.rate, category: l.category, net: 0, reason: l.category === 'S' ? null : MENTION[l.category] }; byRate[k].net = round2(byRate[k].net + l.net); });
+  invLines.forEach((l) => { const k = `${l.category}|${l.rate}`; byRate[k] = byRate[k] || { rate: l.rate, category: l.category, net: 0, reason: l.category === 'S' ? null : (l.category === 'E' && ed && ed.exemptReason ? ed.exemptReason : MENTION[l.category]) }; byRate[k].net = round2(byRate[k].net + l.net); });
   const breakdown = Object.values(byRate).sort((a, b) => b.rate - a.rate || a.category.localeCompare(b.category)).map((g) => ({ rate: g.rate, category: g.category, reason: g.reason, net: g.net, vat: round2(g.net * g.rate / 100) }));
   const net = round2(invLines.reduce((s2, l) => s2 + l.net, 0));
   const vat = round2(breakdown.reduce((s2, g) => s2 + g.vat, 0));
@@ -194,8 +195,8 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
     // exempt line shows 0% and states no national rate.
     rateVerified: invLines.every((l) => l.rateVerified),
     vatCategory: breakdown.length === 1 ? breakdown[0].category : null,
-    mentions: [hasK ? MENTION.K : null, hasAE ? MENTION.AE : null].filter(Boolean),
-    exemptionText: [hasK ? MENTION.K : null, hasAE ? MENTION.AE : null].filter(Boolean).join(' · ') || null,
+    mentions: [hasK ? MENTION.K : null, hasAE ? MENTION.AE : null, hasE ? ((ed && ed.exemptReason) || MENTION.E) : null].filter(Boolean),
+    exemptionText: [hasK ? MENTION.K : null, hasAE ? MENTION.AE : null, hasE ? ((ed && ed.exemptReason) || MENTION.E) : null].filter(Boolean).join(' · ') || null,
     mixedNature: new Set(invLines.map((l) => l.nature)).size > 1,
     iban: (c.sample && c.sample.iban) || `${state}00 BANK 0123 4567 89`,
     payRef: 'INV-2026-1042',
@@ -209,6 +210,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
     ['number', 'issueDate', 'supplyDate', 'dueDate', 'buyerRef'].forEach((k) => { if (ed[k]) invoice[k] = ed[k]; });
     if (ed.iban) invoice.iban = ed.iban;
     invoice.buyerRefEntered = !!ed.buyerRef;
+    invoice.exemptReason = ed.exemptReason || '';
     invoice.docType = ed.docType;
     invoice.typeCode = ed.docType === 'credit' ? 381 : 380;
     invoice.format = ed.format;
@@ -224,7 +226,7 @@ function assess({ state, sector, placeOfSupply, customer, description, today, ed
       invoice[k].endpoint = parseEndpoint(p.endpoint);
     });
     invoice.edited = true;
-    check = checkInvoice(invoice, { state, placeOfSupply, customer, reverseCharge, stateName: c.name, posName: pos.name }, ed);
+    check = checkInvoice(invoice, { state, placeOfSupply, customer, reverseCharge, hasExempt: hasE, stateName: c.name, posName: pos.name }, ed);
   }
 
   // ---- requirements (n matches the marker on the sample invoice) ----
@@ -468,7 +470,8 @@ ${(inv.breakdown || [{ rate: inv.rate, net: inv.net, vat: inv.vat }]).map((g) =>
       <cac:TaxCategory>
         <cbc:ID>${g.category || inv.vatCategory}</cbc:ID>                                   <!-- BT-118 -->
         <cbc:Percent>${g.rate}</cbc:Percent>                                <!-- BT-119 -->${g.reason ? `
-        <cbc:TaxExemptionReasonCode>${g.category === 'K' ? 'VATEX-EU-IC' : 'VATEX-EU-AE'}</cbc:TaxExemptionReasonCode>  <!-- BT-121 -->
+${g.category === 'E' ? '' : `
+        <cbc:TaxExemptionReasonCode>${g.category === 'K' ? 'VATEX-EU-IC' : 'VATEX-EU-AE'}</cbc:TaxExemptionReasonCode>  <!-- BT-121 -->`}
         <cbc:TaxExemptionReason>${x(g.reason)}</cbc:TaxExemptionReason>  <!-- BT-120 -->` : ''}
         <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
       </cac:TaxCategory>

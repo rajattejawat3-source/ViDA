@@ -94,3 +94,10 @@ Code: `src/feeds.js`, written by `scripts/build-site.js` to `feeds/<country>.ato
 - The pass is tied to a hash of the draft content and the company details. Editing either means testing again.
 - Credit notes are not gated (they copy a posted invoice that already passed).
 - This is our own test, not the official Peppol validation (the official Schematron rules are not run). The screen says so.
+
+### Manual: VAT-exempt goods and services (owner request, 15 Dec 2026)
+
+- Two line kinds chosen by the user, never guessed: "VAT-exempt goods" and "VAT-exempt services" (no VAT charged). In the country guide the choice is the "VAT treatment of these items" select next to the product description; in the invoice editor it is the per-line "Goods or services" select.
+- An exempt line is category E, 0%, no VAT; the invoice shows "VAT exempt". The treatment is labelled "not yet checked": the app does not decide whether a supply is exempt under the national law.
+- The reason (BT-120) is the user's own text ("Why no VAT is charged, with the legal basis"); the app writes no article or exemption code of its own. A Peppol file without it is an error; otherwise a warning.
+- The Pro invoice form does not offer exempt lines yet (Pro posting would need the same reason field).

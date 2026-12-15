@@ -4,7 +4,7 @@ const { checkVatId } = require('./vatnum');
 const { KINDS } = require('./supply');
 
 const MAX_LINES = 20;
-const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40, endpoint: 110, iban: 34 };
+const LIMITS = { number: 40, name: 120, address: 200, vatId: 24, desc: 120, unit: 12, reference: 40, endpoint: 110, iban: 34, exemptReason: 200 };
 
 const { PEPPOL } = require('./peppol');
 // An electronic address typed as scheme:identifier, for example 0208:0123456789. Returns { scheme, id } or null.
@@ -40,6 +40,8 @@ function cleanEdit(edit) {
   const out = { number: str(edit.number, LIMITS.number), reference: str(edit.reference, LIMITS.reference), buyerRef: str(edit.buyerRef, LIMITS.reference), seller: party(edit.seller), buyer: party(edit.buyer) };
   // Credit note (UBL CreditNote, type code 381) and the invoice it corrects (BT-25, BT-26); file format EN 16931 or Peppol.
   out.iban = str(edit.iban, LIMITS.iban).replace(/\s/g, '').toUpperCase();
+  // The wording that says why no VAT is charged on an exempt line; the user's own text (BT-120), never filled in by the app.
+  out.exemptReason = str(edit.exemptReason, LIMITS.exemptReason);
   out.docType = edit.docType === 'credit' ? 'credit' : 'invoice';
   out.format = edit.format === 'peppol' ? 'peppol' : 'en16931';
   const og = edit.original && typeof edit.original === 'object' ? edit.original : {};
@@ -60,7 +62,7 @@ function cleanEdit(edit) {
     const qty = num(o.qty, 0.0001, 1e6), price = num(o.price, 0, 1e9);
     if (o.qty != null && String(o.qty).trim() !== '' && qty == null) bad.push({ field: `lines[${i}].qty`, message: `Line ${i + 1}: the quantity must be a number above 0 and up to 1,000,000.` });
     if (o.price != null && String(o.price).trim() !== '' && price == null) bad.push({ field: `lines[${i}].price`, message: `Line ${i + 1}: the unit price must be a number from 0 to 1,000,000,000.` });
-    const kind = str(o.kind, 12);
+    const kind = str(o.kind, 20);
     out.lines.push({ desc, qty: qty == null ? 1 : qty, unit: str(o.unit, LIMITS.unit) || 'item', price: price == null ? 0 : price, kind: Object.hasOwn(KINDS, kind) ? kind : null });
   });
   const any = out.number || out.iban || out.reference || out.buyerRef || out.issueDate || out.supplyDate || out.dueDate || out.lines.length
@@ -85,6 +87,8 @@ function checkInvoice(inv, ctx, edit) {
     if (ctx.reverseCharge) need(inv.buyer.vatId, 'buyer.vatId', 'The customer’s VAT number is required here: the customer accounts for the VAT or the supply is an intra-Community supply (Art. 226(4), BT-48).');
     else if (!inv.buyer.vatId) out.push({ level: 'warning', field: 'buyer.vatId', message: 'No customer VAT number. EU law requires it only where the customer is liable for the VAT, but many e-invoice formats expect it for B2B invoices.' });
   }
+  // Lines marked VAT exempt: the invoice must say why no VAT is charged. The app does not know the legal basis; you enter it.
+  if (ctx.hasExempt && !inv.exemptReason) out.push({ level: inv.format === 'peppol' ? 'error' : 'warning', field: 'exemptReason', message: 'A line is marked VAT exempt. Enter the reason no VAT is charged, with its legal basis, as you will state it on the invoice (BT-120). The app does not choose it for you.' });
   need(inv.lines.length, 'lines', 'Add at least one line with a description.');
   if (inv.issueDate && inv.dueDate && inv.dueDate < inv.issueDate) out.push({ level: 'warning', field: 'dueDate', message: 'The due date is before the issue date.' });
   if (inv.issueDate && inv.supplyDate && inv.supplyDate > inv.issueDate) out.push({ level: 'warning', field: 'supplyDate', message: 'The supply date is after the issue date. That is possible for an advance payment invoice; otherwise check the dates.' });

@@ -275,6 +275,7 @@
         <label>Place of supply <select id="pos"></select></label>
         <label>Customer <select id="customer"></select></label>
         <label class="wide">Product or service description (optional) <input type="text" id="product" maxlength="200" autocomplete="off" placeholder="One or more items, separated by commas. For example: books, apples, hotel stay"></label>
+        <label>VAT treatment of these items <select id="vatmode"><option value="">Auto (from the description)</option><option value="exemptgoods">VAT-exempt goods: no VAT charged</option><option value="exemptservices">VAT-exempt services: no VAT charged</option></select></label>
         <button type="submit" class="primary">Show requirements</button>
       </form>
       <div id="sharebar" class="sharebar" hidden>
@@ -297,6 +298,7 @@
           <label>Supply date <input type="date" data-f="supplyDate"></label>
           <label>Due date <input type="date" data-f="dueDate"></label>
           <label>Buyer reference <input data-f="buyerRef" maxlength="40" autocomplete="off" placeholder="PO-2026-0457"></label>
+          <label class="wide">Why no VAT is charged, with the legal basis (only for lines marked VAT-exempt) <input data-f="exemptReason" maxlength="200" autocomplete="off" placeholder="Your own wording and the article of the national VAT law"></label>
         </fieldset>
         <fieldset id="ed-original" class="ed-grid" hidden><legend>Invoice this credit note corrects</legend>
           <label>Invoice number <input data-f="original.number" maxlength="40" autocomplete="off" placeholder="INV-2026-1042"></label>

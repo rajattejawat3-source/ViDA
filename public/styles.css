@@ -1101,3 +1101,4 @@ a.ed-vbtn { text-decoration: none; display: inline-block; }
 .rd-sum { background: var(--bg); } .rd-next { color: var(--ink); }
 .acc-table th, .acc-table td { vertical-align: top; text-align: left; padding: 8px; border-bottom: 1px solid var(--line); font-size: 14px; } .acc-table thead th { font-size: 13px; color: var(--muted); }
 @media (max-width: 700px) { .acc-table, .acc-table tbody, .acc-table tr, .acc-table th, .acc-table td { display: block; } .acc-table thead { display: none; } .acc-table td::before { content: attr(data-l); font-weight: 600; display: block; } }
+.ed-grid .wide { grid-column: 1 / -1; }

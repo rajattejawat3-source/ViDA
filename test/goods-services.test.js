@@ -59,7 +59,8 @@ test('the editor can set what a line is; Auto uses category, keywords, then the 
 
 test('every rule names its articles and carries its Growth record (PS-1 to PS-11)', () => {
   const ctx = (customer, crossBorder) => ({ customer, crossBorder, supplier: { code: 'NL', name: 'Netherlands' }, customerState: { code: 'DE', name: 'Germany' } });
-  for (const k of Object.keys(KINDS)) for (const c of ['b2b', 'b2c']) for (const x of [true, false]) {
+  // The exempt kinds are chosen by the user and carry no Growth record (the app does not check the exemption): see test/exempt.test.js.
+  for (const k of Object.keys(KINDS).filter((x) => !x.startsWith('exempt'))) for (const c of ['b2b', 'b2c']) for (const x of [true, false]) {
     const t = treat(k, ctx(c, x));
     assert.ok(Object.hasOwn(RULES, t.ruleId), `${k} ${c} ${x}`);
     assert.strictEqual(t.verified, RULES[t.ruleId].verified === true);

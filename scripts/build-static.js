@@ -79,7 +79,7 @@ ${read('public/termpop.js')}
   $('state').value = 'NL'; $('pos').value = 'NL'; $('sector').value = 'wholesale'; $('customer').value = 'b2b';
   $('state').onchange = function () { $('pos').value = $('state').value; };
   var share, router, editor;
-  var sel = function () { return { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value }; };
+  var sel = function () { return { state: $('state').value, sector: $('sector').value, placeOfSupply: $('pos').value, customer: $('customer').value, description: $('product').value, vatMode: $('vatmode').value }; };
   function show(noScroll) {
     var input = sel();
     input.edit = editor ? editor.edit() : null;

@@ -159,8 +159,8 @@ function bindChecklist(r) {
 // Pure: one sample invoice line. The labels in .ln-k are shown only below 520 px, where each line is
 // stacked as the description, then quantity x price, VAT and net (the column headers then sit above as a key).
 // Short tag for a line's treatment: goods or services, and no VAT where the customer pays it or the supply is exempt.
-const KIND_TAG = { goods: 'Goods', services: 'Services', property: 'Services, property', passenger: 'Passenger transport', event: 'Services, event', restaurant: 'Services, restaurant', hire: 'Services, hire', electronic: 'Services, electronic' };
-const CAT_TAG = { K: 'exempt intra-Community supply', AE: 'reverse charge' };
+const KIND_TAG = { exemptgoods: 'Goods', exemptservices: 'Services', goods: 'Goods', services: 'Services', property: 'Services, property', passenger: 'Passenger transport', event: 'Services, event', restaurant: 'Services, restaurant', hire: 'Services, hire', electronic: 'Services, electronic' };
+const CAT_TAG = { E: 'VAT exempt', K: 'exempt intra-Community supply', AE: 'reverse charge' };
 const lineTag = (l) => (l.kind ? `${KIND_TAG[l.kind] || l.kind}${CAT_TAG[l.category] ? ` · ${CAT_TAG[l.category]}` : ''}${l.charged && l.taxState ? ` · ${l.taxState} VAT` : ''}` : '');
 const invoiceLineHtml = (inv) => (l) => `<tr><td class="ln-d">${esc(l.desc)}${l.kind ? `<span class="ln-kind">${esc(lineTag(l))}</span>` : ''}${l.rateNote && l.rateSource !== 'product' ? `<span class="ln-why">${esc(l.rateNote)}</span>` : ''}</td>`
   + `<td class="r ln-q">${esc(l.qty)} ${esc(l.unit)}</td>`
@@ -176,7 +176,7 @@ const edCount = (issues) => {
 
 // Pure: the "VAT treatment by line" card: each line's kind (goods or services), place-of-supply rule, VAT category,
 // who pays, articles and caveat. Rules without a Growth record are marked "not yet checked".
-const WHO = { supplier: 'The supplier charges the VAT', customer: 'The customer accounts for the VAT' };
+const WHO = { none: 'No VAT is charged', supplier: 'The supplier charges the VAT', customer: 'The customer accounts for the VAT' };
 function treatmentHtml(inv) {
   const ls = (inv.lines || []).filter((l) => l.treatment);
   if (!ls.length) return '';
@@ -202,7 +202,7 @@ function glance(r, today) {
   const inv = r.invoice;
   const charged = (inv.breakdown || []).filter((g) => g.category === 'S' || g.category == null);
   const rates = [...new Set(charged.map((g) => g.rate))].sort((a, b) => a - b);
-  const none = (inv.breakdown || []).filter((g) => g.category === 'K' || g.category === 'AE').map((g) => (g.category === 'K' ? 'exempt goods' : 'reverse charge'));
+  const none = (inv.breakdown || []).filter((g) => g.category === 'K' || g.category === 'AE' || g.category === 'E').map((g) => (g.category === 'K' ? 'exempt goods' : g.category === 'E' ? 'VAT exempt' : 'reverse charge'));
   const vat = [rates.length ? `${rates.join('% and ')}%` : '', ...none].filter(Boolean).join(' + ') || '—';
   const now = today || new Date().toISOString().slice(0, 10);
   const iso = (d) => { const m = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(String(d).trim()); return m && Object.hasOwn(TL_MON, m[2]) ? `${m[3]}-${String(TL_MON[m[2]] + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
